@@ -68,6 +68,26 @@ const faqs = [
         a: "民生不會漲：11/20 立院三讀通過台電 711 億撥補，主決議要求 2028 年 1 月 31 日前全面凍漲油、電價（住宅 500 度以下、小商家 1,500 度以下），經濟部 12 月審議會將表達民生不漲。工商用電 4 月是否補漲，要看審議會後續決議，目前沒有定案；就算補漲，影響的是工商用戶，住宅 500 度以下、小商家 1,500 度以下仍在凍漲範圍。想看漲幅試算可參考本頁「若漲 12.83%」對照表（9 月審議提報幅度，僅供參考）。"
     },
     {
+        q: "家用電表有基本電費嗎？",
+        a: "沒有。表燈非時間電價（一般住宅）只收流動電費，沒有基本電費；但有每月最低計收 100 元：用電很少時（例如每月 25 度、流動電費僅約 44.5 元）仍以 100 元計收。只有契約用電的大用戶才有基本電費。"
+    },
+    {
+        q: "700 度是電費的坎嗎？多 1 度差多少？",
+        a: "不是整單跳價：台電是逐段累進，多 1 度只多該級距的單價。每月 700 度非夏月 2,069 元、夏月 2,424 元；701 度非夏月 2,074 元（多 5 元）、夏月 2,430 元（多 6 元）。真正的差別在 701 度起的單價變貴（非夏月每度 5.27 元、夏月 6.44 元），度數拉高後差距才會放大。"
+    },
+    {
+        q: "每月用電超過 1,000 度，電費怎麼算？",
+        a: "1,001 度起適用最高級距：非夏月每度 7.03 元、夏月每度 8.86 元。每月 1,200 度非夏月 5,056 元、夏月 6,128 元；比 1,000 度（非夏月 3,650 元、夏月 4,356 元）多出 200 度就多 1,406～1,772 元。高用電家庭先檢查是不是老舊冷氣、電熱水器在吃電。"
+    },
+    {
+        q: "吹風機、電熱水器用 1 小時幾度電、多少錢？",
+        a: "度數＝瓦數 × 小時 ÷ 1,000。吹風機 1,200W 用 10 分鐘 0.2 度，約 0.4～0.8 元（視級距）；電熱水器 1,200W 加熱 1 小時 1.2 度，約 2～4 元（以 120～500 度級距計）。真正貴的是長時間開著的電器：同樣 1,200W 的電暖器每天開 8 小時，一個月 288 度，非夏月約 594 元、夏月約 642 元。"
+    },
+    {
+        q: "帳單上的「分攤公共電費」是什麼？",
+        a: "公寓大廈電梯、走道燈、抽水馬達等公共設施的用電，由全體住戶分攤，帳單會單獨列出分攤度數與金額。分攤方式由管委會決定，常見按戶數均攤或依持分比例；覺得偏高可請管委會檢視公共用電的契約容量是否訂得過大。"
+    },
+    {
         q: "電費試算線上做要準備什麼資料？",
         a: "只要帳單度數：輸入每月用電度數即算出夏月與非夏月金額；雙月抄表先除以2再輸入。級距單價採台電2025-10-01住宅費率，一度電1.78～8.86元。"
     },
@@ -123,8 +143,8 @@ const faqs = [
             </table></div>
         </details>
 
-        <section class="ec-section" aria-label="四種家庭實際案例">
-            <h2 class="ec-h2">四種家庭的實際電費</h2>
+        <section class="ec-section" aria-label="五種家庭實際案例">
+            <h2 class="ec-h2">五種家庭的實際電費</h2>
             <p class="ec-lead">直接看數字最有感，皆以台電 2025-10-01 住宅費率試算：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
@@ -140,6 +160,7 @@ const faqs = [
                     <tr><td class="py-2 pr-3 whitespace-nowrap">小資租屋</td><td class="py-2 pr-3 whitespace-nowrap">300 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">621 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">673 元</td></tr>
                     <tr><td class="py-2 pr-3 whitespace-nowrap">兩房小家庭</td><td class="py-2 pr-3 whitespace-nowrap">500 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">1,221 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">1,396 元</td></tr>
                     <tr><td class="py-2 pr-3 whitespace-nowrap">大家庭（透天）</td><td class="py-2 pr-3 whitespace-nowrap">800 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">2,596 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">3,068 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">高用電透天</td><td class="py-2 pr-3 whitespace-nowrap">1,200 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">5,056 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">6,128 元</td></tr>
                 </tbody>
             </table></div>
             <p class="text-xs text-ink-400 mt-2">台電多為雙月抄表，實際帳單約為上表 × 2。同樣度數直接比較：夏月費率較貴，度數越高差距越大。</p>
@@ -214,6 +235,8 @@ const faqs = [
             <li><a href="/blog/2026-october-electricity-price-freeze-guide" class="text-ink-700 underline underline-offset-4">2026年10月電價凍漲解讀：應漲沒漲，你的電費單差了多少？</a></li>
             <li><a href="/blog/2026-december-electricity-price-hike-scenarios" class="text-ink-700 underline underline-offset-4">2026年12月電價會漲嗎？台電10/22最新表態：高用電度數優先討論，4種家庭電費試算表</a></li>
             <li><a href="/blog/2026-rental-electricity-rate-legal-guide" class="text-ink-700 underline underline-offset-4">2026租屋電費一度收多少才合法？租屋電費新制懶人包</a></li>
+            <li><a href="/blog/2026-air-conditioner-electricity-cost-guide" class="text-ink-700 underline underline-offset-4">2026 冷氣電費一個月多少？變頻冷氣耗電試算表＋3種開法電費差＋台電省電祕訣</a></li>
+            <li><a href="/blog/2026-time-of-use-electricity-rate-guide" class="text-ink-700 underline underline-offset-4">2026 時間電價划算嗎？二段式、三段式費率＋3 種家庭實算：每月幾度才開始省錢</a></li>
         </ul>
     </div>
 </ToolLayout>

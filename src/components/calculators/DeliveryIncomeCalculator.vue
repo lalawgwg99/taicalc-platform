@@ -118,7 +118,7 @@
           </p>
           <div class="flex items-center gap-3 text-sm">
             <span class="text-brand-700 font-medium">時薪約 ${{ hourlyRate }} 元</span>
-            <span class="text-brand-700 font-medium">每公里賺 ${{ perKm }}</span>
+            <span class="text-brand-700 font-medium">每公里賺 ${{ perKm }} 元</span>
           </div>
         </div>
 

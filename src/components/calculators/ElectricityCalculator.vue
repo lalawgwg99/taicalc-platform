@@ -815,7 +815,8 @@ onMounted(() => {
     try {
       const data = JSON.parse(saved);
       if (data.kwh) kwh.value = data.kwh;
-      if (data.isSummer !== undefined) isSummer.value = data.isSummer;
+      // 還原的夏月狀態只在 6～9 月有效：11 月回訪不應沿用夏天存的夏月狀態（會先顯示夏月電費），其餘月份一律以當下月份為準
+      if (data.isSummer !== undefined && _nowMonth >= 6 && _nowMonth <= 9) isSummer.value = data.isSummer;
       if (data.acInputMode) acInputMode.value = data.acInputMode;
       if (data.acPower) acPower.value = data.acPower;
       if (data.acBtu) acBtu.value = data.acBtu;
