@@ -22,7 +22,7 @@
   "dependencies": {
     "@astrojs/react": "^6.0.2",
     "@astrojs/vue": "^7.0.1",
-    "astro": "^7.1.5",
+    "astro": "^7.4.13",
     "chart.js": "^4.5.1",
     "decimal.js": "^10.6.0",
     "lucide-react": "^0.562.0",
