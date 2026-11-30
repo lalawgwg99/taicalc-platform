@@ -43,7 +43,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/rental-yield-calculator': '2026-11-08',
   '/tools/stock-calculator': '2026-11-08',
   '/tools/subscription-tracker': '2026-11-08',
-  '/tools/year-end-bonus-calculator': '2026-11-30',
+  '/tools/year-end-bonus-calculator': '2026-12-01',
   '/tools/ipo-lottery-calculator': '2026-11-12',
 };
 
