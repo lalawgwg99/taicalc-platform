@@ -32,7 +32,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/parental-benefit-calculator': '2026-11-08',
   '/tools/real-return-calculator': '2026-11-08',
   '/tools/severance-calculator': '2026-11-23',
-  '/tools/etf-dividend-calculator': '2026-11-30',
+  '/tools/etf-dividend-calculator': '2026-12-01',
   '/tools/fire-calculator': '2026-11-08',
   '/tools/income-tax-calculator': '2026-11-28',
   '/tools/insurance-assessment': '2026-11-08',
