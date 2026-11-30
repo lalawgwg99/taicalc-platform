@@ -13,7 +13,7 @@ html {
 }
 
 body {
-    font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+    font-family: "ZevHeiTC-N Web", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
     background-color: #F5F1E6;
     color: #1C1C1E;
     -webkit-font-smoothing: antialiased;
@@ -1339,7 +1339,7 @@ button, a, input, select, textarea {
 }
 
 body {
-    font-family: "Noto Sans TC", "Space Grotesk", "PingFang TC", sans-serif;
+    font-family: "ZevHeiTC-N Web", "Noto Sans TC", "Space Grotesk", "PingFang TC", sans-serif;
     background-color: var(--ledger-paper);
     background-image:
         linear-gradient(rgba(23, 23, 20, .025) 1px, transparent 1px),
@@ -1953,8 +1953,8 @@ h2 {
     --v2-line: rgba(26, 24, 21, .12);
     --v2-card: #FFFFFF;
     --v2-radius: 1.1rem;
-    --v2-font-ui: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-    --v2-font-display: "Space Grotesk", "Noto Sans TC", sans-serif;
+    --v2-font-ui: "ZevHeiTC-N Web", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --v2-font-display: "Space Grotesk", "ZevHeiTC-N Web", "Noto Sans TC", sans-serif;
 }
 
 .v2-section { padding: 3.5rem 0; }

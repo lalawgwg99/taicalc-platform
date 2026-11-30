@@ -7,6 +7,7 @@ export default {
       fontFamily: {
         sans: [
           '"Space Grotesk"',
+          '"ZevHeiTC-N Web"',
           '"Noto Sans TC"',
           '-apple-system',
           'BlinkMacSystemFont',
