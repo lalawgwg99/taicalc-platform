@@ -1,0 +1,67 @@
+---
+export type CategoryIconName = 'house' | 'rent' | 'tax' | 'work' | 'invest' | 'retire' | 'family';
+
+interface Props {
+    name: CategoryIconName;
+    size?: number;
+}
+
+const { name, size = 22 } = Astro.props;
+---
+
+{name === 'house' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M5.5 13L14 5.5L22.5 13V22.5H5.5V13Z" fill="#C4922B" fill-opacity="0.18" />
+        <path d="M3.5 13.5L14 5L24.5 13.5" stroke="#1F4E3D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M6 12V22.5H22V12" stroke="#1F4E3D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M11.5 22.5V16.5H16.5V22.5" stroke="#C4922B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+)}
+
+{name === 'rent' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="11" cy="14" r="5" fill="#C4922B" fill-opacity="0.18" stroke="#1F4E3D" stroke-width="1.5" />
+        <path d="M16 14H24M21 14V17.5M23.5 14V16.5" stroke="#1F4E3D" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="10.5" cy="14" r="1.4" fill="#C4922B" />
+    </svg>
+)}
+
+{name === 'tax' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="6" y="4.5" width="16" height="19" rx="2" fill="#C4922B" fill-opacity="0.18" stroke="#1F4E3D" stroke-width="1.5" />
+        <path d="M10 10H18M10 14H15M10 18H13.5" stroke="#1F4E3D" stroke-width="1.5" stroke-linecap="round" />
+        <circle cx="17.5" cy="18" r="1.5" fill="#C4922B" />
+    </svg>
+)}
+
+{name === 'work' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="4.5" y="9" width="19" height="13.5" rx="2" fill="#C4922B" fill-opacity="0.18" stroke="#1F4E3D" stroke-width="1.5" />
+        <path d="M10.5 9V6.8C10.5 6.1 11.1 5.5 11.8 5.5H16.2C16.9 5.5 17.5 6.1 17.5 6.8V9" stroke="#1F4E3D" stroke-width="1.5" />
+        <path d="M4.5 14.5H23.5" stroke="#C4922B" stroke-width="1.5" />
+    </svg>
+)}
+
+{name === 'invest' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M5 20.5L10.5 14.5L15 17.5L22.5 8.5V21.5H5V20.5Z" fill="#C4922B" fill-opacity="0.18" />
+        <path d="M5 20.5L10.5 14.5L15 17.5L22.5 8.5" stroke="#1F4E3D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M18.5 8.5H22.5V12.5" stroke="#C4922B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+)}
+
+{name === 'retire' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="8.5" fill="#C4922B" fill-opacity="0.18" stroke="#1F4E3D" stroke-width="1.5" />
+        <path d="M14 9.5V14L17.2 16" stroke="#1F4E3D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="14" cy="14" r="1.4" fill="#C4922B" />
+    </svg>
+)}
+
+{name === 'family' && (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M6.5 11.5H21.5L20 22.5H8L6.5 11.5Z" fill="#C4922B" fill-opacity="0.18" stroke="#1F4E3D" stroke-width="1.5" stroke-linejoin="round" />
+        <path d="M10.5 11.5V9C10.5 7.1 12.1 5.5 14 5.5C15.9 5.5 17.5 7.1 17.5 9V11.5" stroke="#1F4E3D" stroke-width="1.5" />
+        <path d="M11 16.5H17" stroke="#C4922B" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+)}

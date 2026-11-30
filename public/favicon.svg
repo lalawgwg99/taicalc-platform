@@ -1,11 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#34d399;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
-    </linearGradient>
-  </defs>
-  <rect x="0" y="0" width="512" height="512" rx="128" fill="url(#grad)" />
-  <path d="M140 350 L140 160 L372 160" stroke="white" stroke-width="48" stroke-linecap="round" fill="none"/>
-  <path d="M256 160 L256 350" stroke="white" stroke-width="48" stroke-linecap="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- B2 實心徽章：Dieter Rams 精密算格 Favicon -->
+  <rect width="64" height="64" rx="16" fill="#1F4E3D" />
+  <!-- Top-left: + -->
+  <rect x="9" y="9" width="20" height="20" rx="5.5" fill="#F6F0E4" />
+  <path d="M19 14.5V23.5M14.5 19H23.5" stroke="#1F4E3D" stroke-width="2.8" stroke-linecap="round" />
+  <!-- Top-right: − -->
+  <rect x="35" y="9" width="20" height="20" rx="5.5" fill="#F6F0E4" />
+  <path d="M40.5 19H49.5" stroke="#1F4E3D" stroke-width="2.8" stroke-linecap="round" />
+  <!-- Bottom-left: × -->
+  <rect x="9" y="35" width="20" height="20" rx="5.5" fill="#F6F0E4" />
+  <path d="M15.6 41.6L22.4 48.4M22.4 41.6L15.6 48.4" stroke="#1F4E3D" stroke-width="2.8" stroke-linecap="round" />
+  <!-- Bottom-right: = (Ochre Gold accent) -->
+  <rect x="35" y="35" width="20" height="20" rx="5.5" fill="#C4922B" />
+  <path d="M40.5 42.3H49.5M40.5 47.7H49.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
 </svg>

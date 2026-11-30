@@ -1388,14 +1388,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .site-logo-mark {
-    display: grid;
+    display: inline-flex;
     width: 2rem;
     height: 2rem;
-    place-items: center;
-    border: 2px solid var(--ledger-line);
-    background: var(--ledger-yellow);
-    font-family: "Space Grotesk", sans-serif;
-    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform .18s ease;
+}
+
+.site-logo:hover .site-logo-mark {
+    transform: translateY(-1px);
 }
 
 .site-logo-word {
@@ -1449,6 +1452,28 @@ h1, h2, h3, h4, h5, h6 {
     left: .7rem;
     height: 3px;
     background: var(--ledger-yellow);
+}
+
+.site-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    margin-left: .5rem;
+    padding: .38rem .85rem;
+    border-radius: 9999px;
+    background: #1F4E3D;
+    color: #F6F0E4;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    white-space: nowrap;
+    transition: background-color .16s ease, transform .16s ease;
+}
+
+.site-nav-pill:hover,
+.site-nav-pill.is-active {
+    background: #173B2E;
+    color: #FFFFFF;
 }
 
 .site-menu-button {
@@ -1741,7 +1766,8 @@ h1, h2, h3, h4, h5, h6 {
 .site-footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .75rem; border-top: 1px solid var(--ledger-line); }
 .site-footer-links a { display: flex; gap: .55rem; border-bottom: 1px solid #D8CFBD; padding: .55rem .25rem; color: #39362F; font-size: .72rem; font-weight: 600; }
 .site-footer-links a span { color: var(--ledger-green); font-family: "Space Grotesk", sans-serif; }
-.site-footer-bottom { display: flex; margin-top: 1.5rem; padding-top: .8rem; border-top: 1px solid var(--ledger-line); align-items: center; justify-content: space-between; color: var(--ledger-muted); font-size: .65rem; }
+.site-footer-bottom { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.5rem; padding-top: .8rem; border-top: 1px solid var(--ledger-line); align-items: center; justify-content: space-between; color: var(--ledger-muted); font-size: .65rem; }
+.site-footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.15rem; }
 .site-footer-bottom a { color: var(--ledger-ink); font-weight: 700; }
 
 @media (min-width: 768px) {
