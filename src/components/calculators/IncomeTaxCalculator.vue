@@ -256,6 +256,7 @@
             <p class="text-base font-bold text-ink-700 tabular-nums whitespace-nowrap">${{ fmt(Math.round(afterTaxIncome / 12)) }}</p>
           </div>
         </div>
+        <p class="text-[11px] text-ink-400 mt-1">以上僅扣除所得稅，未扣除勞健保；扣完勞健保的每月實拿，請用<a href="/tools/salary-calculator" class="underline">薪資實拿計算機</a>。</p>
 
       <!-- 有效稅率 -->
       <div class="grid grid-cols-3 gap-2 text-center text-xs">

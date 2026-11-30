@@ -268,7 +268,7 @@
                                 <th class="text-left py-2 font-medium">年份</th>
                                 <th class="text-right py-2 font-medium whitespace-nowrap">年實拿</th>
                                 <th class="text-right py-2 font-medium whitespace-nowrap">折現值</th>
-                                <th class="text-right py-2 font-medium">成長</th>
+                                <th class="text-right py-2 font-medium">實質成長</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -287,7 +287,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="text-[10px] text-ink-400 mt-2">本表為扣勞健保後的整年實拿，未扣年度所得稅；扣完稅請看上方「扣完稅一年領多少」。「折現值」以首年為基準。</p>
+                <p class="text-[10px] text-ink-400 mt-2">本表為扣勞健保後的整年實拿，未扣年度所得稅；扣完稅請看上方「扣完稅一年領多少」。「折現值」以首年為基準；「實質成長」為扣除通膨後的購買力變化。</p>
             </div>
         </div>
 
