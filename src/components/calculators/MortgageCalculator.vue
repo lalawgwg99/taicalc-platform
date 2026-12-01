@@ -46,12 +46,12 @@
                         :class="['input-clean font-semibold tabular-nums transition-all', rateFlash ? 'border-azure shadow-input' : '']">
                     <p v-if="rateError" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ rateError }}</p>
                 </div>
-                <p v-if="preset === 'newYouth'" class="text-[11px] text-ink-400 mt-1.5 leading-5">
-                    前 3 年 1.775%，之後逐年退場至 2.275%。
+                <p v-if="youthStepMode" class="text-[11px] text-ink-400 mt-1.5 leading-5">
+                    前 3 年 {{ fmtRate(effectiveRate1) }}%，之後逐年退場至 {{ fmtRate(effectiveRate1 + 0.5) }}%（補貼退場階梯，已計入試算）。
                 </p>
-                <details v-if="preset === 'newYouth'" class="text-[11px] text-ink-400 mt-1">
+                <details v-if="youthStepMode" class="text-[11px] text-ink-400 mt-1">
                     <summary class="cursor-pointer">退場明細</summary>
-                    <p class="mt-1 leading-5">第 4 年 1.9%、第 5 年 2.025%、第 6 年 2.15%、第 7 年起 2.275%。本試算以現行優惠利率估算，實際總利息會更高。</p>
+                    <p class="mt-1 leading-5">第 4 年 {{ fmtRate(effectiveRate1 + 0.125) }}%、第 5 年 {{ fmtRate(effectiveRate1 + 0.25) }}%、第 6 年 {{ fmtRate(effectiveRate1 + 0.375) }}%、第 7 年起 {{ fmtRate(effectiveRate1 + 0.5) }}%。本試算已依退場階梯逐段重算月付與總利息；機動利率會隨基準利率變動，實際以承貸銀行通知為準。</p>
                 </details>
             </div>
         </div>
@@ -113,8 +113,17 @@
                 <p class="text-sm font-medium text-ink-600">請先修正上方輸入再試算</p>
             </div>
             <div v-else>
+            <!-- 分段利率（青安退場階梯）：逐段列月付 -->
+            <div v-if="results.segments.length > 1" class="space-y-2.5">
+                <div v-for="(seg, i) in results.segments" :key="seg.fromMonth" class="flex items-baseline justify-between gap-3">
+                    <p class="text-xs text-ink-400">{{ segmentLabel(seg) }}<span class="text-ink-300"> · {{ fmtRate(seg.rate) }}%</span></p>
+                    <p :class="['tabular-nums whitespace-nowrap', i === 0 ? 'stat-value-md text-azure' : 'text-base font-semibold text-ink-700']">$ {{ fmt(seg.pay) }}</p>
+                </div>
+                <p class="text-[11px] text-ink-400">寬限期內只繳利息；利率退場當年，月付按剩餘本金與剩餘期數重算。</p>
+            </div>
+
             <!-- 有寬限期 -->
-            <div v-if="effectiveGraceYears > 0" class="text-center">
+            <div v-else-if="effectiveGraceYears > 0" class="text-center">
                 <div class="mb-4">
                     <p class="text-xs text-ink-400 mb-1">寬限期內（{{ effectiveGraceYears }} 年）</p>
                     <p class="stat-value-lg text-azure">$ {{ fmt(results.gracePay) }}</p>
@@ -146,11 +155,7 @@
             <div class="mt-5 flex justify-center">
                 <SnapshotButton
                     tool-name="房貸試算"
-                    :metrics="[
-                        { label: '每個月要繳', value: '$' + fmt(effectiveGraceYears > 0 ? results.gracePay : results.basePay) },
-                        { label: '利息總共繳多少', value: '$' + fmt(results.totalInterest) },
-                        { label: '全部總共要繳', value: '$' + fmt(results.totalPayment) },
-                    ]"
+                    :metrics="snapshotMetrics"
                 />
             </div>
 
@@ -208,6 +213,7 @@
               <thead>
                 <tr class="border-b border-ink-100 text-ink-400 font-sans">
                   <th class="py-1.5 whitespace-nowrap">年度</th>
+                  <th class="py-1.5 text-right whitespace-nowrap">利率</th>
                   <th class="py-1.5 text-right whitespace-nowrap">當年還本金</th>
                   <th class="py-1.5 text-right whitespace-nowrap">當年繳利息</th>
                   <th class="py-1.5 text-right whitespace-nowrap">年底還欠多少</th>
@@ -216,6 +222,7 @@
               <tbody class="divide-y divide-paper-100">
                 <tr v-for="item in yearlySchedule" :key="item.year" class="hover:bg-paper-50">
                   <td class="py-1.5 font-semibold text-ink-600">第 {{ item.year }} 年</td>
+                  <td class="py-1.5 text-right text-ink-600">{{ fmtRate(item.rate) }}%</td>
                   <td class="py-1.5 text-right text-ink-900">${{ item.yearPrincipal.toLocaleString() }}</td>
                   <td class="py-1.5 text-right text-amber-600">${{ item.yearInterest.toLocaleString() }}</td>
                   <td class="py-1.5 text-right text-ink-400">${{ item.remainingBalance.toLocaleString() }}</td>
@@ -277,6 +284,9 @@ const rate2        = ref(2.299)
 const twoStageMode = ref(false)  // 預設關閉，避免初次用戶困惑
 const stage1Months = ref(12)
 const preset       = ref('newYouth')
+// 青安3.0補貼退場階梯開關：與 preset 高亮分開，手動改欄位不清掉階梯，
+// 只有按「一般房貸」預設才關閉。
+const youthStepMode = ref(true)
 const monthlyIncomeRef = ref(0)
 
 // ── 驗證（取代靜默 clamp：錯誤顯示紅字、結果區不顯示數字）──────────
@@ -326,38 +336,64 @@ const rateError = computed(() => {
 const hasBlockingError = computed(() => !!amountError.value || !!yearsError.value || !!rateError.value)
 
 const showSchedule = ref(false)
+
+// 青安3.0退場階梯：前 3 年為輸入利率，第 4 年起逐年 +0.125%，第 7 年起 +0.5%
+const effectiveRate1 = computed(() => (typeof rate1.value === 'number' && Number.isFinite(rate1.value) ? rate1.value : 0))
+const annualRateAt = (month) => {
+  const base = effectiveRate1.value
+  if (!youthStepMode.value) return base
+  const y = Math.floor((month - 1) / 12) + 1
+  if (y <= 3) return base
+  if (y === 4) return base + 0.125
+  if (y === 5) return base + 0.25
+  if (y === 6) return base + 0.375
+  return base + 0.5
+}
+const youthRateSteps = computed(() => {
+  if (!youthStepMode.value) return undefined
+  const base = effectiveRate1.value
+  return [
+    { fromMonth: 1, rate: base },
+    { fromMonth: 37, rate: base + 0.125 },
+    { fromMonth: 49, rate: base + 0.25 },
+    { fromMonth: 61, rate: base + 0.375 },
+    { fromMonth: 73, rate: base + 0.5 },
+  ]
+})
+
 const yearlySchedule = computed(() => {
   const list = []
   const P = (effectiveAmountWan.value ?? 0) * 10000
   const Y = effectiveYears.value ?? 0
   const G = effectiveGraceYears.value
-  const r = (typeof rate1.value === 'number' && Number.isFinite(rate1.value) ? rate1.value : 0) / 100 / 12
   if (P <= 0 || Y <= 0) return []
 
+  const totalMonths = Y * 12
+  const graceMonths = G * 12
   let balance = P
+  let payment = 0
   for (let year = 1; year <= Y; year++) {
     let yearPrincipal = 0
     let yearInterest = 0
-    for (let month = 1; month <= 12; month++) {
-      const currentMonthIndex = (year - 1) * 12 + month
-      let monthInterest = balance * r
-      let monthPrincipal = 0
-      if (currentMonthIndex <= G * 12) {
-        monthPrincipal = 0
-      } else {
-        const remainingMonths = Y * 12 - G * 12
-        if (remainingMonths > 0) {
-          const power = Math.pow(1 + r, remainingMonths)
-          const monthlyPayment = r === 0 ? P / remainingMonths : (P * r * power) / (power - 1)
-          monthPrincipal = Math.min(balance, monthlyPayment - monthInterest)
+    for (let m = 1; m <= 12; m++) {
+      const month = (year - 1) * 12 + m
+      const r = annualRateAt(month) / 100 / 12
+      const interest = balance * r
+      let principalPaid = 0
+      if (month > graceMonths) {
+        if (month === graceMonths + 1 || annualRateAt(month) !== annualRateAt(month - 1)) {
+          const remaining = totalMonths - month + 1
+          payment = r === 0 ? balance / remaining : (balance * r * Math.pow(1 + r, remaining)) / (Math.pow(1 + r, remaining) - 1)
         }
+        principalPaid = Math.min(balance, payment - interest)
       }
-      yearInterest += monthInterest
-      yearPrincipal += monthPrincipal
-      balance = Math.max(0, balance - monthPrincipal)
+      yearInterest += interest
+      yearPrincipal += principalPaid
+      balance = Math.max(0, balance - principalPaid)
     }
     list.push({
       year,
+      rate: annualRateAt((year - 1) * 12 + 1),
       yearPrincipal: Math.round(yearPrincipal),
       yearInterest: Math.round(yearInterest),
       remainingBalance: Math.round(balance)
@@ -408,12 +444,14 @@ const applyPreset = (type) => {
         rate1.value        = 1.775
         twoStageMode.value = false
         stage1Months.value = 12
+        youthStepMode.value = true
     } else {
         amountWan.value    = 1200
         years.value        = 30
         graceYears.value   = 0
         rate1.value        = 2.5
         twoStageMode.value = false
+        youthStepMode.value = false
     }
 }
 
@@ -432,21 +470,45 @@ function syncPresetFromFields() {
 
 // ── 工具 ───────────────────────────────────────────────────────
 const fmt = (n) => n ? new Decimal(n).round().toNumber().toLocaleString('zh-TW') : '0'
+const fmtRate = (n) => parseFloat(Number(n).toFixed(3)).toString()
+
+const segmentLabel = (seg) => {
+    const startYear = Math.floor((seg.fromMonth - 1) / 12) + 1
+    const endYear = Math.floor((seg.toMonth - 1) / 12) + 1
+    const totalMonths = (effectiveYears.value ?? 0) * 12
+    let label
+    if (seg.toMonth >= totalMonths && results.value.segments.length > 1) label = `第 ${startYear} 年起`
+    else if (startYear === endYear) label = `第 ${startYear} 年`
+    else label = `第 ${startYear}～${endYear} 年`
+    return seg.grace ? `${label}（寬限期）` : label
+}
 
 // ── 核心計算 ───────────────────────────────────────────────────
 const results = computed(() => calculateMortgageResults({
     amountWan: effectiveAmountWan.value ?? 0,
     years: effectiveYears.value ?? 0,
     graceYears: effectiveGraceYears.value,
-    rate1: typeof rate1.value === 'number' && Number.isFinite(rate1.value) ? rate1.value : 0,
+    rate1: effectiveRate1.value,
     rate2: rate2.value,
     twoStageMode: twoStageMode.value,
     stage1Months: stage1Months.value,
+    rateSteps: youthRateSteps.value,
     prepaymentMode: prepaymentMode.value,
     extraMonthly: extraMonthly.value ?? 0,
     extraLump: extraLump.value ?? 0,
     lumpYear: lumpYear.value,
 }))
+const snapshotMetrics = computed(() => {
+    const segs = results.value.segments
+    const first = segs.length > 1
+        ? { label: `${segmentLabel(segs[0]).replace('（寬限期）', '')}每月繳`, value: '$' + fmt(segs[0].pay) }
+        : { label: '每個月要繳', value: '$' + fmt(effectiveGraceYears.value > 0 ? results.value.gracePay : results.value.basePay) }
+    return [
+        first,
+        { label: '利息總共繳多少', value: '$' + fmt(results.value.totalInterest) },
+        { label: '全部總共要繳', value: '$' + fmt(results.value.totalPayment) },
+    ]
+})
 const mortgagePrincipal = computed(() => Math.max(0, (effectiveAmountWan.value ?? 0) * 10000))
 const mortgageBreakdownTotal = computed(() => Math.max(1, mortgagePrincipal.value + Math.max(0, results.value.totalInterest)))
 const mortgagePrincipalShare = computed(() => mortgagePrincipal.value / mortgageBreakdownTotal.value * 100)
@@ -509,6 +571,7 @@ const buildShareURL = () => {
         r2:     String(rate2.value),
         ts:     twoStageMode.value ? '1' : '0',
         sm:     String(stage1Months.value),
+        ys:     youthStepMode.value ? '1' : '0',
     })
     return `${window.location.origin}/tools/mortgage-calculator?${p.toString()}`
 }
@@ -556,7 +619,7 @@ const downloadCard = () => {
     // 貸款條件
     ctx.fillStyle = '#5A5A5A'
     ctx.font = '13px -apple-system, sans-serif'
-    const conditionText = `貸款 ${effectiveAmountWan.value ?? 0} 萬 · ${effectiveYears.value ?? 0} 年期 · 利率 ${rate1.value}%${effectiveGraceYears.value > 0 ? ` · 寬限 ${effectiveGraceYears.value} 年` : ''}`
+    const conditionText = `貸款 ${effectiveAmountWan.value ?? 0} 萬 · ${effectiveYears.value ?? 0} 年期 · ${youthStepMode.value ? `利率 ${fmtRate(effectiveRate1.value)}% 起（退場至 ${fmtRate(effectiveRate1.value + 0.5)}%）` : `利率 ${rate1.value}%`}${effectiveGraceYears.value > 0 ? ` · 寬限 ${effectiveGraceYears.value} 年` : ''}`
     ctx.fillText(conditionText, 64, 136)
 
     // 分隔線
@@ -568,8 +631,9 @@ const downloadCard = () => {
     ctx.stroke()
 
     // 主要數字
-    const mainPay = results.value.gracePay || results.value.basePay
-    const mainLabel = effectiveGraceYears.value > 0 ? `寬限期每月繳（${effectiveGraceYears.value} 年）` : '每月要繳'
+    const segs = results.value.segments
+    const mainPay = segs.length > 1 ? segs[0].pay : (results.value.gracePay || results.value.basePay)
+    const mainLabel = segs.length > 1 ? `${segmentLabel(segs[0])}每月繳` : (effectiveGraceYears.value > 0 ? `寬限期每月繳（${effectiveGraceYears.value} 年）` : '每月要繳')
     ctx.fillStyle = '#9B9890'
     ctx.font = '12px -apple-system, sans-serif'
     ctx.fillText(mainLabel, 64, 184)
@@ -578,7 +642,15 @@ const downloadCard = () => {
     ctx.fillText(`$ ${fmt(mainPay)}`, 64, 236)
 
     // 次要數字
-    if (effectiveGraceYears.value > 0) {
+    if (segs.length > 1) {
+        const lastSeg = segs[segs.length - 1]
+        ctx.fillStyle = '#9B9890'
+        ctx.font = '12px -apple-system, sans-serif'
+        ctx.fillText(`${segmentLabel(lastSeg)}每月繳`, 64, 266)
+        ctx.fillStyle = '#1A1A1A'
+        ctx.font = 'bold 24px -apple-system, sans-serif'
+        ctx.fillText(`$ ${fmt(lastSeg.pay)}`, 64, 293)
+    } else if (effectiveGraceYears.value > 0) {
         ctx.fillStyle = '#9B9890'
         ctx.font = '12px -apple-system, sans-serif'
         ctx.fillText('寬限期後每月繳', 64, 266)
@@ -648,6 +720,8 @@ onMounted(() => {
         if (p.has('r1'))      rate1.value        = parseFloat(p.get('r1'))     || rate1.value
         // 二段式已於青安3.0取消：舊分享連結的 r2/ts/sm 參數不再讀取，強制單一利率
         twoStageMode.value = false
+        // 青安退場階梯：ys 參數優先；舊連結無 ys 時，利率恰為 1.775 視為青安階梯
+        youthStepMode.value = p.has('ys') ? p.get('ys') === '1' : rate1.value === 1.775
         // 有 URL 參數時不再讀 localStorage，直接返回
         if (p.has('amount') || p.has('r1')) {
             syncPresetFromFields()
@@ -668,6 +742,8 @@ onMounted(() => {
                 if (d.rate1)                   rate1.value        = d.rate1
                 // 舊版 localStorage 的二段式欄位不再還原，強制單一利率
                 twoStageMode.value = false
+                // 青安退場階梯：舊存檔無此欄位時，利率恰為 1.775 視為青安階梯
+                youthStepMode.value = d.youthStepMode ?? (rate1.value === 1.775)
             }
         } catch (e) {}
     }
@@ -679,13 +755,14 @@ onMounted(() => {
     syncPresetFromFields()
 })
 
-watch([amountWan, years, graceYears, rate1, rate2, twoStageMode, stage1Months], (vals) => {
+watch([amountWan, years, graceYears, rate1, rate2, twoStageMode, stage1Months, youthStepMode], (vals) => {
     syncPresetFromFields()
     if (typeof localStorage === 'undefined') return
     try {
         localStorage.setItem('taicalc_mortgage_inputs', JSON.stringify({
             amountWan: vals[0], years: vals[1], graceYears: vals[2],
-            rate1: vals[3], rate2: vals[4], twoStageMode: vals[5], stage1Months: vals[6]
+            rate1: vals[3], rate2: vals[4], twoStageMode: vals[5], stage1Months: vals[6],
+            youthStepMode: vals[7]
         }))
     } catch (e) {}
 })

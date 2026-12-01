@@ -135,7 +135,7 @@
         <div class="panel-title"><span>01</span><div><h2>老年年金條件</h2><p>勞保老年給付（非勞退專戶）</p></div></div>
         <div class="field-grid">
           <label>平均月投保薪資<input v-model.number="laborPension.averageInsuredSalary" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>勞保年資<input v-model.number="laborPension.insuredYears" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
+          <label>勞保年資（年，可填小數）<input v-model.number="laborPension.insuredYears" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
           <label>請領年齡
             <select v-model.number="laborPension.claimAge" class="input-clean">
               <option v-for="age in 11" :key="age" :value="age + 59">{{ age + 59 }} 歲</option>
@@ -143,13 +143,14 @@
           </label>
           <label class="check-field"><input v-model="laborPension.lumpSumEligible" type="checkbox"> 2009/1/1 前已有勞保年資，可比較一次請領</label>
         </div>
+        <p v-if="pensionUnder15" class="scope-note">勞保老年年金須年資合計滿 15 年才可請領；未滿 15 年者得請領老年一次金（按年資每年 1 個月，2009 年後初次加保者於年滿 65 歲請領）。右邊月領數字為年資達 15 年的估算，一次請領估算才是目前年資可領的金額。</p>
       </div>
-      <ResultPanel eyebrow="退休現金流" label="每個月大概領" :value="currency(laborPensionResult.monthly)" :insight="pensionInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: pensionChartItems }" :comparison-items="scenarioComparisonItems">
+      <ResultPanel eyebrow="退休現金流" :label="pensionUnder15 ? '年資滿 15 年時每月大概領' : '每個月大概領'" :value="currency(laborPensionResult.monthly)" :insight="pensionInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: pensionChartItems }" :comparison-items="scenarioComparisonItems">
         <Metric label="用的公式" :value="laborPensionResult.formula" />
         <Metric label="年領合計" :value="currency(laborPensionResult.annual)" />
         <Metric label="早領晚領的調整" :value="percent(laborPensionResult.ageAdjustment)" />
-        <Metric v-if="laborPension.lumpSumEligible" label="一次請領估算" :value="currency(laborPensionResult.lumpSum)" />
-        <Metric v-if="laborPension.lumpSumEligible" label="月領幾年打平" :value="`${laborPensionResult.breakEvenYears.toFixed(1)} 年`" />
+        <Metric v-if="showLumpSum" label="一次請領估算" :value="currency(laborPensionResult.lumpSum)" />
+        <Metric v-if="showLumpSum" label="月領幾年打平" :value="`${laborPensionResult.breakEvenYears.toFixed(1)} 年`" />
         <DecisionChart title="月領累積進度" caption="沒算通膨，單純看長期領多少" kind="columns" :items="pensionChartItems" />
         <div class="result-callout">勞保、國保老年年金可分開算、一起領</div>
       </ResultPanel>
@@ -720,16 +721,21 @@ const debtInsight = computed(() => {
   return '整合後每月沒比較輕鬆，總成本也沒少，這方案不用考慮。';
 });
 const laborPension = reactive({ averageInsuredSalary: 45_800, insuredYears: 30, claimAge: 65, lumpSumEligible: true });
-const laborPensionResult = computed(() => calculateLaborPension(laborPension.averageInsuredSalary, laborPension.insuredYears, laborPension.claimAge, laborPension.lumpSumEligible));
+// 年資未滿 15 年尚不符合老年年金資格，但可請領老年一次金：一次金估算一律顯示
+const pensionUnder15 = computed(() => laborPension.insuredYears > 0 && laborPension.insuredYears < 15);
+const showLumpSum = computed(() => laborPension.lumpSumEligible || pensionUnder15.value);
+const laborPensionResult = computed(() => calculateLaborPension(laborPension.averageInsuredSalary, laborPension.insuredYears, laborPension.claimAge, showLumpSum.value));
 const pensionChartItems = computed(() => [
   { label: '月領 1 年', value: laborPensionResult.value.annual },
   { label: '月領 5 年', value: laborPensionResult.value.annual * 5 },
   { label: '月領 10 年', value: laborPensionResult.value.annual * 10 },
-  ...(laborPension.lumpSumEligible ? [{ label: '一次領', value: laborPensionResult.value.lumpSum, color: '#e8b26f' }] : []),
+  ...(showLumpSum.value ? [{ label: '一次領', value: laborPensionResult.value.lumpSum, color: '#e8b26f' }] : []),
 ].map((item) => ({ ...item, displayValue: compactCurrency(item.value) })));
-const pensionInsight = computed(() => laborPension.claimAge < 65
-  ? '提早領會永久打折；如果錢夠用，可以把延後領之後每個月多領的也一起比比看。'
-  : '月領適合拿來規劃長期生活費；能不能一次領、實際領多少，還是要查你勞保局的個人資料。');
+const pensionInsight = computed(() => pensionUnder15.value
+  ? '年資未滿 15 年還不能領月領年金；一次請領估算是目前年資能領的金額。繼續加保到滿 15 年改領年金，幾年打平看「月領幾年打平」。'
+  : laborPension.claimAge < 65
+    ? '提早領會永久打折；如果錢夠用，可以把延後領之後每個月多領的也一起比比看。'
+    : '月領適合拿來規劃長期生活費；能不能一次領、實際領多少，還是要查你勞保局的個人資料。');
 const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0 });
 watch(() => tax.type, (type) => {
   tax.gross = type === 'gift' ? 3_000_000 : 30_000_000;

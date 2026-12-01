@@ -33,6 +33,9 @@ describe('decision calculators', () => {
     expect(result.formula).toBe('B 式');
     expect(result.ageAdjustment).toBeCloseTo(-0.2);
     expect(result.monthly).toBe(17_038);
+    // 年領須與畫面月領一致（17,038 × 12），不可用未四捨五入的月領推算
+    expect(result.annual).toBe(204_456);
+    expect(calculateLaborPension(45_800, 30, 70, true).annual).toBe(306_672);
   });
 
   it('caps the old-age lump sum at 45 months of salary', () => {

@@ -162,11 +162,13 @@ export function calculateLaborPension(
     ? Math.max(-0.2, (claimAge - 65) * 0.04)
     : Math.min(0.2, (claimAge - 65) * 0.04);
   const monthly = Math.max(formulaA, formulaB) * (1 + ageAdjustment);
+  const monthlyRounded = money(monthly);
   const monthsOfSalary = insuredYears <= 15 ? insuredYears : 15 + (insuredYears - 15) * 2;
   const lumpSum = lumpSumEligible ? averageInsuredSalary * Math.min(45, monthsOfSalary) : 0;
   return {
     formula: formulaA >= formulaB ? 'A 式' : 'B 式',
-    ageAdjustment, monthly: money(monthly), annual: money(monthly * 12),
+    // 年領以「四捨五入後的月領 × 12」計，與畫面月領金額一致（實際入帳即按月領金額發給）
+    ageAdjustment, monthly: monthlyRounded, annual: monthlyRounded * 12,
     lumpSum: money(lumpSum),
     breakEvenYears: lumpSum > 0 && monthly > 0 ? lumpSum / monthly / 12 : 0,
   };

@@ -125,8 +125,10 @@ const insight = computed(() => {
     }
     if (b >= WITHHOLD_THRESHOLD) {
         parts.push(`年終達 90,501 元起扣點，公司會用全部年終扣 5%（$${fmt(withholdingTax.value)}），這就是「90,501 魔咒」——90,501 元實拿比 90,500 元少 4,524 元。`)
-    } else {
+    } else if (b > 0) {
         parts.push('未達起扣點，發放時免預扣，但年終仍須併入當年度薪資所得申報。')
+    } else {
+        parts.push('換算後年終為 0 元，本次沒有年終可領。')
     }
     if (suppFee.value > 0) {
         parts.push(`全年獎金累計 $${fmt(totalBonus.value)}，超過投保金額 4 倍（$${fmt(suppThreshold.value)}），本次扣 2.11% 補充保費 $${fmt(suppFee.value)}。`)

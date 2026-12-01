@@ -15,18 +15,18 @@ const CORS_HEADERS = {
     'Cache-Control':                'public, max-age=3600', // 1-hour client cache
 };
 
-// ── Fallback values (official releases available as of 2026-07-29) ──
+// ── Fallback values (official releases available as of 2026-12-02) ──
 const FALLBACKS = {
     mortgage: {
-        rate:     2.299,
+        rate:     2.312,
         source:   '央行五大銀行新承做房貸加權平均利率',
-        period:   '2026 年 6 月',
+        period:   '2026 年 10 月',
         fallback: true,
     },
     cpi: {
-        rate:     2.47,
+        rate:     2.33,
         source:   '主計總處消費者物價指數年增率',
-        period:   '2025 年均',
+        period:   '2026 年 10 月',
         fallback: true,
     },
 };

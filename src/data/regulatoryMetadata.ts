@@ -47,7 +47,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
   mortgage: {
     version: 'MORTGAGE-2026.07',
     dataYear: '2026 年度',
-    updatedAt: '2026-11-29',
+    updatedAt: '2026-12-02',
     sources: [
       { label: '財政部（青安3.0）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=2bc35b71dbd04bfaba2d2c88640042c4' },
       { label: '中央銀行（五大銀行新承做放款利率）', href: 'https://www.cbc.gov.tw/tw/cp-302-192614-192cb-1.html' },

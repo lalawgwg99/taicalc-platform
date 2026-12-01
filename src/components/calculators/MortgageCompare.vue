@@ -25,7 +25,7 @@
                     <label for="fld-49661c2a" class="block text-xs font-medium text-ink-400 mb-1.5">年利率（%）</label>
                     <input id="fld-49661c2a" type="text" inputmode="decimal" v-model.number="side.rate" v-sync-change step="0.005" :aria-label="side.label + '利率'"
                         class="input-clean font-semibold tabular-nums">
-<p v-if="side.key === 'a'" class="mt-1 text-[10px] text-brand-600/70">預設為青安3.0優惠利率（補貼期間，前 3 年 1.775%）</p>
+<p v-if="side.key === 'a'" class="mt-1 text-[10px] text-brand-600/70">青安3.0補貼退場：前 3 年為此利率，第 4 年起逐年 +0.125%、第 7 年起 +0.5%，已依階梯試算</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -51,16 +51,13 @@
                 v-for="side in sides"
                 :key="side.key"
                 :title="side.label"
-                :subtitle="`${side.years} 年 / ${side.rate}% / 寬限 ${side.grace} 年`"
-                :main-label="side.grace > 0 ? '寬限期後每月繳' : '每個月要繳'"
+                :subtitle="sideSubtitle(side)"
+                :main-label="sideMainLabel(side)"
                 :main-value="`$ ${fmt(side.res.pay)}`"
                 :main-tone="side.key === 'a' ? 'brand' : 'neutral'"
-                :secondary-label="side.grace > 0 ? '寬限期內每月繳（只繳利息）' : ''"
+                :secondary-label="sideSecondaryLabel(side)"
                 :secondary-value="side.grace > 0 ? `$ ${fmt(side.res.gracePay)}` : ''"
-                :rows="[
-                { label: '利息總共繳多少', value: `$ ${fmt(side.res.totalInterest)}`, tone: 'tax' },
-                { label: '全部總共要繳', value: `$ ${fmt(side.res.totalPayment)}` },
-                ]"
+                :rows="sideRows(side)"
             />
         </div>
 
@@ -82,7 +79,7 @@
                 </div>
             </div>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">用本息分期攤還法估算，四捨五入到元。寬限期後的月付，是用剩下的期數重新算的。</p>
+            <p class="text-[10px] text-ink-400">用本息分期攤還法估算，四捨五入到元。寬限期後的月付，是用剩下的期數重新算的；青安3.0已依補貼退場階梯逐段重算。</p>
         </div>
 
         <!-- 分享 -->
@@ -129,32 +126,77 @@ const effectiveAmountWan = computed(() => {
 const amountCapNote = computed(() => (typeof amountWan.value === 'number' && amountWan.value > 10000)
     ? '貸款總額上限 10,000 萬（1 億元），已按上限計算' : '')
 
-// ── 核心計算（本息平均攤還，含寬限期）────────────────────────
-function compute(rate, years, grace, principal) {
+// ── 核心計算（本息平均攤還，含寬限期；青安側含補貼退場階梯）──────
+function compute(rate, years, grace, principal, useSteps = false) {
     const P = Math.max(0, principal || 0)
     const Y = Math.max(1, Math.min(50, years || 0))
     const G = Math.max(0, Math.min(Math.max(0, Y - 1), grace || 0))
-    const r = Math.max(0, rate || 0) / 100 / 12
-    if (P <= 0) return { pay: 0, gracePay: 0, totalInterest: 0, totalPayment: 0, months: 0 }
-    const remaining = Math.max(1, (Y - G) * 12)
-    if (r === 0) {
-        const pay = P / remaining
-        return { pay, gracePay: 0, totalInterest: 0, totalPayment: P, months: remaining }
+    if (P <= 0) return { pay: 0, gracePay: 0, totalInterest: 0, totalPayment: 0, months: 0, segments: [], finalPay: 0 }
+    const baseRate = Math.max(0, rate || 0)
+    const annualRateAt = (month) => {
+        if (!useSteps) return baseRate
+        const y = Math.floor((month - 1) / 12) + 1
+        if (y <= 3) return baseRate
+        if (y === 4) return baseRate + 0.125
+        if (y === 5) return baseRate + 0.25
+        if (y === 6) return baseRate + 0.375
+        return baseRate + 0.5
     }
-    const power = Math.pow(1 + r, remaining)
-    const annuity = (P * r * power) / (power - 1)
-    if (G > 0) {
-        const gracePay = P * r
-        const totalInterest = gracePay * G * 12 + (annuity * remaining - P)
-        return { pay: annuity, gracePay, totalInterest, totalPayment: P + totalInterest, months: Y * 12 }
+    const totalMonths = Y * 12
+    const graceMonths = G * 12
+    let balance = P
+    let totalInterest = 0
+    let payment = 0
+    let gracePay = 0
+    let pay = 0
+    const segments = []
+    let segStart = 1
+    let segRate = annualRateAt(1)
+    let segPay = null
+    let segGrace = graceMonths > 0
+    const closeSegment = (toMonth) => {
+        if (segPay === null || toMonth < segStart) return
+        segments.push({ fromMonth: segStart, toMonth, rate: segRate, pay: segPay, grace: segGrace })
     }
-    const totalInterest = annuity * remaining - P
-    return { pay: annuity, gracePay: 0, totalInterest, totalPayment: P + totalInterest, months: remaining }
+    for (let month = 1; month <= totalMonths; month++) {
+        const r = annualRateAt(month) / 100 / 12
+        const interest = balance * r
+        totalInterest += interest
+        const inGrace = month <= graceMonths
+        let principalPaid = 0
+        let monthPay
+        if (inGrace) {
+            monthPay = interest
+            if (month === 1) gracePay = monthPay
+        } else {
+            if (month === graceMonths + 1 || annualRateAt(month) !== annualRateAt(month - 1)) {
+                const remaining = totalMonths - month + 1
+                payment = r === 0 ? balance / remaining : (balance * r * Math.pow(1 + r, remaining)) / (Math.pow(1 + r, remaining) - 1)
+                if (month === graceMonths + 1) pay = payment
+            }
+            monthPay = payment
+            principalPaid = Math.min(balance, payment - interest)
+        }
+        if (segPay === null) {
+            segPay = monthPay
+        } else if (inGrace !== segGrace || annualRateAt(month) !== segRate || Math.abs(monthPay - segPay) > 0.5) {
+            closeSegment(month - 1)
+            segStart = month
+            segRate = annualRateAt(month)
+            segPay = monthPay
+            segGrace = inGrace
+        }
+        balance = Math.max(0, balance - principalPaid)
+    }
+    closeSegment(totalMonths)
+    if (graceMonths === 0 && segments.length) pay = segments[0].pay
+    const finalPay = segments.length ? segments[segments.length - 1].pay : pay
+    return { pay, gracePay, totalInterest, totalPayment: P + totalInterest, months: totalMonths, segments, finalPay }
 }
 
 const sideResult = (index) => computed(() => {
     const s = sides.value[index]
-    return compute(s.rate, s.years, s.grace, effectiveAmountWan.value * 10000)
+    return compute(s.rate, s.years, s.grace, effectiveAmountWan.value * 10000, s.key === 'a')
 })
 const sideA = sideResult(0)
 const sideB = sideResult(1)
@@ -166,7 +208,8 @@ watch([sideA, sideB], () => {
 }, { immediate: true, deep: true })
 
 // ── 差異摘要 ───────────────────────────────────────────────────
-const diffMonthly = computed(() => (sideB.value.pay || 0) - (sideA.value.pay || 0))
+// 每月差以「退場完成後的穩定月付」對照，避免只看寬限期剛結束的第一段月付
+const diffMonthly = computed(() => (sideB.value.pay || 0) - (sideA.value.finalPay ?? sideA.value.pay ?? 0))
 const diffInterest = computed(() => (sideB.value.totalInterest || 0) - (sideA.value.totalInterest || 0))
 const insight = computed(() => {
     const m = diffMonthly.value, i = diffInterest.value, t = 300
@@ -178,6 +221,46 @@ return `青安3.0月付較低，但總利息較高。寬限期只減輕前期負
 
 // ── 工具 ───────────────────────────────────────────────────────
 const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
+const fmtRate = (n) => parseFloat(Number(n).toFixed(3)).toString()
+
+const segmentLabel = (seg, totalMonths) => {
+    const startYear = Math.floor((seg.fromMonth - 1) / 12) + 1
+    const endYear = Math.floor((seg.toMonth - 1) / 12) + 1
+    let label
+    if (seg.toMonth >= totalMonths) label = `第 ${startYear} 年起`
+    else if (startYear === endYear) label = `第 ${startYear} 年`
+    else label = `第 ${startYear}～${endYear} 年`
+    return seg.grace ? `${label}（寬限期）` : label
+}
+const sideSubtitle = (side) => side.key === 'a'
+    ? `${side.years} 年 / ${fmtRate(side.rate)}% 起（退場至 ${fmtRate(side.rate + 0.5)}%）/ 寬限 ${side.grace} 年`
+    : `${side.years} 年 / ${side.rate}% / 寬限 ${side.grace} 年`
+const sideMainLabel = (side) => {
+    const segs = side.res.segments || []
+    if (segs.length > 1) {
+        const firstAmortizing = segs.find((s) => !s.grace)
+        if (firstAmortizing) return `${segmentLabel(firstAmortizing, side.years * 12)}每月繳`
+    }
+    return side.grace > 0 ? '寬限期後每月繳' : '每個月要繳'
+}
+const sideSecondaryLabel = (side) => {
+    if (!(side.grace > 0)) return ''
+    const segs = side.res.segments || []
+    if (segs.length > 1) return `${segmentLabel(segs[0], side.years * 12)}每月繳（只繳利息）`
+    return '寬限期內每月繳（只繳利息）'
+}
+const sideRows = (side) => {
+    const rows = []
+    const segs = side.res.segments || []
+    if (segs.length > 1) {
+        segs.forEach((seg) => {
+            rows.push({ label: `${segmentLabel(seg, side.years * 12)}每月繳（${fmtRate(seg.rate)}%）`, value: `$ ${fmt(seg.pay)}` })
+        })
+    }
+    rows.push({ label: '利息總共繳多少', value: `$ ${fmt(side.res.totalInterest)}`, tone: 'tax' })
+    rows.push({ label: '全部總共要繳', value: `$ ${fmt(side.res.totalPayment)}` })
+    return rows
+}
 
 const validate = () => {
     sides.value.forEach(s => {

@@ -1,5 +1,18 @@
 import Decimal from 'decimal.js';
 
+export interface MortgageRateStep {
+  fromMonth: number;
+  rate: number;
+}
+
+export interface MortgagePaymentSegment {
+  fromMonth: number;
+  toMonth: number;
+  rate: number;
+  pay: number;
+  grace: boolean;
+}
+
 export interface MortgageCalculationInput {
   amountWan: number;
   years: number;
@@ -8,6 +21,9 @@ export interface MortgageCalculationInput {
   rate2: number;
   twoStageMode: boolean;
   stage1Months: number;
+  // 分段利率（青安3.0補貼退場階梯）：自 fromMonth 起適用 rate（%）。
+  // 有提供時優先於 twoStageMode；利率變動當月以剩餘本金與剩餘期數重算月付。
+  rateSteps?: MortgageRateStep[];
   prepaymentMode: boolean;
   extraMonthly: number;
   extraLump: number;
@@ -24,6 +40,7 @@ export interface MortgageCalculationResult {
   interestSaved: number;
   monthsSaved: number;
   finalMonths: number;
+  segments: MortgagePaymentSegment[];
 }
 
 export const calculatePayment = (
@@ -51,6 +68,9 @@ export const calculateMortgageResults = (
   const totalMonths = (input.years || 0) * 12;
   const graceMonths = (input.graceYears || 0) * 12;
   const changeMonth = input.twoStageMode ? input.stage1Months : Number.MAX_SAFE_INTEGER;
+  const rateSteps = (input.rateSteps ?? [])
+    .filter((step) => Number.isFinite(step.fromMonth) && Number.isFinite(step.rate))
+    .sort((a, b) => a.fromMonth - b.fromMonth);
 
   if (totalMonths <= 0) {
     return {
@@ -62,14 +82,23 @@ export const calculateMortgageResults = (
       totalPayment: 0,
       interestSaved: 0,
       monthsSaved: 0,
-      finalMonths: 0
+      finalMonths: 0,
+      segments: []
     };
   }
 
-  const getRate = (month: number): Decimal => {
-    const rateValue = month <= changeMonth ? input.rate1 : (input.rate2 || input.rate1);
-    return new Decimal(rateValue).div(100).div(12);
+  const annualRateAt = (month: number): number => {
+    if (rateSteps.length > 0) {
+      let rate = rateSteps[0].rate;
+      for (const step of rateSteps) {
+        if (month >= step.fromMonth) rate = step.rate;
+      }
+      return rate;
+    }
+    return month <= changeMonth ? input.rate1 : (input.rate2 || input.rate1);
   };
+
+  const getRate = (month: number): Decimal => new Decimal(annualRateAt(month)).div(100).div(12);
 
   let standardBalance = loan;
   let totalInterest = new Decimal(0);
@@ -78,6 +107,22 @@ export const calculateMortgageResults = (
   let stage2Pay = new Decimal(0);
   let currentPayment = new Decimal(0);
   const scheduledPayments: Decimal[] = [];
+  const segments: MortgagePaymentSegment[] = [];
+  let segmentStart = 1;
+  let segmentRate = annualRateAt(1);
+  let segmentPay: Decimal | null = null;
+  let segmentGrace = graceMonths > 0;
+
+  const closeSegment = (toMonth: number) => {
+    if (segmentPay === null || toMonth < segmentStart) return;
+    segments.push({
+      fromMonth: segmentStart,
+      toMonth,
+      rate: segmentRate,
+      pay: segmentPay.toNumber(),
+      grace: segmentGrace
+    });
+  };
 
   for (let month = 1; month <= totalMonths; month += 1) {
     const rate = getRate(month);
@@ -85,26 +130,38 @@ export const calculateMortgageResults = (
     totalInterest = totalInterest.plus(interest);
 
     let payment = new Decimal(0);
-    if (month <= graceMonths) {
+    const inGrace = month <= graceMonths;
+    if (inGrace) {
       payment = interest;
       if (month === 1) gracePay = payment;
     } else {
-      if (month === graceMonths + 1 || month === changeMonth + 1) {
+      const rateChanged = month > 1 && annualRateAt(month) !== annualRateAt(month - 1);
+      if (month === graceMonths + 1 || rateChanged) {
         const remainingMonths = totalMonths - month + 1;
-        const stageRate = month <= changeMonth ? input.rate1 : (input.rate2 || input.rate1);
         currentPayment = standardBalance.gt(0)
-          ? calculatePayment(stageRate, remainingMonths, standardBalance).round()
+          ? calculatePayment(annualRateAt(month), remainingMonths, standardBalance).round()
           : new Decimal(0);
+        if (rateChanged && stage2Pay.equals(0)) stage2Pay = currentPayment;
       }
 
       payment = currentPayment;
       if (month === graceMonths + 1) afterGracePay = payment;
-      if (month === changeMonth + 1) stage2Pay = payment;
+    }
+
+    if (segmentPay === null) {
+      segmentPay = payment;
+    } else if (inGrace !== segmentGrace || annualRateAt(month) !== segmentRate || !payment.equals(segmentPay)) {
+      closeSegment(month - 1);
+      segmentStart = month;
+      segmentRate = annualRateAt(month);
+      segmentPay = payment;
+      segmentGrace = inGrace;
     }
 
     scheduledPayments.push(payment);
     standardBalance = standardBalance.minus(payment.minus(interest));
   }
+  closeSegment(totalMonths);
 
   let prepaymentInterest = totalInterest;
   let finalMonths = totalMonths;
@@ -154,7 +211,7 @@ export const calculateMortgageResults = (
     totalPayment: loan.plus(totalInterest).toNumber(),
     interestSaved: totalInterest.minus(prepaymentInterest).toNumber(),
     monthsSaved: totalMonths - finalMonths,
-    finalMonths
+    finalMonths,
+    segments
   };
 };
-
