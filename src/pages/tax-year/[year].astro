@@ -45,7 +45,7 @@ const faqSchema = JSON.stringify({
 });
 ---
 
-<Layout title={title} description={description} keywords={`${entry.year}年免稅額,${entry.year}年扣除額,${entry.year}所得稅,綜合所得稅,標準扣除額,薪資特別扣除額,課稅級距`} canonical={`/tax-year/${latestTaxYear.year}/`}>
+<Layout title={title} description={description} keywords={`${entry.year}年免稅額,${entry.year}年扣除額,${entry.year}所得稅,綜合所得稅,標準扣除額,薪資特別扣除額,課稅級距`} canonical={`/tax-year/${entry.year}`}>
     <script type="application/ld+json" set:html={faqSchema} slot="head" />
     <div class="max-w-3xl mx-auto px-4 md:px-0 py-8">
         <nav class="text-xs text-ink-400 mb-4">

@@ -140,6 +140,33 @@
                 <p class="text-[10px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
 
+            <!-- 五個薪資級距實拿對照 -->
+            <div class="card-surface p-5">
+                <h3 class="text-sm font-medium text-ink-600 mb-2">五個薪資級距實拿對照（2026 年，月）</h3>
+                <p class="text-xs text-ink-500 leading-relaxed mb-3">下表以本工具公式實算：勞保費率 12.5%（勞工負擔 20%）、健保費率 5.17%（勞工負擔 30%）、勞保投保薪資上限 45,800 元。勞保費依勞保局分擔表、將勞保與就業保險分開四捨五入再相加。實拿為月薪扣勞健保及勞退自提後的金額，尚未計入年度綜合所得稅結算。</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-paper-300 text-left text-ink-400">
+                                <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪</th>
+                                <th class="py-2 pr-3 font-medium whitespace-nowrap">勞保費</th>
+                                <th class="py-2 pr-3 font-medium whitespace-nowrap">健保費</th>
+                                <th class="py-2 pr-3 font-medium whitespace-nowrap">實拿（無自提）</th>
+                                <th class="py-2 font-medium whitespace-nowrap">實拿（自提 6%）</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-paper-200 text-ink-600 tabular-nums">
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">30,000 元</td><td class="py-2 pr-3 whitespace-nowrap">758 元</td><td class="py-2 pr-3 whitespace-nowrap">470 元</td><td class="py-2 pr-3 whitespace-nowrap">28,772 元</td><td class="py-2 whitespace-nowrap">26,954 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">40,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,002 元</td><td class="py-2 pr-3 whitespace-nowrap">622 元</td><td class="py-2 pr-3 whitespace-nowrap">38,376 元</td><td class="py-2 whitespace-nowrap">35,970 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">785 元</td><td class="py-2 pr-3 whitespace-nowrap">48,070 元</td><td class="py-2 whitespace-nowrap">45,034 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">60,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">943 元</td><td class="py-2 pr-3 whitespace-nowrap">57,912 元</td><td class="py-2 whitespace-nowrap">54,264 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">80,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">1,244 元</td><td class="py-2 pr-3 whitespace-nowrap">77,611 元</td><td class="py-2 whitespace-nowrap">72,799 元</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-ink-500 leading-relaxed mt-3">看得出一個關鍵轉折：月薪 50,000 元與 60,000 元的勞保費同為 1,145 元，因為勞保投保薪資已到頂。談薪水時，超過 45,800 元的部分不再被勞保多扣，是實拿增加較快的區間。</p>
+            </div>
+
             <!-- 雇主成本視角 -->
             <div class="card-surface p-5">
                 <h3 class="text-sm font-medium text-ink-600 mb-4">雇主視角：實際人力成本</h3>

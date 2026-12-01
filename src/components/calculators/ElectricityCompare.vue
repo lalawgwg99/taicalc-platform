@@ -57,11 +57,6 @@
                 </svg>
                 {{ shareCopied ? '已複製連結 ✓' : '複製比較結果連結' }}
             </button>
-            <a href="/tools/electricity-calculator"
-                class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-brand-700 transition-all hover:underline underline-offset-4">
-                進階試算：冷氣與電器用電
-                <span aria-hidden="true">→</span>
-            </a>
         </div>
     </div>
 </template>

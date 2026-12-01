@@ -41,7 +41,7 @@
             <label for="fld-price" class="block text-xs font-medium text-ink-400 mb-1.5">平均每度電價（元/度）</label>
             <input id="fld-price" type="text" inputmode="decimal" v-model.number="pricePerKwh" aria-label="平均每度電價"
                 class="input-clean text-xl font-semibold tabular-nums" placeholder="4.0">
-            <p class="mt-2 text-[11px] text-ink-400">不知道填多少？看自家電費帳單「總金額 ÷ 總度數」，一般家庭約 3～5 元。想精算可用<a href="/tools/electricity-calculator" class="underline">電費計算機</a>。</p>
+            <p class="mt-2 text-[11px] text-ink-400">不知道填多少？看自家電費帳單「總金額 ÷ 總度數」，一般家庭約 3～5 元。</p>
         </div>
 
         <!-- 三台輸入 -->
@@ -168,14 +168,6 @@
             <p class="text-sm text-ink-400">在上方輸入至少一台家電的年耗電量（或功率＋時數），就會自動開始比較。</p>
         </div>
 
-        <!-- 相關工具 -->
-        <div class="flex gap-2">
-            <a href="/tools/electricity-calculator"
-                class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-brand-700 transition-all hover:underline underline-offset-4">
-                精算整戶電費：電費計算機
-                <span aria-hidden="true">→</span>
-            </a>
-        </div>
     </div>
 </template>
 

@@ -19,7 +19,13 @@
                 <input id="fld-other-bonus" type="text" inputmode="decimal" v-model.number="otherBonus" aria-label="今年已領其他獎金" placeholder="0"
                     class="input-clean font-semibold tabular-nums">
             </div>
+            <div>
+                <label for="fld-service-months" class="block text-xs font-medium text-ink-400 mb-1.5">在職月數（0–12）</label>
+                <input id="fld-service-months" type="text" inputmode="decimal" v-model.number="serviceMonths" aria-label="在職月數" placeholder="12"
+                    class="input-clean font-semibold tabular-nums">
+            </div>
             <p class="text-[11px] text-ink-400">預設 50,600 元對應月薪 5 萬；請依薪資單上的健保投保金額填寫（不是勞保投保薪資）。</p>
+            <p class="text-[11px] text-ink-400">在職月數預設 12（全額）；年中到職或離職按在職比例領年終者，填實際在職月數，年終按月數 ÷ 12 比例計算後再扣稅與補充保費。</p>
             <p class="text-[11px] text-ink-400">三節、績效、分紅等今年已領的獎金都算在內；補充保費按全年累計超過投保金額 4 倍的部分扣 2.11%，不是只看這次年終。</p>
             <p class="text-[11px] text-ink-400">115 年度（2026）起扣點為 90,501 元；全年獎金超過當月投保金額 4 倍，超過部分扣 2.11% 補充保費。</p>
         </div>
@@ -33,6 +39,7 @@
                 main-tone="brand"
                 :rows="[
                     { label: '年終總額', value: `$${fmt(bonus)}` },
+                    ...(prorated ? [{ label: `在職比例 ${serviceMonths}/12`, value: `$${fmt(effectiveBonus)}` }] : []),
                     ...(otherBonus > 0 ? [{ label: '今年已領其他獎金', value: `$${fmt(otherBonus)}` }] : []),
                     { label: '預扣所得稅 (5%)', value: withholdingTax > 0 ? `−$${fmt(withholdingTax)}` : '$0', tone: withholdingTax > 0 ? 'tax' : 'neutral' },
                     { label: '補充保費 (2.11%)', value: suppFee > 0 ? `−$${fmt(suppFee)}` : '$0', tone: suppFee > 0 ? 'tax' : 'neutral' },
@@ -88,14 +95,23 @@ import {
 const bonus = ref(100000)
 const insuredAmount = ref(50600)
 const otherBonus = ref(0)
+const serviceMonths = ref(12)
 
-const withholdingTax = computed(() => calculateWithholdingTax(bonus.value))
+// 在職月數比例：年終先按 月數/12 換算實際給付額，預扣稅與補充保費套用到比例後金額。
+// 預設 12 個月時比例為 1，所有結果與加欄位前完全一致。
+const effectiveBonus = computed(() => {
+    const m = Math.min(12, Math.max(0, serviceMonths.value || 0))
+    return Math.round((bonus.value || 0) * m / 12)
+})
+const prorated = computed(() => (serviceMonths.value || 0) < 12)
+
+const withholdingTax = computed(() => calculateWithholdingTax(effectiveBonus.value))
 const suppThreshold = computed(() => calculateSuppThreshold(insuredAmount.value))
-const suppFee = computed(() => calculateSuppFee(bonus.value, insuredAmount.value, otherBonus.value))
-const netBonus = computed(() => calculateNetBonus(bonus.value, insuredAmount.value, otherBonus.value))
-const totalBonus = computed(() => (bonus.value || 0) + (otherBonus.value || 0))
+const suppFee = computed(() => calculateSuppFee(effectiveBonus.value, insuredAmount.value, otherBonus.value))
+const netBonus = computed(() => calculateNetBonus(effectiveBonus.value, insuredAmount.value, otherBonus.value))
+const totalBonus = computed(() => effectiveBonus.value + (otherBonus.value || 0))
 const thresholdDiff = computed(() => {
-    const b = bonus.value || 0
+    const b = effectiveBonus.value
     if (b >= WITHHOLD_THRESHOLD) return '已超過，須預扣'
     const diff = WITHHOLD_THRESHOLD - b
     return `還差 NT$${fmt(diff)}`
@@ -103,7 +119,10 @@ const thresholdDiff = computed(() => {
 
 const insight = computed(() => {
     const parts = []
-    const b = bonus.value || 0
+    const b = effectiveBonus.value
+    if (prorated.value) {
+        parts.push(`在職 ${serviceMonths.value} 個月，年終按 ${serviceMonths.value}/12 比例計算：全額 $${fmt(bonus.value)} 換算為 $${fmt(b)}，再扣預扣稅與補充保費。`)
+    }
     if (b >= WITHHOLD_THRESHOLD) {
         parts.push(`年終達 90,501 元起扣點，公司會用全部年終扣 5%（$${fmt(withholdingTax.value)}），這就是「90,501 魔咒」——90,501 元實拿比 90,500 元少 4,524 元。`)
     } else {
@@ -123,4 +142,5 @@ const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
 watch(bonus, (v) => { if (v < 0) bonus.value = 0; if (v > 100000000) bonus.value = 100000000 })
 watch(insuredAmount, (v) => { if (v < 0) insuredAmount.value = 0; if (v > 313000) insuredAmount.value = 313000 })
 watch(otherBonus, (v) => { if (v < 0) otherBonus.value = 0; if (v > 100000000) otherBonus.value = 100000000 })
+watch(serviceMonths, (v) => { if (v < 0) serviceMonths.value = 0; if (v > 12) serviceMonths.value = 12 })
 </script>
