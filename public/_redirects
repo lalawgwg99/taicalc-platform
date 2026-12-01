@@ -15,5 +15,8 @@
 /tools/life-simulator / 301
 /blog/2026-taiwan-life-simulator-guide / 301
 
+# 基金費用頁整併進長期投資（2026-12-01）
+/tools/fund-fee-calculator /tools/long-term-investing-calculator 301
+
 # 工具總覽路徑導向首頁工具目錄
 /tools /#tools 301

@@ -50,6 +50,54 @@
         <p class="mt-2 text-sm leading-6 text-ink-500">第 {{ shockYear }} 年跌 {{ drawdown }}% 後，照樣每月投，最後大概是 <strong>{{ money(shockResult) }}</strong>。</p>
         <div class="mt-3 flex gap-2"><label class="flex-1 text-xs text-ink-400">第幾年跌<input v-model.number="shockYear" type="text" inputmode="decimal" min="1" :max="years" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label><label class="flex-1 text-xs text-ink-400">跌多少 %<input v-model.number="drawdown" type="text" inputmode="decimal" min="0" max="100" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label></div>
       </div>
+      <div class="mt-5 border-t border-[#E3DCCB] pt-4">
+        <p class="text-xs font-semibold text-ink-700">費用 A／B 比較</p>
+        <p class="mt-2 text-sm leading-6 text-ink-500">同樣條件，只差每年收費，看看 {{ compareYears }} 年差多少錢。</p>
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <label class="text-xs text-ink-400">方案 A 費用率（%）<input v-model.number="feeA" type="text" inputmode="decimal" min="0" step="0.01" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label>
+          <label class="text-xs text-ink-400">方案 B 費用率（%）<input v-model.number="feeB" type="text" inputmode="decimal" min="0" step="0.01" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label>
+        </div>
+        <p class="mt-4 text-center text-xs text-ink-400">{{ compareYears }} 年後，A 比 B {{ feeDiffAB >= 0 ? '少' : '多' }}</p>
+        <p class="receipt-main-value whitespace-nowrap text-center">{{ money(feeDiffAbs) }}</p>
+        <p class="mt-2 text-center text-xs leading-5 text-ink-400">同樣本金、同樣報酬假設，只差費用率 {{ feeLabel(feeA) }} 與 {{ feeLabel(feeB) }}</p>
+        <div class="mt-5 grid grid-cols-1 gap-3 border-t border-[#E3DCCB] pt-4 text-center sm:grid-cols-3 sm:gap-4">
+          <div>
+            <p class="text-xs text-ink-400">零費用（假設 {{ returnRate }}%）</p>
+            <p class="mt-1 whitespace-nowrap text-lg font-bold text-ink-600">{{ money(feeGross) }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-ink-400">方案 A（費用 {{ feeLabel(feeA) }}）</p>
+            <p class="mt-1 whitespace-nowrap text-lg font-bold text-red-600">{{ money(feeAValue) }}</p>
+            <p class="mt-0.5 text-[11px] text-ink-400">被費用吃掉 {{ money(feeGross - feeAValue) }}</p>
+          </div>
+          <div>
+            <p class="text-xs text-ink-400">方案 B（費用 {{ feeLabel(feeB) }}）</p>
+            <p class="mt-1 whitespace-nowrap text-lg font-bold text-[#1D4B34]">{{ money(feeBValue) }}</p>
+            <p class="mt-0.5 text-[11px] text-ink-400">被費用吃掉 {{ money(feeGross - feeBValue) }}</p>
+          </div>
+        </div>
+        <div class="mt-5 border-t border-[#E3DCCB] pt-4">
+          <p class="text-xs font-semibold text-ink-700">不同年數的 A／B 期末差額</p>
+          <div class="mt-3 grid grid-cols-3 gap-3 text-center">
+            <div v-for="row in feeHorizonRows" :key="row.y" class="border-t border-[#E3DCCB] pt-3">
+              <p class="text-[11px] text-ink-400">{{ row.y }} 年</p>
+              <p class="mt-1 whitespace-nowrap text-base font-bold text-ink-700">{{ money(row.diff) }}</p>
+            </div>
+          </div>
+          <p class="mt-3 text-[11px] leading-5 text-ink-400">差額隨年數放大；三格固定以 10／20／30 年計算，與上方年數欄位無關。</p>
+        </div>
+        <p class="mt-3 text-[11px] leading-5 text-ink-400">報酬為假設、未計稅與手續費；實際報酬逐年波動，費用率以各基金最新月報為準。</p>
+        <div class="mt-4 flex justify-center">
+          <SnapshotButton
+            tool-name="長期投資試算-費用比較"
+            :metrics="[
+              { label: '本金', value: money(safe(principal)) },
+              { label: '費用率 A／B', value: `${feeLabel(feeA)}／${feeLabel(feeB)}` },
+              { label: `${compareYears} 年差額`, value: money(feeDiffAbs) },
+            ]"
+          />
+        </div>
+      </div>
       <div class="mt-5 flex justify-center">
         <SnapshotButton
           tool-name="長期投資試算"
@@ -116,6 +164,30 @@ const result = computed(() => {
   return { netRate: net, nominalValue, contributions, simpleValue, compoundGain: nominalValue - simpleValue, realValue: nominalValue / Math.pow(1 + safe(inflation.value) / 100, yearsValue), feeImpact: Math.max(0, noFeeValue - nominalValue) };
 });
 const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + safe(inflation.value) / 100, safe(years.value)));
+const feeA = ref(1.5), feeB = ref(0.25);
+// 費用 A/B 比較沿用舊基金費用頁的複利邏輯（本金年複利、每月投入月複利），
+// 與本頁主流程的按月複利不同；為保留舊頁已驗證的數字（本金 100 萬、月投 1 萬、
+// 報酬 7%、30 年、費率 1.5%／0.25% → A 14,120,070、B 18,711,033、差額 4,590,963），
+// 比較區不用本頁的 futureValue，另算。
+const feeCompareFv = (ratePct: number, yrs: number) => {
+  const r = ratePct / 100;
+  const p = safe(principal.value);
+  const m = safe(monthly.value);
+  const lump = p * Math.pow(1 + r, yrs);
+  if (m <= 0) return lump;
+  const rm = r / 12;
+  const n = Math.round(yrs * 12);
+  const annuity = rm === 0 ? m * n : m * ((Math.pow(1 + rm, n) - 1) / rm);
+  return lump + annuity;
+};
+const compareYears = computed(() => Math.min(50, Math.max(0, Math.round(Number(years.value) || 0))));
+const feeLabel = (v: number | string | null) => (v === null || v === '' || !Number.isFinite(Number(v)) ? '未填' : `${Math.max(0, Number(v))}%`);
+const feeGross = computed(() => feeCompareFv(safe(returnRate.value), compareYears.value));
+const feeAValue = computed(() => feeCompareFv(safe(returnRate.value) - safe(feeA.value), compareYears.value));
+const feeBValue = computed(() => feeCompareFv(safe(returnRate.value) - safe(feeB.value), compareYears.value));
+const feeDiffAB = computed(() => feeBValue.value - feeAValue.value);
+const feeDiffAbs = computed(() => Math.abs(feeDiffAB.value));
+const feeHorizonRows = computed(() => [10, 20, 30].map((y) => ({ y, diff: feeCompareFv(safe(returnRate.value) - safe(feeB.value), y) - feeCompareFv(safe(returnRate.value) - safe(feeA.value), y) })));
 const money = (value: number) => new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(value);
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
 const metrics = computed(() => [
