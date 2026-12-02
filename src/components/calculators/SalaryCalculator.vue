@@ -1,6 +1,8 @@
 <template>
     <div class="calculator-shell">
 
+        <p class="text-sm text-ink-600 mb-3">月薪 5 萬、無勞退自提，每月實拿 <strong class="text-ink-800">48,070 元</strong>（勞保 1,145 元、健保 785 元）。輸入你的月薪，立刻算自己的實拿。</p>
+
         <!-- 輸入卡片 -->
         <div class="card-surface p-5">
             <!-- 模式切換 -->
@@ -15,7 +17,7 @@
                     <div v-if="mode === 'compare'" class="text-xs font-medium text-ink-400 uppercase tracking-widest pb-1 border-b border-paper-300">方案 A（現職）</div>
                     <div>
                         <label for="salaryA" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（NT$）</label>
-                        <input id="salaryA" type="text" inputmode="decimal" v-model.number="salary" class="input-clean text-xl font-semibold tabular-nums" placeholder="45,800">
+                        <input id="salaryA" type="text" inputmode="decimal" v-model.number="salary" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
                     </div>
                     <div>
                         <label for="bonusA" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金（月數）</label>
@@ -165,6 +167,7 @@
                     </table>
                 </div>
                 <p class="text-xs text-ink-500 leading-relaxed mt-3">看得出一個關鍵轉折：月薪 50,000 元與 60,000 元的勞保費同為 1,145 元，因為勞保投保薪資已到頂。談薪水時，超過 45,800 元的部分不再被勞保多扣，是實拿增加較快的區間。</p>
+                <p class="text-xs text-ink-500 leading-relaxed mt-3">想比較兩個 Offer？切到上方「比較 Offer」：方案 A 填目前工作，方案 B 填新工作，工具會算每月實拿差、年薪差與轉職回本時間。</p>
             </div>
 
             <!-- 雇主成本視角 -->
@@ -477,9 +480,9 @@ import SnapshotButton from '../SnapshotButton.vue';
 const mode = ref('single')
 
 // 方案 A
-const salary  = ref(45800)
+const salary  = ref(50000)
 const bonus   = ref(2)
-const pension = ref(6)
+const pension = ref(0)
 
 // 方案 B（比較用）
 const salaryB  = ref(50000)

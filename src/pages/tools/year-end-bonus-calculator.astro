@@ -54,7 +54,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated="2026-12-01">
+<ToolLayout title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated="2026-12-03">
     <YearEndBonusCalculator client:load slot="tool" />
 
     <div slot="article">
@@ -75,7 +75,7 @@ const faqs = [
         </ul>
 
         <blockquote>
-            <strong>11 月底了，年終快發了：</strong> 104 人力銀行 11/17 調查：78.5% 企業發年終、平均 1.61 個月，金融業 2.85 個月居冠。年終通常在農曆年前（1–2 月）發放，入帳前先用計算機試算實拿、預留稅款——單次達 90,501 元先預扣 5%，全年獎金超投保金額 4 倍再扣補充保費，不要等入帳才開始想。
+            <strong>年終發放前先算實拿：</strong> 104 人力銀行 11/17 調查：78.5% 企業發年終、平均 1.61 個月，金融業 2.85 個月居冠。年終通常在農曆年前（1–2 月）發放，入帳前先用計算機試算實拿、預留稅款——單次達 90,501 元先預扣 5%，全年獎金超投保金額 4 倍再扣補充保費，不要等入帳才開始想。
         </blockquote>
 
         <h3>各行業年終幾個月？104 調查對照表</h3>
@@ -97,6 +97,7 @@ const faqs = [
             </tbody>
         </table></div>
         <p>金融業受惠上市金控獲利創新高，回饋最為大方；半導體業月數第二、發放比例卻是各產業最高。你的產業不在表上也沒關係，月數高低看的是公司獲利與慣例，先用上方計算機算出自己那筆的實拿才是真的。</p>
+        <p>用整體平均 1.61 個月換算：月薪 40,000 元年終約 64,400 元、月薪 50,000 元約 80,500 元、月薪 60,000 元約 96,600 元。這是扣稅前的總額，實拿還要過預扣 5% 與補充保費兩關。</p>
 
         <h3>1 個月 vs 2 個月實拿對照</h3>
         <p>以健保投保金額 50,600 元（計算機預設值，對應月薪 5 萬）、今年已領其他獎金 0 元試算，用站上年終邏輯計算：</p>
@@ -119,6 +120,27 @@ const faqs = [
             </tbody>
         </table></div>
         <p>月薪 5 萬領 2 個月剛過 90,501 元門檻，先扣 5,000 元；月薪 10 萬領 2 個月，獎金 200,000 元未超過投保金額 4 倍（202,400 元），不扣補充保費。實際金額以公司核算為準。</p>
+
+        <h3>未滿一年怎麼算？在職月數範例</h3>
+        <p>年中到職、年終按在職比例發放的，用上方計算機的「在職月數」欄位：年終總額填全年額，工具先按月數 ÷ 12 換算，再扣預扣稅與補充保費。公司已按比例發放的，在職月數填 12、總額填實際發放額，不要重複折算。以月薪 50,000 元、保障年終 2 個月（全額 100,000 元）、健保投保金額 50,600 元試算：</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+            <thead>
+                <tr class="border-b border-paper-300 text-left text-ink-400">
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">在職月數</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">換算後年終</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">預扣 5%</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">補充保費</th>
+                    <th class="py-2 font-medium whitespace-nowrap">實拿</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-paper-200 text-ink-600">
+                <tr><td class="py-2 pr-3 whitespace-nowrap">3 個月</td><td class="py-2 pr-3 whitespace-nowrap">25,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">25,000 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">6 個月</td><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">50,000 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">9 個月</td><td class="py-2 pr-3 whitespace-nowrap">75,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">75,000 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">12 個月</td><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">95,000 元</td></tr>
+            </tbody>
+        </table></div>
+        <p>未滿一年的換算金額多半還沒到 90,501 元起扣點，發放時免預扣，但仍須併入當年度薪資所得申報。</p>
         <p>想看更多：<a href="/blog/2026-year-end-bonus-how-many-months-guide">2026 年終獎金幾個月才正常？</a>對照各行業月數與實拿；<a href="/blog/2026-year-end-bonus-tax-withholding-guide">2026 年終獎金課稅怎麼算？</a>拆解扣繳 5% 門檻與常見誤區。</p>
     </div>
 </ToolLayout>

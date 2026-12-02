@@ -1,5 +1,5 @@
 export const toolHelp: Record<string, [string, string, string]> = {
-  '/tools/salary-calculator': ['方案 A 填目前工作，方案 B 填新工作', '年終填月數，例如 2 個月就填 2', '不確定自提比例，可先維持 0%'],
+  '/tools/salary-calculator': ['月薪填稅前金額，勞健保自動扣除', '年終填月數，例如 2 個月就填 2', '不確定自提比例，可先維持 0%'],
   '/tools/income-tax-calculator': ['先填全年薪資，不是每月薪資', '沒有股利、利息或租金就填 0', '列舉扣除不確定，可先用標準扣除額'],
   '/tools/mortgage-calculator': ['貸款總額以「萬元」輸入', '先填年限與銀行提供的利率', '不懂寬限期或提前還款可先保持 0'],
   '/tools/electricity-calculator': ['有帳單就直接填本期用電度數', '估冷氣電費時選電器、功率與每日時數', '不知道功率，可先選常見電器預設'],
