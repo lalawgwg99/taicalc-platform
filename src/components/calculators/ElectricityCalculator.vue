@@ -64,13 +64,16 @@
           <p v-if="minimumChargeApplied > 0" class="mt-2 text-xs text-ink-400">
             已經含每月最低收 100 元，補了 ${{ minimumChargeApplied }}
           </p>
+          <p v-if="!(Number(kwh) > 0)" class="mt-2 text-xs text-ink-400">
+            用電 0 度仍有每月最低收 100 元（台電最低用電量與最低收費規定），平均一度無法計算。
+          </p>
           <p class="mt-2 text-xs text-ink-400">
             台電多為兩個月抄表一次，實際一期帳單約為本月金額 × 2（約 ${{ (totalCost * 2).toLocaleString() }}）
           </p>
         </div>
         <div class="text-right">
           <p class="text-xs text-ink-400 mb-1">平均一度</p>
-          <p class="text-xl font-bold text-ink-600 font-mono">${{ avgRate }}</p>
+          <p class="text-xl font-bold text-ink-600 font-mono">{{ Number(kwh) > 0 ? '$' + avgRate : '—' }}</p>
         </div>
       </div>
 
@@ -660,7 +663,8 @@ const acEstimateLabel = computed(() => {
 });
 
 const acMonthlyKwh = computed(() => estimateAcMonthlyKwh(acEstimatedInputKw.value, normalizedAcHours.value));
-const acMonthlyCost = computed(() => calcElectricityCostSummary(acMonthlyKwh.value, rates.value).totalCost);
+// 冷氣月電費是單一電器的邊際成本：用電 0 度時不套全戶每月最低收，避免冷氣沒開也顯示 100 元
+const acMonthlyCost = computed(() => (acMonthlyKwh.value > 0 ? calcElectricityCostSummary(acMonthlyKwh.value, rates.value).totalCost : 0));
 
 const applyPreset = () => {
   if (newAppliance.value.preset) {

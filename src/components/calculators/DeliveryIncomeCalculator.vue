@@ -120,6 +120,9 @@
             <span class="text-brand-700 font-medium">時薪約 ${{ hourlyRate }} 元</span>
             <span class="text-brand-700 font-medium">每公里賺 ${{ perKm }} 元</span>
           </div>
+          <p class="mt-1 text-sm">
+            <span class="text-brand-700 font-medium">年入袋估算 {{ netIncomeRaw < 0 ? '−$' : '$' }}{{ annualNetDisplay }} 元（月入袋 × 12，未計淡旺季差異）</span>
+          </p>
         </div>
 
         <div class="relative z-10 pt-6 mt-6 border-t border-[#E3DCCB] grid grid-cols-2 gap-4">
@@ -212,13 +215,19 @@ const gasCost = computed(() => Math.round(gasCostRaw.value).toLocaleString());
 const maintenanceTotal = computed(() => Math.round(maintenanceTotalRaw.value).toLocaleString());
 const insuranceMonthlyDisplay = computed(() => Math.round(insuranceMonthly.value).toLocaleString());
 
-const totalCostRaw = computed(() => gasCostRaw.value + maintenanceTotalRaw.value + insuranceMonthly.value);
+// 總成本以「各項先四捨五入再加總」計算，確保支出明細逐項加總與總成本、入袋金額完全一致
+// （舊算法先加總未四捨五入值再四捨五入，明細加總會與總成本差 1 元，2026-12-03 實測發現）
+const totalCostRaw = computed(() =>
+  Math.round(gasCostRaw.value) + Math.round(maintenanceTotalRaw.value) + Math.round(insuranceMonthly.value)
+);
 const totalCost = computed(() => Math.round(totalCostRaw.value).toLocaleString());
 
-const netIncomeRaw = computed(() => grossIncome.value - totalCostRaw.value);
+const netIncomeRaw = computed(() => Math.round(grossIncome.value) - totalCostRaw.value);
 const netIncome = computed(() => Math.round(netIncomeRaw.value).toLocaleString());
 // 大字顯示用：負數時「−$」前綴，避免出現「$-3,314」這種 $ 在負號前的寫法
 const netIncomeDisplay = computed(() => Math.round(Math.abs(netIncomeRaw.value)).toLocaleString());
+// 年入袋估算：月入袋 × 12（未計淡旺季與獎勵波動）
+const annualNetDisplay = computed(() => Math.round(Math.abs(netIncomeRaw.value * 12)).toLocaleString());
 
 const hourlyRate = computed(() =>
   workHours.value > 0 ? Math.round(netIncomeRaw.value / workHours.value) : 0
@@ -240,8 +249,8 @@ const updateChart = () => {
   if (chartInstance) chartInstance.destroy();
 
   const net = Math.max(0, netIncomeRaw.value);
-  const gas = gasCostRaw.value;
-  const maint = maintenanceTotalRaw.value + insuranceMonthly.value;
+  const gas = Math.round(gasCostRaw.value);
+  const maint = Math.round(maintenanceTotalRaw.value) + Math.round(insuranceMonthly.value);
 
   chartInstance = new Chart(chartCanvas.value, {
     type: 'doughnut',

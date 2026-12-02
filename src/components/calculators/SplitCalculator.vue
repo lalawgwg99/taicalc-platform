@@ -154,6 +154,9 @@
             <span class="font-mono text-ink-600 whitespace-nowrap shrink-0">應付 ${{ s.shouldPay.toLocaleString() }}（已付 ${{ s.paid.toLocaleString() }}）</span>
           </li>
         </ul>
+        <p v-if="settlementInfo.remainder" class="text-xs text-ink-400 mt-2">
+          總額無法整除：多出的 ${{ settlementInfo.remainder.amount }} 已由 {{ settlementInfo.remainder.names.join('、') }} 各多付 $1，每人應付合計正好 ${{ settlementInfo.grandTotal.toLocaleString() }}。
+        </p>
       </div>
       <div v-if="settlementInfo.unpaid > 0" class="mt-3 border-l-2 border-[#A58436] pl-3 py-1">
         <p class="text-sm font-semibold text-ink-800">尚有 ${{ settlementInfo.unpaid.toLocaleString() }} 未付給店家</p>
@@ -262,11 +265,12 @@ const settlementInfo = computed(() => {
     );
     const intShares = rawShares.map(s => Math.floor(s));
     const leftover = grandTotal - intShares.reduce((a, b) => a + b, 0);
+    const remainderNames = [];
     rawShares
         .map((s, i) => ({ i, frac: s - Math.floor(s) }))
         .sort((a, b) => b.frac - a.frac)
         .slice(0, Math.max(0, leftover))
-        .forEach(({ i }) => { intShares[i]++; });
+        .forEach(({ i }) => { intShares[i]++; remainderNames.push(list[i].name); });
 
     let balances = list.map((m, i) => ({
         ...m,
@@ -324,6 +328,8 @@ const settlementInfo = computed(() => {
         unpaid: Math.max(0, grandTotal - totalPaid),
         grandTotal,
         totalPaid,
+        // 總額無法整除時，多出的零頭由誰各多付 1 元（供結果區說明，避免使用者自己加總對不起來）
+        remainder: leftover > 0 ? { amount: leftover, names: remainderNames } : null,
     };
 });
 

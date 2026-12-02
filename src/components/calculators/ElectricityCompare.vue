@@ -41,7 +41,7 @@
                 </div>
                 <div>
                     <p class="text-[11px] text-ink-400">夏月平均一度</p>
-                    <p class="text-lg font-bold tabular-nums text-ink-700">$ {{ avgSummer.toFixed(2) }}</p>
+                    <p class="text-lg font-bold tabular-nums text-ink-700">{{ kwh > 0 ? '$ ' + avgSummer.toFixed(2) : '—' }}</p>
                 </div>
             </div>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
@@ -75,13 +75,19 @@ const kwh = ref(500)
 const summer = computed(() => calcElectricityCostSummary(Math.max(0, kwh.value || 0), SUMMER_ELECTRICITY_RATES))
 const winter = computed(() => calcElectricityCostSummary(Math.max(0, kwh.value || 0), NON_SUMMER_ELECTRICITY_RATES))
 
-const summerRows = computed(() => summer.value.tiers.slice(0, 3).map(t => ({ label: t.label, value: `$ ${fmt(t.cost)}` })))
-const winterRows = computed(() => winter.value.tiers.slice(0, 3).map(t => ({ label: t.label, value: `$ ${fmt(t.cost)}` })))
+const buildRows = (summary) => {
+    const rows = summary.tiers.slice(0, 3).map(t => ({ label: t.label, value: `$ ${fmt(t.cost)}` }))
+    // 每月最低收補的金額也要列出，否則低用電時明細加總對不上總額
+    if (summary.minimumChargeApplied > 0) rows.push({ label: '每月最低收補的', value: `+$ ${fmt(summary.minimumChargeApplied)}` })
+    return rows
+}
+const summerRows = computed(() => buildRows(summer.value))
+const winterRows = computed(() => buildRows(winter.value))
 
 const diff = computed(() => Math.max(0, (summer.value.totalCost || 0) - (winter.value.totalCost || 0)))
 const avgSummer = computed(() => kwh.value > 0 ? (summer.value.totalCost || 0) / kwh.value : 0)
 const insight = computed(() => {
-    if (kwh.value <= 0) return '請輸入用電度數。'
+    if (kwh.value <= 0) return '用電 0 度仍有每月最低收 100 元（台電最低用電量與最低收費規定），夏月與非夏月相同。'
     if (kwh.value <= 120) return '用電量在基本級距內，夏月與非夏月費率相同，電費差異不大。'
     return `用電 ${kwh.value} 度，夏天比其他月份貴約 $ ${fmt(diff.value)} 元。用越多差越多——夏天省電（尤其是冷氣）最有效。`
 })

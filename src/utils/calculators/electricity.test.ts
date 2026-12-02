@@ -31,6 +31,15 @@ describe('electricity calculator rules', () => {
     expect(summary.totalCost).toBe(100);
   });
 
+  it('charges the monthly minimum at zero usage (Taipower minimum consumption)', () => {
+    const summary = calcElectricityCostSummary(0, NON_SUMMER_ELECTRICITY_RATES);
+
+    expect(summary.tiers).toEqual([]);
+    expect(summary.energyCharge).toBe(0);
+    expect(summary.minimumChargeApplied).toBe(100);
+    expect(summary.totalCost).toBe(100);
+  });
+
   it('converts BTU/h and COP to estimated input power', () => {
     const inputKw = estimateAcInputKw({
       mode: 'btu',

@@ -75,7 +75,9 @@ export const calcElectricityCostSummary = (
 ): ElectricityCostSummary => {
   const tiers = calcElectricityBreakdown(rawKwh, rates);
   const energyCharge = tiers.reduce((sum, tier) => sum + tier.cost, 0);
-  const minimumChargeApplied = rawKwh > 0 && energyCharge < MINIMUM_MONTHLY_CHARGE
+  // 台電表燈非時間電價有每月最低用電量（單相每電表 20 度）與每月最低收費 100 元：
+  // 用電 0 度仍以最低收費計收，不能顯示 0 元（2026-12-03 每日優化實測發現）。
+  const minimumChargeApplied = energyCharge < MINIMUM_MONTHLY_CHARGE
     ? MINIMUM_MONTHLY_CHARGE - energyCharge
     : 0;
 
