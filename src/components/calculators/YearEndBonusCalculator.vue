@@ -4,10 +4,28 @@
     <div class="calculator-shell space-y-4">
 
         <div class="card-surface p-5 space-y-3">
-            <div>
+            <!-- 輸入方式切換 -->
+            <div class="seg-control">
+                <button type="button" :aria-pressed="inputMode === 'total'" @click="inputMode = 'total'" :class="['seg-btn', inputMode === 'total' ? 'seg-btn-active' : '']">填年終總額</button>
+                <button type="button" :aria-pressed="inputMode === 'monthly'" @click="inputMode = 'monthly'" :class="['seg-btn', inputMode === 'monthly' ? 'seg-btn-active' : '']">月薪 × 月數</button>
+            </div>
+            <div v-if="inputMode === 'total'">
                 <label for="fld-452f2a5a" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金總額（元）</label>
                 <input id="fld-452f2a5a" type="text" inputmode="decimal" v-model.number="bonus" aria-label="年終獎金總額" placeholder="100000"
                     class="input-clean text-lg font-semibold tabular-nums">
+            </div>
+            <div v-else class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="fld-monthly-salary" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（元）</label>
+                    <input id="fld-monthly-salary" type="text" inputmode="decimal" v-model.number="monthlySalary" aria-label="月薪" placeholder="50000"
+                        class="input-clean text-lg font-semibold tabular-nums">
+                </div>
+                <div>
+                    <label for="fld-bonus-months" class="block text-xs font-medium text-ink-400 mb-1.5">年終月數</label>
+                    <input id="fld-bonus-months" type="text" inputmode="decimal" v-model.number="bonusMonths" aria-label="年終月數" placeholder="2"
+                        class="input-clean text-lg font-semibold tabular-nums">
+                </div>
+                <p class="col-span-2 text-[11px] text-ink-400">年終總額＝月薪 × 月數＝<span class="font-semibold text-ink-600">${{ fmt(grossBonus) }}</span>，再依下方在職月數比例與扣繳規則試算。健保投保金額已依月薪帶入健保分級表級距，可自行修改。</p>
             </div>
             <div>
                 <label for="fld-00d1059e" class="block text-xs font-medium text-ink-400 mb-1.5">健保投保金額（元）</label>
@@ -38,7 +56,8 @@
                 :main-value="`$${fmt(netBonus)}`"
                 main-tone="brand"
                 :rows="[
-                    { label: '年終總額', value: `$${fmt(bonus)}` },
+                    ...(inputMode === 'monthly' ? [{ label: `月薪 $${fmt(monthlySalary)} × ${bonusMonths} 個月`, value: `$${fmt(grossBonus)}` }] : []),
+                    { label: '年終總額', value: `$${fmt(grossBonus)}` },
                     ...(prorated ? [{ label: `在職比例 ${serviceMonths}/12`, value: `$${fmt(effectiveBonus)}` }] : []),
                     ...(otherBonus > 0 ? [{ label: '今年已領其他獎金', value: `$${fmt(otherBonus)}` }] : []),
                     { label: '預扣所得稅 (5%)', value: withholdingTax > 0 ? `−$${fmt(withholdingTax)}` : '$0', tone: withholdingTax > 0 ? 'tax' : 'neutral' },
@@ -91,17 +110,41 @@ import {
   calculateSuppThreshold,
   calculateWithholdingTax
 } from '../../utils/calculators/yearEndBonus';
+import {
+  HEALTH_INSURANCE_GRADES,
+  HEALTH_INSURANCE_MAX,
+  getInsuredSalary
+} from '../../data/calculators/taiwanInsurance';
 
+const inputMode = ref('total')
 const bonus = ref(100000)
+const monthlySalary = ref(50000)
+const bonusMonths = ref(2)
 const insuredAmount = ref(50600)
 const otherBonus = ref(0)
 const serviceMonths = ref(12)
+
+// 輸入方式：填總額直接用 bonus；月薪×月數先換算總額，之後流程（在職比例、預扣、補充保費）完全相同。
+// 預設填總額，結果與加模式前完全一致。
+const grossBonus = computed(() =>
+    inputMode.value === 'monthly'
+        ? Math.round((monthlySalary.value || 0) * (bonusMonths.value || 0))
+        : (bonus.value || 0)
+)
+
+// 月薪×月數模式：健保投保金額依月薪帶入健保分級表級距（切換模式與改月薪時同步），使用者仍可手動修改。
+const syncInsuredFromSalary = () => {
+    if (inputMode.value !== 'monthly') return
+    insuredAmount.value = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
+}
+watch(inputMode, syncInsuredFromSalary)
+watch(monthlySalary, syncInsuredFromSalary)
 
 // 在職月數比例：年終先按 月數/12 換算實際給付額，預扣稅與補充保費套用到比例後金額。
 // 預設 12 個月時比例為 1，所有結果與加欄位前完全一致。
 const effectiveBonus = computed(() => {
     const m = Math.min(12, Math.max(0, serviceMonths.value || 0))
-    return Math.round((bonus.value || 0) * m / 12)
+    return Math.round(grossBonus.value * m / 12)
 })
 const prorated = computed(() => (serviceMonths.value || 0) < 12)
 
@@ -121,7 +164,7 @@ const insight = computed(() => {
     const parts = []
     const b = effectiveBonus.value
     if (prorated.value) {
-        parts.push(`在職 ${serviceMonths.value} 個月，年終按 ${serviceMonths.value}/12 比例計算：全額 $${fmt(bonus.value)} 換算為 $${fmt(b)}，再扣預扣稅與補充保費。`)
+        parts.push(`在職 ${serviceMonths.value} 個月，年終按 ${serviceMonths.value}/12 比例計算：全額 $${fmt(grossBonus.value)} 換算為 $${fmt(b)}，再扣預扣稅與補充保費。`)
     }
     if (b >= WITHHOLD_THRESHOLD) {
         parts.push(`年終達 90,501 元起扣點，公司會用全部年終扣 5%（$${fmt(withholdingTax.value)}），這就是「90,501 魔咒」——90,501 元實拿比 90,500 元少 4,524 元。`)
@@ -142,6 +185,8 @@ const insight = computed(() => {
 const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
 
 watch(bonus, (v) => { if (v < 0) bonus.value = 0; if (v > 100000000) bonus.value = 100000000 })
+watch(monthlySalary, (v) => { if (v < 0) monthlySalary.value = 0; if (v > 10000000) monthlySalary.value = 10000000 })
+watch(bonusMonths, (v) => { if (v < 0) bonusMonths.value = 0; if (v > 24) bonusMonths.value = 24 })
 watch(insuredAmount, (v) => { if (v < 0) insuredAmount.value = 0; if (v > 313000) insuredAmount.value = 313000 })
 watch(otherBonus, (v) => { if (v < 0) otherBonus.value = 0; if (v > 100000000) otherBonus.value = 100000000 })
 watch(serviceMonths, (v) => { if (v < 0) serviceMonths.value = 0; if (v > 12) serviceMonths.value = 12 })

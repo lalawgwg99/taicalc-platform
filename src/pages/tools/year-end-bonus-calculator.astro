@@ -1,6 +1,25 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import YearEndBonusCalculator from '../../components/calculators/YearEndBonusCalculator.vue';
+import { calculateNetBonus, calculateSuppFee, calculateWithholdingTax } from '../../utils/calculators/yearEndBonus';
+import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
+
+// 實拿對照表：以站上年終公式逐格實算（投保金額依健保分級表、今年已領其他獎金 0 元、在職 12 個月）
+const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
+    const insured = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX);
+    const cells = [1, 2, 3].map((months) => {
+        const bonus = salary * months;
+        return {
+            months,
+            bonus,
+            withholding: calculateWithholdingTax(bonus),
+            supp: calculateSuppFee(bonus, insured, 0),
+            net: calculateNetBonus(bonus, insured, 0)
+        };
+    });
+    return { salary, insured, cells };
+});
+const fmt = (n: number) => n.toLocaleString('zh-TW');
 
 const title = "年終獎金試算機｜2026 年終扣稅、實拿金額計算｜TaiCalc";
 const description = "年終獎金試算：輸入年終總額，算出 5% 預扣稅額、二代健保補充保費與實際入帳金額。2026 年起扣點 90,501 元。";
@@ -54,7 +73,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated="2026-12-03">
+<ToolLayout title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated="2026-12-04">
     <YearEndBonusCalculator client:load slot="tool" />
 
     <div slot="article">
@@ -99,27 +118,31 @@ const faqs = [
         <p>金融業受惠上市金控獲利創新高，回饋最為大方；半導體業月數第二、發放比例卻是各產業最高。你的產業不在表上也沒關係，月數高低看的是公司獲利與慣例，先用上方計算機算出自己那筆的實拿才是真的。</p>
         <p>用整體平均 1.61 個月換算：月薪 40,000 元年終約 64,400 元、月薪 50,000 元約 80,500 元、月薪 60,000 元約 96,600 元。這是扣稅前的總額，實拿還要過預扣 5% 與補充保費兩關。</p>
 
-        <h3>1 個月 vs 2 個月實拿對照</h3>
-        <p>以健保投保金額 50,600 元（計算機預設值，對應月薪 5 萬）、今年已領其他獎金 0 元試算，用站上年終邏輯計算：</p>
+        <h3>月薪 × 年終月數實拿對照表</h3>
+        <p>不知道年終總額、只知道「幾個月」的，看這張表：以站上年終公式逐格實算，健保投保金額依健保分級表對應月薪級距（月薪 3 萬→30,300 元、5 萬→50,600 元、8 萬→80,200 元、10 萬→101,100 元），今年已領其他獎金 0 元、在職滿 12 個月。想算自己的數字，上方計算機切「月薪 × 月數」直接填。</p>
         <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
             <thead>
                 <tr class="border-b border-paper-300 text-left text-ink-400">
                     <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪</th>
-                    <th class="py-2 pr-3 font-medium whitespace-nowrap">年終月數</th>
-                    <th class="py-2 pr-3 font-medium whitespace-nowrap">年終總額</th>
-                    <th class="py-2 pr-3 font-medium whitespace-nowrap">預扣 5%</th>
-                    <th class="py-2 pr-3 font-medium whitespace-nowrap">補充保費</th>
-                    <th class="py-2 font-medium whitespace-nowrap">實拿</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">健保投保金額</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">1 個月實拿</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">2 個月實拿</th>
+                    <th class="py-2 font-medium whitespace-nowrap">3 個月實拿</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-paper-200 text-ink-600">
-                <tr><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1 個月</td><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">50,000 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">2 個月</td><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">95,000 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1 個月</td><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">95,000 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">2 個月</td><td class="py-2 pr-3 whitespace-nowrap">200,000 元</td><td class="py-2 pr-3 whitespace-nowrap">10,000 元</td><td class="py-2 pr-3 whitespace-nowrap">0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">190,000 元</td></tr>
+                {takeHomeMatrix.map((row) => (
+                    <tr>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(row.salary)} 元</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(row.insured)} 元</td>
+                        {row.cells.map((cell) => (
+                            <td class="py-2 pr-3 whitespace-nowrap"><span class="font-semibold text-ink-700">{fmt(cell.net)} 元</span>{cell.withholding > 0 ? `（預扣 ${fmt(cell.withholding)}）` : ''}</td>
+                        ))}
+                    </tr>
+                ))}
             </tbody>
         </table></div>
-        <p>月薪 5 萬領 2 個月剛過 90,501 元門檻，先扣 5,000 元；月薪 10 萬領 2 個月，獎金 200,000 元未超過投保金額 4 倍（202,400 元），不扣補充保費。實際金額以公司核算為準。</p>
+        <p>看得出 90,501 元門檻的威力：月薪 3 萬領 3 個月（90,000 元）剛好沒被預扣，月薪 5 萬領 2 個月（100,000 元）一過門檻先扣 5,000 元。表中情境的年終都未超過投保金額 4 倍，補充保費皆為 0；年終更高、或今年已領其他獎金累計超標的，用上方計算機試算。實際金額以公司核算為準。</p>
 
         <h3>未滿一年怎麼算？在職月數範例</h3>
         <p>年中到職、年終按在職比例發放的，用上方計算機的「在職月數」欄位：年終總額填全年額，工具先按月數 ÷ 12 換算，再扣預扣稅與補充保費。公司已按比例發放的，在職月數填 12、總額填實際發放額，不要重複折算。以月薪 50,000 元、保障年終 2 個月（全額 100,000 元）、健保投保金額 50,600 元試算：</p>

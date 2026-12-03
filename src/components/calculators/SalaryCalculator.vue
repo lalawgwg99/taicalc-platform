@@ -35,6 +35,19 @@
                             </button>
                         </div>
                     </div>
+                    <div>
+                        <label class="block text-xs font-medium text-ink-400 mb-1.5">健保眷屬人數</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button v-for="n in [0, 1, 2, 3]" :key="n" @click="healthDependents = n"
+                                :class="['py-1 text-sm font-medium transition-colors',
+                                    healthDependents === n
+                                        ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
+                                        : 'text-ink-500 hover:text-ink-700']">
+                                {{ n }} 人
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-ink-400 mt-1.5">依附你投保的眷屬，每人健保費與本人同額；3 人以上以 3 人計。</p>
+                    </div>
                 </div>
 
                 <!-- B 方案 -->
@@ -59,6 +72,19 @@
                                 {{ n }}%
                             </button>
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-ink-400 mb-1.5">健保眷屬人數</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button v-for="n in [0, 1, 2, 3]" :key="n" @click="healthDependentsB = n"
+                                :class="['py-1 text-sm font-medium transition-colors',
+                                    healthDependentsB === n
+                                        ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
+                                        : 'text-ink-500 hover:text-ink-700']">
+                                {{ n }} 人
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-ink-400 mt-1.5">依附你投保的眷屬，每人健保費與本人同額；3 人以上以 3 人計。</p>
                     </div>
                 </div>
             </div>
@@ -126,7 +152,7 @@
                         <p class="text-base font-semibold text-red-600 tabular-nums">{{ fmtNeg(laborIns) }}</p>
                     </div>
                     <div class="bg-red-50 rounded-xl p-3">
-                        <p class="text-xs text-red-400 mb-0.5">健保費（自付／月）</p>
+                        <p class="text-xs text-red-400 mb-0.5">健保費（自付／月）<span v-if="res.healthDependents > 0">，含眷屬 {{ res.healthDependents }} 人</span></p>
                         <p class="text-base font-semibold text-red-600 tabular-nums">{{ fmtNeg(healthIns) }}</p>
                     </div>
                     <div class="bg-amber-50 rounded-xl p-3">
@@ -139,7 +165,7 @@
                         <p class="text-[10px] text-green-500/80 mt-0.5">依下方稅務試算實算（無自提稅額－有自提稅額）</p>
                     </div>
                 </div>
-                <p class="text-[10px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
+                <p class="text-[10px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
 
             <!-- 五個薪資級距實拿對照 -->
@@ -483,11 +509,13 @@ const mode = ref('single')
 const salary  = ref(50000)
 const bonus   = ref(2)
 const pension = ref(0)
+const healthDependents = ref(0)
 
 // 方案 B（比較用）
 const salaryB  = ref(50000)
 const bonusB   = ref(1)
 const pensionB = ref(0)
+const healthDependentsB = ref(0)
 
 const raiseRate     = ref(3)
 const inflationRate = ref(2)
@@ -515,11 +543,13 @@ const res  = computed(() => calculateSalaryBreakdown({
     salary: salary.value,
     bonusMonths: bonus.value,
     pensionRate: pension.value,
+    healthDependents: healthDependents.value,
 }))
 const resB = computed(() => calculateSalaryBreakdown({
     salary: salaryB.value,
     bonusMonths: bonusB.value,
     pensionRate: pensionB.value,
+    healthDependents: healthDependentsB.value,
 }))
 
 const laborIns    = computed(() => res.value.labor)
@@ -795,7 +825,7 @@ watch(monthlyNet, (v) => {
     } catch (e) {}
 })
 
-watch([salary, bonus, pension, raiseRate, inflationRate], updateCharts, { deep: true })
+watch([salary, bonus, pension, healthDependents, raiseRate, inflationRate], updateCharts, { deep: true })
 watch(mode, () => { if (mode.value === 'single') setTimeout(updateCharts, 100) })
 
 onMounted(() => {
@@ -807,6 +837,8 @@ onMounted(() => {
         if (data.bonus  !== undefined) bonus.value  = data.bonus
         // 還原時驗證範圍：自提法定上限 6%（舊存檔或外部竄改可能寫入 200%）、月支出不接受負數（2026-11-16 稽核）
         if (data.pension !== undefined) pension.value = Math.min(6, Math.max(0, Number(data.pension) || 0))
+        // 眷屬人數還原時箝制 0–3（健保眷屬 3 人以上以 3 人計）
+        if (data.healthDependents !== undefined) healthDependents.value = Math.min(3, Math.max(0, Math.floor(Number(data.healthDependents) || 0)))
         if (data.relocationCost !== undefined) relocationCost.value = data.relocationCost
         if (data.taxFilingStatus) taxFilingStatus.value = data.taxFilingStatus
         if (data.taxDependents !== undefined) taxDependents.value = data.taxDependents
@@ -816,9 +848,9 @@ onMounted(() => {
 setTimeout(updateCharts, 100)
 })
 
-watch([salary, bonus, pension, relocationCost, monthlyExpense, taxFilingStatus, taxDependents], ([s, b, p, r, e, f, d]) => {
+watch([salary, bonus, pension, healthDependents, relocationCost, monthlyExpense, taxFilingStatus, taxDependents], ([s, b, p, hd, r, e, f, d]) => {
     try {
-        localStorage.setItem('taicalc_salary_inputs', JSON.stringify({ salary: s, bonus: b, pension: p, relocationCost: r, monthlyExpense: e, taxFilingStatus: f, taxDependents: d }))
+        localStorage.setItem('taicalc_salary_inputs', JSON.stringify({ salary: s, bonus: b, pension: p, healthDependents: hd, relocationCost: r, monthlyExpense: e, taxFilingStatus: f, taxDependents: d }))
     } catch (e) {}
 })
 </script>

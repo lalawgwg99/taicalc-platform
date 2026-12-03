@@ -52,7 +52,8 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
         "name": f.q,
         "acceptedAnswer": {
             "@type": "Answer",
-            "text": f.a,
+            // schema 用純文字，與可見 FAQ 文字逐字一致（與 ToolLayout 同步做法）
+            "text": f.a.replace(/<[^>]+>/g, ''),
             "dateCreated": post.data.updated ?? post.data.date
         }
     }))

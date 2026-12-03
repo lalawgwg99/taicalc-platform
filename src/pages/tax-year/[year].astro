@@ -60,7 +60,7 @@ const faqSchema = JSON.stringify({
 
         {!isLatest && (
             <p class="mt-4 rounded-xl border border-paper-300 bg-paper-100 px-4 py-3 text-xs text-ink-500">
-                此為歷史年度。最新年度請見 <a href="/tax-year/{latestTaxYear.year}/" class="font-semibold text-brand-700 hover:underline">{latestTaxYear.year} 年度速查</a>。
+                此為歷史年度。最新年度請見 <a href={`/tax-year/${latestTaxYear.year}`} class="font-semibold text-brand-700 hover:underline">{latestTaxYear.year} 年度速查</a>。
             </p>
         )}
 

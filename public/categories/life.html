@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 
 <head>
@@ -22,18 +22,18 @@
         <!-- Header / Global Nav -->
         <!-- Header / Global Nav -->
         <nav class="flex items-center justify-between mb-12 relative z-50">
-            <a href="/index.html" class="flex items-center gap-2 group">
+            <a href="/" class="flex items-center gap-2 group">
                 <span
                     class="text-xl font-bold tracking-tight text-stone-800 group-hover:text-emerald-600 transition-colors">TaiCalc</span>
             </a>
 
             <!-- Desktop Menu -->
             <div class="hidden md:flex gap-4 sm:gap-6 text-sm">
-                <a href="/index.html" class="nav-link">首頁</a>
-                <a href="./finance.html" class="nav-link">退休理財</a>
-                <a href="./life.html" class="nav-link active">生活計算</a>
-                <a href="/blog/index.html" class="nav-link">專欄文章</a>
-                <a href="./tools.html" class="nav-link">實用工具</a>
+                <a href="/" class="nav-link">首頁</a>
+                <a href="/categories/finance" class="nav-link">退休理財</a>
+                <a href="/categories/life" class="nav-link active">生活計算</a>
+                <a href="/blog" class="nav-link">專欄文章</a>
+                <a href="/categories/tools" class="nav-link">實用工具</a>
             </div>
 
             <!-- Mobile Menu Button -->
@@ -59,17 +59,17 @@
                 </svg>
             </button>
             <div class="flex flex-col gap-8 text-xl font-medium text-stone-800 items-center">
-                <a href="/index.html" class="hover:text-emerald-600 transition-colors">首頁</a>
-                <a href="./finance.html" class="hover:text-emerald-600 transition-colors">退休理財</a>
-                <a href="./life.html" class="text-emerald-600 font-bold">生活計算</a>
-                <a href="/blog/index.html" class="hover:text-emerald-600 transition-colors">專欄文章</a>
-                <a href="./tools.html" class="hover:text-emerald-600 transition-colors">實用工具</a>
+                <a href="/" class="hover:text-emerald-600 transition-colors">首頁</a>
+                <a href="/categories/finance" class="hover:text-emerald-600 transition-colors">退休理財</a>
+                <a href="/categories/life" class="text-emerald-600 font-bold">生活計算</a>
+                <a href="/blog" class="hover:text-emerald-600 transition-colors">專欄文章</a>
+                <a href="/categories/tools" class="hover:text-emerald-600 transition-colors">實用工具</a>
             </div>
         </div>
 
         <!-- Breadcrumb -->
         <div class="text-sm text-stone-400 mb-8 flex items-center gap-2">
-            <a href="/index.html" class="hover:text-stone-600 transition-colors">首頁</a>
+            <a href="/" class="hover:text-stone-600 transition-colors">首頁</a>
             <span>/</span>
             <h2 class="text-2xl font-bold text-stone-800">實用工具</h2>
         </div>
@@ -97,7 +97,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
         <!-- 電費試算 -->
-        <a href="/tools/electricity-calculator.html" class="card rounded-2xl p-6 group hover:border-amber-500">
+        <a href="/tools/electricity-calculator" class="card rounded-2xl p-6 group hover:border-amber-500">
             <div class="icon-box bg-amber-50 text-amber-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -109,7 +109,7 @@
         </a>
 
         <!-- 工時計算 -->
-        <a href="/tools/work-hours-calculator.html" class="card rounded-2xl p-6 group hover:border-sky-500">
+        <a href="/tools/overtime-calculator" class="card rounded-2xl p-6 group hover:border-sky-500">
             <div class="icon-box bg-sky-50 text-sky-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -117,12 +117,12 @@
                     <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                 </svg>
             </div>
-            <h3 class="text-xl font-bold text-stone-800 group-hover:text-sky-600 transition-colors">工時計算</h3>
-            <p class="text-sm text-stone-500 mt-2 leading-relaxed">時薪制工作者必備。紀錄工時，自動計算日薪與月薪，方便核對薪資單。</p>
+            <h3 class="text-xl font-bold text-stone-800 group-hover:text-sky-600 transition-colors">加班費試算</h3>
+            <p class="text-sm text-stone-500 mt-2 leading-relaxed">平日、休息日、國定假日加班費怎麼算？時薪換算與加成一次算清，方便核對薪資單。</p>
         </a>
 
         <!-- 外送收入 -->
-        <a href="/tools/delivery-income-calculator.html" class="card rounded-2xl p-6 group hover:border-red-500">
+        <a href="/tools/delivery-income-calculator" class="card rounded-2xl p-6 group hover:border-red-500">
             <div class="icon-box bg-red-50 text-red-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -137,7 +137,7 @@
         </a>
 
         <!-- 租金成本 -->
-        <a href="/tools/rent-cost-calculator.html" class="card rounded-2xl p-6 group hover:border-indigo-500">
+        <a href="/tools/rent-cost-calculator" class="card rounded-2xl p-6 group hover:border-indigo-500">
             <div class="icon-box bg-indigo-50 text-indigo-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -150,7 +150,7 @@
         </a>
 
         <!-- AC Installation Cost -->
-        <a href="/tools/ac-installation-calculator.html" class="card rounded-2xl p-6 group hover:border-sky-500">
+        <a href="/tools/subscription-tracker" class="card rounded-2xl p-6 group hover:border-sky-500">
             <div class="icon-box bg-sky-50 text-sky-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -160,8 +160,8 @@
                     <path d="M3 15h18" />
                 </svg>
             </div>
-            <h3 class="text-xl font-bold text-stone-800 group-hover:text-sky-600 transition-colors">冷氣安裝成本</h3>
-            <p class="text-sm text-stone-500 mt-2 leading-relaxed">師傅愛用工具。精算銅管長度損耗與冷媒追加費用，成本估價更精準。</p>
+            <h3 class="text-xl font-bold text-stone-800 group-hover:text-sky-600 transition-colors">訂閱管家</h3>
+            <p class="text-sm text-stone-500 mt-2 leading-relaxed">串流、雲端、App 訂閱每月燒多少？年費攤開看，找出該取消的訂閱。</p>
         </a>
 
     </div>

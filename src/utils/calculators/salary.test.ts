@@ -18,6 +18,8 @@ describe('calculateSalaryBreakdown', () => {
     expect(r).toEqual({
       labor: 0,
       health: 0,
+      healthPerPerson: 0,
+      healthDependents: 0,
       penS: 0,
       mNet: 0,
       yNet: 0,
@@ -187,5 +189,55 @@ describe('calculateSalaryBreakdown 自提上限（2026-11-16 稽核）', () => {
   it('自提負數歸零', () => {
     const r = calculateSalaryBreakdown({ salary: 45800, bonusMonths: 0, pensionRate: -5 });
     expect(r.penS).toBe(0);
+  });
+});
+
+describe('calculateSalaryBreakdown 健保眷屬（2026-12-04 新增）', () => {
+  // 健保署分擔金額表：本人與每位眷屬同額（投保金額×5.17%×30% 四捨五入），
+  // 總額＝每人金額×（1＋眷屬人數），眷屬 3 人以上以 3 人計。
+  it('月薪 50,000、眷屬 0：健保 785、實拿 48,070（與加欄位前一致）', () => {
+    const r = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 0 });
+    expect(r.healthGrade).toBe(50600);
+    expect(r.healthPerPerson).toBe(785);
+    expect(r.health).toBe(785);
+    expect(r.labor).toBe(1145);
+    expect(r.mNet).toBe(48070);
+  });
+
+  it('未傳眷屬欄位時預設 0 人，結果與眷屬 0 相同', () => {
+    const omitted = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0 });
+    const explicit = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 0 });
+    expect(omitted).toEqual(explicit);
+  });
+
+  it('月薪 50,000、眷屬 1：健保 1,570、實拿 47,285', () => {
+    const r = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 1 });
+    expect(r.health).toBe(1570);
+    expect(r.mNet).toBe(47285);
+  });
+
+  it('月薪 50,000、眷屬 3：健保 3,140（785×4，分擔表每人四捨五入後相加）', () => {
+    const r = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 3 });
+    expect(r.health).toBe(3140);
+    expect(r.mNet).toBe(50000 - 1145 - 3140);
+  });
+
+  it('眷屬超過 3 人以 3 人計、負數與小數箝制', () => {
+    const over = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 5 });
+    expect(over.healthDependents).toBe(3);
+    expect(over.health).toBe(3140);
+    const negative = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: -2 });
+    expect(negative.healthDependents).toBe(0);
+    expect(negative.health).toBe(785);
+    const fractional = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 2.7 });
+    expect(fractional.healthDependents).toBe(2);
+    expect(fractional.health).toBe(785 * 3);
+  });
+
+  it('眷屬不影響雇主健保負擔（雇主以平均眷屬 1.56 人計）', () => {
+    const none = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 0 });
+    const three = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0, healthDependents: 3 });
+    expect(three.employerHealth).toBe(none.employerHealth);
+    expect(three.empCost).toBe(none.empCost);
   });
 });

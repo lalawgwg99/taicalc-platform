@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 
 <head>
@@ -22,18 +22,18 @@
         <!-- Header / Global Nav -->
         <!-- Header / Global Nav -->
         <nav class="flex items-center justify-between mb-12 relative z-50">
-            <a href="/index.html" class="flex items-center gap-2 group">
+            <a href="/" class="flex items-center gap-2 group">
                 <span
                     class="text-xl font-bold tracking-tight text-stone-800 group-hover:text-emerald-600 transition-colors">TaiCalc</span>
             </a>
 
             <!-- Desktop Menu -->
             <div class="hidden md:flex gap-4 sm:gap-6 text-sm">
-                <a href="/index.html" class="nav-link">首頁</a>
-                <a href="./finance.html" class="nav-link">退休理財</a>
-                <a href="./life.html" class="nav-link">生活計算</a>
-                <a href="/blog/index.html" class="nav-link">專欄文章</a>
-                <a href="./tools.html" class="nav-link active">實用工具</a>
+                <a href="/" class="nav-link">首頁</a>
+                <a href="/categories/finance" class="nav-link">退休理財</a>
+                <a href="/categories/life" class="nav-link">生活計算</a>
+                <a href="/blog" class="nav-link">專欄文章</a>
+                <a href="/categories/tools" class="nav-link active">實用工具</a>
             </div>
 
             <!-- Mobile Menu Button -->
@@ -59,17 +59,17 @@
                 </svg>
             </button>
             <div class="flex flex-col gap-8 text-xl font-medium text-stone-800 items-center">
-                <a href="/index.html" class="hover:text-emerald-600 transition-colors">首頁</a>
-                <a href="./finance.html" class="hover:text-emerald-600 transition-colors">退休理財</a>
-                <a href="./life.html" class="hover:text-emerald-600 transition-colors">生活計算</a>
-                <a href="/blog/index.html" class="hover:text-emerald-600 transition-colors">專欄文章</a>
-                <a href="./tools.html" class="text-emerald-600 font-bold">實用工具</a>
+                <a href="/" class="hover:text-emerald-600 transition-colors">首頁</a>
+                <a href="/categories/finance" class="hover:text-emerald-600 transition-colors">退休理財</a>
+                <a href="/categories/life" class="hover:text-emerald-600 transition-colors">生活計算</a>
+                <a href="/blog" class="hover:text-emerald-600 transition-colors">專欄文章</a>
+                <a href="/categories/tools" class="text-emerald-600 font-bold">實用工具</a>
             </div>
         </div>
 
         <!-- Breadcrumb -->
         <div class="text-sm text-stone-400 mb-8 flex items-center gap-2">
-            <a href="/index.html" class="hover:text-stone-600 transition-colors">首頁</a>
+            <a href="/" class="hover:text-stone-600 transition-colors">首頁</a>
             <span>/</span>
             <span class="text-stone-800 font-medium">實用工具</span>
         </div>
@@ -95,7 +95,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
             <!-- 薪資實拿 -->
-            <a href="/tools/salary-calculator.html" class="card rounded-2xl p-6 group hover:border-emerald-500">
+            <a href="/tools/salary-calculator" class="card rounded-2xl p-6 group hover:border-emerald-500">
                 <div class="flex justify-between items-start mb-4">
                     <div class="icon-box bg-emerald-50 text-emerald-600">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -113,7 +113,7 @@
             </a>
 
             <!-- 加班費 -->
-            <a href="/tools/overtime-calculator.html" class="card rounded-2xl p-6 group hover:border-rose-500">
+            <a href="/tools/overtime-calculator" class="card rounded-2xl p-6 group hover:border-rose-500">
                 <div class="icon-box bg-rose-50 text-rose-600">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -128,7 +128,7 @@
             </a>
 
             <!-- 信用卡分期 -->
-            <a href="/tools/credit-card-calculator.html" class="card rounded-2xl p-6 group hover:border-blue-500">
+            <a href="/tools/debt-consolidation-calculator" class="card rounded-2xl p-6 group hover:border-blue-500">
                 <div class="icon-box bg-blue-50 text-blue-600">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -136,12 +136,12 @@
                         <line x1="2" x2="22" y1="10" y2="10" />
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-stone-800 group-hover:text-blue-600 transition-colors">信用卡分期</h3>
-                <p class="text-sm text-stone-500 mt-2 leading-relaxed">分期零利率是真的嗎？計算真實年利率 (IRR) 與總利息支出。</p>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-blue-600 transition-colors">債務整合試算</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">信用卡循環與信貸整合後月付差多少？總利息攤開比，不被低月付話術騙。</p>
             </a>
 
             <!-- 百分比計算 -->
-            <a href="/tools/percentage-calculator.html" class="card rounded-2xl p-6 group hover:border-purple-500">
+            <a href="/tools/year-end-bonus-calculator" class="card rounded-2xl p-6 group hover:border-purple-500">
                 <div class="icon-box bg-purple-50 text-purple-600">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -150,12 +150,12 @@
                         <circle cx="17.5" cy="17.5" r="2.5" />
                     </svg>
                 </div>
-                <h3 class="text-xl font-bold text-stone-800 group-hover:text-purple-600 transition-colors">百分比計算</h3>
-                <p class="text-sm text-stone-500 mt-2 leading-relaxed">打折後是多少？漲幅怎麼算？四種模式解決所有百分比問題。</p>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-purple-600 transition-colors">年終獎金試算</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">年終扣多少稅？90,501 元門檻與補充保費一次算清，月薪 × 月數直接試算。</p>
             </a>
 
             <!-- 分帳計算 -->
-            <a href="/tools/split-calculator.html" class="card rounded-2xl p-6 group hover:border-indigo-500">
+            <a href="/tools/split-calculator" class="card rounded-2xl p-6 group hover:border-indigo-500">
                 <div class="icon-box bg-indigo-50 text-indigo-600">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
