@@ -63,9 +63,11 @@ export const calculateInsurancePremiums = (
   if (input.role === 'employee') {
     // 勞保費＝勞保普通事故費＋就業保險費，各自四捨五入再相加（勞保局分擔表算法）
     workerLabor = calcSplitLaborPremium(laborBracket, EMPLOYEE_LABOR_SHARE);
-    workerHealth = Math.round(
-      healthBracket * HEALTH_INSURANCE_RATE * EMPLOYEE_HEALTH_SHARE * (1 + effectiveDependents)
-    );
+    // 健保費依健保署分擔金額表：本人與每位眷屬同額（先四捨五入），總額＝每人金額×（1＋眷屬數）；
+    // 先乘後四捨五入會在 50,600 元級距眷屬 3 人時差 1 元（3,139 vs 表列 3,140）
+    workerHealth =
+      Math.round(healthBracket * HEALTH_INSURANCE_RATE * EMPLOYEE_HEALTH_SHARE) *
+      (1 + effectiveDependents);
     employerLabor = calcSplitLaborPremium(laborBracket, EMPLOYER_LABOR_SHARE);
     employerHealth = Math.round(
       healthBracket * HEALTH_INSURANCE_RATE * EMPLOYER_HEALTH_SHARE * EMPLOYER_HEALTH_DEPENDENT_FACTOR
@@ -73,12 +75,13 @@ export const calculateInsurancePremiums = (
     employerPension = Math.round(pensionBasis * EMPLOYER_PENSION_RATE);
   } else if (input.role === 'union') {
     workerLabor = Math.round(laborBracket * NON_EMPLOYEE_LABOR_INSURANCE_RATE * UNION_LABOR_SHARE);
-    workerHealth = Math.round(
-      healthBracket * HEALTH_INSURANCE_RATE * UNION_HEALTH_SHARE * (1 + effectiveDependents)
-    );
+    workerHealth =
+      Math.round(healthBracket * HEALTH_INSURANCE_RATE * UNION_HEALTH_SHARE) *
+      (1 + effectiveDependents);
   } else {
     workerLabor = Math.round(laborBracket * NON_EMPLOYEE_LABOR_INSURANCE_RATE);
-    workerHealth = Math.round(healthBracket * HEALTH_INSURANCE_RATE * (1 + effectiveDependents));
+    workerHealth =
+      Math.round(healthBracket * HEALTH_INSURANCE_RATE) * (1 + effectiveDependents);
   }
 
   return {
