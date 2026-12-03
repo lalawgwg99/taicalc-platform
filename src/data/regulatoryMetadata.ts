@@ -35,10 +35,11 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     ],
   },
   incomeTax: {
-    version: 'TAX-115.07',
+    version: 'TAX-115.08',
     dataYear: '115 年度所得（2027 年 5 月申報）',
-    updatedAt: '2026-10-08',
+    updatedAt: '2026-12-04',
     sources: [
+      { label: '財政部（115 年度每人基本生活所需費用 22 萬元）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=eaa048b49f3e42b6a31f9851fc907866' },
       { label: '財政部（115 年綜所稅免稅額與扣除額）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=34b463dc8f1b49f29d440d92a6fd5139' },
       { label: '財政部（房屋租金支出特別扣除額）', href: 'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-secret/ZJ1Zn0P' },
       { label: '臺北國稅局（115 年累進稅率級距）', href: 'https://www.ntbt.gov.tw/multiplehtml/1b82b380e1a34de9afd204d39b007db2' },
@@ -55,9 +56,9 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     ],
   },
   insurance: {
-    version: 'INSURANCE-2026.07',
+    version: 'INSURANCE-2026.08',
     dataYear: '2026 年度',
-    updatedAt: '2026-10-08',
+    updatedAt: '2026-12-04',
     sources: [
       { label: '勞保局（115 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
       { label: '健保署（115 年投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },

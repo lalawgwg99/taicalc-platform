@@ -1,5 +1,7 @@
 import {
+  BASIC_LIVING_EXPENSE_PER_PERSON,
   DISABILITY_DEDUCTION_PER_PERSON,
+  ELDERLY_EXEMPTION,
   DIVIDEND_CREDIT_MAX,
   DIVIDEND_CREDIT_RATE,
   EXEMPTION_PER_PERSON,
@@ -33,6 +35,9 @@ export interface IncomeTaxCalculationInput {
   filingStatus?: FilingStatus;
   dependents?: number;
   minorChildren?: number;
+  elderlyDependents?: number;
+  selfAge70?: boolean;
+  spouseAge70?: boolean;
   longTermCareEligibleCount?: number;
   disabilityCount?: number;
   preschoolCount?: number;
@@ -59,6 +64,8 @@ export interface IncomeTaxCalculationResult {
   disabilityDeduction: number;
   preschoolDeduction: number;
   rentSpecialDeduction: number;
+  basicLivingTotal: number;
+  basicLivingDifference: number;
   laborPensionSelfContribution: number;
   itemizedTotal: number;
   recommendation: DeductionType;
@@ -121,11 +128,21 @@ export const calculateIncomeTax = (
     + spouseSalary;
 
   const dependentsCount = normalizeCount(input.dependents);
-  // 未成年子女是扶養親屬的子集：免稅額 151,500，其餘扶養親屬維持 101,000。
+  // 未成年子女與 70 歲以上扶養親屬都是扶養親屬的子集：免稅額 151,500，其餘維持 101,000。
   const minorChildrenCount = Math.min(dependentsCount, normalizeCount(input.minorChildren));
+  const elderlyDependentsCount = Math.min(
+    dependentsCount - minorChildrenCount,
+    normalizeCount(input.elderlyDependents)
+  );
   const totalExemptions = 1 + (filingStatus === 'married' ? 1 : 0) + dependentsCount;
-  const exemptionAmount = (totalExemptions - minorChildrenCount) * EXEMPTION_PER_PERSON
-    + minorChildrenCount * MINOR_CHILD_EXEMPTION;
+  const selfExemption = input.selfAge70 ? ELDERLY_EXEMPTION : EXEMPTION_PER_PERSON;
+  const spouseExemption = filingStatus === 'married'
+    ? (input.spouseAge70 ? ELDERLY_EXEMPTION : EXEMPTION_PER_PERSON)
+    : 0;
+  const exemptionAmount = selfExemption + spouseExemption
+    + (dependentsCount - minorChildrenCount - elderlyDependentsCount) * EXEMPTION_PER_PERSON
+    + minorChildrenCount * MINOR_CHILD_EXEMPTION
+    + elderlyDependentsCount * ELDERLY_EXEMPTION;
   const standardDeduction = getStandardDeduction(filingStatus);
   const salarySpecialDeduction = calculateSalarySpecialDeduction(salaryIncome, spouseSalary, filingStatus);
   const savingsDeduction = Math.min(interestIncome, SAVINGS_DEDUCTION_MAX);
@@ -147,6 +164,18 @@ export const calculateIncomeTax = (
   const recommendation: DeductionType = itemizedTotal > standardDeduction ? 'itemized' : 'standard';
   const deductionAmount = deductionType === 'itemized' ? itemizedTotal : standardDeduction;
 
+  // 基本生活費差額（納稅者權利保護法第 4 條）：基本生活費總額（220,000 × 申報戶成員人數）
+  // 超過免稅額及扣除額合計數（不含財產交易損失及薪資所得特別扣除額）的部分，可再自所得總額減除。
+  const basicLivingTotal = BASIC_LIVING_EXPENSE_PER_PERSON * totalExemptions;
+  const basicLivingComparison = exemptionAmount
+    + deductionAmount
+    + savingsDeduction
+    + longTermCareDeduction
+    + disabilityDeduction
+    + preschoolDeduction
+    + rentSpecialDeduction;
+  const basicLivingDifference = Math.max(0, basicLivingTotal - basicLivingComparison);
+
   const taxableIncome = Math.max(
     0,
     grossIncome
@@ -158,6 +187,7 @@ export const calculateIncomeTax = (
       - disabilityDeduction
       - preschoolDeduction
       - rentSpecialDeduction
+      - basicLivingDifference
       - laborPensionSelfContribution
   );
 
@@ -195,6 +225,8 @@ export const calculateIncomeTax = (
     disabilityDeduction,
     preschoolDeduction,
     rentSpecialDeduction,
+    basicLivingTotal,
+    basicLivingDifference,
     laborPensionSelfContribution,
     itemizedTotal,
     recommendation,

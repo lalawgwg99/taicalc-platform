@@ -162,6 +162,11 @@
           <button type="button" :aria-pressed="tax.type === 'estate'" :class="['seg-btn', tax.type === 'estate' && 'seg-btn-active']" @click="tax.type = 'estate'">遺產稅</button>
           <button type="button" :aria-pressed="tax.type === 'gift'" :class="['seg-btn', tax.type === 'gift' && 'seg-btn-active']" @click="tax.type = 'gift'">贈與稅</button>
         </div>
+        <div class="seg-control">
+          <button type="button" :aria-pressed="tax.year === 115" :class="['seg-btn', tax.year === 115 && 'seg-btn-active']" @click="tax.year = 115">115 年案件</button>
+          <button type="button" :aria-pressed="tax.year === 116" :class="['seg-btn', tax.year === 116 && 'seg-btn-active']" @click="tax.year = 116">116 年案件</button>
+        </div>
+        <p class="scope-note">116 年起遺產稅免稅額 1,492 萬、贈與稅 273 萬（財政部 2026 年 12 月 1 日公告）；級距與扣除額不變。案件年度以繼承或贈與發生日為準。</p>
         <div class="panel-title"><span>01</span><div><h2>{{ tax.type === 'estate' ? '遺產總額與扣除額' : '本年度贈與總額' }}</h2><p>金額以申報認定價值為準</p></div></div>
         <div class="field-grid">
           <label>{{ tax.type === 'estate' ? '遺產總額' : '贈與總額' }}<input v-model.number="tax.gross" type="text" inputmode="decimal" class="input-clean"></label>
@@ -179,7 +184,7 @@
         </div>
         <p v-if="tax.type === 'estate'" class="scope-note">未成年直系卑親屬加扣＝人數 × 距成年年數 × 56 萬元；受扶養兄弟姊妹及祖父母每人扣 56 萬元。</p>
       </div>
-      <ResultPanel eyebrow="115 年度" label="大概要繳的稅" :value="currency(taxResult.tax)" :insight="taxInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: taxChartItems }" :comparison-items="scenarioComparisonItems">
+      <ResultPanel :eyebrow="tax.year === 116 ? '116 年度' : '115 年度'" label="大概要繳的稅" :value="currency(taxResult.tax)" :insight="taxInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: taxChartItems }" :comparison-items="scenarioComparisonItems">
         <Metric label="免稅額" :value="currency(taxResult.exemption)" />
         <Metric label="扣除額合計" :value="currency(taxResult.deductions)" />
         <Metric label="要課稅的淨額" :value="currency(taxResult.net)" />
@@ -189,6 +194,7 @@
         <div class="result-callout">用 10%、15%、20% 的級距一段一段算</div>
         <div v-if="tax.type === 'gift'" class="mt-4 text-sm leading-6 text-ink-600">
           <p>一次給 {{ currency(giftSplit.once) }}・分兩年 {{ currency(giftSplit.split) }}・省 {{ currency(giftSplit.saved) }}</p>
+          <p class="text-xs text-ink-400">分兩年＝平分兩年贈與，第一年扣 {{ currency(giftSplit.firstExemption) }}、第二年扣 {{ currency(giftSplit.secondExemption) }} 免稅額。</p>
         </div>
       </ResultPanel>
     </section>
@@ -736,7 +742,7 @@ const pensionInsight = computed(() => pensionUnder15.value
   : laborPension.claimAge < 65
     ? '提早領會永久打折；如果錢夠用，可以把延後領之後每個月多領的也一起比比看。'
     : '月領適合拿來規劃長期生活費；能不能一次領、實際領多少，還是要查你勞保局的個人資料。');
-const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0 });
+const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, year: 115 });
 watch(() => tax.type, (type) => {
   tax.gross = type === 'gift' ? 3_000_000 : 30_000_000;
   tax.debts = type === 'gift' ? 0 : 2_000_000;
@@ -746,7 +752,7 @@ watch(() => tax.type, (type) => {
   tax.siblings = 0;
 }, { flush: 'sync' });
 const taxResult = computed(() => calculateEstateTax(tax));
-const giftSplit = computed(() => calculateGiftSplit({ gross: tax.gross, debts: tax.debts, otherDeductions: tax.otherDeductions }));
+const giftSplit = computed(() => calculateGiftSplit({ gross: tax.gross, debts: tax.debts, otherDeductions: tax.otherDeductions }, tax.year));
 const taxChartItems = computed(() => [
   { label: tax.type === 'estate' ? '遺產總額' : '贈與總額', value: tax.gross },
   { label: '要課稅的淨額', value: taxResult.value.net },

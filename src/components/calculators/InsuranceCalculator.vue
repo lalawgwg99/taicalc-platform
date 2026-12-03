@@ -32,8 +32,8 @@
             placeholder="請輸入月薪"
           />
         </div>
-        <p class="text-xs text-ink-400 mt-2">
-          對應投保級距：<span class="font-bold text-ink-500">{{ fmt(matchedBracket) }}</span> 元
+        <p class="text-xs text-ink-400 mt-2 leading-5">
+          勞保投保薪資 <span class="font-bold text-ink-500">{{ fmt(result.laborBracket) }}</span> 元・健保投保金額 <span class="font-bold text-ink-500">{{ fmt(result.healthBracket) }}</span> 元<span v-if="currentRole === 'employee'">・勞退提繳工資 <span class="font-bold text-ink-500">{{ fmt(result.pensionBasis) }}</span> 元</span>
         </p>
         <p v-if="salary < MINIMUM_WAGE" class="text-xs text-red-500 mt-1">低於基本工資 29,500 元</p>
       </div>
@@ -99,6 +99,7 @@
               <span class="whitespace-nowrap">{{ fmt(result.employerPension) }}</span>
             </div>
           </div>
+          <p class="text-[10px] text-ink-400 mt-2">雇主健保費以平均眷屬 1.56 人計算，不隨你的實際眷口數變動。</p>
         </div>
       </div>
 
@@ -110,7 +111,7 @@
         <figcaption class="premium-chart-heading">
           <div>
             <strong>每個月保費怎麼分</strong>
-            <span>同一個投保級距，實際各繳多少</span>
+            <span>依勞保、健保、勞退各自的投保基數計算</span>
           </div>
           <small>元／月</small>
         </figcaption>
@@ -165,7 +166,6 @@ const result = computed(() => {
   });
 });
 
-const matchedBracket = computed(() => result.value.laborBracket);
 const premiumChart = computed(() => {
   const rows = [{
     label: '你每個月要繳',

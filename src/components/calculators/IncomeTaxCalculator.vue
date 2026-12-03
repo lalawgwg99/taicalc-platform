@@ -74,6 +74,11 @@
           <p class="text-[10px] text-ink-400 mt-1">115 年起未成年子女每人免稅額 151,500</p>
         </div>
         <div>
+          <label for="fld-elderly-dependents" class="block text-xs font-medium text-ink-400 mb-1.5">其中 70 歲以上扶養親屬</label>
+          <input id="fld-elderly-dependents" type="text" inputmode="decimal" v-model.number="elderlyDependents" class="input-clean" placeholder="0" min="0" max="10" />
+          <p class="text-[10px] text-ink-400 mt-1">70 歲以上每人免稅額 151,500</p>
+        </div>
+        <div>
           <label for="fld-e9c47932" class="block text-xs font-medium text-ink-400 mb-1.5">符合長照特扣人數</label>
           <input id="fld-e9c47932" type="text" inputmode="decimal" v-model.number="longTermCareEligibleCount" class="input-clean" placeholder="0" min="0" max="10" />
           <p class="text-[10px] text-ink-400 mt-1">每人 180,000</p>
@@ -86,6 +91,15 @@
           <label for="fld-675d6147" class="block text-xs font-medium text-ink-400 mb-1.5">學前幼兒人數</label>
           <input id="fld-675d6147" type="text" inputmode="decimal" v-model.number="preschoolCount" class="input-clean" placeholder="0" min="0" max="10" />
                   </div>
+      </div>
+
+      <div class="flex flex-wrap gap-x-5 gap-y-2">
+        <label class="flex items-center gap-2 text-xs text-ink-500 cursor-pointer">
+          <input type="checkbox" v-model="selfAge70" class="w-4 h-4" /> 本人年滿 70 歲
+        </label>
+        <label v-if="filingStatus === 'married'" class="flex items-center gap-2 text-xs text-ink-500 cursor-pointer">
+          <input type="checkbox" v-model="spouseAge70" class="w-4 h-4" /> 配偶年滿 70 歲
+        </label>
       </div>
 
       <!-- 配偶所得（合併申報） -->
@@ -224,6 +238,10 @@
           <span class="text-ink-400">儲蓄投資特別扣除額</span>
           <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(savingsDeduction) }}</span>
         </div>
+        <div v-if="basicLivingDifference > 0" class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
+          <span class="text-ink-400">基本生活費差額</span>
+          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(basicLivingDifference) }}</span>
+        </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB] font-medium">
           <span class="text-ink-600">真正要課稅的所得</span>
           <span class="tabular-nums text-ink-700 whitespace-nowrap">${{ fmt(Math.max(0, taxableIncome)) }}</span>
@@ -333,8 +351,10 @@
         <div>• 身障特別扣除：<strong>$227,000</strong>/人</div>
         <div>• 幼兒學前特扣：首名 <strong>$150,000</strong>、第二名起 $225,000</div>
         <div>• 長照特別扣除：<strong>$180,000</strong>/人</div>
+        <div>• 70 歲以上免稅額：<strong>$151,500</strong></div>
+        <div>• 每人基本生活費：<strong>$220,000</strong></div>
       </div>
-      <p class="text-[10px] text-ink-400">115 年度每人基本生活費尚待財政部於年度結束後公告，暫未納入。</p>
+      <p class="text-[10px] text-ink-400">115 年度每人基本生活費 220,000 元（財政部 2026 年 12 月 1 日公告），差額已納入上方計算：基本生活費總額（220,000 × 申報戶成員人數）超過免稅額與扣除額合計（不含薪資特別扣除額）的部分，可再減除。</p>
     </details>
 
   </div>
@@ -355,6 +375,9 @@ const spouseSalary = ref(0);
 const filingStatus = ref('single');
 const dependents = ref(0);
 const minorChildren = ref(0);
+const elderlyDependents = ref(0);
+const selfAge70 = ref(false);
+const spouseAge70 = ref(false);
 const longTermCareEligibleCount = ref(0);
 const disabilityCount = ref(0);
 const preschoolCount = ref(0);
@@ -384,6 +407,9 @@ const taxResult = computed(() =>
     filingStatus: filingStatus.value,
     dependents: dependents.value,
     minorChildren: minorChildren.value,
+    elderlyDependents: elderlyDependents.value,
+    selfAge70: selfAge70.value,
+    spouseAge70: spouseAge70.value,
     longTermCareEligibleCount: longTermCareEligibleCount.value,
     disabilityCount: disabilityCount.value,
     preschoolCount: preschoolCount.value,
@@ -409,6 +435,7 @@ const longTermCareDeduction = computed(() => taxResult.value.longTermCareDeducti
 const disabilityDeduction = computed(() => taxResult.value.disabilityDeduction);
 const preschoolDeduction = computed(() => taxResult.value.preschoolDeduction);
 const rentSpecialDeduction = computed(() => taxResult.value.rentSpecialDeduction);
+const basicLivingDifference = computed(() => taxResult.value.basicLivingDifference);
 const itemizedTotal = computed(() => taxResult.value.itemizedTotal);
 const recommendation = computed(() => (
   deductionType.value === 'itemized' ? null : taxResult.value.recommendation

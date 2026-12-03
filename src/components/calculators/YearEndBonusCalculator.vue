@@ -157,7 +157,7 @@ const thresholdDiff = computed(() => {
     const b = effectiveBonus.value
     if (b >= WITHHOLD_THRESHOLD) return '已超過，須預扣'
     const diff = WITHHOLD_THRESHOLD - b
-    return `還差 NT$${fmt(diff)}`
+    return `還差 $${fmt(diff)}`
 })
 
 const insight = computed(() => {

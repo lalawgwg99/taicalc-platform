@@ -63,10 +63,10 @@ export const glossary: GlossaryEntry[] = [
     def: '出售 2016 年後取得之房地產，依持有期間長短適用不同稅率（15%～45%）課徵的所得稅，用以抑制短期炒作。',
     tools: ['/tools/home-ownership-cost-calculator'], seeAlso: ['house-tax', 'land-tax'] },
   { slug: 'gift-tax', term: '贈與稅', category: '稅務',
-    def: '贈與他人財產超過免稅額時課徵的稅。每人每年免稅額 244 萬元，超過部分按 10%、15%、20% 累進課徵。',
+    def: '贈與他人財產超過免稅額時課徵的稅。每位贈與人每年免稅額 115 年 244 萬元、116 年起 273 萬元，超過部分按 10%、15%、20% 累進課徵。',
     tools: ['/tools/estate-gift-tax-calculator'], seeAlso: ['estate-tax'] },
   { slug: 'estate-tax', term: '遺產稅', category: '稅務',
-    def: '被繼承人死亡時，就其遺產課徵的稅。115 年免稅額為 1,333 萬元，超過部分按 10%、15%、20% 累進課徵。',
+    def: '被繼承人死亡時，就其遺產課徵的稅。免稅額 115 年 1,333 萬元、116 年起 1,492 萬元，超過部分按 10%、15%、20% 累進課徵。',
     tools: ['/tools/estate-gift-tax-calculator'], seeAlso: ['gift-tax'] },
 
   // ── 勞保與退休 ────────────────────────────────────────

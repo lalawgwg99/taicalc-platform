@@ -92,17 +92,48 @@ describe('decision calculators', () => {
   });
 
   it('compares one-time gift vs split over two years', () => {
-    // 一次給：淨額＝10,000,000－2,440,000＝7,560,000，稅＝756,000
-    // 分兩年：每年淨額＝5,000,000－2,440,000＝2,560,000，稅＝256,000，合計 512,000，省 244,000
+    // 115 年選項：一次給淨額＝10,000,000－2,440,000＝7,560,000，稅＝756,000
+    // 跨年平分：第一年淨額 2,560,000 稅 256,000，第二年（273 萬額度）淨額 2,270,000 稅 227,000，合計 483,000，省 273,000
     const split = calculateGiftSplit({ gross: 10_000_000, debts: 0, otherDeductions: 0 });
     expect(split.once).toBe(756_000);
-    expect(split.split).toBe(512_000);
-    expect(split.saved).toBe(244_000);
-    // 4,880,000 分兩年剛好每年都在免稅額內：一次給 244,000，分兩年 0
+    expect(split.split).toBe(483_000);
+    expect(split.saved).toBe(273_000);
+    // 4,880,000 跨年平分：每年 2,440,000 皆在免稅額內（244 萬／273 萬），合計 0
     const edge = calculateGiftSplit({ gross: 4_880_000, debts: 0, otherDeductions: 0 });
     expect(edge.once).toBe(244_000);
     expect(edge.split).toBe(0);
     expect(edge.saved).toBe(244_000);
+    // 116 年選項：一次給淨額＝10,000,000－2,730,000＝7,270,000，稅＝727,000；平分兩年各 227,000，合計 454,000
+    const split116 = calculateGiftSplit({ gross: 10_000_000, debts: 0, otherDeductions: 0 }, 116);
+    expect(split116.once).toBe(727_000);
+    expect(split116.split).toBe(454_000);
+    expect(split116.saved).toBe(273_000);
+  });
+
+  it('applies 116-year estate and gift exemptions', () => {
+    // 116 年遺產稅：遺產 3,000 萬、配偶＋2 子女、債務 200 萬
+    // 扣除額＝200 萬＋553 萬＋112 萬＋138 萬＝1,003 萬；淨額＝3,000－1,492－1,003＝505 萬，稅＝50.5 萬
+    const estate116 = calculateEstateTax({
+      type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true,
+      children: 2, parents: 0, disabled: 0, otherDeductions: 0, year: 116,
+    });
+    expect(estate116.exemption).toBe(14_920_000);
+    expect(estate116.net).toBe(5_050_000);
+    expect(estate116.tax).toBe(505_000);
+    // 同條件 115 年：淨額＝3,000－1,333－1,003＝664 萬，稅＝66.4 萬
+    const estate115 = calculateEstateTax({
+      type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true,
+      children: 2, parents: 0, disabled: 0, otherDeductions: 0,
+    });
+    expect(estate115.exemption).toBe(13_330_000);
+    expect(estate115.tax).toBe(664_000);
+    // 116 年贈與稅：贈與 500 萬，淨額＝500－273＝227 萬，稅＝22.7 萬
+    const gift116 = calculateEstateTax({
+      type: 'gift', gross: 5_000_000, debts: 0, spouse: false,
+      children: 0, parents: 0, disabled: 0, otherDeductions: 0, year: 116,
+    });
+    expect(gift116.exemption).toBe(2_730_000);
+    expect(gift116.tax).toBe(227_000);
   });
 
   it('limits parental leave benefit to six months per parent', () => {

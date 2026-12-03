@@ -106,7 +106,7 @@
             </div>
             <div class="text-right">
                 <p class="text-xs font-medium text-ink-400 mb-1">總計時數</p>
-                <p class="text-2xl font-bold text-ink-800 whitespace-nowrap">{{ currentHours }} <span class="text-sm font-medium opacity-70">hr</span></p>
+                <p class="text-2xl font-bold text-ink-800 whitespace-nowrap">{{ currentHours }} <span class="text-sm font-medium opacity-70">小時</span></p>
             </div>
         </div>
 
@@ -128,13 +128,13 @@
                     <div class="flex-1 h-3 bg-[#E3DCCB] rounded-full overflow-hidden relative">
                         <div class="h-full bg-[#A58436] rounded-full absolute left-0 top-0 transition-all duration-500" :style="{width: (effectiveRate / baseHourlyRate * 50) + '%'}"></div>
                     </div>
-                    <span class="text-xs font-bold text-ink-700 min-w-12 whitespace-nowrap text-right">${{ effectiveRate }}</span>
+                    <span class="text-xs font-bold text-ink-700 min-w-12 whitespace-nowrap text-right">{{ currentHours > 0 ? '$' + effectiveRate : '—' }}</span>
                 </div>
             </div>
         </div>
 
         <div class="py-3 border-t border-[#E3DCCB] text-sm text-ink-700 text-center font-medium relative z-10">
-            加班 CP 值倍率： <span class="font-extrabold text-lg text-[#A58436] ml-1">{{ overtimeMultiple }}x</span>
+            加班 CP 值倍率： <span class="font-extrabold text-lg text-[#A58436] ml-1">{{ overtimeMultiple }}{{ currentHours > 0 ? 'x' : '' }}</span>
         </div>
     </section>
 
@@ -154,7 +154,7 @@
                 <div class="flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full" :class="r.type === '平日' ? 'bg-brand-400' : r.type === '休息日' ? 'bg-amber-400' : 'bg-red-400'"></span>
                     <span class="text-sm text-ink-500 font-medium">{{ r.type }}</span>
-                    <span class="text-xs text-ink-400">{{ r.hours }}hr</span>
+                    <span class="text-xs text-ink-400">{{ r.hours }} 小時</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="text-sm font-bold text-ink-600">+${{ r.pay.toLocaleString() }}</span>
@@ -276,7 +276,7 @@ const currentHours = computed(() => {
 });
 
 const effectiveRate = computed(() => currentHours.value > 0 ? Math.round(currentOvertimePay.value / currentHours.value) : 0);
-const overtimeMultiple = computed(() => baseHourlyRate.value > 0 ? (effectiveRate.value / baseHourlyRate.value).toFixed(2) : '0');
+const overtimeMultiple = computed(() => currentHours.value > 0 && baseHourlyRate.value > 0 ? (effectiveRate.value / baseHourlyRate.value).toFixed(2) : '—');
 
 const addToWeekly = () => {
     if (currentHours.value > 0) {

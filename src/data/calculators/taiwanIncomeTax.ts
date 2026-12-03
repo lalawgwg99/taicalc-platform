@@ -11,6 +11,10 @@ export interface IncomeTaxBracket {
 export const EXEMPTION_PER_PERSON = 101000;
 // 115.1.1 起：受扶養未成年子女免稅額加成 50%（所得稅法第 17 條修正，2026/08/21 立院三讀）。
 export const MINOR_CHILD_EXEMPTION = 151500;
+// 年滿 70 歲之本人、配偶及受扶養直系尊親屬免稅額加成 50%（101,000 × 1.5）。
+export const ELDERLY_EXEMPTION = 151500;
+// 115 年度每人基本生活所需費用 220,000 元（財政部 2026-12-01 公告：114 年每人可支配所得中位數 366,841 元 × 60%）。
+export const BASIC_LIVING_EXPENSE_PER_PERSON = 220000;
 export const SALARY_SPECIAL_MAX = 227000;
 export const STANDARD_DEDUCTION_SINGLE = 136000;
 export const STANDARD_DEDUCTION_MARRIED = 272000;
