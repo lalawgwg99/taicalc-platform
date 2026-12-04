@@ -18,12 +18,20 @@ const faqs = [
         a: "月薪30,000元：勞保758元（30,300）、健保470元（30,300），無自提實拿28,772元；自提6%（1,818元）實拿26,954元。"
     },
     {
+        q: "月薪 4 萬實拿多少？2026 年版",
+        a: "月薪 40,000 元：勞保 1,002 元（投保薪資 40,100 元）、健保 622 元（投保金額 40,100 元），無勞退自提時每月實拿 38,376 元；自提 6%（2,406 元）實拿 35,970 元。月薪還沒到勞保上限 45,800 元，勞保與健保都隨級距增加。"
+    },
+    {
         q: "月薪 6 萬實拿多少？勞保為什麼不再增加？",
         a: "月薪 60,000 元，勞保投保薪資已達上限 45,800 元，勞保費固定 1,145 元不再隨薪水增加；健保投保金額 60,800 元、健保費 943 元，無勞退自提時每月實拿 57,912 元。若自提勞退 6%（3,648 元），實拿 54,264 元。薪水超過 45,800 元後，每多 1 萬元月薪，勞保不再多扣，實拿增加幅度反而變大。"
     },
     {
         q: "月薪 8 萬實拿多少？2026 年版",
         a: "月薪 80,000 元：勞保 1,145 元（已達上限 45,800 元）、健保 1,244 元（投保金額 80,200 元），無勞退自提時每月實拿 77,611 元；自提 6%（4,812 元）實拿 72,799 元。月薪超過 45,800 元後勞保不再增加，健保則隨級距上升。詳細對照見<a href=\"/blog/2026-monthly-salary-take-home-guide\">2026 月薪 3 萬、5 萬、8 萬實際拿多少</a>。"
+    },
+    {
+        q: "月薪 10 萬實拿多少？2026 年版",
+        a: "月薪 100,000 元：勞保 1,145 元（已達上限 45,800 元）、健保 1,568 元（投保金額 101,100 元），無勞退自提時每月實拿 97,287 元；自提 6%（6,066 元）實拿 91,221 元。健保投保金額上限 313,000 元，月薪 10 萬還在健保級距內、會隨薪水增加；年度所得稅另計，用<a href=\"/tools/income-tax-calculator\">所得稅試算</a>看結算稅額。"
     },
     {
         q: "為什麼薪資單上的勞保費跟試算差幾十元？",
@@ -74,6 +82,30 @@ const faqs = [
 >
     <SalaryCalculator client:load slot="tool" />
 
+    <div slot="after-tool" id="salary-2027" class="card-surface mt-6 p-5">
+        <h3 class="text-sm font-medium text-ink-600 mb-2">三個薪資級距 2027 年實拿對照（2027/1/1 生效）</h3>
+        <p class="text-xs text-ink-500 leading-relaxed mb-3">下表以 2027 年已公告參數實算：勞保費率 13%（勞工負擔 20%）、健保費率 5.17%（勞工負擔 30%）、勞保投保薪資上限 45,800 元。勞保分級表已於 2026 年 11 月 17 日公告（第 1 級 30,900 元、30,300 元刪除）；健保分級表修正草案已於 2026 年 12 月 1 日預告（預告至 12 月 8 日），表中健保費暫以第 1 級 30,900 元推算，正式公告後更新、以健保署公告為準，草案內容見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>；實拿尚未計入年度綜合所得稅結算。</p>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">勞保費</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">健保費</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">實拿（無自提）</th>
+                        <th class="py-2 font-medium whitespace-nowrap">實拿（自提 6%）</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600 tabular-nums">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">30,900 元</td><td class="py-2 pr-3 whitespace-nowrap">804 元</td><td class="py-2 pr-3 whitespace-nowrap">479 元</td><td class="py-2 pr-3 whitespace-nowrap">29,617 元</td><td class="py-2 whitespace-nowrap">27,763 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">45,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,191 元</td><td class="py-2 pr-3 whitespace-nowrap">710 元</td><td class="py-2 pr-3 whitespace-nowrap">43,099 元</td><td class="py-2 whitespace-nowrap">40,351 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">60,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,191 元</td><td class="py-2 pr-3 whitespace-nowrap">943 元</td><td class="py-2 pr-3 whitespace-nowrap">57,866 元</td><td class="py-2 whitespace-nowrap">54,218 元</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-ink-500 leading-relaxed mt-3">月薪 45,000 元與 60,000 元的勞保費同為 1,191 元，因為勞保投保薪資已到頂。詳細的 2026 vs 2027 逐筆對照，見<a href="/blog/2027-salary-take-home-labor-insurance-13-percent-guide" class="underline underline-offset-2">2027 月薪 3 萬到 6 萬實拿對照</a>；最低工資族的 2026 vs 2027 對照，見<a href="/blog/2027-minimum-wage-take-home-guide" class="underline underline-offset-2">2027 最低工資 30,900 元實拿試算</a>。</p>
+    </div>
+
     <div slot="article">
         <h2>2026 薪資實拿怎麼算？扣除項目全解析</h2>
         <p>「月薪 4 萬，為什麼實領只有 3 萬多？」這是許多職場新人的疑問。其實，發薪水時老闆必須依法代扣三筆費用：<strong>勞保費</strong>、<strong>健保費</strong>與<strong>勞退自提</strong>（若有設定）。若您正在評估 Offer，可直接輸入月薪查看<strong>「2026 月薪 X 萬實拿多少」</strong>。</p>
@@ -104,19 +136,7 @@ const faqs = [
         <p>已公告：勞動部 2026-10-16 公告，2027 年 1 月 1 日起最低工資月薪 30,900 元（現行 29,500 元）、時薪 205 元（現行 196 元）。本頁計算機目前仍以 2026 年參數試算，上路後將同步更新；先估 2027 年實拿可看<a href="/blog/2027-minimum-wage-take-home-guide">2027 最低工資 30,900 元實拿試算</a>。</p>
         <p>已公告：勞保普通事故費率 2027 年 1 月 1 日起升至 13% 上限（勞動部 2026 年 11 月 17 日公告），勞保投保薪資分級表同步修正：第 1 級 30,900 元、30,300 元一級刪除，全表剩 10 級。月薪 30,900 元勞工 2027 年勞保自付 804 元（勞保 742 元＋就業保險 62 元，勞保局分擔表分開四捨五入）。勞保年金預估漲 5.52%～5.99%（2026-10-16 推估），正式數字以勞保局公告為準，不影響本頁現行試算。</p>
 
-        <h4>三個薪資級距 2027 年實拿對照（2027/1/1 生效）</h4>
-        <p>下表以 2027 年已公告參數實算：勞保費率 13%（勞工負擔 20%）、健保費率 5.17%（勞工負擔 30%）、勞保投保薪資上限 45,800 元。勞保分級表已於 2026 年 11 月 17 日公告（第 1 級 30,900 元、30,300 元刪除）；健保分級表修正草案已於 2026 年 12 月 1 日預告（預告至 12 月 8 日），表中健保費暫以第 1 級 30,900 元推算，正式公告後更新、以健保署公告為準，草案內容見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide">2027 健保分級表草案解讀</a>；實拿尚未計入年度綜合所得稅結算。</p>
-        <div class="overflow-x-auto">
-        <table>
-            <thead><tr><th class="whitespace-nowrap">月薪</th><th class="whitespace-nowrap">勞保費</th><th class="whitespace-nowrap">健保費</th><th class="whitespace-nowrap">實拿（無自提）</th><th class="whitespace-nowrap">實拿（自提 6%）</th></tr></thead>
-            <tbody>
-                <tr><td class="whitespace-nowrap">30,900 元</td><td class="whitespace-nowrap">804 元</td><td class="whitespace-nowrap">479 元</td><td class="whitespace-nowrap">29,617 元</td><td class="whitespace-nowrap">27,763 元</td></tr>
-                <tr><td class="whitespace-nowrap">45,000 元</td><td class="whitespace-nowrap">1,191 元</td><td class="whitespace-nowrap">710 元</td><td class="whitespace-nowrap">43,099 元</td><td class="whitespace-nowrap">40,351 元</td></tr>
-                <tr><td class="whitespace-nowrap">60,000 元</td><td class="whitespace-nowrap">1,191 元</td><td class="whitespace-nowrap">943 元</td><td class="whitespace-nowrap">57,866 元</td><td class="whitespace-nowrap">54,218 元</td></tr>
-            </tbody>
-        </table>
-        </div>
-        <p>月薪 45,000 元與 60,000 元的勞保費同為 1,191 元，因為勞保投保薪資已到頂。詳細的 2026 vs 2027 逐筆對照，見<a href="/blog/2027-salary-take-home-labor-insurance-13-percent-guide">2027 月薪 3 萬到 6 萬實拿對照</a>；最低工資族的 2026 vs 2027 對照，見<a href="/blog/2027-minimum-wage-take-home-guide">2027 最低工資 30,900 元實拿試算</a>。</p>
+        <p>三個薪資級距的 2027 年實拿對照表已移到計算區下方，<a href="#salary-2027">點此看 2027 年實拿對照表</a>。</p>
 
         <p>擔心工作不保？先用<a href="/tools/severance-calculator">離職結算計算器</a>算算資遣費、預告工資有多少，心裡有個底再做決定。</p>
     </div>

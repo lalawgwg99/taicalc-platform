@@ -80,6 +80,10 @@ const faqs = [
         a: "120 度以下每度 1.78 元，比 2004 年的 2.1 元還便宜：2015 年電價三連降，之後幾次調漲民生 330 度以下都凍漲，直到 2024 年 4 月才結束。代價是台電吸收價差，2026 年 10 月每度售電成本已達 3.64 元。（太報 2026-11-07）"
     },
     {
+        q: "2027 電費會漲嗎？",
+        a: "住宅每月 500 度以下不會：立法院 11/20 三讀通過台電 711 億撥補，主決議要求 2028 年 1 月 31 日前油電凍漲（住宅 500 度以下、小商家 1,500 度以下），經濟部表示 12 月電價審議會將表達民生不漲立場。審議會尚未開會，正式決議待公告，公告後本頁更新；每月超過 500 度的部分與工商用電是否調整，要看審議結果。"
+    },
+    {
         q: "工商用電 2027 年 4 月會補漲嗎？民生會受影響嗎？",
         a: "民生不會漲：11/20 立院三讀通過台電 711 億撥補，主決議要求 2028 年 1 月 31 日前全面凍漲油、電價（住宅 500 度以下、小商家 1,500 度以下），經濟部 12 月審議會將表達民生不漲。工商用電 4 月是否補漲，要看審議會後續決議，目前沒有定案；就算補漲，影響的是工商用戶，住宅 500 度以下、小商家 1,500 度以下仍在凍漲範圍。想看漲幅試算可參考本頁「若漲 12.83%」對照表（9 月審議提報幅度，僅供參考）。"
     },
@@ -206,12 +210,26 @@ const faqs = [
             <ElectricityCompare client:load />
         </section>
 
+        <section class="ec-section" aria-label="帳單對不起來">
+            <h2 class="ec-h2">帳單對不起來？先看這三件事</h2>
+            <p class="ec-lead"><strong>一、計費期間跨夏月與非夏月。</strong>台電按日數比例分攤：整期度數分別用夏月與非夏月單價各算一次，再依兩段日數占全期日數的比例加權。範例：計費期間 9 月 11 日至 11 月 9 日共 60 天、用電 620 度（雙月級距加倍），其中夏月 20 天、非夏月 40 天；全按夏月算 1,396 元、全按非夏月算 1,286 元，加權電費＝1,396×20/60＋1,286×40/60≈1,323 元。比「全用非夏月估」多 37 元，因為有 20 天是夏月費率。看帳單要看計費期間，不是繳費月份。</p>
+            <p class="ec-lead"><strong>二、帳單含公設分攤。</strong>大樓電梯、走道燈、抽水馬達等公共設施有獨立電表，電費先按公設電表自己的級距算出總額，再分攤金額加到各戶帳單，不會併入自家用電度數、也不影響自家級距。範例：公設電表一期用電 1,500 度（非夏月雙月級距）電費 4,663 元，20 戶均攤每戶約 233 元；自家用電 600 度流動電費 1,241 元，應繳金額＝1,241＋233＝1,474 元。公設電表用電量大、適用較高級距，單價比自家貴，是分攤金額偏高的原因之一；分攤方式（按戶均攤或依持分比例）由管委會決定。</p>
+            <p class="ec-lead"><strong>三、每月超過 500 度，不在凍漲範圍。</strong>立院主決議的凍漲範圍是住宅每月 500 度以下；每月 600 度非夏月 1,645 元、夏月 1,910 元，超過 500 度的部分按現行累進費率計價，12 月電價審議若有調整，將先受影響。用電量大的家庭先看上方「比家電」找出吃電怪獸。</p>
+        </section>
+
         <section class="ec-section" aria-label="比家電">
             <h2 class="ec-h2">比家電：誰是吃電怪獸？</h2>
             <p class="ec-lead">看不懂能源效率標示？選家電類型，照著黃色指引找到標示上的數字，3 台家電直接比年電費：</p>
             <ApplianceEnergyCompare client:load />
         </section>
     </div>
+
+    <section slot="after-tool" class="ec-section" aria-label="冬天電費常見問題">
+        <h2 class="ec-h2">冬天電費常見問題</h2>
+        <p class="ec-lead"><strong>電暖器開一個月多少電費？</strong>陶瓷電暖器 1,200W 每天開 8 小時、每月 288 度；以每月用電 300 度的家庭為例，實際多付約 973 元（邊際級距 3.13～4.24 元）；每天開 4 小時約 144 度、多付約 425 元。長時間暖全室，變頻冷暖氣機用熱泵搬熱明顯較省。</p>
+        <p class="ec-lead"><strong>除濕機開一整天（24 小時），一個月多少電費？</strong>一級除濕機智慧濕度控制 24 小時開機，每月約多 71 度、多花 196 元；壓縮機全速不停上限約多 128 度、375 元；老舊 350W 機全速約多 252 度、820 元。「開機 24 小時」不等於全速 24 小時，智慧模式達濕度後會降速。</p>
+        <p class="text-xs text-ink-400 mt-2">機型對照與暖氣比較見<a href="/blog/2026-dehumidifier-winter-electricity-cost-guide" class="underline underline-offset-2">除濕機開一整天電費多少（附暖氣對照）</a>；更多冬天問題在下方常見問題區。</p>
+    </section>
 
     <style>
         .ec-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
@@ -248,6 +266,7 @@ const faqs = [
         <ul class="list-disc pl-5 space-y-2">
             <li><a href="/tools/rent-cost-calculator" class="text-ink-700 underline underline-offset-4">租屋成本計算機</a>：房租、水電、管理費一次算清，租屋族比價簽約前必用。</li>
             <li><a href="/tools/home-ownership-cost-calculator" class="text-ink-700 underline underline-offset-4">購屋成本計算機</a>：買房後的水電、管理費等長期持有成本一起估。</li>
+            <li><a href="/tools/year-end-bonus-calculator" class="text-ink-700 underline underline-offset-4">年終獎金試算</a>：12–1 月發放旺季，輸入年終總額算預扣稅、補充保費與實拿。</li>
             <li><a href="/blog/2026-october-electricity-price-freeze-guide" class="text-ink-700 underline underline-offset-4">2026年10月電價凍漲解讀：應漲沒漲，你的電費單差了多少？</a></li>
             <li><a href="/blog/2026-december-electricity-price-hike-scenarios" class="text-ink-700 underline underline-offset-4">2026年12月電價會漲嗎？台電10/22最新表態：高用電度數優先討論，4種家庭電費試算表</a></li>
             <li><a href="/blog/2026-rental-electricity-rate-legal-guide" class="text-ink-700 underline underline-offset-4">2026租屋電費一度收多少才合法？租屋電費新制懶人包</a></li>

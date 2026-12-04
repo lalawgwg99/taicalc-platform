@@ -37,13 +37,17 @@ const faqs = [
         a: "單次股利總額達20,000元以上，按給付總額扣2.11%補充保費。例：0056配息3萬元扣633元；未達2萬元免扣。看「單次」金額，不是全年累計。"
     },
     {
+        q: "0050 一張領多少？",
+        a: "2026 年全年領 1,600 元：1 月配 1.0 元領 1,000 元、7 月配 0.6 元領 600 元（每單位配息 × 1,000 單位）。10 張全年領 16,000 元（單次未達 2 萬元門檻、不扣補充保費）；100 張全年 160,000 元，兩次單次都達門檻、扣補充保費 3,376 元，實領 156,624 元。下一期預計 2027 年 1 月除息，金額待元大投信公告。完整對照見<a href=\"/blog/2026-0050-dividend-calculator-guide\">2026 0050 配息怎麼算</a>。"
+    },
+    {
         q: "配息領出來花掉好，還是不配息的累積型好？",
         a: "看階段：退休或需要現金流的人，配息提供穩定生活費；累積資產中的上班族，配息領出若沒再投入等於中斷複利；想自動再投入可選有收益平準金機制者或手動再買回。"
     },
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="投資與退休" faqs={faqs} lastUpdated="2026-12-04">
+<ToolLayout title={title} description={description} keywords={keywords} category="投資與退休" faqs={faqs} lastUpdated="2026-12-05">
     <div slot="tool">
         <p class="text-sm text-ink-600 mb-3">0050 一張領 <strong class="text-ink-800">1,600 元</strong>（2026 全年每單位配 1.6 元：1 月 1.0 元＋7 月 0.6 元）。輸入股數與每單位配息，立刻算實拿。</p>
         <div class="tool-tabs" role="tablist" aria-label="ETF 功能切換">
@@ -87,7 +91,29 @@ const faqs = [
     </script>
 </div>
     </div>
-    
+
+    <div slot="after-tool" class="card-surface mt-6 p-5">
+        <h3 class="text-sm font-medium text-ink-600 mb-2">0050 實領速查（2026 全年每單位配 1.6 元）</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">持有張數</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">上半年（1.0 元）</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">下半年（0.6 元）</th>
+                        <th class="py-2 font-medium whitespace-nowrap">全年實領</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600 tabular-nums">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">1 張</td><td class="py-2 pr-3 whitespace-nowrap">1,000 元</td><td class="py-2 pr-3 whitespace-nowrap">600 元</td><td class="py-2 whitespace-nowrap">1,600 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">10 張</td><td class="py-2 pr-3 whitespace-nowrap">10,000 元</td><td class="py-2 pr-3 whitespace-nowrap">6,000 元</td><td class="py-2 whitespace-nowrap">16,000 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">100 張</td><td class="py-2 pr-3 whitespace-nowrap">97,890 元</td><td class="py-2 pr-3 whitespace-nowrap">58,734 元</td><td class="py-2 whitespace-nowrap">156,624 元</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-ink-500 leading-relaxed mt-3">1 張、10 張單次配息未達 20,000 元門檻，不扣補充保費；100 張兩次單次都達門檻，扣補充保費共 3,376 元（100,000×2.11%＝2,110 元、60,000×2.11%＝1,266 元），全年實領 156,624 元。下一期預計 2027 年 1 月除息，金額待元大投信公告。5 張、20 張、50 張的完整對照見<a href="/blog/2026-0050-dividend-calculator-guide" class="underline underline-offset-2">2026 0050 配息怎麼算</a>。</p>
+    </div>
+
     <style>
         .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none; }
         .tool-tabs [data-tabbtn] { white-space: nowrap; flex-shrink: 0;
@@ -156,6 +182,8 @@ const faqs = [
         <p>0050 另於 2026/01/22 配 1.0 元（發放 2026/02/11），全年 1.6 元是兩次加總。0050 的 1 張、10 張、100 張實領對照，見<a href="/blog/2026-0050-dividend-calculator-guide">〈2026 0050 配息怎麼算？〉</a>。006208 另於 2026/07/16 配 4.75 元（發放 2026/08/10），全年 8.63 元是兩次加總；11/17 的 3.88 元為富邦投信 11/13 正式公告。分割案最新進度：富邦投信 11/26 改暫估 1 拆 7（原 1 拆 8）；11/25 淨值 203.5 元已低於 1 拆 7 下限 210 元，若 12/18 受益人會議當天淨值仍低於 210 元，倍數變 1 拆 6；電子投票 11/27～12/15，12/18 表決，實際倍數以當天淨值為準。倍數試算與投票教學，見<a href="/blog/2026-006208-split-tracking-guide">〈006208 分割追蹤〉</a>。配息不等於報酬：除息後股價會反映配息金額，未來配息以投信每次公告為準。00878 與 006208 的 11 月除息日程、最後買進日與一張領多少，見<a href="/blog/2026-november-etf-ex-dividend-00878-006208-guide">〈2026 年 11 月 ETF 除息全整理〉</a>。</p>
 
         <p>00919 第 15 次配息：群益投信 11/30 公布預估每單位 1.25 元，連 4 季創新高，年化配息率約 17.29%；最後買進日 12/15、12/16 除息、2027/1/13 發放，實配預定 12/14 公布。月領 1 萬要幾張、16 張開始扣補充保費，見<a href="/blog/2026-00919-dividend-1-25-guide">〈00919 配息 1.25 元創新高全解析〉</a>。</p>
+
+        <p><strong>指數換股提醒：</strong>臺灣指數公司 12/4 公告臺灣 50 指數定期審核結果，納入台塑（1301）、刪除京元電子（2449），2026 年 12 月 18 日收盤後生效。0050 與 006208 都追蹤臺灣 50 指數，換股由基金經理人依指數調整持股，投資人不需任何操作；換股不影響配息計算方式，配息仍以投信每次公告為準。</p>
 
         <p class="note-box">年化報酬為歷史長期概估（含息），非保證報酬；未計手續費與稅。投資前請詳閱公開說明書。</p>
     </div>

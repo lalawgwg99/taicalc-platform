@@ -168,9 +168,9 @@
                 <p class="text-[10px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
 
-            <!-- 五個薪資級距實拿對照 -->
+            <!-- 六個薪資級距實拿對照 -->
             <div class="card-surface p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-2">五個薪資級距實拿對照（2026 年，月）</h3>
+                <h3 class="text-sm font-medium text-ink-600 mb-2">六個薪資級距實拿對照（2026 年，月）</h3>
                 <p class="text-xs text-ink-500 leading-relaxed mb-3">下表以本工具公式實算：勞保費率 12.5%（勞工負擔 20%）、健保費率 5.17%（勞工負擔 30%）、勞保投保薪資上限 45,800 元。勞保費依勞保局分擔表、將勞保與就業保險分開四捨五入再相加。實拿為月薪扣勞健保及勞退自提後的金額，尚未計入年度綜合所得稅結算。</p>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm border-collapse">
@@ -189,6 +189,7 @@
                             <tr><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">785 元</td><td class="py-2 pr-3 whitespace-nowrap">48,070 元</td><td class="py-2 whitespace-nowrap">45,034 元</td></tr>
                             <tr><td class="py-2 pr-3 whitespace-nowrap">60,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">943 元</td><td class="py-2 pr-3 whitespace-nowrap">57,912 元</td><td class="py-2 whitespace-nowrap">54,264 元</td></tr>
                             <tr><td class="py-2 pr-3 whitespace-nowrap">80,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">1,244 元</td><td class="py-2 pr-3 whitespace-nowrap">77,611 元</td><td class="py-2 whitespace-nowrap">72,799 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">1,568 元</td><td class="py-2 pr-3 whitespace-nowrap">97,287 元</td><td class="py-2 whitespace-nowrap">91,221 元</td></tr>
                         </tbody>
                     </table>
                 </div>
