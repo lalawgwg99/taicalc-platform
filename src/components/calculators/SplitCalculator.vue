@@ -155,14 +155,18 @@
           </li>
         </ul>
         <p v-if="settlementInfo.remainder" class="text-xs text-ink-400 mt-2">
-          總額無法整除：多出的 ${{ settlementInfo.remainder.amount }} 已由 {{ settlementInfo.remainder.names.join('、') }}{{ settlementInfo.remainder.names.length > 1 ? ' 各' : '' }}多付 $1，每人應付合計正好 ${{ settlementInfo.grandTotal.toLocaleString() }}。
+          總額無法整除：多出的 ${{ settlementInfo.remainder.amount }} 已由 {{ settlementInfo.remainder.names.join('、') }}{{ settlementInfo.remainder.names.length > 1 ? ' 各多付' : ' 多付' }} $1，每人應付合計正好 ${{ settlementInfo.grandTotal.toLocaleString() }}。
         </p>
       </div>
       <div v-if="settlementInfo.unpaid > 0" class="mt-3 border-l-2 border-[#A58436] pl-3 py-1">
         <p class="text-sm font-semibold text-ink-800">尚有 ${{ settlementInfo.unpaid.toLocaleString() }} 未付給店家</p>
         <p class="text-xs text-ink-400 mt-2">未付部分已列在上方轉帳（轉給店家），請按金額付款。</p>
       </div>
-      <div v-if="transactions.length === 0 && settlementInfo.unpaid === 0" class="py-6 text-center text-ink-400 text-sm border-t border-[#E3DCCB]">
+      <div v-if="settlementInfo.overpaid > 0" class="mt-3 border-l-2 border-[#A58436] pl-3 py-1">
+        <p class="text-sm font-semibold text-ink-800">已付合計比應付總額多 ${{ settlementInfo.overpaid.toLocaleString() }}</p>
+        <p class="text-xs text-ink-400 mt-2">多付的部分已列在上方轉帳（店家找錢給多付的人）；若是總額或已先付填錯，請修正後再看結果。</p>
+      </div>
+      <div v-if="transactions.length === 0 && settlementInfo.unpaid === 0 && settlementInfo.overpaid === 0" class="py-6 text-center text-ink-400 text-sm border-t border-[#E3DCCB]">
         沒人欠誰，都結清了
       </div>
 
@@ -190,6 +194,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { computeSplitSettlement } from '../../utils/calculators/split';
 
 const totalAmount = ref(1200);
 const serviceRate = ref(0); // 服務費率 %，預設 0% 不改變舊行為
@@ -234,103 +239,17 @@ const serviceFeeInfo = computed(() => {
     return { rate, base, fee: grandTotal - base, grandTotal };
 });
 const settlementInfo = computed(() => {
-    let list = members.value.map((m, idx) => ({ ...m, paid: m.paid || 0, weight: m.weight || 1, name: m.name || `成員 ${idx + 1}` }));
-    
-    // 1. Calculate Fair Share per person
-    let totalPaid = list.reduce((sum, m) => sum + m.paid, 0);
-    
-    // User might input Total manually (override calculated total) or use Sum of Paid
-    // Let's assume 'totalAmount' input matches 'totalPaid' if user enters it? 
-    // Usually logic: Total Bill is X. Who paid what? 
-    // If sum(paid) != totalAmount, assume 'totalAmount' is correct and difference is "Common Fund" or just error?
-    // Let's simplify: Use 'totalAmount' as the bill. 'paid' is advance payment validation.
-    // Actually, usually: Total Bill = 1000.  User A paid 1000. User B paid 0.
-    
-    // Auto-update Total if sum(paid) changes? No, user might type 1000 first.
-    // Let's use sum(paid) as the "Money on Table" validation.
-    // But most users just want: Bill $1000. I paid. Split 3 ways.
-    
-    // Core Logic:
-    // Net Balance = Paid - ShouldPay
-
-    // Calculate ShouldPay as integers (largest remainder method):
-    // shares always sum exactly to the total, so transfers never drift by $1.
-    let grandTotal = serviceFeeInfo.value.grandTotal;
-    let totalWeight = list.reduce((sum, m) => sum + (mode.value === 'weighted' ? m.weight : 1), 0);
-
-    const rawShares = list.map(m =>
-        mode.value === 'weighted'
-            ? (totalWeight > 0 ? (grandTotal * (m.weight / totalWeight)) : 0)
-            : (list.length > 0 ? (grandTotal / list.length) : 0)
-    );
-    const intShares = rawShares.map(s => Math.floor(s));
-    const leftover = grandTotal - intShares.reduce((a, b) => a + b, 0);
-    const remainderNames = [];
-    rawShares
-        .map((s, i) => ({ i, frac: s - Math.floor(s) }))
-        .sort((a, b) => b.frac - a.frac)
-        .slice(0, Math.max(0, leftover))
-        .forEach(({ i }) => { intShares[i]++; remainderNames.push(list[i].name); });
-
-    let balances = list.map((m, i) => ({
-        ...m,
-        shouldPay: intShares[i],
-        balance: (m.paid || 0) - intShares[i] // Positive = Owed money, Negative = Owes money
+    const list = members.value.map((m, idx) => ({
+        name: m.name || `成員 ${idx + 1}`,
+        paid: m.paid || 0,
+        weight: m.weight || 1,
     }));
-    
-    // Sort creditors (+) and debtors (-)
-    let debtors = balances.filter(b => b.balance < -0.1).sort((a,b) => a.balance - b.balance); // Ascending (most negative first)
-    let creditors = balances.filter(b => b.balance > 0.1).sort((a,b) => b.balance - a.balance); // Descending (most positive first)
-    
-    let result = [];
-    
-    // Greedy match
-    let d = 0;
-    let c = 0;
-    
-    while(d < debtors.length && c < creditors.length) {
-        let debtor = debtors[d];
-        let creditor = creditors[c];
-        
-        let amount = Math.min(Math.abs(debtor.balance), creditor.balance);
-        
-        if (amount > 0) {
-            result.push({
-                from: debtor.name,
-                to: creditor.name,
-                amount: Math.round(amount)
-            });
-        }
-        
-        debtor.balance += amount;
-        creditor.balance -= amount;
-        
-        if(Math.abs(debtor.balance) < 0.1) d++;
-        if(creditor.balance < 0.1) c++;
-    }
-
-    // 尚有未付給店家的部分：由結算後仍欠款的成員直接付給店家
-    // （貪婪配對只結清成員間的轉帳，配對結束後仍為負的餘額就是未付店家的金額；
-    //  未釐清這點時，最後一位債務人的轉帳會被默默扣掉未付額，使用者會誤以為少付了）
-    debtors.slice(d).forEach((debtor) => {
-        if (debtor.balance < -0.1) {
-            result.push({
-                from: debtor.name,
-                to: '店家',
-                amount: Math.round(Math.abs(debtor.balance))
-            });
-        }
+    // 結算邏輯（含已付不足付店家、已付超過店家找錢）在 utils/calculators/split.ts，有單元測試覆蓋
+    return computeSplitSettlement({
+        grandTotal: serviceFeeInfo.value.grandTotal,
+        mode: mode.value,
+        members: list,
     });
-    
-    return {
-        transactions: result,
-        shares: balances.map(b => ({ name: b.name, shouldPay: b.shouldPay, paid: b.paid })),
-        unpaid: Math.max(0, grandTotal - totalPaid),
-        grandTotal,
-        totalPaid,
-        // 總額無法整除時，多出的零頭由誰各多付 1 元（供結果區說明，避免使用者自己加總對不起來）
-        remainder: leftover > 0 ? { amount: leftover, names: remainderNames } : null,
-    };
 });
 
 const transactions = computed(() => settlementInfo.value.transactions);
@@ -343,8 +262,8 @@ const copyResult = async () => {
         lines.push(`${tx.from} \t→ ${tx.to} \t$${tx.amount}`);
     });
 
-    if (transactions.value.length === 0 && settlementInfo.value.unpaid <= 0) lines.push("沒人欠誰（已結清）");
-    // 未付給店家的部分已包含在上方轉帳（「某人 → 店家 $X」），不再另列，避免重複計算。
+    if (transactions.value.length === 0 && settlementInfo.value.unpaid <= 0 && settlementInfo.value.overpaid <= 0) lines.push("沒人欠誰（已結清）");
+    // 未付給店家／店家找錢的部分已包含在上方轉帳（「某人 → 店家」「店家 → 某人」），不再另列，避免重複計算。
 
     try {
         await navigator.clipboard.writeText(lines.join('\n'));

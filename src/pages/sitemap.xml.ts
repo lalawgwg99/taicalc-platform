@@ -16,7 +16,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/labor-insurance-pension-calculator': '2026-12-02',
   '/tools/mortgage-calculator': '2026-12-05',
   '/tools/salary-calculator': '2026-12-06',
-  '/tools/split-calculator': '2026-12-03',
+  '/tools/split-calculator': '2026-12-06',
   '/tools/unemployment-benefit-calculator': '2026-11-08',
   '/tools/debt-consolidation-calculator': '2026-11-08',
   '/tools/estate-gift-tax-calculator': '2026-12-04',
