@@ -11,11 +11,11 @@ const SITE = 'https://taicalc.com';
 // 各工具頁的實際更新日（以頁面顯示的 lastUpdated 為準，2026-11-08 同步（手機排版總檢查））。
 // 頁面改版時同步更新此表；未列出的工具頁（如 /nestegg 非 ToolLayout 頁）省略 lastmod。
 const toolLastUpdated: Record<string, string> = {
-  '/tools/delivery-income-calculator': '2026-12-03',
-  '/tools/electricity-calculator': '2026-12-03',
+  '/tools/delivery-income-calculator': '2026-12-05',
+  '/tools/electricity-calculator': '2026-12-06',
   '/tools/labor-insurance-pension-calculator': '2026-12-02',
-  '/tools/mortgage-calculator': '2026-12-02',
-  '/tools/salary-calculator': '2026-11-16',
+  '/tools/mortgage-calculator': '2026-12-05',
+  '/tools/salary-calculator': '2026-12-06',
   '/tools/split-calculator': '2026-12-03',
   '/tools/unemployment-benefit-calculator': '2026-11-08',
   '/tools/debt-consolidation-calculator': '2026-11-08',
@@ -31,9 +31,9 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/parental-benefit-calculator': '2026-11-08',
   '/tools/real-return-calculator': '2026-11-08',
   '/tools/severance-calculator': '2026-11-23',
-  '/tools/etf-dividend-calculator': '2026-12-01',
+  '/tools/etf-dividend-calculator': '2026-12-06',
   '/tools/fire-calculator': '2026-11-08',
-  '/tools/income-tax-calculator': '2026-12-04',
+  '/tools/income-tax-calculator': '2026-12-05',
   '/tools/insurance-assessment': '2026-11-08',
   '/tools/insurance-calculator': '2026-12-04',
   '/tools/labor-pension-calculator': '2026-11-16',
@@ -42,7 +42,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/rental-yield-calculator': '2026-11-08',
   '/tools/stock-calculator': '2026-11-08',
   '/tools/subscription-tracker': '2026-11-08',
-  '/tools/year-end-bonus-calculator': '2026-12-04',
+  '/tools/year-end-bonus-calculator': '2026-12-06',
   '/tools/ipo-lottery-calculator': '2026-11-12',
 };
 

@@ -137,6 +137,27 @@ const faqs = [
         <section class="ec-section" id="calculator" aria-label="電費試算">
             <h2 class="ec-h2">電費試算</h2>
             <ElectricityCalculator client:load />
+            <div class="mt-4">
+                <h3 class="text-sm font-medium text-ink-600 mb-2">度數速查：一個月用這麼多度，電費多少？</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-paper-300 text-left text-ink-400">
+                                <th class="py-2 pr-3 font-medium whitespace-nowrap">每月用電</th>
+                                <th class="py-2 pr-3 font-medium whitespace-nowrap">非夏月</th>
+                                <th class="py-2 font-medium whitespace-nowrap">夏月（6～9 月）</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-paper-200 text-ink-600 tabular-nums">
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">200 度</td><td class="py-2 pr-3 whitespace-nowrap">395 元</td><td class="py-2 whitespace-nowrap">418 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">300 度</td><td class="py-2 pr-3 whitespace-nowrap">621 元</td><td class="py-2 whitespace-nowrap">673 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">500 度</td><td class="py-2 pr-3 whitespace-nowrap">1,221 元</td><td class="py-2 whitespace-nowrap">1,396 元</td></tr>
+                            <tr><td class="py-2 pr-3 whitespace-nowrap">800 度</td><td class="py-2 pr-3 whitespace-nowrap">2,596 元</td><td class="py-2 whitespace-nowrap">3,068 元</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-ink-500 leading-relaxed mt-2">以台電 2025-10-01 住宅累進費率逐級試算（每月金額；台電多為雙月抄表，帳單級距加倍）。度數超過 500 度後單價跳升，800 度夏月比非夏月多 472 元。</p>
+            </div>
         </section>
 
         <details class="ec-section ec-collapse" aria-label="電價審議追蹤">
@@ -226,9 +247,9 @@ const faqs = [
 
     <section slot="after-tool" class="ec-section" aria-label="冬天電費常見問題">
         <h2 class="ec-h2">冬天電費常見問題</h2>
-        <p class="ec-lead"><strong>電暖器開一個月多少電費？</strong>陶瓷電暖器 1,200W 每天開 8 小時、每月 288 度；以每月用電 300 度的家庭為例，實際多付約 973 元（邊際級距 3.13～4.24 元）；每天開 4 小時約 144 度、多付約 425 元。長時間暖全室，變頻冷暖氣機用熱泵搬熱明顯較省。</p>
-        <p class="ec-lead"><strong>除濕機開一整天（24 小時），一個月多少電費？</strong>一級除濕機智慧濕度控制 24 小時開機，每月約多 71 度、多花 196 元；壓縮機全速不停上限約多 128 度、375 元；老舊 350W 機全速約多 252 度、820 元。「開機 24 小時」不等於全速 24 小時，智慧模式達濕度後會降速。</p>
-        <p class="text-xs text-ink-400 mt-2">機型對照與暖氣比較見<a href="/blog/2026-dehumidifier-winter-electricity-cost-guide" class="underline underline-offset-2">除濕機開一整天電費多少（附暖氣對照）</a>；更多冬天問題在下方常見問題區。</p>
+        <p class="ec-lead"><strong>電暖器速答：</strong>1,200W 每天開 8 小時、每月 288 度，以每月用電 300 度的家庭估算實際多付約 973 元；每天 4 小時約多付 425 元。</p>
+        <p class="ec-lead"><strong>除濕機速答：</strong>一級機智慧模式 24 小時開機，每月約多 71 度、多花 196 元；老舊 350W 機全速約多 252 度、820 元。「開機 24 小時」不等於全速 24 小時。</p>
+        <p class="text-xs text-ink-400 mt-2">完整試算見下方常見問題「電暖器開一個月多少電費？」與「除濕機開一整天（24 小時），一個月多少電費？」；機型對照與暖氣比較見<a href="/blog/2026-dehumidifier-winter-electricity-cost-guide" class="underline underline-offset-2">除濕機開一整天電費多少（附暖氣對照）</a>。</p>
     </section>
 
     <style>

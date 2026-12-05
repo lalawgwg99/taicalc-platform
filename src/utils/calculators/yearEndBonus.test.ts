@@ -75,6 +75,12 @@ describe('calculateSuppFee 全年累計（投保金額 45,800，門檻 183,200�
     expect(calculateSuppFee(100000, 45800, 500000)).toBe(2110);
   });
 
+  it('月薪 8 萬情境：已領 300,000＋本次 100,000（投保 80,200，門檻 320,800），超 79,200，補充保費 1,671', () => {
+    expect(calculateSuppFee(100000, 80200, 300000)).toBe(1671);
+    expect(calculateNetBonus(400000, 80200)).toBe(378329);
+    expect(calculateNetBonus(150000, 50600)).toBe(142500);
+  });
+
   it('其他獎金為 0 時與舊行為一致', () => {
     expect(calculateSuppFee(250000, 45800, 0)).toBe(1409);
     expect(calculateSuppFee(100000, 45800, 0)).toBe(0);
