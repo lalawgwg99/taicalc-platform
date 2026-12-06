@@ -91,7 +91,7 @@
         <Metric label="未休特休" :value="currency(separationResult.unusedLeavePay)" />
         <Metric label="最後薪資" :value="currency(separationResult.finalSalary)" />
         <DecisionChart title="結算金額怎麼組成" caption="每一項佔多少" kind="stack" :items="separationChartItems" />
-        <div class="result-callout">法律規定的預告期：{{ separationResult.statutoryNoticeDays }} 天</div>
+        <div class="result-callout">法律規定的預告期：{{ separationResult.statutoryNoticeDays }} 天<span v-if="separation.serviceYears >= 12">・資遣費已達新制 6 個月上限</span></div>
       </ResultPanel>
     </section>
 
@@ -210,6 +210,7 @@
           <label>育兒津貼月數<input v-model.number="parental.allowanceMonths" type="text" inputmode="decimal" min="0" max="24" class="input-clean"></label>
           <label class="check-field"><input v-model="parental.publicCare" type="checkbox"> 使用公共化托育</label>
           <p class="col-span-full text-[11px] text-ink-400 -mt-1">使用公共化托育時，育兒津貼不重複計。</p>
+          <p v-if="parental.parent1Months > 6 || parental.parent2Months > 6 || parental.allowanceMonths > 24" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">2026 年現行制度每人每胎最多請領 6 個月、育兒津貼最多 24 個月，超過的月數已按上限計算；2027 年 1 月 1 日起留停津貼改為每人最長 9 個月，屆時本工具會同步更新。</p>
         </div>
       </div>
       <ResultPanel eyebrow="家裡總共能領" label="加起來大概" :value="currency(parentalResult.total)" :insight="parentalInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: parentalChartItems }" :comparison-items="scenarioComparisonItems">

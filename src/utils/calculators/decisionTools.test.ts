@@ -145,6 +145,26 @@ describe('decision calculators', () => {
     expect(result.allowanceMonthly).toBe(6000);
   });
 
+  it('clamps negative separation inputs instead of producing negative severance', () => {
+    const result = calculateSeparation({
+      averageMonthlyWage: 45_000, regularMonthlyWage: 45_000, serviceYears: -1,
+      noticeDaysGiven: 0, unusedLeaveDays: 5, workedDays: 15,
+    });
+    expect(result.severance).toBe(0);
+    expect(result.statutoryNoticeDays).toBe(0);
+    expect(result.total).toBe(30_000);
+  });
+
+  it('caps childcare allowance at 24 months and floors child order', () => {
+    const result = calculateParentalBenefits({
+      insuredSalary: 45_800, parent1Months: 6, parent2Months: 6,
+      childOrder: 2.9, allowanceMonths: 30, publicCare: false,
+    });
+    expect(result.allowanceMonthly).toBe(6000);
+    expect(result.allowanceTotal).toBe(144_000);
+    expect(result.total).toBe(583_680);
+  });
+
   it('estimates car resale rate on a declining curve', () => {
     expect(estimateResaleRate(0)).toBe(88);
     expect(estimateResaleRate(1)).toBe(79);

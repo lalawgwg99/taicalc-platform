@@ -112,13 +112,13 @@
       <!-- 核心數據 -->
       <section class="calculator-card-accent flex flex-col justify-between">
         <div class="relative z-10">
-          <p class="text-sm font-bold text-brand-800 mb-1">每月實際入袋</p>
+          <p class="text-sm font-bold text-brand-800 mb-1">每月實際入袋<span v-if="netIncomeRaw < 0" class="text-rose-600">（入不敷出）</span></p>
           <p class="receipt-main-value text-4xl font-extrabold tracking-tight mb-2 whitespace-nowrap">
             <span class="text-2xl opacity-70">{{ netIncomeRaw < 0 ? '−$' : '$' }}</span>{{ netIncomeDisplay }}
           </p>
           <div class="flex items-center gap-3 text-sm">
-            <span class="text-brand-700 font-medium">時薪約 ${{ hourlyRate }} 元</span>
-            <span class="text-brand-700 font-medium">每公里賺 ${{ perKm }} 元</span>
+            <span class="text-brand-700 font-medium">時薪約 {{ hourlyDisplay }} 元</span>
+            <span class="text-brand-700 font-medium">每公里賺 {{ perKmDisplay }} 元</span>
           </div>
           <p class="mt-1 text-sm">
             <span class="text-brand-700 font-medium">年入袋估算 {{ netIncomeRaw < 0 ? '−$' : '$' }}{{ annualNetDisplay }} 元（月入袋 × 12，未計淡旺季差異）</span>
@@ -132,7 +132,7 @@
           </div>
           <div>
             <p class="text-xs text-brand-600 mb-1">真正賺的比例</p>
-            <p class="text-lg font-bold text-brand-800">{{ profitMargin }}%</p>
+            <p class="text-lg font-bold text-brand-800">{{ profitMarginDisplay }}</p>
           </div>
         </div>
       </section>
@@ -164,7 +164,7 @@
             </li>
             <li class="mt-2 flex justify-between border-t border-dashed border-paper-100 pt-2 font-bold">
               <span class="text-ink-600">總成本</span>
-              <span class="text-rose-500">{{ totalCostRaw > 0 ? '−$' : '$' }}{{ totalCost }}</span>
+              <span :class="totalCostRaw > 0 ? 'text-rose-500' : 'text-ink-500'">{{ totalCostRaw > 0 ? '−$' : '$' }}{{ totalCost }}</span>
             </li>
           </ul>
         </div>
@@ -176,7 +176,7 @@
       </section>
     </div>
 
-    <div v-if="netIncomeRaw < 0" class="calculator-footer-note text-center text-rose-600">
+    <div v-if="netIncomeRaw < 0" class="calculator-footer-note text-center font-semibold" style="color:#be123c">
       注意：目前試算為負數，代表收入 cover 不住油錢、保養與保險成本。請先檢查里程、工時與跑單收入是否與實際相符，或提高單量、獎勵後再試算一次。
     </div>
     <div v-else class="calculator-footer-note text-center">
@@ -241,6 +241,17 @@ const fuelCostRatio = computed(() =>
 );
 const profitMargin = computed(() =>
   grossIncome.value > 0 ? Math.round((netIncomeRaw.value / grossIncome.value) * 100) : 0
+);
+
+// 負數顯示統一「−$」前綴與「−」負號，與月入袋/年入袋一致（2026-12-07 實測發現 $-15、-29% 混用）
+const hourlyDisplay = computed(() =>
+  hourlyRate.value < 0 ? `−$${Math.abs(hourlyRate.value)}` : `$${hourlyRate.value}`
+);
+const perKmDisplay = computed(() =>
+  perKm.value < 0 ? `−$${Math.abs(perKm.value)}` : `$${perKm.value}`
+);
+const profitMarginDisplay = computed(() =>
+  profitMargin.value < 0 ? `−${Math.abs(profitMargin.value)}%` : `${profitMargin.value}%`
 );
 
 // Chart

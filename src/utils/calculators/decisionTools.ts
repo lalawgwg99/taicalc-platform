@@ -62,12 +62,19 @@ export function calculateSeparation(input: {
   averageMonthlyWage: number; regularMonthlyWage: number; serviceYears: number;
   noticeDaysGiven: number; unusedLeaveDays: number; workedDays: number;
 }) {
-  const severance = Math.min(input.averageMonthlyWage * input.serviceYears * 0.5, input.averageMonthlyWage * 6);
-  const statutoryNoticeDays = input.serviceYears < 0.25 ? 0 : input.serviceYears < 1 ? 10 : input.serviceYears < 3 ? 20 : 30;
-  const noticeDailyWage = Math.max(input.regularMonthlyWage / 30, input.averageMonthlyWage / 30);
-  const noticePay = noticeDailyWage * Math.max(0, statutoryNoticeDays - input.noticeDaysGiven);
-  const unusedLeavePay = input.regularMonthlyWage / 30 * input.unusedLeaveDays;
-  const finalSalary = input.regularMonthlyWage / 30 * input.workedDays;
+  // 負數輸入一律歸零，避免算出負資遣費（2026-12-07 實測：年資填 -1 顯示 -$22,500）
+  const averageMonthlyWage = Math.max(0, input.averageMonthlyWage || 0);
+  const regularMonthlyWage = Math.max(0, input.regularMonthlyWage || 0);
+  const serviceYears = Math.max(0, input.serviceYears || 0);
+  const noticeDaysGiven = Math.max(0, input.noticeDaysGiven || 0);
+  const unusedLeaveDays = Math.max(0, input.unusedLeaveDays || 0);
+  const workedDays = Math.min(31, Math.max(0, input.workedDays || 0));
+  const severance = Math.min(averageMonthlyWage * serviceYears * 0.5, averageMonthlyWage * 6);
+  const statutoryNoticeDays = serviceYears < 0.25 ? 0 : serviceYears < 1 ? 10 : serviceYears < 3 ? 20 : 30;
+  const noticeDailyWage = Math.max(regularMonthlyWage / 30, averageMonthlyWage / 30);
+  const noticePay = noticeDailyWage * Math.max(0, statutoryNoticeDays - noticeDaysGiven);
+  const unusedLeavePay = regularMonthlyWage / 30 * unusedLeaveDays;
+  const finalSalary = regularMonthlyWage / 30 * workedDays;
   return {
     severance: money(severance), statutoryNoticeDays, noticePay: money(noticePay),
     unusedLeavePay: money(unusedLeavePay), finalSalary: money(finalSalary),
@@ -227,15 +234,19 @@ export function calculateParentalBenefits(input: {
   insuredSalary: number; parent1Months: number; parent2Months: number;
   childOrder: number; allowanceMonths: number; publicCare: boolean;
 }) {
-  const p1 = Math.min(6, Math.max(0, input.parent1Months));
-  const p2 = Math.min(6, Math.max(0, input.parent2Months));
-  const leaveBenefit = input.insuredSalary * 0.8 * (p1 + p2);
-  const allowanceMonthly = input.publicCare ? 0 : input.childOrder <= 1 ? 5000 : input.childOrder === 2 ? 6000 : 7000;
+  const insuredSalary = Math.max(0, input.insuredSalary || 0);
+  const p1 = Math.min(6, Math.max(0, input.parent1Months || 0));
+  const p2 = Math.min(6, Math.max(0, input.parent2Months || 0));
+  // 育兒津貼只發到未滿 2 歲，最多 24 個月（2026-12-07 實測發現月數未設上限）
+  const allowanceMonths = Math.min(24, Math.max(0, input.allowanceMonths || 0));
+  const childOrder = Math.max(1, Math.floor(input.childOrder || 1));
+  const leaveBenefit = insuredSalary * 0.8 * (p1 + p2);
+  const allowanceMonthly = input.publicCare ? 0 : childOrder <= 1 ? 5000 : childOrder === 2 ? 6000 : 7000;
   return {
     leaveBenefit: money(leaveBenefit), allowanceMonthly,
-    allowanceTotal: money(allowanceMonthly * input.allowanceMonths),
-    total: money(leaveBenefit + allowanceMonthly * input.allowanceMonths),
-    incomeGap: money(input.insuredSalary * 0.2 * (p1 + p2)),
+    allowanceTotal: money(allowanceMonthly * allowanceMonths),
+    total: money(leaveBenefit + allowanceMonthly * allowanceMonths),
+    incomeGap: money(insuredSalary * 0.2 * (p1 + p2)),
   };
 }
 
