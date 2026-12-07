@@ -57,7 +57,7 @@
         <p class="mt-1 text-xs leading-5 text-ink-400">下方金額僅供對照，實際省稅為 0。</p>
       </div>
 
-      <div class="calculator-subcard md:p-6 mt-6">
+      <div class="calculator-subcard md:p-6 mt-6" aria-live="polite">
         <div class="text-center mb-6">
           <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">預估一年省稅金額</p>
           <p class="receipt-main-value whitespace-nowrap">
@@ -77,7 +77,7 @@
           <div>
             <p class="text-xs text-ink-400 mb-1">可申報扣除額</p>
             <p class="text-lg font-bold text-brand-700 whitespace-nowrap">${{ fmt(deduction) }}</p>
-            <p class="text-[10px] text-ink-400">上限 18 萬</p>
+            <p class="text-[11px] text-ink-400">上限 18 萬</p>
           </div>
         </div>
         <details class="mt-4 text-[11px] leading-5 text-ink-400">

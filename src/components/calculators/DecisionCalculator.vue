@@ -106,7 +106,7 @@
         </div>
         <ul v-if="debtResult.impliedRates.length" class="debt-rate-note">
           <li>依你填的數字推算年利率：</li>
-          <li v-for="(r, i) in debtResult.impliedRates" :key="i" class="whitespace-nowrap">債務{{ ['一', '二', '三'][i] }}約 {{ r.toFixed(1) }}%</li>
+          <li v-for="r in debtResult.impliedRates" :key="r.index" class="whitespace-nowrap">債務{{ ['一', '二', '三'][r.index] }}約 {{ r.rate.toFixed(1) }}%</li>
         </ul>
         <div class="panel-title panel-title-secondary"><span>02</span><div><h2>整合方案</h2><p>費用與違約金也要算進去</p></div></div>
         <div class="field-grid">

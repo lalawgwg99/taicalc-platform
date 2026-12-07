@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import HouseTaxCalculator from '../../components/calculators/HouseTaxCalculator.vue';
 
 const sources = [
@@ -39,7 +40,7 @@ const faqs = [
   kicker="房屋稅 2.0・全國歸戶・全數累進"
   dataVersion="house-tax-2026-v1"
   dataYear="2026 年度"
-  lastUpdated="2026-10-22"
+  lastUpdated={toolLastUpdated['/tools/house-tax-calculator']}
   sources={sources}
   faqs={faqs}
 >

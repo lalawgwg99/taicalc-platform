@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import OverseasCardCalculator from '../../components/calculators/OverseasCardCalculator.vue';
 
 const sources = [
@@ -40,7 +41,7 @@ const faqs = [
   kicker="海外消費・淨回饋 = 回饋 − 1.5% 手續費"
   dataVersion="overseas-card-2026q4-v1"
   dataYear={2026}
-  lastUpdated="2026-10-22"
+  lastUpdated={toolLastUpdated['/tools/overseas-card-calculator']}
   sources={sources}
   faqs={faqs}
 >

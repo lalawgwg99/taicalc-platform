@@ -25,7 +25,7 @@
                     <label for="fld-49661c2a" class="block text-xs font-medium text-ink-400 mb-1.5">年利率（%）</label>
                     <input id="fld-49661c2a" type="text" inputmode="decimal" v-model.number="side.rate" v-sync-change step="0.005" :aria-label="side.label + '利率'"
                         class="input-clean font-semibold tabular-nums">
-<p v-if="side.key === 'a'" class="mt-1 text-[10px] text-brand-600/70">青安3.0補貼退場：前 3 年為此利率，第 4 年起逐年 +0.125%、第 7 年起 +0.5%，已依階梯試算</p>
+<p v-if="side.key === 'a'" class="mt-1 text-[11px] text-brand-600/70">青安3.0補貼退場：前 3 年為此利率，第 4 年起逐年 +0.125%、第 7 年起 +0.5%，已依階梯試算</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -79,7 +79,7 @@
                 </div>
             </div>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">用本息分期攤還法估算，四捨五入到元。寬限期後的月付，是用剩下的期數重新算的；青安3.0已依補貼退場階梯逐段重算。</p>
+            <p class="text-[11px] text-ink-400">用本息分期攤還法估算，四捨五入到元。寬限期後的月付，是用剩下的期數重新算的；青安3.0已依補貼退場階梯逐段重算。</p>
         </div>
 
         <!-- 分享 -->

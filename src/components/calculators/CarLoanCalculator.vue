@@ -19,9 +19,12 @@
               </div>
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">總費用年百分率（APR）</span>
-                <span class="whitespace-nowrap text-xl font-bold text-ink-800 tabular-nums">{{ fmtPercent(result.apr) }}</span>
+                <span class="whitespace-nowrap text-xl font-bold text-ink-800 tabular-nums">{{ result.aprInvalid ? '—' : fmtPercent(result.apr) }}</span>
               </div>
-              <p class="text-xs leading-relaxed text-ink-400">
+              <p v-if="result.aprInvalid" class="text-xs leading-relaxed text-amber-800">
+                開辦費已等於或超過貸款金額，實際撥付為 0，無法計算 APR。這種方案等於沒拿到錢還要還本息，不要借。
+              </p>
+              <p v-else class="text-xs leading-relaxed text-ink-400">
                 <template v-if="result.totalFees > 0">
                   名目利率 {{ fmtPercent(result.annualRate) }}，加計費用後真實成本 {{ fmtPercent(result.apr) }}；比較不同方案看這個數字，不要只看廣告利率。
                 </template>
@@ -46,6 +49,20 @@
                 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.extraDown.interestSaving) }}</span>。
               </p>
             </div>
+          </template>
+
+          <template v-else-if="result.monthsInvalid">
+            <p class="text-sm font-medium text-ink-500">每月還款</p>
+            <p class="mt-1 text-xs text-ink-400">還差貸款期數</p>
+            <div aria-live="polite" class="mt-3">
+              <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums">—</span>
+              <span class="ml-1 text-sm text-ink-500">/ 月</span>
+            </div>
+            <p class="mt-4 text-sm leading-relaxed text-ink-500">
+              請輸入貸款期數（至少 1 期），月付與總利息就會算出來。目前貸款金額
+              <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.loanAmount) }}</span>
+              （車價扣頭期款），這不是全額現金買車。
+            </p>
           </template>
 
           <template v-else>
@@ -74,7 +91,7 @@
                 @click="onSlotClick">
                 <span class="block text-sm font-semibold text-ink-700">車貸／貸款顧問諮詢</span>
                 <span class="mt-1 block text-xs leading-relaxed text-ink-500">把車價、頭期與可接受月付給顧問評估方案；比較時記得看總費用年百分率（APR），不要只看廣告利率。</span>
-                <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText }}</span>
+                <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText }}</span>
               </component>
             </div>
           </div>
@@ -182,7 +199,8 @@ const result = computed(() => calculateCarLoan({
 }));
 
 const setDownPercent = (pct: number) => {
-  downPayment.value = Math.round(num(carPrice.value) * pct / 100);
+  // 車價為負數或 0 時頭期歸零，避免成數鈕寫入負頭期款
+  downPayment.value = Math.max(0, Math.round(Math.max(0, num(carPrice.value)) * pct / 100));
 };
 
 const fmtMoney = (value: number) => `$${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('zh-TW')}`;
@@ -191,7 +209,7 @@ const fmtPercent = (value: number) => `${(Number.isFinite(value) ? value : 0).to
 const snapshotMetrics = computed(() => [
   { label: '每月還款', value: fmtMoney(result.value.payment) },
   { label: '貸款金額', value: fmtMoney(result.value.loanAmount) },
-  { label: '總費用年百分率', value: fmtPercent(result.value.apr) },
+  { label: '總費用年百分率', value: result.value.aprInvalid ? '—（淨撥付為 0）' : fmtPercent(result.value.apr) },
   { label: '總利息', value: fmtMoney(result.value.totalInterest) },
   { label: '買車總支出', value: fmtMoney(result.value.totalExpenditure) },
 ]);
@@ -211,7 +229,7 @@ const track = (name: string, params: Record<string, unknown>) => {
 
 const slotTag = computed(() => (AFFILIATE_LINKS.loanConsult ? 'a' : 'button'));
 const slotAttrs = computed(() => (AFFILIATE_LINKS.loanConsult
-  ? { href: AFFILIATE_LINKS.loanConsult, rel: 'sponsored nofollow', target: '_blank' }
+  ? { href: AFFILIATE_LINKS.loanConsult, rel: 'sponsored nofollow noopener', target: '_blank' }
   : { type: 'button' }));
 
 const badgeText = computed(() => {
@@ -220,13 +238,14 @@ const badgeText = computed(() => {
 });
 
 const onSlotClick = () => {
-  track('partner_click', {
-    partner_id: 'car-loan-consult',
-    partner_placement: 'car_loan_result',
-    offer_type: 'loan',
-    partner_status: AFFILIATE_LINKS.loanConsult ? 'active' : 'pending',
-  });
+  // 有 href 時由 Layout 全域 listener 送 partner_click，避免雙重計數；button 版位才由這裡送
   if (!AFFILIATE_LINKS.loanConsult) {
+    track('partner_click', {
+      partner_id: 'car-loan-consult',
+      partner_placement: 'car_loan_result',
+      offer_type: 'loan',
+      partner_status: 'pending',
+    });
     clickedSlot.value = true;
     setTimeout(() => { clickedSlot.value = false; }, 2500);
   }

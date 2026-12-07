@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import OvertimeCalculator from '../../components/calculators/OvertimeCalculator.vue';
 
 const title = "加班費計算機｜2026 勞基法｜TaiCalc";
@@ -30,7 +31,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="薪資權益" faqs={faqs}>
+<ToolLayout title={title} description={description} keywords={keywords} category="薪資權益" faqs={faqs} lastUpdated={toolLastUpdated['/tools/overtime-calculator']}>
     <OvertimeCalculator client:load slot="tool" />
 
     <div slot="article">

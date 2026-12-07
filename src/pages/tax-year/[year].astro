@@ -27,21 +27,26 @@ const taxExample = entry.brackets
     })()
   : 0;
 
+// 可見 FAQ 與 FAQPage schema 共用同一份 faqs（標記內容必須可見於頁面）
+const faqs = [
+  {
+    q: `${entry.year} 年免稅額是多少？`,
+    a: `${entry.year} 年一般免稅額為 ${fmt(entry.exemption)} 元，滿 70 歲為 ${fmt(entry.exemption70)} 元。`,
+  },
+  {
+    q: `${entry.year} 年標準扣除額是多少？`,
+    a: `${entry.year} 年標準扣除額單身為 ${fmt(entry.stdSingle)} 元、有配偶合併申報為 ${fmt(entry.stdMarried)} 元。`,
+  },
+];
+
 const faqSchema = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [
-    {
-      '@type': 'Question',
-      name: `${entry.year} 年免稅額是多少？`,
-      acceptedAnswer: { '@type': 'Answer', text: `${entry.year} 年一般免稅額為 ${fmt(entry.exemption)} 元，滿 70 歲為 ${fmt(entry.exemption70)} 元。` },
-    },
-    {
-      '@type': 'Question',
-      name: `${entry.year} 年標準扣除額是多少？`,
-      acceptedAnswer: { '@type': 'Answer', text: `${entry.year} 年標準扣除額單身為 ${fmt(entry.stdSingle)} 元、有配偶合併申報為 ${fmt(entry.stdMarried)} 元。` },
-    },
-  ],
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
 });
 ---
 
@@ -119,6 +124,19 @@ const faqSchema = JSON.stringify({
             </p>
         )}
 
+        <h2 class="mt-8 text-lg font-semibold">常見問題</h2>
+        <div class="mt-3">
+            {faqs.map((f) => (
+                <details class="taxyear-faq group">
+                    <summary>
+                        <span>{f.q}</span>
+                        <span class="taxyear-faq-icon transition-transform group-open:rotate-45">＋</span>
+                    </summary>
+                    <p>{f.a}</p>
+                </details>
+            ))}
+        </div>
+
         <div class="mt-8 grid gap-3 sm:grid-cols-2">
             <a href="/tools/income-tax-calculator" class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700 transition-all hover:border-brand-400 hover:bg-brand-100">
                 用綜合所得稅試算器估稅額 →
@@ -133,3 +151,12 @@ const faqSchema = JSON.stringify({
         </p>
     </div>
 </Layout>
+
+<style>
+    .taxyear-faq { border-top: 1px solid #E3DCCB; }
+    .taxyear-faq:last-of-type { border-bottom: 1px solid #E3DCCB; }
+    .taxyear-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; cursor: pointer; list-style: none; font-size: .95rem; font-weight: 600; color: #1C1B1A; }
+    .taxyear-faq summary::-webkit-details-marker { display: none; }
+    .taxyear-faq summary .taxyear-faq-icon { color: #A58436; flex-shrink: 0; }
+    .taxyear-faq p { padding-bottom: 1.15rem; font-size: .92rem; line-height: 1.85; color: #5C665D; }
+</style>

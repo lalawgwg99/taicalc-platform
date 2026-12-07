@@ -71,7 +71,7 @@
             
             <div class="flex items-center gap-2">
               <div class="flex flex-col items-end">
-                <span class="text-[10px] text-ink-400 font-medium">已先付 (Paid)</span>
+                <span class="text-[11px] text-ink-400 font-medium">已先付 (Paid)</span>
                 <div class="flex items-center">
                   <span class="text-xs text-ink-400 mr-0.5">$</span>
                   <input 
@@ -83,7 +83,7 @@
                 </div>
               </div>
               <div class="flex flex-col items-end" v-if="mode === 'weighted'">
-                <span class="text-[10px] text-ink-400 font-medium">權重 (份)</span>
+                <span class="text-[11px] text-ink-400 font-medium">權重 (份)</span>
                 <input 
                   v-model.number="m.weight" :aria-label="`${m.name || '成員 ' + (idx + 1)} 權重（0 代表不用付）`"
                   type="text" inputmode="decimal" 
@@ -123,7 +123,7 @@
         </span>
       </div>
     </div>
-    <div class="border-t border-[#E3DCCB] pt-5 relative">
+    <div class="border-t border-[#E3DCCB] pt-5 relative" aria-live="polite">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-sm font-semibold text-ink-800 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-brand-500"></span> 誰該轉帳給誰

@@ -57,7 +57,7 @@
             {{ n - 1 }}
           </button>
         </div>
-        <p class="text-[10px] text-ink-400 mt-1">健保超過 3 口以 3 口計算；勞保不受眷口數影響。</p>
+        <p class="text-[11px] text-ink-400 mt-1">健保超過 3 口以 3 口計算；勞保不受眷口數影響。</p>
       </div>
 
       <!-- Results -->
@@ -100,7 +100,7 @@
               <span class="whitespace-nowrap">{{ fmt(result.employerPension) }}</span>
             </div>
           </div>
-          <p class="text-[10px] text-ink-400 mt-2">雇主健保費以平均眷屬 1.56 人計算，不隨你的實際眷口數變動。</p>
+          <p class="text-[11px] text-ink-400 mt-2">雇主健保費以平均眷屬 1.56 人計算，不隨你的實際眷口數變動。</p>
         </div>
       </div>
 

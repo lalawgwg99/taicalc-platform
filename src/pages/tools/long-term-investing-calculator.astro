@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import LongTermInvesting from '../../components/calculators/LongTermInvesting.vue';
 import FIRECalculator from '../../components/calculators/FIRECalculator.vue';
 const faqs = [
@@ -17,7 +18,7 @@ const faqs = [
   { q: '4% 法則適用台灣嗎？台股報酬率夠嗎？', a: '4% 法則來自美股：年均 10%，扣通膨約 7%；台股長期 8～10%（含息），台灣通膨 1.5～2%、壽命近 80 歲，建議 3.5% 提領率，留 2～3 年生活費。「FIRE 目標」分頁的提領率可自行調整。' },
 ];
 ---
-<ToolLayout title="長期投資與資產配置試算" description="用投入、成本、通膨與下跌情境，檢視長期投資計畫的購買力與續航力。" keywords="長期投資試算,指數投資,資產配置,複利,ETF,通膨後報酬,基金費用率,費用拖累" category="投資與退休" kicker="先看能否長期做到，再談可能的報酬。" dataVersion="2026.09-investing-v1" dataYear="自訂情境" lastUpdated="2026-12-07" sources={[{ label: '天下文化｜周冠男談指數化投資', href: 'https://bookzone.cwgv.com.tw/article/35704' }, { label: '初日會客室｜闕又上談阿甘投資法', href: 'https://www.youtube.com/watch?v=4qpBzE19WRs' }, { label: '基金資訊觀測站｜各基金總費用率查詢', href: 'https://www.fundclear.com.tw' }] } faqs={faqs}>
+<ToolLayout title="長期投資與資產配置試算" description="用投入、成本、通膨與下跌情境，檢視長期投資計畫的購買力與續航力。" keywords="長期投資試算,指數投資,資產配置,複利,ETF,通膨後報酬,基金費用率,費用拖累" category="投資與退休" kicker="先看能否長期做到，再談可能的報酬。" dataVersion="2026.09-investing-v1" dataYear="自訂情境" lastUpdated={toolLastUpdated['/tools/long-term-investing-calculator']} sources={[{ label: '天下文化｜周冠男談指數化投資', href: 'https://bookzone.cwgv.com.tw/article/35704' }, { label: '初日會客室｜闕又上談阿甘投資法', href: 'https://www.youtube.com/watch?v=4qpBzE19WRs' }, { label: '基金資訊觀測站｜各基金總費用率查詢', href: 'https://www.fundclear.com.tw' }] } faqs={faqs}>
   <div slot="tool">
     <div class="tool-tabs" role="tablist" aria-label="長期投資功能切換">
       <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">長期投資試算</button>

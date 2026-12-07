@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import CarLoanCalculator from '../../components/calculators/CarLoanCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 
@@ -45,7 +46,7 @@ const faqs = [
   faqs={faqs}
   dataVersion="2026.12-car-loan-v1"
   dataYear="2026 市場參數"
-  lastUpdated="2026-12-07"
+  lastUpdated={toolLastUpdated['/tools/car-loan-calculator']}
   sources={sources}
 >
   <CarLoanCalculator client:load slot="tool" />

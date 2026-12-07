@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RentSubsidyCalculator from '../../components/calculators/RentSubsidyCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 
@@ -46,7 +47,7 @@ const faqs = [
   faqs={faqs}
   dataVersion="2026.12-rent-subsidy-v1"
   dataYear="2026（115 年度）作業規定"
-  lastUpdated="2026-12-07"
+  lastUpdated={toolLastUpdated['/tools/rent-subsidy-calculator']}
   sources={sources}
 >
   <RentSubsidyCalculator client:load slot="tool" />

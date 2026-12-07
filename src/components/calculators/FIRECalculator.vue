@@ -27,7 +27,7 @@
         <div>
           <label for="fld-fc2f5901" class="block text-xs font-medium text-ink-400 mb-1.5">退休月支出（TWD）</label>
           <input id="fld-fc2f5901" type="text" inputmode="decimal" v-model.number="monthlyExpense" class="input-clean tabular-nums" placeholder="40,000" />
-          <p class="text-[10px] text-ink-400 mt-1">這個數字決定你要存多少才自由</p>
+          <p class="text-[11px] text-ink-400 mt-1">這個數字決定你要存多少才自由</p>
         </div>
         <div>
           <label for="fld-47a31534" class="block text-xs font-medium text-ink-400 mb-1.5">每月投入（TWD）</label>
@@ -44,7 +44,7 @@
           class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-[#075985]" />
         <!-- 情境報酬快速帶入 -->
         <div class="flex flex-wrap gap-1.5 mt-2 items-center">
-          <span class="text-[10px] text-ink-400">參考帶入：</span>
+          <span class="text-[11px] text-ink-400">參考帶入：</span>
           <button v-for="p in returnPresets" :key="p.symbol"
                   @click="annualReturn = p.rate"
                   :title="p.note"
@@ -55,7 +55,7 @@
             {{ p.label }} {{ p.rate }}%
           </button>
         </div>
-        <p class="text-[10px] text-ink-400 mt-1.5">這裡填的是還沒扣通膨的報酬率，下面通膨率會再幫你換算；數字只是試算用，不代表以後真的賺這樣。</p>
+        <p class="text-[11px] text-ink-400 mt-1.5">這裡填的是還沒扣通膨的報酬率，下面通膨率會再幫你換算；數字只是試算用，不代表以後真的賺這樣。</p>
       </div>
 
       <!-- 進階設定 -->
@@ -94,14 +94,14 @@
             </label>
             <input type="range" aria-label="每年提領比例" v-model.number="withdrawalRate" min="1" max="10" step="0.1"
               class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-[#075985]" />
-            <p class="text-[10px] text-ink-400 mt-1">一般抓 4%，保守一點設 3%</p>
+            <p class="text-[11px] text-ink-400 mt-1">一般抓 4%，保守一點設 3%</p>
           </div>
         </div>
       </div>
     </div>
 
     <!-- 主要 KPI -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite">
       <!-- FIRE 目標 -->
       <div class="card-surface p-5">
         <p class="text-xs text-ink-400 uppercase tracking-wider mb-1">不用上班要存到</p>
@@ -165,7 +165,7 @@
         <p class="text-base font-semibold text-ink-700 tabular-nums whitespace-nowrap">
           ${{ fmt(Math.floor((currentNetWorth * 0.04) / 12)) }}
         </p>
-        <p class="text-[10px] text-ink-400 mt-0.5">月領</p>
+        <p class="text-[11px] text-ink-400 mt-0.5">月領</p>
       </div>
       <div class="card-surface p-3 text-center">
         <p class="stat-label">加速關鍵</p>
@@ -176,7 +176,7 @@
       <div class="card-surface p-3 text-center">
         <p class="stat-label">每月多存 1 萬</p>
         <p class="text-base font-semibold text-[#075985] tabular-nums whitespace-nowrap">{{ saveMoreImpact }}<span v-if="saveMoreImpact !== '—'"> 年</span></p>
-        <p class="text-[10px] text-ink-400 mt-0.5">提早退休</p>
+        <p class="text-[11px] text-ink-400 mt-0.5">提早退休</p>
       </div>
     </div>
 

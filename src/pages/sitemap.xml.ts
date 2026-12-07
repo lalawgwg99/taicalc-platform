@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { toolCatalog } from '../data/toolCatalog';
+import { toolLastUpdated } from '../data/toolLastUpdated';
 import { taxYears } from '../data/taxYears';
 import cities from '../data/cities.json';
 
@@ -8,42 +9,7 @@ export const prerender = true;
 
 const SITE = 'https://taicalc.com';
 
-// 各工具頁的實際更新日（以頁面顯示的 lastUpdated 為準，2026-11-08 同步（手機排版總檢查））。
-// 頁面改版時同步更新此表；未列出的工具頁（如 /nestegg 非 ToolLayout 頁）省略 lastmod。
-const toolLastUpdated: Record<string, string> = {
-  '/tools/delivery-income-calculator': '2026-12-07',
-  '/tools/electricity-calculator': '2026-12-07',
-  '/tools/labor-insurance-pension-calculator': '2026-12-07',
-  '/tools/retirement-combined-calculator': '2026-12-07',
-  '/tools/personal-loan-calculator': '2026-12-07',
-  '/tools/car-loan-calculator': '2026-12-07',
-  '/tools/rent-subsidy-calculator': '2026-12-07',
-  '/tools/aircon-sizing-calculator': '2026-12-07',
-  '/tools/mortgage-calculator': '2026-12-07',
-  '/tools/salary-calculator': '2026-12-06',
-  '/tools/split-calculator': '2026-12-06',
-  '/tools/unemployment-benefit-calculator': '2026-11-08',
-  '/tools/debt-consolidation-calculator': '2026-11-08',
-  '/tools/estate-gift-tax-calculator': '2026-12-04',
-  '/tools/real-estate-gains-tax-calculator': '2026-11-08',
-  '/tools/house-tax-calculator': '2026-11-08',
-  '/tools/overseas-card-calculator': '2026-11-08',
-  '/tools/refinance-calculator': '2026-11-08',
-  '/tools/rent-deduction-calculator': '2026-12-07',
-  '/tools/long-term-investing-calculator': '2026-12-07',
-  '/tools/car-cost-calculator': '2026-12-07',
-  '/tools/parental-benefit-calculator': '2026-12-07',
-  '/tools/severance-calculator': '2026-12-07',
-  '/tools/etf-dividend-calculator': '2026-12-06',
-  '/tools/income-tax-calculator': '2026-12-05',
-  '/tools/insurance-calculator': '2026-12-04',
-  '/tools/labor-pension-calculator': '2026-12-07',
-  '/tools/overtime-calculator': '2026-12-04',
-  '/tools/stock-calculator': '2026-11-08',
-  '/tools/subscription-tracker': '2026-11-08',
-  '/tools/year-end-bonus-calculator': '2026-12-06',
-  '/tools/ipo-lottery-calculator': '2026-11-12',
-};
+// 工具頁 lastmod 單一來源：src/data/toolLastUpdated.ts（與各頁顯示的更新日共用）。
 
 const escapeXml = (value: string) =>
   value.replace(/[<>&'"]/g, (character) => ({
@@ -56,7 +22,11 @@ const escapeXml = (value: string) =>
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog');
-  const today = new Date().toISOString().slice(0, 10);
+  // 首頁與 /blog 的 lastmod 取全站最新內容日期（文章 updated/date 與工具更新日取最大值），不用 build 當天。
+  const latestContentDate = [
+    ...posts.map((post) => post.data.updated ?? post.data.date),
+    ...Object.values(toolLastUpdated),
+  ].sort().at(-1);
   const comparePages = [
 
   ];
@@ -78,7 +48,7 @@ export const GET: APIRoute = async () => {
   ];
 
   const pages = [
-    { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: today },
+    { path: '/', priority: '1.0', changefreq: 'weekly', lastmod: latestContentDate },
     { path: '/glossary', priority: '0.7', changefreq: 'monthly' },
     ...comparePages.map((comparePage) => ({
       path: comparePage.path,
@@ -95,7 +65,7 @@ export const GET: APIRoute = async () => {
       priority: page.priority,
       changefreq: page.changefreq,
     })),
-    { path: '/blog', priority: '0.8', changefreq: 'weekly', lastmod: today },
+    { path: '/blog', priority: '0.8', changefreq: 'weekly', lastmod: latestContentDate },
     { path: '/tax-season', priority: '0.8', changefreq: 'monthly' },
     { path: '/housing-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/car-toolbox', priority: '0.8', changefreq: 'monthly' },

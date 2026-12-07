@@ -18,9 +18,12 @@
             <div class="mt-6 space-y-4 border-t border-paper-300 pt-5">
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">總費用年百分率（APR）</span>
-                <span class="whitespace-nowrap text-xl font-bold text-ink-800 tabular-nums">{{ result.hasLoan ? fmtPercent(result.apr) : '—' }}</span>
+                <span class="whitespace-nowrap text-xl font-bold text-ink-800 tabular-nums">{{ result.hasLoan && !result.aprInvalid ? fmtPercent(result.apr) : '—' }}</span>
               </div>
-              <p class="text-xs leading-relaxed text-ink-400">
+              <p v-if="result.aprInvalid" class="text-xs leading-relaxed text-amber-800">
+                開辦費已等於或超過貸款金額，實際撥付為 0，無法計算 APR。這種方案等於沒拿到錢還要還本息，不要借。
+              </p>
+              <p v-else class="text-xs leading-relaxed text-ink-400">
                 <template v-if="result.totalFees > 0">
                   名目利率 {{ fmtPercent(result.annualRate) }}，加計費用後真實成本 {{ fmtPercent(result.apr) }}；比較不同方案看這個數字，不要只看廣告利率。
                 </template>
@@ -53,9 +56,10 @@
             <p class="text-sm font-medium text-ink-500">整合後每月還款</p>
             <p class="mt-1 text-xs text-ink-400">以新信貸一次清償現有負債後的月付</p>
             <div aria-live="polite" class="mt-3">
-              <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums">{{ fmtMoney(consolidation.newPayment) }}</span>
+              <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums">{{ consolidation.newTermValid ? fmtMoney(consolidation.newPayment) : '—' }}</span>
               <span class="ml-1 text-sm text-ink-500">/ 月</span>
             </div>
+            <p v-if="!consolidation.newTermValid" class="mt-2 text-sm font-medium text-amber-800">請輸入整合後期數（至少 1 期），整合後月付與總成本才會算出來。</p>
             <p class="mt-2 text-sm text-ink-500">
               目前每月合計 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(consolidation.currentPayment) }}</span>
               <template v-if="consolidation.balance > 0">
@@ -71,18 +75,19 @@
               </div>
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">整合後總成本（利息＋開辦費）</span>
-                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ fmtMoney(consolidation.newCosts) }}</span>
+                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ consolidation.newTermValid ? fmtMoney(consolidation.newCosts) : '—' }}</span>
               </div>
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">總成本差異</span>
                 <span class="whitespace-nowrap text-lg font-bold tabular-nums" :class="consolidation.savesTotal ? 'text-brand-700' : 'text-amber-700'">
-                  {{ consolidation.balance > 0 ? (consolidation.savesTotal ? `省 ${fmtMoney(Math.abs(consolidation.totalCostDiff))}` : `多付 ${fmtMoney(consolidation.totalCostDiff)}`) : '—' }}
+                  {{ consolidation.balance > 0 && consolidation.newTermValid ? (consolidation.savesTotal ? `省 ${fmtMoney(Math.abs(consolidation.totalCostDiff))}` : `多付 ${fmtMoney(consolidation.totalCostDiff)}`) : '—' }}
                 </span>
               </div>
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">整合後 APR</span>
-                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ consolidation.balance > 0 ? fmtPercent(consolidation.newApr) : '—' }}</span>
+                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ consolidation.balance > 0 && consolidation.newTermValid && !consolidation.newAprInvalid ? fmtPercent(consolidation.newApr) : '—' }}</span>
               </div>
+              <p v-if="consolidation.newAprInvalid" class="text-xs leading-relaxed text-amber-800">開辦費已等於或超過整合金額，實際撥付為 0，無法計算 APR。</p>
               <p v-if="consolidation.monthlyDownButCostUp" class="text-xs leading-relaxed text-amber-800">
                 注意：月付變低只是因為期數拉長，總成本反而更高。月付變低可能只是拉長期數，總利息才是真成本。
               </p>
@@ -90,8 +95,8 @@
                 判斷整合划不划算看總成本，不要只看月付：月付變低可能只是拉長期數，總利息才是真成本。
               </p>
               <ul v-if="consolidation.impliedRates.length" class="space-y-1 text-xs leading-relaxed text-ink-500">
-                <li v-for="(rate, index) in consolidation.impliedRates" :key="index">
-                  第 {{ index + 1 }} 筆負債推算年利率約 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtPercent(rate) }}</span>
+                <li v-for="item in consolidation.impliedRates" :key="item.index">
+                  第 {{ item.index + 1 }} 筆負債推算年利率約 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtPercent(item.rate) }}</span>
                 </li>
               </ul>
               <p v-if="consolidation.hasBroken" class="text-xs leading-relaxed text-amber-800">
@@ -112,7 +117,7 @@
                 @click="onSlotClick">
                 <span class="block text-sm font-semibold text-ink-700">貸款顧問諮詢</span>
                 <span class="mt-1 block text-xs leading-relaxed text-ink-500">把金額、期數與可接受月付給顧問評估方案；比較時記得看總費用年百分率（APR），不要只看廣告利率。</span>
-                <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText }}</span>
+                <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText }}</span>
               </component>
             </div>
           </div>
@@ -288,7 +293,7 @@ const fmtPercent = (value: number) => `${(Number.isFinite(value) ? value : 0).to
 const snapshotMetrics = computed(() => mode.value === 'new'
   ? [
       { label: '每月還款', value: fmtMoney(result.value.payment) },
-      { label: '總費用年百分率', value: fmtPercent(result.value.apr) },
+      { label: '總費用年百分率', value: result.value.aprInvalid ? '—（淨撥付為 0）' : fmtPercent(result.value.apr) },
       { label: '總利息', value: fmtMoney(result.value.totalInterest) },
       { label: '總成本', value: fmtMoney(result.value.totalCost) },
       { label: '總支出', value: fmtMoney(result.value.totalPaid) },
@@ -298,7 +303,7 @@ const snapshotMetrics = computed(() => mode.value === 'new'
       { label: '不整合總利息', value: fmtMoney(consolidation.value.currentInterest) },
       { label: '整合後總成本', value: fmtMoney(consolidation.value.newCosts) },
       { label: '總成本差異', value: consolidation.value.savesTotal ? `省 ${fmtMoney(Math.abs(consolidation.value.totalCostDiff))}` : `多付 ${fmtMoney(consolidation.value.totalCostDiff)}` },
-      { label: '整合後 APR', value: fmtPercent(consolidation.value.newApr) },
+      { label: '整合後 APR', value: consolidation.value.newAprInvalid ? '—（淨撥付為 0）' : fmtPercent(consolidation.value.newApr) },
     ]);
 
 // ── 分潤版位追蹤（沿用 Layout 的 window.taicalcTrackEvent 橋接，與電費頁同一組事件） ──
@@ -316,7 +321,7 @@ const track = (name: string, params: Record<string, unknown>) => {
 
 const slotTag = computed(() => (AFFILIATE_LINKS.loanConsult ? 'a' : 'button'));
 const slotAttrs = computed(() => (AFFILIATE_LINKS.loanConsult
-  ? { href: AFFILIATE_LINKS.loanConsult, rel: 'sponsored nofollow', target: '_blank' }
+  ? { href: AFFILIATE_LINKS.loanConsult, rel: 'sponsored nofollow noopener', target: '_blank' }
   : { type: 'button' }));
 
 const badgeText = computed(() => {
@@ -325,13 +330,14 @@ const badgeText = computed(() => {
 });
 
 const onSlotClick = () => {
-  track('partner_click', {
-    partner_id: 'loan-consult',
-    partner_placement: 'personal_loan_result',
-    offer_type: 'loan',
-    partner_status: AFFILIATE_LINKS.loanConsult ? 'active' : 'pending',
-  });
+  // 有 href 時由 Layout 全域 listener 送 partner_click，避免雙重計數；button 版位才由這裡送
   if (!AFFILIATE_LINKS.loanConsult) {
+    track('partner_click', {
+      partner_id: 'loan-consult',
+      partner_placement: 'personal_loan_result',
+      offer_type: 'loan',
+      partner_status: 'pending',
+    });
     clickedSlot.value = true;
     setTimeout(() => { clickedSlot.value = false; }, 2500);
   }

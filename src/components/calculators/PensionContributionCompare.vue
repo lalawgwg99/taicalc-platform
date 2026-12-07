@@ -62,7 +62,7 @@
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">省稅效果</p>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">自提 6% 每年大約省稅 $ {{ fmt(yearlyTaxSaving) }}。勞退專戶有保證收益，但要到法定年齡才能領出來。</p>
+            <p class="text-[11px] text-ink-400">自提 6% 每年大約省稅 $ {{ fmt(yearlyTaxSaving) }}。勞退專戶有保證收益，但要到法定年齡才能領出來。</p>
         </div>
 
         <div class="flex gap-2">

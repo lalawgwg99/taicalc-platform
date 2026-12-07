@@ -22,12 +22,12 @@
                 <div>
                     <label class="block text-xs font-medium text-ink-400 mb-1.5">廣告年利率（%）</label>
                     <input type="text" inputmode="decimal" v-model.number="adRate" aria-label="廣告年利率" placeholder="例：2.99" class="input-clean text-lg font-semibold tabular-nums">
-                    <p class="mt-1 text-[10px] text-ink-400">DM 上寫的「X%起」那個數字</p>
+                    <p class="mt-1 text-[11px] text-ink-400">DM 上寫的「X%起」那個數字</p>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-ink-400 mb-1.5">總費用年百分率（%）</label>
                     <input type="text" inputmode="decimal" v-model.number="apr" aria-label="總費用年百分率" placeholder="例：3.45" class="input-clean text-lg font-semibold tabular-nums">
-                    <p class="mt-1 text-[10px] text-ink-400">銀行依法應揭露，沒給就是警訊</p>
+                    <p class="mt-1 text-[11px] text-ink-400">銀行依法應揭露，沒給就是警訊</p>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-ink-400 mb-1.5">開辦費／手續費（元）</label>
@@ -50,11 +50,11 @@
                 <input type="checkbox" v-model="bundled" class="mt-1 w-4 h-4 accent-red-600">
                 <span class="text-sm text-ink-600">銀行要求同時買保險／理財商品才給這個利率（搭售）</span>
             </label>
-            <p class="text-[10px] text-ink-400">註：各欄位會自動限制在合理範圍內（例如違約金 0–20%），超出會自動調整為上限。</p>
+            <p class="text-[11px] text-ink-400">註：各欄位會自動限制在合理範圍內（例如違約金 0–20%），超出會自動調整為上限。</p>
         </div>
 
         <!-- 檢測結果 -->
-        <div v-if="hasInput" class="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-3">
+        <div v-if="hasInput" aria-live="polite" class="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-3">
             <div class="flex items-center gap-3">
                 <span class="text-3xl">{{ verdict.emoji }}</span>
                 <div>
@@ -85,7 +85,7 @@
                     <li v-for="(t, i) in talkPoints" :key="i" class="text-[13px] leading-relaxed text-ink-600">{{ t }}</li>
                 </ul>
             </details>
-            <p class="text-[10px] text-ink-400">基準：廣告利率 2.1%～3%、開辦費 0～3,000 元、綁約 12 個月、違約金 1%～3%、聯徵 3 個月內 ≤2 次；實際以契約為準。</p>
+            <p class="text-[11px] text-ink-400">基準：廣告利率 2.1%～3%、開辦費 0～3,000 元、綁約 12 個月、違約金 1%～3%、聯徵 3 個月內 ≤2 次；實際以契約為準。</p>
         </div>
         <div v-else class="rounded-2xl border border-dashed border-paper-300 p-6 text-center">
             <p class="text-sm text-ink-400">輸入銀行開的條件，就會開始逐項檢測。</p>

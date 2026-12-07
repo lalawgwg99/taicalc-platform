@@ -90,7 +90,8 @@ describe('calculateConsolidationComparison', () => {
     expect(result.savesTotal).toBe(true);
     expect(result.monthlyDownButCostUp).toBe(false);
     expect(result.newApr).toBe(6);
-    expect(result.impliedRates[0]).toBeCloseTo(11.05, 1);
+    expect(result.impliedRates[0].rate).toBeCloseTo(11.05, 1);
+    expect(result.impliedRates[0].index).toBe(0);
   });
 
   it('拉長期數讓月付變低但總成本更高時標記假象', () => {
@@ -131,5 +132,55 @@ describe('calculateConsolidationComparison', () => {
     expect(result.balance).toBe(0);
     expect(result.newCosts).toBe(0);
     expect(result.newApr).toBe(0);
+  });
+
+  it('開辦費等於或超過本金：aprInvalid，不誤報 0.00%', () => {
+    const eq = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36, originationFee: 300000 });
+    expect(eq.hasLoan).toBe(true);
+    expect(eq.netProceeds).toBe(0);
+    expect(eq.aprInvalid).toBe(true);
+    const over = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36, originationFee: 999999 });
+    expect(over.aprInvalid).toBe(true);
+    const normal = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36, originationFee: 3000 });
+    expect(normal.aprInvalid).toBe(false);
+    expect(normal.apr).toBeCloseTo(6.68, 2);
+  });
+
+  it('期數上限 600：60000 期不 NaN 且以 600 期計', () => {
+    const r = calculatePersonalLoan({ amount: 300000, annualRate: 16, months: 60000 });
+    expect(r.months).toBe(600);
+    expect(Number.isFinite(r.payment)).toBe(true);
+    expect(r.payment).toBeGreaterThan(0);
+    const inf = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: Infinity });
+    expect(inf.hasLoan).toBe(false);
+    expect(Number.isFinite(inf.payment)).toBe(true);
+  });
+
+  it('整合新利率 150%：月付與 APR 同以 100% 上限為基準', () => {
+    const debts = [{ balance: 100000, payment: 3000, months: 40 }];
+    const capped = calculateConsolidationComparison(debts, 150, 36, 0);
+    const at100 = calculateConsolidationComparison(debts, 100, 36, 0);
+    expect(capped.newPayment).toBe(at100.newPayment);
+    expect(capped.newApr).toBe(at100.newApr);
+    expect(capped.newApr).toBeCloseTo(100, 1);
+  });
+
+  it('整合期數清空：newTermValid 為 false', () => {
+    const r = calculateConsolidationComparison([{ balance: 100000, payment: 3000, months: 40 }], 6, 0, 0);
+    expect(r.newTermValid).toBe(false);
+    expect(r.newPayment).toBe(0);
+  });
+
+  it('壞帳排除後推算利率編號不錯位', () => {
+    const r = calculateConsolidationComparison(
+      [
+        { balance: 100000, payment: 1000, months: 40 }, // 月付×期數 < 餘額，壞帳排除
+        { balance: 100000, payment: 3000, months: 40 },
+      ],
+      6, 36, 0,
+    );
+    expect(r.hasBroken).toBe(true);
+    expect(r.impliedRates).toHaveLength(1);
+    expect(r.impliedRates[0].index).toBe(1);
   });
 });

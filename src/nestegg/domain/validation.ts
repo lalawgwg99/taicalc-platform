@@ -1,6 +1,6 @@
 import type { PlanningInput } from "./types";
 import { zhTW, type Strings } from "../i18n/zh-TW";
-import { laborInsuranceNormalAge, TAIWAN_RULES_2026 } from "../rules/taiwan-2026";
+import { laborInsuranceNormalAge, TAIWAN_RULES_2026 } from "../../utils/calculators/retirement/rules/taiwan-2026";
 import { birthSerial, monthAtAge, toSerial } from "./time";
 import { laborInsuranceFutureYears, laborPensionFutureYears, yearsUntilRetirement } from "./coverage";
 

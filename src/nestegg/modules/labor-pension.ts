@@ -2,7 +2,7 @@ import { effectiveMonthlyRate, growthFactor } from "../domain/rates";
 import { birthSerial, monthAtAge, toSerial } from "../domain/time";
 import type { LaborPensionProjection, PlanningInput } from "../domain/types";
 import { laborPensionFutureYears } from "../domain/coverage";
-import { laborPensionRemainingYears, TAIWAN_RULES_2026 } from "../rules/taiwan-2026";
+import { laborPensionRemainingYears, TAIWAN_RULES_2026 } from "../../utils/calculators/retirement/rules/taiwan-2026";
 
 export function projectLaborPension(input: PlanningInput, endMonth: number): LaborPensionProjection {
   const rules = TAIWAN_RULES_2026.laborPension;

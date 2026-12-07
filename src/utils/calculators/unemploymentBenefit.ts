@@ -20,9 +20,11 @@ export interface UnemploymentResult {
   salaryCapped: boolean;
 }
 
-// 就業保險投保薪資上限 45,800 元（115 年分級表最高級；116 年起上限提高至至少 5 萬元，
-// 分級表尚未公告，公告後同步更新）
-export const EMPLOYMENT_INSURED_SALARY_CAP = 45_800;
+import { EMPLOYMENT_INSURED_SALARY_CAP } from '../../data/calculators/taiwanInsurance';
+
+// 就業保險投保薪資上限以 taiwanInsurance.ts 為單一來源（115 年 45,800 元；
+// 116 年起上限提高至至少 5 萬元，分級表尚未公告，公告後同步更新該處）
+export { EMPLOYMENT_INSURED_SALARY_CAP };
 
 const num = (v: unknown): number => {
   const n = Number(v);

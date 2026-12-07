@@ -59,7 +59,7 @@
         <p class="mt-1 text-xs leading-5 text-ink-400">距自用優惠還差 {{ result.selfUseShortfallMonths }} 個月。等持有設籍滿 6 年且 6 年內未出租營業，才能適用 400 萬以下免稅、超過部分 10% 的優惠。</p>
       </div>
 
-      <div class="calculator-subcard md:p-6 mt-6">
+      <div class="calculator-subcard md:p-6 mt-6" aria-live="polite">
         <div v-if="hasInputError" class="text-center py-6">
           <p class="text-sm font-semibold text-[#B3261E]">請先修正上方輸入再試算</p>
         </div>

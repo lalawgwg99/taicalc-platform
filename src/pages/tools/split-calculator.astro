@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import SplitCalculator from '../../components/calculators/SplitCalculator.vue';
 
 const title = "分帳計算機｜AA 制聚餐旅遊試算｜TaiCalc";
@@ -54,7 +55,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="實用工具" faqs={faqs} sources={[]} lastUpdated="2026-12-06">
+<ToolLayout title={title} description={description} keywords={keywords} category="實用工具" faqs={faqs} sources={[]} lastUpdated={toolLastUpdated['/tools/split-calculator']}>
     <SplitCalculator client:load slot="tool" />
 
     <div slot="article">

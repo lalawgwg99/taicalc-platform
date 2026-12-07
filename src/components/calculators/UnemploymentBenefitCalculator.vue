@@ -28,7 +28,7 @@
         </div>
       </div>
 
-      <div class="calculator-subcard md:p-6 mt-6">
+      <div class="calculator-subcard md:p-6 mt-6" aria-live="polite">
         <div class="text-center mb-6">
           <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">每月失業給付</p>
           <p class="receipt-main-value">

@@ -45,7 +45,7 @@
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">怎麼選</p>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">月領約 {{ breakevenYears.toFixed(1) }} 年，累計總額就會超過一次領。實際給付仍以勞保局核定為準。</p>
+            <p class="text-[11px] text-ink-400">月領約 {{ breakevenYears.toFixed(1) }} 年，累計總額就會超過一次領。實際給付仍以勞保局核定為準。</p>
         </div>
 
         <div class="flex gap-2">

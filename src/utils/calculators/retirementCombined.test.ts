@@ -300,6 +300,39 @@ describe('calculateRetirementCombined', () => {
     expect(result.fundingYears).toBe(19); // 65 歲退休，平均餘命 19 年
   });
 
+  it('treats retirementAge below currentAge as retiring now (effective age)', () => {
+    // Gemini 審查 P0：retirementAge 清空變 0 時 fundingYears 曾以 0 歲餘命灌水為 83 年
+    const cleared = calculateRetirementCombined({ ...baseInput, currentAge: 65, retirementAge: 0 });
+    const at65 = calculateRetirementCombined({ ...baseInput, currentAge: 65, retirementAge: 65 });
+    expect(cleared.effectiveRetirementAge).toBe(65);
+    expect(cleared.fundingYears).toBe(19); // 65 歲平均餘命
+    expect(cleared.requiredCapital).toBe(at65.requiredCapital);
+    expect(cleared.requiredMonthlySaving).toBe(at65.requiredMonthlySaving);
+    expect(cleared.flags.retirementBefore65).toBe(false);
+    expect(cleared.laborInsurance.startAge).toBe(at65.laborInsurance.startAge);
+  });
+
+  it('clamps a retirementAge earlier than currentAge in general', () => {
+    const earlier = calculateRetirementCombined({ ...baseInput, currentAge: 50, retirementAge: 45 });
+    const same = calculateRetirementCombined({ ...baseInput, currentAge: 50, retirementAge: 50 });
+    expect(earlier.effectiveRetirementAge).toBe(50);
+    expect(earlier.yearsToRetirement).toBe(0);
+    expect(earlier.fundingYears).toBe(same.fundingYears);
+    expect(earlier.requiredCapital).toBe(same.requiredCapital);
+    expect(earlier.totalMonthly).toBe(same.totalMonthly);
+  });
+
+  it('does not flag claim-age adjustment when labor pension is not eligible', () => {
+    const result = calculateRetirementCombined({
+      ...baseInput,
+      laborInsuranceYears: 0,
+      nationalPensionYears: 0,
+      continueWorking: false,
+    });
+    expect(result.laborInsurance.eligible).toBe(false);
+    expect(result.flags.laborClaimAgeAdjusted).toBe(false);
+  });
+
   it('returns zeros for an all-zero input without NaN', () => {
     const result = calculateRetirementCombined({
       currentAge: 0,

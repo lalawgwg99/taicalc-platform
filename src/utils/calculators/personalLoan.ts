@@ -1,4 +1,4 @@
-import { calculateDebtConsolidation, fin, money, monthlyPayment, type DebtInput } from './decisionTools';
+import { calculateDebtConsolidation, fin, MAX_LOAN_MONTHS, money, monthlyPayment, type DebtInput } from './decisionTools';
 
 // 信貸試算：本息攤還月付、總利息、總費用年百分率（APR）與整合對照。
 // APR 定義（比照金管會揭露口徑）：以「淨撥付＝貸款金額−開辦費」為現值，
@@ -29,7 +29,7 @@ export function solveMonthlyIrr(netProceeds: number, monthlyOutflow: number, mon
 
 export function calculatePersonalLoan(input: PersonalLoanInput) {
   const amount = fin(input.amount);
-  const months = Math.max(0, Math.round(fin(input.months)));
+  const months = Math.min(MAX_LOAN_MONTHS, Math.max(0, Math.round(fin(input.months))));
   const annualRate = Math.min(100, fin(input.annualRate));
   // 開辦費內扣時不得超過貸款金額，否則淨撥付為負、IRR 無解
   const originationFee = Math.min(amount, fin(input.originationFee ?? 0));
@@ -44,7 +44,9 @@ export function calculatePersonalLoan(input: PersonalLoanInput) {
   const totalPaid = hasLoan ? payment * months + totalFees : 0;
   const netProceeds = amount - originationFee;
   const monthlyOutflow = payment + monthlyFee;
-  const apr = hasLoan ? solveMonthlyIrr(netProceeds, monthlyOutflow, months) * 12 * 100 : 0;
+  // 開辦費等於或超過貸款金額時淨撥付為 0，IRR 無解：不得誤報 APR 0.00%
+  const aprInvalid = hasLoan && netProceeds <= 0;
+  const apr = hasLoan && !aprInvalid ? solveMonthlyIrr(netProceeds, monthlyOutflow, months) * 12 * 100 : 0;
 
   return {
     hasLoan,
@@ -61,6 +63,7 @@ export function calculatePersonalLoan(input: PersonalLoanInput) {
     totalPaid: money(totalPaid),
     netProceeds: money(netProceeds),
     apr: Math.round(apr * 100) / 100,
+    aprInvalid,
   };
 }
 
@@ -72,18 +75,23 @@ export function calculateConsolidationComparison(
   newMonths: number,
   originationFee: number,
 ) {
-  const months = Math.max(0, Math.round(fin(newMonths)));
-  const result = calculateDebtConsolidation(debts, newRate, months / 12, fin(originationFee), 0, 0);
+  // 統一 sanitize 後再分派兩邊：利率上限 100%、期數上限 600、費用 fin，
+  // 避免月付（債務整合引擎）與 APR（信貸引擎）用不同基準。
+  const months = Math.min(MAX_LOAN_MONTHS, Math.max(0, Math.round(fin(newMonths))));
+  const safeRate = Math.min(100, fin(newRate));
+  const safeFee = fin(originationFee);
+  const result = calculateDebtConsolidation(debts, safeRate, months / 12, safeFee, 0, 0);
   const newLoan = calculatePersonalLoan({
     amount: result.balance,
-    annualRate: newRate,
+    annualRate: safeRate,
     months,
-    originationFee,
+    originationFee: safeFee,
   });
   return {
     ...result,
     newMonths: months,
     newApr: newLoan.apr,
+    newAprInvalid: newLoan.aprInvalid,
     // 整合後總成本（利息＋開辦費）與原總利息的差：負＝整合後較省
     savesTotal: result.totalCostDiff < 0,
     // 月付變低但總成本反而更高＝只是拉長期數的假象

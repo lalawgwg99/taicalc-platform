@@ -95,7 +95,7 @@
                         <input type="text" inputmode="decimal" v-model.number="app.labelKwh"
                             :aria-label="`家電${i + 1}每年耗電量`" placeholder="例：900"
                             class="input-clean text-lg font-semibold tabular-nums">
-                        <p class="mt-1 text-[10px] text-ink-400">標示左上角「每年耗電量 約XXX度」那個數字</p>
+                        <p class="mt-1 text-[11px] text-ink-400">標示左上角「每年耗電量 約XXX度」那個數字</p>
                     </div>
                     <div v-else class="grid grid-cols-2 gap-2">
                         <div>
@@ -118,13 +118,13 @@
                     <input type="text" inputmode="decimal" v-model.number="app.price"
                         :aria-label="`家電${i + 1}售價`" placeholder="例：32000"
                         class="input-clean text-lg font-semibold tabular-nums">
-                    <p class="mt-1 text-[10px] text-ink-400">填了才能比「10 年總持有成本」</p>
+                    <p class="mt-1 text-[11px] text-ink-400">填了才能比「10 年總持有成本」</p>
                 </div>
             </div>
         </div>
 
         <!-- 比較結果 -->
-        <div v-if="hasResult" class="border-t border-[#E3DCCB] pt-5 space-y-4">
+        <div v-if="hasResult" aria-live="polite" class="border-t border-[#E3DCCB] pt-5 space-y-4">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">比較結果</p>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm border-collapse min-w-[520px]">
@@ -162,7 +162,7 @@
             <div class="border-l-2 border-[#A58436] pl-3 py-1 space-y-1.5">
                 <p v-for="(line, i) in insights" :key="i" class="text-sm leading-relaxed text-ink-600">{{ line }}</p>
             </div>
-            <p class="text-[10px] text-ink-400">估算說明：年耗電量來自標示值或功率換算；電費＝年耗電 × 平均每度電價，未計入台電累進級距與夏月加價，實際以帳單為準。</p>
+            <p class="text-[11px] text-ink-400">估算說明：年耗電量來自標示值或功率換算；電費＝年耗電 × 平均每度電價，未計入台電累進級距與夏月加價，實際以帳單為準。</p>
         </div>
         <div v-else class="border-t border-[#E3DCCB] pt-6 text-center">
             <p class="text-sm text-ink-400">在上方輸入至少一台家電的年耗電量（或功率＋時數），就會自動開始比較。</p>

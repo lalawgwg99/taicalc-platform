@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import DecisionCalculator from '../../components/calculators/DecisionCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 const sources = [
@@ -12,7 +13,7 @@ const faqs = [
   { q: '送準公共托育還能領育兒津貼嗎？', a: '育兒津貼與公共化、準公共托育補助屬不同方案，通常不能重複領取；工具勾選使用托育後會將育兒津貼設為零。' },
 ];
 ---
-<ToolLayout title="育兒津貼與育嬰留停收入試算" description="試算雙親育嬰留停給付、政府加發補助、0 至 2 歲育兒津貼與家庭收入缺口。" keywords="育兒津貼,育嬰留停津貼,育嬰假薪水,0到2歲育兒津貼,育嬰留停80%" category="家庭與育兒" kicker="兩位家長怎麼排，家庭現金流差多少，一次看懂。" faqs={faqs} dataVersion="2026.07-parental-v1" dataYear="2026 現行制度" lastUpdated="2026-12-07" sources={sources}>
+<ToolLayout title="育兒津貼與育嬰留停收入試算" description="試算雙親育嬰留停給付、政府加發補助、0 至 2 歲育兒津貼與家庭收入缺口。" keywords="育兒津貼,育嬰留停津貼,育嬰假薪水,0到2歲育兒津貼,育嬰留停80%" category="家庭與育兒" kicker="兩位家長怎麼排，家庭現金流差多少，一次看懂。" faqs={faqs} dataVersion="2026.07-parental-v1" dataYear="2026 現行制度" lastUpdated={toolLastUpdated['/tools/parental-benefit-calculator']} sources={sources}>
   <DecisionCalculator type="parental" client:load slot="tool" />
   <IntentPanel
     slot="after-tool"

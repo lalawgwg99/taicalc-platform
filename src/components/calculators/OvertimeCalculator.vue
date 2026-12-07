@@ -14,14 +14,14 @@
                     <input id="hours" type="text" inputmode="decimal" v-model.number="monthlyHours" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-3 px-4 text-ink-800 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all">
                     <span class="absolute right-4 top-3.5 text-ink-400 text-sm">小時/月</span>
                 </div>
-                <p class="mt-1 text-[10px] text-ink-400">月薪制通常以 240 小時換算；勞動契約另有約定時再調整。</p>
+                <p class="mt-1 text-[11px] text-ink-400">月薪制通常以 240 小時換算；勞動契約另有約定時再調整。</p>
             </div>
         </div>
         <div class="mt-4 py-3 flex justify-between items-center border-t border-[#E3DCCB]">
             <span class="text-sm text-ink-400">換算平時時薪</span>
             <span class="text-lg font-bold text-ink-600">${{ baseHourlyRate.toLocaleString() }}</span>
         </div>
-        <p class="mt-1 text-[10px] text-ink-400">時薪先四捨五入至整數元再計算加班費；公司若以未四捨五入的時薪計算，結果可能差數元。</p>
+        <p class="mt-1 text-[11px] text-ink-400">時薪先四捨五入至整數元再計算加班費；公司若以未四捨五入的時薪計算，結果可能差數元。</p>
     </section>
 
     <!-- 加班類型選擇 -->
@@ -91,12 +91,12 @@
                     <input id="hol2" type="text" inputmode="decimal" v-model.number="holidayHours2" min="0" max="4" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-3 px-4 text-ink-800 text-xl font-bold focus:outline-none focus:border-amber-500">
                 </div>
             </div>
-            <p class="text-[10px] text-ink-400 mt-3">8 小時內加發 1 日工資；超過 8 小時按 4/3、5/3 倍計。</p>
+            <p class="text-[11px] text-ink-400 mt-3">8 小時內加發 1 日工資；超過 8 小時按 4/3、5/3 倍計。</p>
         </div>
     </section>
 
     <!-- 計算結果 -->
-    <section class="calculator-card-warm">
+    <section class="calculator-card-warm" aria-live="polite">
         <div class="flex items-start justify-between mb-6 relative z-10">
             <div>
                 <p class="text-xs font-bold text-ink-400 uppercase tracking-wider mb-1">本次預估加班費</p>

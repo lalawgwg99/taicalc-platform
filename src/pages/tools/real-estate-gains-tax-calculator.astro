@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RealEstateGainsTaxCalculator from '../../components/calculators/RealEstateGainsTaxCalculator.vue';
 
 const faqs = [
@@ -34,7 +35,7 @@ const faqs = [
   kicker="賣房前先算稅"
   dataVersion="115-real-estate-gains-v1"
   dataYear="2026 年度"
-  lastUpdated="2026-10-29"
+  lastUpdated={toolLastUpdated['/tools/real-estate-gains-tax-calculator']}
   sources={[
     {
       label: '財政部：房地合一稅 2.0 修法說明',

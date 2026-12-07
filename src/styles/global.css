@@ -594,7 +594,7 @@ button, a, input, select, textarea {
     }
 
     .flow-index {
-        @apply inline-flex items-center justify-center rounded-full border border-brand-400/40 bg-brand-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-500;
+        @apply inline-flex items-center justify-center rounded-full border border-brand-400/40 bg-brand-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-500;
     }
 
     .flow-link {
@@ -716,7 +716,7 @@ button, a, input, select, textarea {
     }
 
     .calculator-kicker {
-        @apply text-[10px] uppercase tracking-[0.2em] text-ink-400;
+        @apply text-[11px] uppercase tracking-[0.2em] text-ink-400;
     }
 
     .calculator-meta {

@@ -44,6 +44,12 @@ const articleSchema = JSON.stringify({
         }
     }
 });
+// FAQ 單一來源為 frontmatter faqs：可見區塊與 FAQPage schema 都由它產出。
+// 答案中的 Markdown 連結 [文字](/url) 在可見區塊轉真 <a>，schema 轉純文字，兩邊文字逐字一致。
+const faqPlainText = (a: string) => a.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<[^>]+>/g, '');
+const faqAnswerHtml = (a: string) => a.split(/\n\n+/).map((para) => `<p>${para
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')}</p>`).join('');
 const faqSchema = post.data.faqs?.length ? JSON.stringify({
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -52,8 +58,7 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
         "name": f.q,
         "acceptedAnswer": {
             "@type": "Answer",
-            // schema 用純文字，與可見 FAQ 文字逐字一致（與 ToolLayout 同步做法）
-            "text": f.a.replace(/<[^>]+>/g, ''),
+            "text": faqPlainText(f.a),
             "dateCreated": post.data.updated ?? post.data.date
         }
     }))
@@ -103,6 +108,20 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
         <!-- Content (MDX/Markdown) -->
         <div class="article-paper prose prose-light prose-lg max-w-none mx-auto bg-white px-5 py-7 sm:p-8 md:p-12 rounded-none sm:rounded-2xl shadow-none sm:shadow-sm border-x-0 sm:border-x border-y border-paper-100">
             <Content />
+            {post.data.faqs?.length > 0 && (
+                <section class="article-faq-section">
+                    <h2>常見問題</h2>
+                    {post.data.faqs.map((faq: { q: string; a: string }) => (
+                        <details class="article-faq group">
+                            <summary>
+                                <span>{faq.q}</span>
+                                <span class="article-faq-icon transition-transform group-open:rotate-45">＋</span>
+                            </summary>
+                            <div set:html={faqAnswerHtml(faq.a)} />
+                        </details>
+                    ))}
+                </section>
+            )}
         </div>
         
         <!-- Back Button -->
@@ -115,6 +134,13 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
 </Layout>
 
 <style is:global>
+    .article-faq { border-top: 1px solid #E3DCCB; }
+    .article-faq:last-of-type { border-bottom: 1px solid #E3DCCB; }
+    .article-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; cursor: pointer; list-style: none; font-size: .95rem; font-weight: 600; color: #1C1B1A; }
+    .article-faq summary::-webkit-details-marker { display: none; }
+    .article-faq summary .article-faq-icon { color: #A58436; flex-shrink: 0; }
+    .article-faq div p { padding-bottom: 1.15rem; font-size: .92rem; line-height: 1.85; color: #5C665D; }
+    .article-faq div p a { color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
     /* Custom Styling for Article Content (simulating Typography plugin if missing) */
     .prose-light h2 {
         font-size: 1.5rem;

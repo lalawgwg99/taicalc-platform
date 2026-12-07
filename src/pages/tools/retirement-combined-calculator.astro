@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RetirementCombinedCalculator from '../../components/calculators/RetirementCombinedCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 
@@ -32,7 +33,7 @@ const faqs = [
   },
   {
     q: '提早領少多少？',
-    a: '勞保老年年金以法定請領年齡為基準，每提前 1 年減給 4%、每延後 1 年增給 4%，最多提前或延後 5 年（±20%），比例定案後不再變更。以法定 65 歲、投保 45,800 元、年資 30 年為例：65 歲領每月 21,297 元，60 歲提早領減 20% 後約 17,038 元，70 歲延後領增 20% 後約 25,557 元。國保老年年金固定 65 歲起領，沒有提早領；勞退須年滿 60 歲才能請領。',
+    a: '勞保老年年金以法定請領年齡為基準，每提前 1 年減給 4%、每延後 1 年增給 4%，最多提前或延後 5 年（±20%），比例定案後不再變更。以法定 65 歲、投保 45,800 元、年資 30 年為例：65 歲領每月 21,297 元，60 歲提早領減 20% 後約 17,038 元，70 歲延後領增 20% 後約 25,556 元。國保老年年金固定 65 歲起領，沒有提早領；勞退須年滿 60 歲才能請領。',
   },
   {
     q: '退休金不夠怎麼辦？',
@@ -50,7 +51,7 @@ const faqs = [
   faqs={faqs}
   dataVersion="2026.12-retirement-combined-v1"
   dataYear="2026 官方參數"
-  lastUpdated="2026-12-07"
+  lastUpdated={toolLastUpdated['/tools/retirement-combined-calculator']}
   sources={sources}
 >
   <RetirementCombinedCalculator client:load slot="tool" />

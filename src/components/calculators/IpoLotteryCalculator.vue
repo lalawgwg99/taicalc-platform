@@ -82,7 +82,7 @@
             <ul class="text-xs leading-relaxed text-ink-500 space-y-1 list-disc pl-4">
                 <li v-for="(line, i) in insight" :key="i">{{ line }}</li>
             </ul>
-            <p class="text-[10px] text-ink-400">期望值是機率平均，不是保證獲利；掛牌價可能低於承銷價（破發），中籤率是自填假設，填錯期望值就跟著錯。</p>
+            <p class="text-[11px] text-ink-400">期望值是機率平均，不是保證獲利；掛牌價可能低於承銷價（破發），中籤率是自填假設，填錯期望值就跟著錯。</p>
         </div>
 
         <div class="flex gap-2">

@@ -135,7 +135,10 @@ const clampAge = (value: number) => Math.min(100, fin(value));
 export function calculateRetirementCombined(input: RetirementCombinedInput) {
   const currentAge = clampAge(input.currentAge);
   const retirementAge = clampAge(input.retirementAge);
-  const yearsToRetirement = Math.max(0, retirementAge - currentAge);
+  // 退休年齡小於目前年齡（或清空變 0）時，一律以目前年齡為有效退休年齡，
+  // 否則 fundingYears 會以 0 歲餘命灌水、請領起始年齡與警語互相矛盾。
+  const effectiveRetirementAge = Math.max(currentAge, retirementAge);
+  const yearsToRetirement = Math.max(0, effectiveRetirementAge - currentAge);
   const monthsToRetirement = Math.round(yearsToRetirement * 12);
   const annualReturnRate = Math.min(20, fin(input.annualReturnRate));
   const monthlyReturnRate = annualReturnRate / 100 / 12;
@@ -163,9 +166,9 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
     // 併計國保滿 15 年者須年滿 65 歲請領，不適用提前減給／延後增給
     appliedClaimAge = 65;
     claimAgeAdjusted = requestedClaimAge !== 65;
-  } else if (appliedClaimAge < retirementAge) {
+  } else if (appliedClaimAge < effectiveRetirementAge) {
     // 請領年金須離職退保，請領年齡不得早於退休年齡
-    appliedClaimAge = Math.min(70, Math.max(60, retirementAge));
+    appliedClaimAge = Math.min(70, Math.max(60, effectiveRetirementAge));
     claimAgeAdjusted = true;
   }
   // decisionTools.calculateLaborPension 以 65 歲為增減給基準；傳入 65＋（請領年齡−法定年齡）
@@ -174,7 +177,7 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   const laborCalc = calculateLaborPension(input.averageInsuredSalary, laborProjectedYears, pseudoClaimAge, false);
   const laborMonthly = laborPensionEligible ? laborCalc.monthly : 0;
   const laborLumpSum = laborPensionEligible ? 0 : money(laborCalc.appliedInsuredSalary * laborProjectedYears);
-  const laborStartAge = combinedEligible ? 65 : Math.max(retirementAge, appliedClaimAge);
+  const laborStartAge = combinedEligible ? 65 : Math.max(effectiveRetirementAge, appliedClaimAge);
 
   // ── 勞退新制專戶 ──
   // 已提繳年資同樣自動加計至退休年齡；過去本金以目前提繳水準估算（未計過去收益，偏保守），
@@ -196,8 +199,8 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   for (let month = 0; month < monthsToRetirement; month++) {
     balanceAfterContributions = balanceAfterContributions * (1 + monthlyReturnRate) + (continueWorking ? monthlyContribution : 0);
   }
-  const savingsClaimAge = Math.max(60, retirementAge, currentAge);
-  const growthMonths = Math.max(0, Math.round((savingsClaimAge - Math.max(retirementAge, currentAge)) * 12));
+  const savingsClaimAge = Math.max(60, effectiveRetirementAge);
+  const growthMonths = Math.max(0, Math.round((savingsClaimAge - effectiveRetirementAge) * 12));
   const accountAtClaim = balanceAfterContributions * Math.pow(1 + monthlyReturnRate, growthMonths);
   const savingsMonthlyEligible = savingsTotalYears >= 15 && accountAtClaim > 0;
   const savingsPayout = calculateLaborPensionSavingsMonthly(accountAtClaim, savingsClaimAge);
@@ -217,8 +220,8 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   const monthlyGap = Math.max(0, targetMonthlyExpense - totalMonthly);
   const coverageRate = targetMonthlyExpense > 0 ? totalMonthly / targetMonthlyExpense * 100 : 0;
   // 缺口支應年數：以官方平均餘命表估退休後年數（退休早於 60 歲者加計至 60 歲的年數）
-  const lifeTableAge = Math.max(60, retirementAge);
-  const fundingYears = getLaborPensionLifeExpectancy(lifeTableAge) + Math.max(0, 60 - retirementAge);
+  const lifeTableAge = Math.max(60, effectiveRetirementAge);
+  const fundingYears = getLaborPensionLifeExpectancy(lifeTableAge) + Math.max(0, 60 - effectiveRetirementAge);
   const requiredCapital = monthlyGap > 0
     ? money(monthlyGap * annuityDueMonthlyFactorYears(fundingYears, annualReturnRate) * 12)
     : 0;
@@ -239,6 +242,7 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   return {
     currentAge,
     retirementAge,
+    effectiveRetirementAge,
     yearsToRetirement,
     monthsToRetirement,
     annualReturnRate,
@@ -302,13 +306,13 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
     flags: {
       retirementAgeNotAfterCurrentAge: retirementAge <= currentAge,
       laborSalaryCapped: laborCalc.insuredSalaryCapped,
-      laborClaimAgeAdjusted: claimAgeAdjusted,
+      laborClaimAgeAdjusted: laborPensionEligible ? claimAgeAdjusted : false,
       laborCombinedEligibility: combinedEligible,
       laborNotEligible: !laborPensionEligible && laborProjectedYears > 0,
       laborSavingsMonthlyNotEligible: !savingsMonthlyEligible && accountAtClaim > 0,
       nationalBOnlyDueLaborPension: national.reason === 'labor-pension',
       nationalBOnlyDueAIneligible: national.reason === 'a-ineligible',
-      retirementBefore65: retirementAge < 65,
+      retirementBefore65: effectiveRetirementAge < 65,
       needsLumpSum,
     },
   };

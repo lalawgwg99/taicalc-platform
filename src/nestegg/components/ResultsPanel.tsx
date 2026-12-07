@@ -5,7 +5,7 @@ import { growthFactor, realValue } from "../domain/rates";
 import { ageAtMonth, birthSerial, monthAtAge, toSerial } from "../domain/time";
 import type { ProjectionResult, ScenarioResult } from "../domain/types";
 import { formatCompactMoney, formatMoney, formatMonth, formatPercent } from "../lib/format";
-import { TAIWAN_RULES_2026 } from "../rules/taiwan-2026";
+import { TAIWAN_RULES_2026 } from "../../utils/calculators/retirement/rules/taiwan-2026";
 import { BalanceChart } from "./BalanceChart";
 import { additionalContributionWeights, allocateMonthlyAmount, estimateAdditionalMonthlyInvestment, estimateAffordableMonthlySpending } from "../engine/actions";
 import { projectPlan } from "../engine/project";

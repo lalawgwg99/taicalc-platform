@@ -8,6 +8,13 @@ describe('decision calculators', () => {
   it('calculates standard amortized payments', () => {
     expect(Math.round(monthlyPayment(1_000_000, 2, 360))).toBe(3696);
     expect(monthlyPayment(120_000, 0, 12)).toBe(10_000);
+    // 數值穩定式：常規案例不變（30 萬/6%/36 期＝9,126.58）
+    expect(monthlyPayment(300_000, 6, 36)).toBeCloseTo(9126.58, 2);
+    // 極端期數不溢位 NaN（舊式 (1+r)^n 會 Infinity/Infinity）
+    expect(Number.isFinite(monthlyPayment(300_000, 16, 60_000))).toBe(true);
+    expect(monthlyPayment(300_000, 16, 60_000)).toBe(monthlyPayment(300_000, 16, 600));
+    expect(monthlyPayment(300_000, 6, Infinity)).toBe(0);
+    expect(monthlyPayment(Infinity, 6, 36)).toBe(0);
   });
 
   it('uses Taiwan vehicle tax tables and EV exemption', () => {
@@ -196,7 +203,7 @@ describe('decision calculators', () => {
     // 轉 7 年 6%：月付下降、總成本也變少（利率 10.5%→6% 的效果大過期限拉長）
     expect(res.monthlySavings).toBeGreaterThan(0);
     expect(res.totalCostDiff).toBeLessThan(0);
-    expect(res.impliedRates[0]).toBeGreaterThan(9);
+    expect(res.impliedRates[0].rate).toBeGreaterThan(9);
     // 同利率只拉長期限：月付降、總成本增
     const res2 = calculateDebtConsolidation(
       [{ balance: 828_931, months: 62, payment: 17_385 }],

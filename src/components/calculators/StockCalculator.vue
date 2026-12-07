@@ -40,7 +40,7 @@
             aria-label="券商折扣"
             class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
           />
-          <p class="text-[10px] text-ink-400 mt-1">例：2.8折 輸入 2.8</p>
+          <p class="text-[11px] text-ink-400 mt-1">例：2.8折 輸入 2.8</p>
         </div>
         <div>
           <label for="fld-4b65b26b" class="block text-xs font-semibold text-ink-400 mb-1">最低手續費 ($)</label>
@@ -95,7 +95,7 @@
             <span class="text-sm font-bold text-ink-800">{{ stockResult.name }}</span>
             <span class="text-xs text-ink-400 ml-1.5">({{ stockResult.code }})</span>
           </div>
-          <span v-if="!stockResult.isMarketOpen" class="text-[10px] text-[#7A5C1E]">收盤</span>
+          <span v-if="!stockResult.isMarketOpen" class="text-[11px] text-[#7A5C1E]">收盤</span>
         </div>
         <div class="flex items-baseline gap-3">
           <span class="text-xl font-serif font-bold text-ink-800">${{ stockResult.price.toFixed(2) }}</span>
@@ -108,7 +108,7 @@
             ({{ stockResult.changePercent >= 0 ? '+' : '' }}{{ stockResult.changePercent.toFixed(2) }}%)
           </span>
         </div>
-        <p class="text-[10px] text-ink-400 mt-1">昨收 ${{ stockResult.yesterday.toFixed(2) }}</p>
+        <p class="text-[11px] text-ink-400 mt-1">昨收 ${{ stockResult.yesterday.toFixed(2) }}</p>
         <div class="flex gap-2 mt-3">
           <button
             @click="buyPrice = stockResult.price; mode = 'profit'"
@@ -248,14 +248,14 @@
                   placeholder="0"
                   class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 font-bold focus:outline-none focus:border-[#A58436]"
                 />
-                <p class="text-[10px] text-ink-400 mt-1">例如配 1元 = 每張配 100股</p>
+                <p class="text-[11px] text-ink-400 mt-1">例如配 1元 = 每張配 100股</p>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Single Trade Results -->
-        <div v-if="mode === 'profit'" class="pt-4 border-t border-[#E3DCCB]">
+        <div v-if="mode === 'profit'" aria-live="polite" class="pt-4 border-t border-[#E3DCCB]">
           <div
             class="pt-2 text-center"
             :class="result.profit >= 0 ? '' : ''"

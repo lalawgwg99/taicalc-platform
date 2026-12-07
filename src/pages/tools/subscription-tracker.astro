@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 
 const title = "訂閱管家｜別再被自動續訂扣錢：訂閱追蹤＋取消期限提醒";
 const description = "Netflix、Spotify、iCloud 訂閱一多就忘記取消？訂閱管家幫你記錄每筆訂閱的扣款日與最晚取消日，取消期限 3 天前紅色警示，再也不被自動續訂偷扣錢。資料只存你的瀏覽器，免註冊免費使用。";
@@ -25,7 +26,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout
+<ToolLayout lastUpdated={toolLastUpdated['/tools/subscription-tracker']}
     title={title}
     description={description}
     keywords={keywords}

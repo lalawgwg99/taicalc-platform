@@ -116,7 +116,7 @@
             <!-- 分段利率（青安退場階梯）：逐段列月付 -->
             <div v-if="results.segments.length > 1" class="space-y-2.5">
                 <div v-for="(seg, i) in results.segments" :key="seg.fromMonth" class="flex items-baseline justify-between gap-3">
-                    <p class="text-xs text-ink-400">{{ segmentLabel(seg) }}<span class="text-ink-300"> · {{ fmtRate(seg.rate) }}%</span></p>
+                    <p class="text-xs text-ink-400">{{ segmentLabel(seg) }}<span class="text-ink-500"> · {{ fmtRate(seg.rate) }}%</span></p>
                     <p :class="['tabular-nums whitespace-nowrap', i === 0 ? 'stat-value-md text-azure' : 'text-base font-semibold text-ink-700']">$ {{ fmt(seg.pay) }}</p>
                 </div>
                 <p class="text-[11px] text-ink-400">寬限期內只繳利息；利率退場當年，月付按剩餘本金與剩餘期數重算。</p>
@@ -161,14 +161,14 @@
 
             <figure class="mt-4 border-t border-[#E3DCCB] pt-4" role="img" :aria-label="mortgageBreakdownLabel">
                 <figcaption class="mb-3 flex items-end justify-between gap-3">
-                    <span><strong class="block text-xs">總額裡面多少是本金、多少是利息</strong><small class="mt-0.5 block text-[10px] text-ink-400">一眼看出利息吃掉多少</small></span>
-                    <small class="text-[10px] text-ink-400">整個貸款期間</small>
+                    <span><strong class="block text-xs">總額裡面多少是本金、多少是利息</strong><small class="mt-0.5 block text-[11px] text-ink-400">一眼看出利息吃掉多少</small></span>
+                    <small class="text-[11px] text-ink-400">整個貸款期間</small>
                 </figcaption>
                 <div class="flex h-3 overflow-hidden rounded-full bg-[#E3DCCB]" aria-hidden="true">
                     <i class="block h-full bg-brand-400 transition-all" :style="{ width: `${mortgagePrincipalShare}%` }"></i>
                     <i class="block h-full border-l-2 border-[#FDFCF8] bg-amber-400 transition-all" :style="{ width: `${mortgageInterestShare}%` }"></i>
                 </div>
-                <div class="mt-3 grid grid-cols-2 gap-8 text-[10px]">
+                <div class="mt-3 grid grid-cols-2 gap-8 text-[11px]">
                     <div class="flex items-center justify-between gap-2 text-ink-400"><span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-brand-400"></i>本金</span><strong class="whitespace-nowrap text-ink-700">$ {{ fmt(mortgagePrincipal) }}</strong></div>
                     <div class="flex items-center justify-between gap-2 text-ink-400"><span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-amber-400"></i>利息</span><strong class="whitespace-nowrap text-ink-700">$ {{ fmt(results.totalInterest) }}</strong></div>
                 </div>
@@ -237,7 +237,7 @@
             data-next-tool
             class="flex items-center justify-between gap-3 px-0 py-3 text-sm font-semibold text-brand-700 transition-all hover:underline underline-offset-4"
         >
-            <span><small class="block text-[10px] font-medium text-brand-600/70">下一步</small>把房貸帶入買房持有成本</span>
+            <span><small class="block text-[11px] font-medium text-brand-600/70">下一步</small>把房貸帶入買房持有成本</span>
             <span aria-hidden="true">→</span>
         </a>
 

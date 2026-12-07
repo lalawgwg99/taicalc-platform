@@ -82,7 +82,7 @@
                     @click="onSlotClick('shopee')">
                     <span class="block text-sm font-semibold text-ink-700">蝦皮商城：1 級能效冷氣／冰箱</span>
                     <span class="mt-1 block text-xs leading-relaxed text-ink-500">挑 1 級能效機型，下單前先到補助專屬網站確認型號在補助名單內。</span>
-                    <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('shopee') }}</span>
+                    <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('shopee') }}</span>
                 </component>
                 <component :is="slotTag('coupang')" v-bind="slotAttrs('coupang')"
                     class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
@@ -91,7 +91,7 @@
                     @click="onSlotClick('coupang')">
                     <span class="block text-sm font-semibold text-ink-700">酷澎：1 級能效冷氣／冰箱</span>
                     <span class="mt-1 block text-xs leading-relaxed text-ink-500">挑 1 級能效機型，記得約舊機回收並索取廢四機回收聯單第三聯。</span>
-                    <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('coupang') }}</span>
+                    <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('coupang') }}</span>
                 </component>
                 <component :is="slotTag('momo')" v-bind="slotAttrs('momo')"
                     class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
@@ -100,7 +100,7 @@
                     @click="onSlotClick('momo')">
                     <span class="block text-sm font-semibold text-ink-700">momo 購物網：1 級能效冷氣／冰箱</span>
                     <span class="mt-1 block text-xs leading-relaxed text-ink-500">挑 1 級能效機型，下單前先到補助專屬網站確認型號在補助名單內。</span>
-                    <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('momo') }}</span>
+                    <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('momo') }}</span>
                 </component>
             </div>
         </div>
@@ -161,7 +161,7 @@ const track = (name, params) => {
 
 const slotTag = (key) => (AFFILIATE_LINKS[key] ? 'a' : 'button');
 const slotAttrs = (key) => (AFFILIATE_LINKS[key]
-    ? { href: AFFILIATE_LINKS[key], rel: 'sponsored nofollow', target: '_blank' }
+    ? { href: AFFILIATE_LINKS[key], rel: 'sponsored nofollow noopener', target: '_blank' }
     : { type: 'button' });
 
 const badgeText = (key) => {
@@ -170,13 +170,15 @@ const badgeText = (key) => {
 };
 
 const onSlotClick = (key) => {
-    track('partner_click', {
-        partner_id: `${key}-appliance`,
-        partner_placement: 'electricity_appliance_replace',
-        offer_type: 'appliance',
-        partner_status: AFFILIATE_LINKS[key] ? 'active' : 'pending',
-    });
+    // 有 href 的 <a> 版位由 Layout 全域 listener 送 partner_click，元件內不重複送（避免雙重計數）；
+    // 無 href 的 <button> 版位（如 momo 洽談中）Layout 不匹配，由這裡送。
     if (!AFFILIATE_LINKS[key]) {
+        track('partner_click', {
+            partner_id: `${key}-appliance`,
+            partner_placement: 'electricity_appliance_replace',
+            offer_type: 'appliance',
+            partner_status: 'pending',
+        });
         clickedSlot.value = key;
         setTimeout(() => { if (clickedSlot.value === key) clickedSlot.value = ''; }, 2500);
     }

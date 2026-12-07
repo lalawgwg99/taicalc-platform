@@ -127,7 +127,7 @@
       <!-- 右側：結果與圖表 -->
       <div v-if="hasValidSalary" class="lg:col-span-2 space-y-6">
         <!-- 核心數字 -->
-        <section class="calculator-card">
+        <section class="calculator-card" aria-live="polite">
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
             <div>
               <p class="text-xs text-ink-400 uppercase tracking-wider mb-1">

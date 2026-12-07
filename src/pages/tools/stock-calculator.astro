@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import StockCalculator from '../../components/calculators/StockCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 
@@ -31,7 +32,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="理財規劃" faqs={faqs}>
+<ToolLayout title={title} description={description} keywords={keywords} category="理財規劃" faqs={faqs} lastUpdated={toolLastUpdated['/tools/stock-calculator']}>
     <StockCalculator client:load slot="tool" />
     <IntentPanel
         slot="after-tool"

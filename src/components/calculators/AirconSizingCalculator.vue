@@ -61,23 +61,23 @@
             <p class="text-xs font-semibold text-[#7A5C1E]">節能補助購買期限至 2026/12/31，額度有限</p>
             <p class="mt-1 text-xs leading-relaxed text-ink-400">以下為推廣連結，透過連結購買我們可能獲得分潤，不影響你的價格；試算結果與補助資格以官方公告為準。</p>
             <div class="mt-3 grid gap-3" data-affiliate-section="aircon_sizing_result">
-              <a :href="AFFILIATE_LINKS.shopee" rel="sponsored nofollow" target="_blank"
+              <a :href="AFFILIATE_LINKS.shopee" rel="sponsored nofollow noopener" target="_blank"
                 class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
                 data-affiliate-slot data-partner-id="aircon-sizing" data-partner-placement="aircon_sizing_result"
                 data-offer-type="appliance" data-partner-status="active"
-                @click="onSlotClick('shopee')">
+>
                 <span class="block text-sm font-semibold text-ink-700">蝦皮商城：1 級能效冷氣</span>
                 <span class="mt-1 block text-xs leading-relaxed text-ink-500">照建議級距挑 1 級能效機型，下單前先到補助專屬網站確認型號在補助名單內。</span>
-                <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>前往選購</span>
+                <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>前往選購</span>
               </a>
-              <a href="https://jazzhome.pages.dev/models" rel="sponsored nofollow" target="_blank"
+              <a href="https://jazzhome.pages.dev/models" rel="sponsored nofollow noopener" target="_blank"
                 class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
                 data-affiliate-slot data-partner-id="home365-models" data-partner-placement="aircon_sizing_result"
                 data-offer-type="appliance" data-partner-status="active"
-                @click="onSlotClick('home365')">
+>
                 <span class="block text-sm font-semibold text-ink-700">Home365 型號庫：冷氣型號與價格對照</span>
                 <span class="mt-1 block text-xs leading-relaxed text-ink-500">本站長的家電型號庫，逐台整理冷氣型號、能效與總持有成本，挑機前先對照。</span>
-                <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>前往查看</span>
+                <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>前往查看</span>
               </a>
             </div>
           </div>
@@ -224,14 +224,7 @@ const track = (name: string, params: Record<string, unknown>) => {
   } catch (e) { /* 追蹤失敗不影響試算 */ }
 };
 
-const onSlotClick = (key: 'shopee' | 'home365') => {
-  track('partner_click', {
-    partner_id: key === 'shopee' ? 'aircon-sizing' : 'home365-models',
-    partner_placement: 'aircon_sizing_result',
-    offer_type: 'appliance',
-    partner_status: 'active',
-  });
-};
+// partner_click 由 Layout 全域 listener 依 data-partner-id 送出（兩版位皆為 <a>），元件內不重複送。
 
 onMounted(() => {
   if (!affiliateSection.value || !('IntersectionObserver' in window)) return;

@@ -35,7 +35,7 @@
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">年化報酬為歷史長期概估（含配息），沒算手續費跟稅，不是保證。</p>
+            <p class="text-[11px] text-ink-400">年化報酬為歷史長期概估（含配息），沒算手續費跟稅，不是保證。</p>
         </div>
 
         <div class="flex gap-2">

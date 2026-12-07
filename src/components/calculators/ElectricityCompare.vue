@@ -12,7 +12,7 @@
         </div>
 
         <!-- 結果對照（收據式） -->
-        <div class="grid gap-3 md:grid-cols-2 items-stretch">
+        <div id="summer-compare" class="grid gap-3 md:grid-cols-2 items-stretch scroll-mt-6">
             <ResultReceipt
                 title="夏月（6~9 月）"
                 subtitle="度數越高越貴"
@@ -45,7 +45,7 @@
                 </div>
             </div>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">台電家用電價：夏月一度 $1.78–$8.86、其他月份 $1.78–$7.03，用的是 2025-10-01 開始的費率。</p>
+            <p class="text-[11px] text-ink-400">台電家用電價：夏月一度 $1.78–$8.86、其他月份 $1.78–$7.03，用的是 2025-10-01 開始的費率。</p>
         </div>
 
         <!-- 分享 -->
@@ -115,17 +115,25 @@ const copyShareLink = async () => {
 }
 
 onMounted(() => {
+    let wantSummer = false
     if (typeof window !== 'undefined') {
         const p = new URLSearchParams(window.location.search)
+        wantSummer = p.get('tab') === 'summer'
         if (p.has('kwh')) {
             kwh.value = parseFloat(p.get('kwh')) || kwh.value
-            return
+        } else {
+            try {
+                const saved = localStorage.getItem('taicalc_elec_compare')
+                if (saved) kwh.value = JSON.parse(saved).kwh ?? kwh.value
+            } catch (_) {}
         }
     }
-    try {
-        const saved = localStorage.getItem('taicalc_elec_compare')
-        if (saved) kwh.value = JSON.parse(saved).kwh ?? kwh.value
-    } catch (_) {}
+    // 分享連結 ?tab=summer：捲動到夏月比較區（kwh 還原照常）
+    if (wantSummer) {
+        setTimeout(() => {
+            document.getElementById('summer-compare')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }, 150)
+    }
 })
 
 watch(kwh, () => {

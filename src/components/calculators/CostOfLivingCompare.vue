@@ -49,7 +49,7 @@
         <div class="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異</p>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">金額是美金、每個月大概花的；指數 0–100 也是大概估的。</p>
+            <p class="text-[11px] text-ink-400">金額是美金、每個月大概花的；指數 0–100 也是大概估的。</p>
         </div>
 
         <div class="flex gap-2">

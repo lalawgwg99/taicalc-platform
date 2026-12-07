@@ -2,8 +2,15 @@ import Decimal from 'decimal.js';
 
 export type InsuranceRole = 'employee' | 'union' | 'employer';
 
+// 現行參數年度（西元）；2027/1/1 切換時與下方費率、級距表一併更新。
+export const PARAM_YEAR = 2026;
+
 export const MINIMUM_WAGE = 29500;
+export const MINIMUM_HOURLY_WAGE = 196;
 export const LABOR_INSURANCE_MAX = 45800;
+// 就業保險投保薪資上限：115 年與勞保同為 45,800 元；116 年起可能與勞保分流調升，
+// 保留獨立具名常數，公告後只改此處。
+export const EMPLOYMENT_INSURED_SALARY_CAP = 45800;
 export const HEALTH_INSURANCE_MAX = 313000;
 export const LABOR_PENSION_MAX = 150000;
 export const MAX_HEALTH_DEPENDENTS = 3;

@@ -41,7 +41,7 @@
           step="10"
           class="w-full mt-6 accent-amber-500 cursor-pointer"
         />
-        <div class="flex justify-between text-[10px] text-ink-400 mt-1 font-mono">
+        <div class="flex justify-between text-[11px] text-ink-400 mt-1 font-mono">
           <span>0</span><span>500</span><span>1000</span><span>1500</span><span>2000</span>
         </div>
       </div>
@@ -238,7 +238,7 @@
             <div>
               <p class="font-bold text-ink-600 text-sm flex items-center gap-1.5">
                 {{ app.name }}
-                <span v-if="idx === topMonsterIdx" class="text-[10px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full whitespace-nowrap">頭號怪獸</span>
+                <span v-if="idx === topMonsterIdx" class="text-[11px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full whitespace-nowrap">頭號怪獸</span>
               </p>
               <p class="text-xs text-ink-400">{{ app.watts }}W × {{ app.hours }}hr/日</p>
             </div>

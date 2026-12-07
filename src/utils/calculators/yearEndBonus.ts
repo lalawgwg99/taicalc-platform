@@ -7,9 +7,12 @@
 // 累計超過 4 倍投保金額之獎金＝給付時當年度累計獎金金額－給付時投保金額×4；
 // 以單次給付獎金金額與累計超過 4 倍投保金額之獎金比較，以較小之金額為獎金的費基。
 
+import { SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
+
 export const WITHHOLD_THRESHOLD = 90501;
 export const WITHHOLD_RATE = 0.05;
-export const SUPP_RATE = 0.0211;
+// 補充保費率以 taiwanInsurance.ts 的 SUPPLEMENTARY_HEALTH_RATE 為單一來源
+export const SUPP_RATE = SUPPLEMENTARY_HEALTH_RATE;
 export const SUPP_MULTIPLE = 4;
 
 const normalize = (n: number): number =>

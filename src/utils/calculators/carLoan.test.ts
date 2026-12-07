@@ -88,4 +88,25 @@ describe('calculateCarLoan', () => {
     expect(r.extraDown!.payment).toBe(0);
     expect(r.extraDown!.interestSaving).toBe(r.totalInterest);
   });
+
+  it('期數為 0 但有貸款金額：monthsInvalid，非全額現金', () => {
+    const r = calculateCarLoan({ carPrice: 800000, downPayment: 160000, annualRate: 4.5, months: 0 });
+    expect(r.loanAmount).toBe(640000);
+    expect(r.hasLoan).toBe(false);
+    expect(r.isCash).toBe(false);
+    expect(r.monthsInvalid).toBe(true);
+    expect(r.extraDown).toBeNull();
+  });
+
+  it('頭期等於車價：isCash 全額現金', () => {
+    const r = calculateCarLoan({ carPrice: 800000, downPayment: 800000, annualRate: 4.5, months: 60 });
+    expect(r.isCash).toBe(true);
+    expect(r.monthsInvalid).toBe(false);
+  });
+
+  it('開辦費等於貸款金額：aprInvalid', () => {
+    const r = calculateCarLoan({ carPrice: 800000, downPayment: 160000, annualRate: 4.5, months: 60, originationFee: 640000 });
+    expect(r.aprInvalid).toBe(true);
+    expect(r.netProceeds).toBe(0);
+  });
 });

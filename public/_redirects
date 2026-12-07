@@ -32,8 +32,8 @@
 /tools/home-ownership-cost-calculator/ /tools/mortgage-calculator?tab=owncost 301
 /tools/fire-calculator /tools/long-term-investing-calculator?tab=fire 301
 /tools/fire-calculator/ /tools/long-term-investing-calculator?tab=fire 301
-/tools/rent-cost-calculator /tools/rent-deduction-calculator 301
-/tools/rent-cost-calculator/ /tools/rent-deduction-calculator 301
+/tools/rent-cost-calculator /tools/rent-deduction-calculator?tab=burden 301
+/tools/rent-cost-calculator/ /tools/rent-deduction-calculator?tab=burden 301
 
 # 工具總覽路徑導向首頁工具目錄
 /tools /#tools 301
@@ -84,8 +84,8 @@
 /tools/real-return-calc/ /tools/long-term-investing-calculator 301
 /tools/refinance-calc /tools/refinance-calculator 301
 /tools/refinance-calc/ /tools/refinance-calculator 301
-/tools/rent-cost-calc /tools/rent-deduction-calculator 301
-/tools/rent-cost-calc/ /tools/rent-deduction-calculator 301
+/tools/rent-cost-calc /tools/rent-deduction-calculator?tab=burden 301
+/tools/rent-cost-calc/ /tools/rent-deduction-calculator?tab=burden 301
 /tools/rent-deduction-calc /tools/rent-deduction-calculator 301
 /tools/rent-deduction-calc/ /tools/rent-deduction-calculator 301
 /tools/rental-yield-calc /tools/mortgage-calculator 301

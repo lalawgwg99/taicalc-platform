@@ -1,3 +1,5 @@
+import { toolLastUpdated } from './toolLastUpdated';
+
 export interface SourceLink {
   label: string;
   href: string;
@@ -27,7 +29,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
   salary: {
     version: 'SALARY-2026.07',
     dataYear: '2026 年度',
-    updatedAt: '2026-11-16',
+    updatedAt: toolLastUpdated['/tools/salary-calculator'],
     sources: [
       { label: '勞動部（115 年最低工資）', href: 'https://www.mol.gov.tw/1607/28162/28652/28922/28931/28937/28940/34586/post' },
       { label: '勞保局（115 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
@@ -37,7 +39,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
   incomeTax: {
     version: 'TAX-115.08',
     dataYear: '115 年度所得（2027 年 5 月申報）',
-    updatedAt: '2026-12-04',
+    updatedAt: toolLastUpdated['/tools/income-tax-calculator'],
     sources: [
       { label: '財政部（115 年度每人基本生活所需費用 22 萬元）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=eaa048b49f3e42b6a31f9851fc907866' },
       { label: '財政部（115 年綜所稅免稅額與扣除額）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=34b463dc8f1b49f29d440d92a6fd5139' },
@@ -48,7 +50,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
   mortgage: {
     version: 'MORTGAGE-2026.07',
     dataYear: '2026 年度',
-    updatedAt: '2026-12-07',
+    updatedAt: toolLastUpdated['/tools/mortgage-calculator'],
     sources: [
       { label: '財政部（青安3.0）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=2bc35b71dbd04bfaba2d2c88640042c4' },
       { label: '中央銀行（五大銀行新承做放款利率）', href: 'https://www.cbc.gov.tw/tw/cp-302-192614-192cb-1.html' },
@@ -58,7 +60,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
   insurance: {
     version: 'INSURANCE-2026.08',
     dataYear: '2026 年度',
-    updatedAt: '2026-12-04',
+    updatedAt: toolLastUpdated['/tools/insurance-calculator'],
     sources: [
       { label: '勞保局（115 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
       { label: '健保署（115 年投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
@@ -68,7 +70,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
   electricity: {
     version: 'ELECTRICITY-2026.07',
     dataYear: '2026 年度',
-    updatedAt: '2026-12-07',
+    updatedAt: toolLastUpdated['/tools/electricity-calculator'],
     sources: [
       { label: '台電（住宅用電電價表）', href: 'https://www.taipower.com.tw/2289/2290/46940/simpleList' },
       { label: '台電（租屋電費查詢）', href: 'https://service.taipower.com.tw/ebpps2/simplebill/tenant/simple-query-bill' },

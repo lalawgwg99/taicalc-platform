@@ -5,7 +5,7 @@ import type { InputError } from "../domain/validation";
 import { laborInsuranceFutureYears, laborPensionFutureYears } from "../domain/coverage";
 import { estimateNationalYearsOnEnable } from "../modules/national-pension";
 import { formatMoney } from "../lib/format";
-import { laborInsuranceNormalAge } from "../rules/taiwan-2026";
+import { laborInsuranceNormalAge } from "../../utils/calculators/retirement/rules/taiwan-2026";
 import { Field } from "./Field";
 import { useLocale } from "../i18n";
 import { CURRENCIES } from "../lib/format";

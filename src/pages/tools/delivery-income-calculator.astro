@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import DeliveryIncomeCalculator from '../../components/calculators/DeliveryIncomeCalculator.vue';
 
 const title = "外送收入計算｜UberEats、foodpanda 淨所得試算｜TaiCalc";
@@ -67,7 +68,7 @@ const sources = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="工作計算" faqs={faqs} sources={sources} lastUpdated="2026-12-07">
+<ToolLayout title={title} description={description} keywords={keywords} category="工作計算" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/delivery-income-calculator']}>
     <DeliveryIncomeCalculator client:load slot="tool" />
 
     <div slot="article">

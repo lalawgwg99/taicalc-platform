@@ -17,7 +17,7 @@
               <p class="text-[11px] opacity-80 leading-tight">問理財、問工具怎麼用都可以</p>
             </div>
           </div>
-          <button @click="open = false" aria-label="關閉" class="p-1.5 rounded-lg hover:bg-white/15 transition-colors">
+          <button @click="open = false" aria-label="關閉" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-white/15 transition-colors">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
         </div>
@@ -82,7 +82,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 12l18-9-6 18-3.5-7.5L3 12z" fill="currentColor"/></svg>
             </button>
           </div>
-          <p class="mt-1.5 text-[10px] text-ink-400 text-center">AI 回答僅供參考，重要決策請再查證</p>
+          <p class="mt-1.5 text-[11px] text-ink-400 text-center">AI 回答僅供參考，重要決策請再查證</p>
         </div>
       </div>
     </transition>

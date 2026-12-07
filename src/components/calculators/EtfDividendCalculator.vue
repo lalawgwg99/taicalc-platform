@@ -85,17 +85,17 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
+import { SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
 
 const shares = ref(1000)
 const dividendPerShare = ref(1.5)
 const frequency = ref(4)
 const price = ref(0)
 
-const SUPP_RATE = 0.0211
 const SUPP_THRESHOLD = 20000
 
 const totalDividend = computed(() => Math.round((shares.value || 0) * (dividendPerShare.value || 0)))
-const suppFee = computed(() => totalDividend.value >= SUPP_THRESHOLD ? Math.round(totalDividend.value * SUPP_RATE) : 0)
+const suppFee = computed(() => totalDividend.value >= SUPP_THRESHOLD ? Math.round(totalDividend.value * SUPPLEMENTARY_HEALTH_RATE) : 0)
 const netDividend = computed(() => totalDividend.value - suppFee.value)
 
 const annualDividend = computed(() => totalDividend.value * (frequency.value || 1))
@@ -103,7 +103,7 @@ const annualSuppFee = computed(() => {
     // 簡化：以單次門檻逐次判斷
     let fee = 0
     for (let i = 0; i < (frequency.value || 1); i++) {
-        if (totalDividend.value >= SUPP_THRESHOLD) fee += Math.round(totalDividend.value * SUPP_RATE)
+        if (totalDividend.value >= SUPP_THRESHOLD) fee += Math.round(totalDividend.value * SUPPLEMENTARY_HEALTH_RATE)
     }
     return fee
 })

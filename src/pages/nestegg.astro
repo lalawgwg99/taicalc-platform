@@ -48,5 +48,28 @@ const faqSchema = JSON.stringify({
   <div class="max-w-3xl mx-auto px-4 mt-6">
     <p class="text-sm leading-relaxed text-ink-500">只想先快速估算勞保年金、勞退與國民年金三筆每月合計多少、離目標生活費差多少？用<a href="/tools/retirement-combined-calculator" class="font-semibold text-brand-700 underline-offset-4 hover:underline">退休金合併試算</a>，一分鐘看缺口與每月需再存多少。</p>
   </div>
+  <section class="max-w-3xl mx-auto px-4 mt-10">
+    <h2 class="text-lg font-semibold text-ink-700">常見問題</h2>
+    <div class="mt-3">
+      {faqs.map((f) => (
+        <details class="nestegg-faq group">
+          <summary>
+            <span>{f.q}</span>
+            <span class="nestegg-faq-icon transition-transform group-open:rotate-45">＋</span>
+          </summary>
+          <p>{f.desc}</p>
+        </details>
+      ))}
+    </div>
+  </section>
   <div class="max-w-3xl mx-auto px-4 mt-6"><YiwenPromo /></div>
 </Layout>
+
+<style>
+  .nestegg-faq { border-top: 1px solid #E3DCCB; }
+  .nestegg-faq:last-of-type { border-bottom: 1px solid #E3DCCB; }
+  .nestegg-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; cursor: pointer; list-style: none; font-size: .95rem; font-weight: 600; color: #1C1B1A; }
+  .nestegg-faq summary::-webkit-details-marker { display: none; }
+  .nestegg-faq summary .nestegg-faq-icon { color: #A58436; flex-shrink: 0; }
+  .nestegg-faq p { padding-bottom: 1.15rem; font-size: .92rem; line-height: 1.85; color: #5C665D; }
+</style>

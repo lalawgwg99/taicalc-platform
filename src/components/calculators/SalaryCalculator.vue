@@ -46,7 +46,7 @@
                                 {{ n }} 人
                             </button>
                         </div>
-                        <p class="text-[10px] text-ink-400 mt-1.5">依附你投保的眷屬，每人健保費與本人同額；3 人以上以 3 人計。</p>
+                        <p class="text-[11px] text-ink-400 mt-1.5">依附你投保的眷屬，每人健保費與本人同額；3 人以上以 3 人計。</p>
                     </div>
                 </div>
 
@@ -84,7 +84,7 @@
                                 {{ n }} 人
                             </button>
                         </div>
-                        <p class="text-[10px] text-ink-400 mt-1.5">依附你投保的眷屬，每人健保費與本人同額；3 人以上以 3 人計。</p>
+                        <p class="text-[11px] text-ink-400 mt-1.5">依附你投保的眷屬，每人健保費與本人同額；3 人以上以 3 人計。</p>
                     </div>
                 </div>
             </div>
@@ -92,7 +92,7 @@
             <div class="mt-5 pt-4 border-t border-paper-300">
                 <label for="monthlyExpense" class="block text-xs font-medium text-ink-400 mb-1.5">每月固定支出（NT$）</label>
                 <input id="monthlyExpense" type="text" inputmode="decimal" v-model.number="monthlyExpense" class="input-clean" placeholder="20,000">
-                <p class="text-[10px] text-ink-400 mt-1.5">用來估算每月可存金額與緊急預備金目標。</p>
+                <p class="text-[11px] text-ink-400 mt-1.5">用來估算每月可存金額與緊急預備金目標。</p>
             </div>
         </div>
 
@@ -162,17 +162,17 @@
                     <div class="bg-green-50 rounded-xl p-3">
                         <p class="text-xs text-green-700 mb-0.5">年省所得稅</p>
                         <p class="text-base font-semibold text-green-600 tabular-nums">+ {{ actualTaxSave.toLocaleString() }}</p>
-                        <p class="text-[10px] text-green-700/80 mt-0.5">依下方稅務試算實算（無自提稅額－有自提稅額）</p>
+                        <p class="text-[11px] text-green-700/80 mt-0.5">依下方稅務試算實算（無自提稅額－有自提稅額）</p>
                     </div>
                 </div>
-                <p v-if="salary > 0 && salary < 29500" class="text-[11px] font-medium text-red-700 mt-2">月薪低於基本工資 29,500 元：保費以最低投保級距計算，實拿可能低於月薪；部分工時投保級距不同，請以投保單位申報為準。</p>
-                <p class="text-[10px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
+                <p v-if="salary > 0 && salary < MINIMUM_WAGE" class="text-[11px] font-medium text-red-700 mt-2">月薪低於基本工資 {{ MINIMUM_WAGE.toLocaleString() }} 元：保費以最低投保級距計算，實拿可能低於月薪；部分工時投保級距不同，請以投保單位申報為準。</p>
+                <p class="text-[11px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
 
             <!-- 六個薪資級距實拿對照 -->
             <div class="card-surface p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-2">六個薪資級距實拿對照（2026 年，月）</h3>
-                <p class="text-xs text-ink-500 leading-relaxed mb-3">下表以本工具公式實算：勞保費率 12.5%（勞工負擔 20%）、健保費率 5.17%（勞工負擔 30%）、勞保投保薪資上限 45,800 元。勞保費依勞保局分擔表、將勞保與就業保險分開四捨五入再相加。實拿為月薪扣勞健保及勞退自提後的金額，尚未計入年度綜合所得稅結算。</p>
+                <h3 class="text-sm font-medium text-ink-600 mb-2">六個薪資級距實拿對照（{{ PARAM_YEAR }} 年，月）</h3>
+                <p class="text-xs text-ink-500 leading-relaxed mb-3">下表以本工具公式實算：勞保費率 {{ (LABOR_INSURANCE_RATE * 100).toFixed(1) }}%（勞工負擔 20%）、健保費率 {{ (HEALTH_INSURANCE_RATE * 100).toFixed(2) }}%（勞工負擔 30%）、勞保投保薪資上限 {{ LABOR_INSURANCE_MAX.toLocaleString() }} 元。勞保費依勞保局分擔表、將勞保與就業保險分開四捨五入再相加。實拿為月薪扣勞健保及勞退自提後的金額，尚未計入年度綜合所得稅結算。</p>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm border-collapse">
                         <thead>
@@ -185,16 +185,17 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-paper-200 text-ink-600 tabular-nums">
-                            <tr><td class="py-2 pr-3 whitespace-nowrap">30,000 元</td><td class="py-2 pr-3 whitespace-nowrap">758 元</td><td class="py-2 pr-3 whitespace-nowrap">470 元</td><td class="py-2 pr-3 whitespace-nowrap">28,772 元</td><td class="py-2 whitespace-nowrap">26,954 元</td></tr>
-                            <tr><td class="py-2 pr-3 whitespace-nowrap">40,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,002 元</td><td class="py-2 pr-3 whitespace-nowrap">622 元</td><td class="py-2 pr-3 whitespace-nowrap">38,376 元</td><td class="py-2 whitespace-nowrap">35,970 元</td></tr>
-                            <tr><td class="py-2 pr-3 whitespace-nowrap">50,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">785 元</td><td class="py-2 pr-3 whitespace-nowrap">48,070 元</td><td class="py-2 whitespace-nowrap">45,034 元</td></tr>
-                            <tr><td class="py-2 pr-3 whitespace-nowrap">60,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">943 元</td><td class="py-2 pr-3 whitespace-nowrap">57,912 元</td><td class="py-2 whitespace-nowrap">54,264 元</td></tr>
-                            <tr><td class="py-2 pr-3 whitespace-nowrap">80,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">1,244 元</td><td class="py-2 pr-3 whitespace-nowrap">77,611 元</td><td class="py-2 whitespace-nowrap">72,799 元</td></tr>
-                            <tr><td class="py-2 pr-3 whitespace-nowrap">100,000 元</td><td class="py-2 pr-3 whitespace-nowrap">1,145 元</td><td class="py-2 pr-3 whitespace-nowrap">1,568 元</td><td class="py-2 pr-3 whitespace-nowrap">97,287 元</td><td class="py-2 whitespace-nowrap">91,221 元</td></tr>
+                            <tr v-for="row in tierRows" :key="row.salary">
+                                <td class="py-2 pr-3 whitespace-nowrap">{{ row.salary.toLocaleString() }} 元</td>
+                                <td class="py-2 pr-3 whitespace-nowrap">{{ row.labor.toLocaleString() }} 元</td>
+                                <td class="py-2 pr-3 whitespace-nowrap">{{ row.health.toLocaleString() }} 元</td>
+                                <td class="py-2 pr-3 whitespace-nowrap">{{ row.net0.toLocaleString() }} 元</td>
+                                <td class="py-2 whitespace-nowrap">{{ row.net6.toLocaleString() }} 元</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
-                <p class="text-xs text-ink-500 leading-relaxed mt-3">看得出一個關鍵轉折：月薪 50,000 元與 60,000 元的勞保費同為 1,145 元，因為勞保投保薪資已到頂。談薪水時，超過 45,800 元的部分不再被勞保多扣，是實拿增加較快的區間。</p>
+                <p class="text-xs text-ink-500 leading-relaxed mt-3">看得出一個關鍵轉折：月薪 50,000 元與 60,000 元的勞保費同為 {{ tierRows[2].labor.toLocaleString() }} 元，因為勞保投保薪資已到頂。談薪水時，超過 {{ LABOR_INSURANCE_MAX.toLocaleString() }} 元的部分不再被勞保多扣，是實拿增加較快的區間。</p>
                 <p class="text-xs text-ink-500 leading-relaxed mt-3">想比較兩個 Offer？切到上方「比較 Offer」：方案 A 填目前工作，方案 B 填新工作，工具會算每月實拿差、年薪差與轉職回本時間。</p>
             </div>
 
@@ -233,7 +234,7 @@
                         <p class="text-base font-semibold tabular-nums" :class="monthlyDisposable >= 0 ? 'text-green-600' : 'text-red-600'">
                             {{ monthlyDisposable >= 0 ? '+' : '−' }} {{ Math.abs(monthlyDisposable).toLocaleString() }}
                         </p>
-                        <p v-if="monthlyNet > 0" class="text-[10px] text-ink-400 mt-0.5">存錢率 {{ Math.max(0, savingsRate).toFixed(0) }}%</p>
+                        <p v-if="monthlyNet > 0" class="text-[11px] text-ink-400 mt-0.5">存錢率 {{ Math.max(0, savingsRate).toFixed(0) }}%</p>
                     </div>
                 </div>
 
@@ -261,7 +262,7 @@
             <div class="card-surface p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-sm font-medium text-ink-600">扣稅後年薪與存錢目標</h3>
-                    <span class="text-[10px] text-ink-400">以標準扣除估算</span>
+                    <span class="text-[11px] text-ink-400">以標準扣除估算</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 mb-4">
@@ -282,7 +283,7 @@
                     <div class="bg-paper-100 rounded-xl p-3">
                         <p class="text-xs text-ink-400 mb-0.5">扣完稅一年領多少（含年終）</p>
                         <p class="text-base font-semibold text-ink-700 tabular-nums">$ {{ estimatedAfterTaxAnnual.toLocaleString() }}</p>
-                        <p class="text-[10px] text-ink-400 mt-0.5">要繳的稅大概 $ {{ estimatedIncomeTax.toLocaleString() }}</p>
+                        <p class="text-[11px] text-ink-400 mt-0.5">要繳的稅大概 $ {{ estimatedIncomeTax.toLocaleString() }}</p>
                     </div>
                     <div class="p-3">
                         <p class="text-xs text-ink-400 mb-0.5">平均每月實拿（扣稅後、含年終）</p>
@@ -296,7 +297,7 @@
                         <p class="text-sm font-semibold text-ink-700 whitespace-nowrap">{{ g.months }}</p>
                     </div>
                 </div>
-                <p class="text-[10px] text-ink-400 mt-2">目標以「每月可存」估算，實際仍依個人狀況調整。</p>
+                <p class="text-[11px] text-ink-400 mt-2">目標以「每月可存」估算，實際仍依個人狀況調整。</p>
             </div>
 
             <!-- 5年預測 -->
@@ -331,7 +332,7 @@
                         </thead>
                         <tbody>
                             <tr v-for="(row, i) in forecast" :key="i" class="border-b border-paper-200">
-                                <td class="py-2 text-ink-400">{{ 2026 + i }}</td>
+                                <td class="py-2 text-ink-400">{{ PARAM_YEAR + i }}</td>
                                 <td class="py-2 text-right tabular-nums text-ink-600 whitespace-nowrap">${{ row.nominal.toLocaleString() }}</td>
                                 <td class="py-2 text-right tabular-nums whitespace-nowrap"
                                     :class="row.real < row.nominal ? 'text-amber-600' : 'text-green-600'">
@@ -345,7 +346,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="text-[10px] text-ink-400 mt-2">本表為扣勞健保後的整年實拿，未扣年度所得稅；扣完稅請看上方「扣完稅一年領多少」。「折現值」以首年為基準；「實質成長」為扣除通膨後的購買力變化。</p>
+                <p class="text-[11px] text-ink-400 mt-2">本表為扣勞健保後的整年實拿，未扣年度所得稅；扣完稅請看上方「扣完稅一年領多少」。「折現值」以首年為基準；「實質成長」為扣除通膨後的購買力變化。</p>
             </div>
         </div>
 
@@ -435,7 +436,7 @@
             <div class="mb-5">
                 <label for="fld-3178e1bd" class="block text-xs font-medium text-ink-400 mb-1.5">換工作的一次性花費 (NT$)</label>
                 <input id="fld-3178e1bd" type="text" inputmode="decimal" v-model.number="relocationCost" class="input-clean tabular-nums" placeholder="50,000">
-                <p class="text-[10px] text-ink-400 mt-1.5">例如：放棄的未領年終、搬家租屋違約金、待業期空白成本</p>
+                <p class="text-[11px] text-ink-400 mt-1.5">例如：放棄的未領年終、搬家租屋違約金、待業期空白成本</p>
             </div>
 
             <div class="flex flex-col items-center justify-center p-4 text-center">
@@ -468,29 +469,29 @@
 
         <!-- 費率說明 -->
         <div class="note-box space-y-2">
-            <p class="font-medium text-ink-500">2026 費率依據</p>
+            <p class="font-medium text-ink-500">{{ PARAM_YEAR }} 費率依據</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
                 <div class="p-2.5 text-center">
                     <p class="text-xs text-ink-400">基本工資</p>
-                    <p class="text-sm font-bold text-ink-700 mt-0.5">$29,500</p>
+                    <p class="text-sm font-bold text-ink-700 mt-0.5">${{ MINIMUM_WAGE.toLocaleString() }}</p>
                 </div>
                 <div class="p-2.5 text-center">
                     <p class="text-xs text-ink-400">勞保費率</p>
-                    <p class="text-sm font-bold text-ink-700 mt-0.5">12.5%</p>
-                    <p class="text-[10px] text-ink-400">含就保 1%</p>
+                    <p class="text-sm font-bold text-ink-700 mt-0.5">{{ (LABOR_INSURANCE_RATE * 100).toFixed(1) }}%</p>
+                    <p class="text-[11px] text-ink-400">含就保 {{ (EMPLOYMENT_INSURANCE_RATE * 100).toFixed(0) }}%</p>
                 </div>
                 <div class="p-2.5 text-center">
                     <p class="text-xs text-ink-400">健保費率</p>
-                    <p class="text-sm font-bold text-ink-700 mt-0.5">5.17%</p>
+                    <p class="text-sm font-bold text-ink-700 mt-0.5">{{ (HEALTH_INSURANCE_RATE * 100).toFixed(2) }}%</p>
                 </div>
                 <div class="p-2.5 text-center">
                     <p class="text-xs text-ink-400">勞退提撥</p>
-                    <p class="text-sm font-bold text-ink-700 mt-0.5">6%</p>
-                    <p class="text-[10px] text-ink-400">雇主全額</p>
+                    <p class="text-sm font-bold text-ink-700 mt-0.5">{{ (EMPLOYER_PENSION_RATE * 100).toFixed(0) }}%</p>
+                    <p class="text-[11px] text-ink-400">雇主全額</p>
                 </div>
             </div>
             <p class="text-[11px] text-ink-400 mt-2">
-                年終獎金不扣月勞健保費；單筆年終超過投保薪資 4 倍時，超過部分扣繳 2.11% 二代健保補充保費。
+                年終獎金不扣月勞健保費；單筆年終超過投保薪資 4 倍時，超過部分扣繳 {{ (SUPPLEMENTARY_HEALTH_RATE * 100).toFixed(2) }}% 二代健保補充保費。
             </p>
         </div>
     </div>
@@ -502,6 +503,16 @@ import Chart from 'chart.js/auto';
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
+import {
+    EMPLOYER_PENSION_RATE,
+    EMPLOYMENT_INSURANCE_RATE,
+    HEALTH_INSURANCE_RATE,
+    LABOR_INSURANCE_MAX,
+    LABOR_INSURANCE_RATE,
+    MINIMUM_WAGE,
+    PARAM_YEAR,
+    SUPPLEMENTARY_HEALTH_RATE,
+} from '../../data/calculators/taiwanInsurance';
 import SnapshotButton from '../SnapshotButton.vue';
 
 // ── 響應式狀態 ─────────────────────────────────────────────────
@@ -552,6 +563,13 @@ const resB = computed(() => calculateSalaryBreakdown({
     bonusMonths: bonusB.value,
     pensionRate: pensionB.value,
     healthDependents: healthDependentsB.value,
+}))
+
+// 六個薪資級距實拿對照：由 calculateSalaryBreakdown 即時產出，參數切換時自動跟著變（勿寫死數字）
+const tierRows = computed(() => [30000, 40000, 50000, 60000, 80000, 100000].map((s) => {
+    const base = calculateSalaryBreakdown({ salary: s, bonusMonths: 0, pensionRate: 0 })
+    const withPension = calculateSalaryBreakdown({ salary: s, bonusMonths: 0, pensionRate: 6 })
+    return { salary: s, labor: base.labor, health: base.health, net0: base.mNet, net6: withPension.mNet }
 }))
 
 const laborIns    = computed(() => res.value.labor)
@@ -766,7 +784,7 @@ const updateCharts = () => {
         lineInstance = new Chart(lineChartRef.value, {
             type: 'line',
             data: {
-                labels: ['2026', '2027', '2028', '2029', '2030'],
+                labels: Array.from({ length: 5 }, (_, i) => String(PARAM_YEAR + i)),
                 datasets: [
                     {
                         label: '整年領到的薪水',

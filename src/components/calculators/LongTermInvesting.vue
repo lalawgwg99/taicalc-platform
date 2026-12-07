@@ -23,7 +23,7 @@
           <label>年通膨率（%）<input v-model.number="inflation" type="text" inputmode="decimal" min="0" step="0.1" class="input-clean" /></label>
         </div>
         <div class="mt-5 border-t border-[#E3DCCB] pt-4">
-        <div class="flex items-center justify-between gap-3"><div><strong class="text-sm text-ink-700">持有標的快速換算</strong><p class="mt-1 text-xs text-ink-500">輸入成交價與股數，換算為起始資金；不抓即時報價。</p></div><span class="text-[10px] font-semibold text-[#7A5C1E]">非推薦</span></div>
+        <div class="flex items-center justify-between gap-3"><div><strong class="text-sm text-ink-700">持有標的快速換算</strong><p class="mt-1 text-xs text-ink-500">輸入成交價與股數，換算為起始資金；不抓即時報價。</p></div><span class="text-[11px] font-semibold text-[#7A5C1E]">非推薦</span></div>
         <div class="mt-3 grid gap-3 sm:grid-cols-4">
           <label>標的<select v-model="selectedAsset" class="input-clean" @change="applyAsset"><option v-for="asset in assets" :key="asset.id" :value="asset.id">{{ asset.label }}</option></select></label>
           <label>每股價格（{{ activeAsset.currency }}）<input v-model.number="unitPrice" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>

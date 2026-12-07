@@ -82,7 +82,7 @@
             <ul class="text-xs leading-relaxed text-ink-500 space-y-1 list-disc pl-4">
                 <li v-for="(line, i) in insight" :key="i">{{ line }}</li>
             </ul>
-            <p class="text-[10px] text-ink-400">預扣稅款不是最終稅額，隔年 5 月申報綜所稅時多退少補。補充保費按全年累計獎金（本次年終＋今年已領其他獎金）超過投保金額 4 倍的部分計扣，實際以公司核算為準。</p>
+            <p class="text-[11px] text-ink-400">預扣稅款不是最終稅額，隔年 5 月申報綜所稅時多退少補。補充保費按全年累計獎金（本次年終＋今年已領其他獎金）超過投保金額 4 倍的部分計扣，實際以公司核算為準。</p>
         </div>
 
         <div class="flex gap-2">

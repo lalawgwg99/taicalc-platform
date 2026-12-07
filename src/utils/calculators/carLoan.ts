@@ -30,9 +30,14 @@ export function calculateCarLoan(input: CarLoanInput) {
     originationFee: input.originationFee ?? 0,
   });
 
+  // 區分「全額現金」（貸款金額 0）與「期數未填」（有貸款金額但期數 0）：
+  // 後者不得誤走全額現金分支，頭期多付對照亦不成立。
+  const isCash = loanAmount === 0;
+  const monthsInvalid = loanAmount > 0 && loan.months === 0;
+
   // 頭期多付 10 萬對照：貸款少 10 萬（不足 10 萬時以全額現金為對照）
   const extra = Math.min(EXTRA_DOWN_PAYMENT, loanAmount);
-  const altLoan = extra > 0
+  const altLoan = extra > 0 && loan.hasLoan
     ? calculatePersonalLoan({
         amount: loanAmount - extra,
         annualRate: input.annualRate,
@@ -43,6 +48,9 @@ export function calculateCarLoan(input: CarLoanInput) {
 
   return {
     hasLoan: loan.hasLoan,
+    isCash,
+    monthsInvalid,
+    aprInvalid: loan.aprInvalid,
     carPrice: money(carPrice),
     downPayment: money(downPayment),
     downPaymentPercent,

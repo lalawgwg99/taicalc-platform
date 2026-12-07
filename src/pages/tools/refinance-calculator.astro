@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RefinanceCalculator from '../../components/calculators/RefinanceCalculator.vue';
 
 const title = "房貸轉貸試算｜每月省多少、幾個月回本、總利息差｜TaiCalc";
@@ -34,7 +35,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="居住與房產" faqs={faqs} dataVersion="REFI-2026.10-v1" dataYear="2026 年度" lastUpdated="2026-10-22" sources={[
+<ToolLayout title={title} description={description} keywords={keywords} category="居住與房產" faqs={faqs} dataVersion="REFI-2026.10-v1" dataYear="2026 年度" lastUpdated={toolLastUpdated['/tools/refinance-calculator']} sources={[
     { label: '中央銀行｜金融統計與利率資料', href: 'https://www.cbc.gov.tw' },
     { label: '內政部地政司｜抵押權設定規費說明', href: 'https://www.land.moi.gov.tw' },
 ]}>

@@ -2,7 +2,7 @@ import { growthFactor } from "../domain/rates";
 import { birthSerial, fromSerial, monthAtAge, toSerial } from "../domain/time";
 import { laborInsuranceFutureYears } from "../domain/coverage";
 import type { NationalPensionProjection, PlanningInput } from "../domain/types";
-import { TAIWAN_RULES_2026 } from "../rules/taiwan-2026";
+import { TAIWAN_RULES_2026 } from "../../utils/calculators/retirement/rules/taiwan-2026";
 
 export function projectNationalPension(
   input: PlanningInput,

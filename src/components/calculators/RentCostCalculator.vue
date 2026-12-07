@@ -82,7 +82,7 @@
         </div>
 
         <!-- 結果 -->
-        <div class="calculator-subcard md:p-6">
+        <div class="calculator-subcard md:p-6" aria-live="polite">
           <div class="text-center mb-6">
             <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">實際每月支出</p>
             <p class="receipt-main-value">

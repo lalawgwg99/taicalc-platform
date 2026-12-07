@@ -44,8 +44,8 @@
           <button @click="dividendTaxMode = 'separate'" :aria-pressed="dividendTaxMode === 'separate'"
             :class="['seg-btn', dividendTaxMode === 'separate' ? 'seg-btn-active' : '']">分離課稅</button>
         </div>
-        <p v-if="dividendTaxMode === 'combined'" class="text-[10px] text-ink-400 mt-1">合併計稅：股利併入所得，8.5% 可抵減（上限 8 萬）。</p>
-        <p v-else class="text-[10px] text-ink-400 mt-1">分離課稅：股利單獨課 28%。</p>
+        <p v-if="dividendTaxMode === 'combined'" class="text-[11px] text-ink-400 mt-1">合併計稅：股利併入所得，8.5% 可抵減（上限 8 萬）。</p>
+        <p v-else class="text-[11px] text-ink-400 mt-1">分離課稅：股利單獨課 28%。</p>
       </div>
     </div>
 
@@ -71,17 +71,17 @@
         <div>
           <label for="fld-minor-children" class="block text-xs font-medium text-ink-400 mb-1.5">其中未成年子女人數</label>
           <input id="fld-minor-children" type="text" inputmode="decimal" v-model.number="minorChildren" class="input-clean" placeholder="0" min="0" max="10" />
-          <p class="text-[10px] text-ink-400 mt-1">115 年起未成年子女每人免稅額 151,500</p>
+          <p class="text-[11px] text-ink-400 mt-1">115 年起未成年子女每人免稅額 151,500</p>
         </div>
         <div>
           <label for="fld-elderly-dependents" class="block text-xs font-medium text-ink-400 mb-1.5">其中 70 歲以上直系尊親屬</label>
           <input id="fld-elderly-dependents" type="text" inputmode="decimal" v-model.number="elderlyDependents" class="input-clean" placeholder="0" min="0" max="10" />
-          <p class="text-[10px] text-ink-400 mt-1">限父母、祖父母等直系尊親屬，每人免稅額 151,500</p>
+          <p class="text-[11px] text-ink-400 mt-1">限父母、祖父母等直系尊親屬，每人免稅額 151,500</p>
         </div>
         <div>
           <label for="fld-e9c47932" class="block text-xs font-medium text-ink-400 mb-1.5">符合長照特扣人數</label>
           <input id="fld-e9c47932" type="text" inputmode="decimal" v-model.number="longTermCareEligibleCount" class="input-clean" placeholder="0" min="0" max="10" />
-          <p class="text-[10px] text-ink-400 mt-1">每人 180,000</p>
+          <p class="text-[11px] text-ink-400 mt-1">每人 180,000</p>
         </div>
         <div>
           <label for="fld-25cdc856" class="block text-xs font-medium text-ink-400 mb-1.5">身心障礙人數</label>
@@ -94,7 +94,7 @@
         <div>
           <label for="fld-education-count" class="block text-xs font-medium text-ink-400 mb-1.5">大專以上子女人數</label>
           <input id="fld-education-count" type="text" inputmode="decimal" v-model.number="educationCount" class="input-clean" placeholder="0" min="0" max="10" />
-          <p class="text-[10px] text-ink-400 mt-1">教育學費特扣每人 25,000（空大、五專前三年及已領補助者不計）</p>
+          <p class="text-[11px] text-ink-400 mt-1">教育學費特扣每人 25,000（空大、五專前三年及已領補助者不計）</p>
         </div>
       </div>
 
@@ -111,7 +111,7 @@
       <div v-if="filingStatus === 'married'" class="animate-fade-in-up">
         <label for="fld-20a3ac91" class="block text-xs font-medium text-ink-400 mb-1.5">配偶薪資所得（NT$）</label>
         <input id="fld-20a3ac91" type="text" inputmode="decimal" v-model.number="spouseSalary" class="input-clean tabular-nums" placeholder="0" />
-        <p class="text-[10px] text-ink-400 mt-1">已婚會自動比較合併計稅與夫妻薪資分開計稅，取稅額較低者；各類所得分開計稅需非薪資所得歸屬資料，本工具未提供。</p>
+        <p class="text-[11px] text-ink-400 mt-1">已婚會自動比較合併計稅與夫妻薪資分開計稅，取稅額較低者；各類所得分開計稅需非薪資所得歸屬資料，本工具未提供。</p>
       </div>
       <p v-if="countsClamped" class="text-[11px] text-red-700">人數欄位超過上限 20 人，已按 20 人計算，請確認輸入是否正確。</p>
     </div>
@@ -121,7 +121,7 @@
       <h2 class="text-sm font-medium text-ink-600 flex items-center gap-2">
         <span class="w-1 h-4 bg-[#A58436] rounded-full"></span>
         扣除方式
-        <span v-if="recommendation" class="text-[10px] font-medium px-0 py-0.5 ml-auto text-[#7A5C1E]">
+        <span v-if="recommendation" class="text-[11px] font-medium px-0 py-0.5 ml-auto text-[#7A5C1E]">
           建議選{{ recommendation === 'itemized' ? '列舉' : '標準' }}扣除
         </span>
       </h2>
@@ -142,7 +142,7 @@
         <div class="py-2">
           <p class="text-ink-400 mb-0.5">列舉扣除額</p>
           <p class="font-semibold text-ink-700 tabular-nums whitespace-nowrap">${{ fmt(itemizedTotal) }}</p>
-          <p v-if="itemizedTotal <= standardDeduction" class="text-[10px] text-amber-700 mt-0.5">低於標準扣除</p>
+          <p v-if="itemizedTotal <= standardDeduction" class="text-[11px] text-amber-700 mt-0.5">低於標準扣除</p>
         </div>
       </div>
 
@@ -152,17 +152,17 @@
           <div>
             <label for="fld-fa8b67f7" class="block text-xs font-medium text-ink-400 mb-1.5">捐贈支出（NT$）</label>
             <input id="fld-fa8b67f7" type="text" inputmode="decimal" v-model.number="donationDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
-            <p class="text-[10px] text-ink-400 mt-1">上限為綜合所得總額 20%（對政府之捐獻除外）</p>
+            <p class="text-[11px] text-ink-400 mt-1">上限為綜合所得總額 20%（對政府之捐獻除外）</p>
           </div>
           <div>
             <label for="fld-f3d951d7" class="block text-xs font-medium text-ink-400 mb-1.5">人身保險費（NT$）</label>
             <input id="fld-f3d951d7" type="text" inputmode="decimal" v-model.number="insuranceDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
-            <p class="text-[10px] text-ink-400 mt-1">壽險、醫療險等，每人每年上限 24,000</p>
+            <p class="text-[11px] text-ink-400 mt-1">壽險、醫療險等，每人每年上限 24,000</p>
                       </div>
           <div>
             <label for="fld-social-insurance" class="block text-xs font-medium text-ink-400 mb-1.5">社會保險費（NT$）</label>
             <input id="fld-social-insurance" type="text" inputmode="decimal" v-model.number="socialInsuranceDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
-            <p class="text-[10px] text-ink-400 mt-1">健保＋勞保＋農保＋國保＋軍公教保險費，115 年起全額列扣、不受 24,000 限制</p>
+            <p class="text-[11px] text-ink-400 mt-1">健保＋勞保＋農保＋國保＋軍公教保險費，115 年起全額列扣、不受 24,000 限制</p>
           </div>
           <div>
             <label for="fld-6fe7a47c" class="block text-xs font-medium text-ink-400 mb-1.5">醫藥及生育費（NT$）</label>
@@ -182,7 +182,7 @@
       <div class="border-t border-[#E3DCCB] pt-3">
         <label for="fld-776deddd" class="block text-xs font-medium text-ink-400 mb-1.5">自住房屋租金支出特別扣除額（NT$）</label>
         <input id="fld-776deddd" type="text" inputmode="decimal" v-model.number="rentDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
-        <p class="text-[10px] text-ink-400 mt-1">每戶上限 180,000；須扣租金補貼。</p>
+        <p class="text-[11px] text-ink-400 mt-1">每戶上限 180,000；須扣租金補貼。</p>
       </div>
     </div>
 
@@ -323,7 +323,7 @@
         <div>
           <label for="fld-8f58d2cf" class="block text-xs font-medium text-ink-400 mb-1.5">已扣繳稅額（NT$）</label>
           <input id="fld-8f58d2cf" type="text" inputmode="decimal" v-model.number="withholdingTax" class="input-clean tabular-nums" placeholder="0" />
-          <p class="text-[10px] text-ink-400 mt-1">薪資單或扣繳憑單上的總額</p>
+          <p class="text-[11px] text-ink-400 mt-1">薪資單或扣繳憑單上的總額</p>
         </div>
         <div class="py-3 border-t border-[#E3DCCB] flex flex-col justify-center text-center">
           <p class="text-xs mb-1" :class="netTax >= 0 ? 'text-red-700' : 'text-green-600'">
@@ -354,7 +354,7 @@
             <span :class="['font-bold', isCurrentBracket(bracket) ? 'text-[#7A5C1E]' : 'text-ink-500']">
               {{ bracket.rate * 100 }}%
             </span>
-            <span v-if="bracket.subtract > 0" class="text-ink-400 text-[10px] whitespace-nowrap">
+            <span v-if="bracket.subtract > 0" class="text-ink-400 text-[11px] whitespace-nowrap">
               累進差額 {{ fmt(bracket.subtract) }}
             </span>
           </div>
@@ -378,8 +378,8 @@
         <div>• 70 歲以上免稅額：<strong>$151,500</strong></div>
         <div>• 每人基本生活費：<strong>$220,000</strong></div>
       </div>
-      <p class="text-[10px] text-ink-400">長照與租金特別扣除有排富規定：減除後適用稅率 20% 以上、股利 28% 分開計稅、或基本所得額超過 750 萬元者不得扣除，本工具會自動判斷。社會保險費（健保、勞保等）115 年起全額列舉扣除。</p>
-      <p class="text-[10px] text-ink-400">115 年度每人基本生活費 220,000 元（財政部 2026 年 12 月 1 日公告），差額已納入上方計算：基本生活費總額（220,000 × 申報戶成員人數）超過免稅額與扣除額合計（不含薪資特別扣除額）的部分，可再減除。</p>
+      <p class="text-[11px] text-ink-400">長照與租金特別扣除有排富規定：減除後適用稅率 20% 以上、股利 28% 分開計稅、或基本所得額超過 750 萬元者不得扣除，本工具會自動判斷。社會保險費（健保、勞保等）115 年起全額列舉扣除。</p>
+      <p class="text-[11px] text-ink-400">115 年度每人基本生活費 220,000 元（財政部 2026 年 12 月 1 日公告），差額已納入上方計算：基本生活費總額（220,000 × 申報戶成員人數）超過免稅額與扣除額合計（不含薪資特別扣除額）的部分，可再減除。</p>
     </details>
 
   </div>

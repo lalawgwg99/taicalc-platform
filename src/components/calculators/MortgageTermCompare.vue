@@ -67,7 +67,7 @@
                 </div>
             </div>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[10px] text-ink-400">用每月固定還款的方式估算，四捨五入到元。</p>
+            <p class="text-[11px] text-ink-400">用每月固定還款的方式估算，四捨五入到元。</p>
         </div>
 
         <!-- 分享 -->
