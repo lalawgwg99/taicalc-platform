@@ -146,7 +146,9 @@
         </button>
       </div>
 
-      <div class="p-4 md:p-6 space-y-6">
+      <div class="p-4 md:p-6">
+        <div class="calc-two-col">
+        <div class="space-y-6">
         <!-- Common Inputs (Single Trade) -->
         <div class="space-y-4" v-show="mode !== 'avg'">
           <!-- Type Selection -->
@@ -254,6 +256,8 @@
           </div>
         </div>
 
+        </div>
+        <div class="calc-result-col">
         <!-- Single Trade Results -->
         <div v-if="mode === 'profit'" aria-live="polite" class="pt-4 border-t border-[#E3DCCB]">
           <div
@@ -402,6 +406,8 @@
               <span class="block text-lg font-serif font-bold text-ink-800">{{ fmt(dcaResult.breakeven) }}</span>
             </div>
           </div>
+        </div>
+        </div>
         </div>
       </div>
     </div>

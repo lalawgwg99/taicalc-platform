@@ -78,7 +78,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated={toolLastUpdated['/tools/year-end-bonus-calculator']}>
+<ToolLayout kicker="年終金額和月薪填進去，扣 5% 預扣稅和補充保費後實拿多少。" title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated={toolLastUpdated['/tools/year-end-bonus-calculator']}>
     <div slot="tool">
         <p class="note-box"><strong>年度提醒：</strong>2027 年 1 月後發放的年終屬 116 年所得（2028 年 5 月申報），116 年度免稅額、扣除額與級距經財政部 2025 年 12 月 1 日公告維持不變，薪資扣繳起扣點維持 90,501 元（116 年度扣繳稅額表待發布，參數不變故起扣點不變）；2026 年 12 月發放的年終屬 115 年所得，適用現行起扣點 90,501 元。</p>
         <YearEndBonusCalculator client:load />

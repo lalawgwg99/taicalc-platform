@@ -1,6 +1,8 @@
 <template>
   <div class="calculator-shell">
     <div class="calculator-card">
+      <div class="calc-two-col">
+      <div>
       <div class="grid gap-5 md:grid-cols-2">
         <div>
           <label for="ub-salary" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">離職前 6 個月平均月投保薪資 (NT$)</label>
@@ -28,7 +30,9 @@
         </div>
       </div>
 
-      <div class="calculator-subcard md:p-6 mt-6" aria-live="polite">
+      </div>
+      <div class="calc-result-col">
+      <div class="calculator-subcard md:p-6" aria-live="polite">
         <div class="text-center mb-6">
           <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">每月失業給付</p>
           <p class="receipt-main-value">
@@ -50,6 +54,8 @@
         </div>
 
         <p class="mt-5 text-xs leading-5 text-ink-400">領滿是上限不是保證。須非自願離職＋求職登記，金額以勞保局核定為準。</p>
+      </div>
+      </div>
       </div>
     </div>
   </div>

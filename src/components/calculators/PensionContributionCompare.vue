@@ -3,6 +3,8 @@
 <template>
     <div class="calculator-shell space-y-4">
 
+        <div class="calc-two-col">
+        <div>
         <div class="card-surface p-5 space-y-3">
             <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -32,7 +34,9 @@
             <p class="text-[11px] text-ink-400">自提 6% 享免計入當年度所得之節稅優惠；不自提則將 6% 薪資投入一般投資。均為複利估算。</p>
         </div>
 
-        <div class="grid gap-3 md:grid-cols-2 items-stretch">
+        </div>
+        <div class="calc-result-col">
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-1 items-stretch">
             <ResultReceipt
                 title="自提 6%（勞退專戶）"
                 subtitle="每月提撥 + 節稅"
@@ -57,6 +61,8 @@
                 { label: '節稅再投入後總計', value: `$ ${fmt(investFV)}` },
                 ]"
             />
+        </div>
+        </div>
         </div>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">

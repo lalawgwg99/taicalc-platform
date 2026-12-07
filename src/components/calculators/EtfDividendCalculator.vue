@@ -3,6 +3,8 @@
 <template>
     <div class="calculator-shell space-y-4">
 
+        <div class="calc-two-col">
+        <div>
         <div class="card-surface p-5 space-y-3">
             <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -35,7 +37,9 @@
             <p class="text-[11px] text-ink-400">單次配息滿 2 萬元要扣 2.11% 健保補充保費。配息還要併進綜合所得稅申報。</p>
         </div>
 
-        <div class="grid gap-3 md:grid-cols-2 items-stretch">
+        </div>
+        <div class="calc-result-col">
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-1 items-stretch">
             <ResultReceipt
                 title="本次配息"
                 :subtitle="`每股 ${fmt2(dividendPerShare)} 元 × ${fmt(shares)} 股`"
@@ -60,6 +64,8 @@
                     { label: '一年實拿', value: `$ ${fmt(annualNet)}` },
                 ]"
             />
+        </div>
+        </div>
         </div>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">

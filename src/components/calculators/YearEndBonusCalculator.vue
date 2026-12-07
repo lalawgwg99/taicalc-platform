@@ -3,6 +3,8 @@
 <template>
     <div class="calculator-shell space-y-4">
 
+        <div class="calc-two-col">
+        <div>
         <div class="card-surface p-5 space-y-3">
             <!-- 輸入方式切換 -->
             <div class="seg-control">
@@ -48,7 +50,9 @@
             <p class="text-[11px] text-ink-400">115 年度（2026）起扣點為 90,501 元；全年獎金超過當月投保金額 4 倍，超過部分扣 2.11% 補充保費。</p>
         </div>
 
-        <div class="grid gap-3 md:grid-cols-2 items-stretch">
+        </div>
+        <div class="calc-result-col">
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-1 items-stretch">
             <ResultReceipt
                 title="發放當下"
                 :subtitle="withholdingTax > 0 ? '達起扣點，預扣 5%' : '未達起扣點，免預扣'"
@@ -75,6 +79,8 @@
                     { label: '預扣稅率', value: '5%' },
                 ]"
             />
+        </div>
+        </div>
         </div>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">

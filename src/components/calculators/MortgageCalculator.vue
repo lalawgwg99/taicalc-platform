@@ -1,6 +1,8 @@
 <template>
     <div class="calculator-shell">
 
+        <div class="calc-two-col">
+        <div>
         <!-- 快速預設 -->
         <div class="seg-control">
             <button @click="applyPreset('newYouth')" :class="['seg-btn', preset === 'newYouth' ? 'seg-btn-active' : '']">青安3.0</button>
@@ -100,7 +102,9 @@
             </div>
         </div>
 
+        </div>
         <!-- ── 結果（帳本收據式） ── -->
+        <div class="calc-result-col">
         <div class="receipt-card">
             <div class="receipt-head">
                 <p class="receipt-title">每個月要繳</p>
@@ -110,7 +114,7 @@
 
             <!-- 輸入無效時不顯示數字 -->
             <div v-if="hasBlockingError" class="py-8 text-center">
-                <p class="text-sm font-medium text-ink-600">請先修正上方輸入再試算</p>
+                <p class="text-sm font-medium text-ink-600">請先修正輸入再試算</p>
             </div>
             <div v-else>
             <!-- 分段利率（青安退場階梯）：逐段列月付 -->
@@ -194,7 +198,9 @@
             </div>
             </div>
         </div>
+        </div>
 
+        <div>
         <!-- 競品優勢：方案對照與年度明細展延卡 -->
         <div class="border-t border-[#E3DCCB] pt-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -262,6 +268,8 @@
                 </svg>
                 下載試算圖卡
             </button>
+        </div>
+        </div>
         </div>
     </div>
 </template>

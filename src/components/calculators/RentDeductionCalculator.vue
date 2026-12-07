@@ -1,6 +1,8 @@
 <template>
   <div class="calculator-shell">
     <div class="calculator-card">
+      <div class="calc-two-col">
+      <div>
       <div class="grid gap-5 md:grid-cols-2">
         <div>
           <label for="rd-rent" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">每月租金 (NT$)</label>
@@ -57,7 +59,9 @@
         <p class="mt-1 text-xs leading-5 text-ink-400">下方金額僅供對照，實際省稅為 0。</p>
       </div>
 
-      <div class="calculator-subcard md:p-6 mt-6" aria-live="polite">
+      </div>
+      <div class="calc-result-col">
+      <div class="calculator-subcard md:p-6" aria-live="polite">
         <div class="text-center mb-6">
           <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">預估一年省稅金額</p>
           <p class="receipt-main-value whitespace-nowrap">
@@ -86,7 +90,10 @@
         </details>
       </div>
 
-      <div class="mt-6 border-t border-[#E3DCCB] pt-5">
+      </div>
+      </div>
+
+      <div class="mt-10 border-t border-[#E3DCCB] pt-5">
         <h3 class="text-sm font-bold text-ink-700">房東說申報就漲租，漲多少以內還划算？</h3>
         <div class="mt-4 grid gap-4 md:grid-cols-2 md:items-end">
           <div>

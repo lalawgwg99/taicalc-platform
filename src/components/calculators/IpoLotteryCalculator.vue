@@ -4,6 +4,8 @@
 <template>
     <div class="calculator-shell space-y-4">
 
+        <div class="calc-two-col">
+        <div>
         <div class="card-surface p-5 space-y-3">
             <div class="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -50,7 +52,9 @@
             <p class="text-[11px] text-ink-400">中籤率沒有公開 API，請自填或參考該檔歷史中籤率；年利率只是機會成本假設（錢凍著不能用），不是真的要付利息。</p>
         </div>
 
-        <div class="grid gap-3 md:grid-cols-2 items-stretch">
+        </div>
+        <div class="calc-result-col">
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-1 items-stretch">
             <ResultReceipt
                 title="期望值"
                 :subtitle="verdictSubtitle"
@@ -75,6 +79,8 @@
                     { label: '機會成本', value: `−$${fmt(result.opportunityCost)}`, tone: 'tax' },
                 ]"
             />
+        </div>
+        </div>
         </div>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">

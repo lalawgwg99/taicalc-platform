@@ -32,7 +32,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="理財規劃" faqs={faqs} lastUpdated={toolLastUpdated['/tools/stock-calculator']}>
+<ToolLayout kicker="買賣價和股數填進去，扣手續費和證交稅後賺賠多少、損益平衡價在哪。" title={title} description={description} keywords={keywords} category="理財規劃" faqs={faqs} lastUpdated={toolLastUpdated['/tools/stock-calculator']}>
     <StockCalculator client:load slot="tool" />
     <IntentPanel
         slot="after-tool"

@@ -1,6 +1,8 @@
 <template>
   <div class="calculator-shell">
     <div class="calculator-card">
+      <div class="calc-two-col">
+      <div>
       <div class="grid gap-5 md:grid-cols-2">
         <div>
           <label for="re-sale" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">賣出價 (NT$)</label>
@@ -59,7 +61,9 @@
         <p class="mt-1 text-xs leading-5 text-ink-400">距自用優惠還差 {{ result.selfUseShortfallMonths }} 個月。等持有設籍滿 6 年且 6 年內未出租營業，才能適用 400 萬以下免稅、超過部分 10% 的優惠。</p>
       </div>
 
-      <div class="calculator-subcard md:p-6 mt-6" aria-live="polite">
+      </div>
+      <div class="calc-result-col">
+      <div class="calculator-subcard md:p-6" aria-live="polite">
         <div v-if="hasInputError" class="text-center py-6">
           <p class="text-sm font-semibold text-[#B3261E]">請先修正上方輸入再試算</p>
         </div>
@@ -107,6 +111,8 @@
 
         <p class="mt-5 text-xs leading-5 text-ink-400">課稅所得＝賣出價 − 買入價 − 必要費用 − 土地漲價總數額；虧損時課稅所得為 0。本工具為試算，非申報金額，實際應納稅額以國稅局核定為準。</p>
         </template>
+      </div>
+      </div>
       </div>
     </div>
   </div>

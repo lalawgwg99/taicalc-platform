@@ -1,5 +1,7 @@
 <template>
   <div class="calculator-shell">
+    <div class="calc-two-col">
+    <div>
     <section class="calculator-card">
       <div class="seg-control mb-6">
         <button
@@ -47,6 +49,8 @@
       </div>
     </section>
 
+    </div>
+    <div class="calc-result-col">
     <section class="receipt-card">
       <div class="receipt-head">
         <p class="receipt-title">預估電費（每月）</p>
@@ -109,6 +113,8 @@
         </span>
       </div>
     </section>
+    </div>
+    </div>
 
     <section class="calculator-card">
       <h2 class="text-sm font-bold text-ink-800 mb-4 flex items-center gap-2">

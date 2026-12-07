@@ -3,6 +3,8 @@
 <template>
     <div class="calculator-shell space-y-4">
 
+        <div class="calc-two-col">
+        <div>
         <div class="card-surface p-5 space-y-3">
             <div>
                 <label for="fld-bfc7e60b" class="block text-xs font-medium text-ink-400 mb-1.5">平均月投保薪資（元）</label>
@@ -17,7 +19,9 @@
             <p class="text-[11px] text-ink-400">算法：月領每年資給 1.55%；一次領前 15 年每年給 1 個月，第 16 年起每年 2 個月（最多 45 個月）。</p>
         </div>
 
-        <div class="grid gap-3 md:grid-cols-2 items-stretch">
+        </div>
+        <div class="calc-result-col">
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-1 items-stretch">
             <ResultReceipt
                 title="月領年金"
                 subtitle="每月領取"
@@ -40,6 +44,8 @@
                 { label: '平均投保薪資', value: `$ ${fmt(avgWage)}` },
                 ]"
             />
+        </div>
+        </div>
         </div>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">

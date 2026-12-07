@@ -5,6 +5,8 @@
     <p class="text-[11px] text-ink-400">依 2026 年度稅率表估算，實際以報稅結果為準。</p>
 
     <!-- ── 所得輸入 ── -->
+    <div class="calc-two-col">
+    <div class="space-y-4">
     <div class="card-surface p-5 space-y-4">
       <h2 class="text-sm font-medium text-ink-600 flex items-center gap-2">
         <span class="w-1 h-4 bg-[#A58436] rounded-full"></span>
@@ -186,7 +188,9 @@
       </div>
     </div>
 
+    </div>
     <!-- ── 計算結果（收據式） ── -->
+    <div class="calc-result-col">
     <div class="receipt-card">
       <div class="receipt-head">
         <p class="receipt-title">預估要繳的稅</p>
@@ -316,6 +320,9 @@
       </div>
     </div>
 
+    </div>
+
+    <div class="space-y-4">
     <!-- 退稅 / 補繳估算 -->
     <div class="card-surface p-5">
       <h3 class="text-sm font-medium text-ink-600 mb-3">退稅 / 補繳估算</h3>
@@ -382,6 +389,8 @@
       <p class="text-[11px] text-ink-400">115 年度每人基本生活費 220,000 元（財政部 2026 年 12 月 1 日公告），差額已納入上方計算：基本生活費總額（220,000 × 申報戶成員人數）超過免稅額與扣除額合計（不含薪資特別扣除額）的部分，可再減除。</p>
     </details>
 
+    </div>
+    </div>
   </div>
 </template>
 

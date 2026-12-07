@@ -1,6 +1,8 @@
 <template>
   <div class="calculator-shell">
-    <div class="calculator-card space-y-6">
+    <div class="calculator-card">
+      <div class="calc-two-col">
+      <div class="space-y-6">
       <!-- Identity Selection -->
       <div>
         <span id="insurance-role-label" class="block text-xs font-semibold text-ink-400 mb-2">投保身分</span>
@@ -60,8 +62,10 @@
         <p class="text-[11px] text-ink-400 mt-1">健保超過 3 口以 3 口計算；勞保不受眷口數影響。</p>
       </div>
 
+      </div>
       <!-- Results -->
-      <div class="pt-6 border-t border-[#E3DCCB] grid gap-4">
+      <div class="calc-result-col">
+      <div class="pt-6 border-t border-[#E3DCCB] grid gap-4 lg:border-t-0 lg:pt-0">
         <!-- Worker Cost -->
         <div class="calculator-subcard">
           <div class="flex justify-between items-end mb-2">
@@ -138,6 +142,8 @@
           <span v-if="currentRole === 'employee'"><i class="premium-dot premium-dot-pension"></i>勞退</span>
         </div>
       </figure>
+      </div>
+      </div>
     </div>
   </div>
 </template>

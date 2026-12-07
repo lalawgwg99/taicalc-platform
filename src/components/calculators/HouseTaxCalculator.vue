@@ -113,6 +113,8 @@ const notes = computed((): string[] => {
         />
       </div>
 
+      <div class="calc-two-col">
+      <div>
       <div class="calculator-grid">
         <label class="field field--result">
           <span>房屋評定現值（元）</span>
@@ -143,14 +145,19 @@ const notes = computed((): string[] => {
         <li v-for="n in notes" :key="n" class="flex gap-1.5"><span aria-hidden="true">・</span><span>{{ n }}</span></li>
       </ul>
 
+      </div>
+      <div class="calc-result-col">
       <template v-if="!assessedInvalid">
       <div class="summary-strip" aria-live="polite">
-        <span class="summary-main">適用稅率 <strong>{{ rate }}%</strong>・年稅額 <strong>{{ formatTWD(tax) }}</strong></span>
+        <span class="summary-main"><span class="stat-label">每年房屋稅（稅率 {{ rate }}%）</span><span class="receipt-main-value">{{ formatTWD(tax) }}</span></span>
         <span v-if="usage !== 'self'">同現值自住（1.2%）<strong>{{ formatTWD(selfTax) }}</strong></span>
         <span v-if="extraVsSelf > 0">比自住多繳 <strong>{{ formatTWD(extraVsSelf) }}／年</strong></span>
       </div>
+      </template>
+      </div>
+      </div>
 
-      <div class="overflow-x-auto">
+      <div v-if="!assessedInvalid" class="overflow-x-auto mt-8">
         <table class="calc-table">
           <caption>同現值，四種類別年稅額對照</caption>
           <thead>
@@ -164,7 +171,6 @@ const notes = computed((): string[] => {
           </tbody>
         </table>
       </div>
-      </template>
       <div v-else class="mt-4 border-l-2 border-[#A58436] pl-4 py-1">
         <p class="text-sm font-semibold text-[#25231F]">請先修正上方輸入再試算</p>
       </div>

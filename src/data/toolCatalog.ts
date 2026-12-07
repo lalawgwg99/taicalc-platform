@@ -14,7 +14,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/salary-calculator',
     label: '薪資實拿計算',
-    desc: '月薪實拿、勞健保、可存金額。',
+    desc: '月薪填進去，勞健保扣多少、實拿多少一次算清',
     category: '薪資與稅務',
     isCore: true,
     scenario: '拿到 Offer、談加薪前',
@@ -25,7 +25,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/income-tax-calculator',
     label: '綜合所得稅試算',
-    desc: '先看補繳或退稅。',
+    desc: '年薪與扣除額填一填，五月補繳或退稅先知道',
     category: '薪資與稅務',
     isCore: true,
     scenario: '五月報稅前',
@@ -36,7 +36,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/mortgage-calculator',
     label: '2026 房貸試算 (青安3.0版)',
-    desc: '40年期、5年寬限期、利率補貼與月付金壓力對照。',
+    desc: '月付、總利息與青安 3.0 補貼退場對照',
     category: '居住與房產',
     isCore: true,
     scenario: '買房、青安3.0申請、換屋試算前',
@@ -47,7 +47,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/electricity-calculator',
     label: '電費計算機 | 冷氣電費試算',
-    desc: '台電夏月/非夏月累進電價與冷氣噸數用電速算。',
+    desc: '用電度數填進去，夏月非夏月電費直接算',
     category: '居住與房產',
     isCore: true,
     scenario: '夏季用電、冷氣開整天、租屋電費核對前',
@@ -58,7 +58,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/aircon-sizing-calculator',
     label: '冷氣選購試算',
-    desc: '坪數換噸數、1 級年電費與補助後淨價。',
+    desc: '坪數換 kW，1 級年電費與補助後淨價',
     category: '生活工具',
     scenario: '買冷氣前定噸數、比 1 級機型與補助淨價',
     cta: '算該買幾噸',
@@ -68,7 +68,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/split-calculator',
     label: '分帳計算機 | AA制分錢速算',
-    desc: '聚餐旅遊多人拆帳，自動產生最少轉帳次數與LINE複製文字。',
+    desc: '誰付多少填進去，誰轉給誰算好貼 LINE',
     category: '生活工具',
     isCore: true,
     scenario: '聚餐結帳、包車旅遊、團購分款時',
@@ -79,14 +79,14 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/delivery-income-calculator',
     label: '外送收入計算 (Foodpanda / UberEats)',
-    desc: '扣除油錢、折舊與耗損後的跑單實拿淨薪資。',
+    desc: '跑單收入扣成本，實拿與淨時薪',
     category: '工作與收入',
     tags: ['外送', '外送收入計算', 'foodpanda', 'ubereats', '外送員收入', '時薪淨利'],
   },
   {
     href: '/tools/car-cost-calculator',
     label: '買車總成本',
-    desc: '車貸、牌照稅、公路養管費與折舊。',
+    desc: '車貸稅費保險折舊，養車每月花多少',
     category: '交通與購車',
     isCore: true,
     scenario: '買車、換車前',
@@ -96,7 +96,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/severance-calculator',
     label: '離職結算',
-    desc: '資遣費、預告工資、特休與薪資。',
+    desc: '資遣費、預告工資、特休折現各領多少',
     category: '工作與收入',
     isCore: true,
     scenario: '被資遣、離職交接前',
@@ -106,7 +106,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/personal-loan-calculator',
     label: '信貸試算',
-    desc: '每月還款、總利息與總費用年百分率（APR），含整合對照。',
+    desc: '月付、總利息與 APR，含整合對照',
     category: '貸款與債務',
     scenario: '借信貸、整合卡債前',
     cta: '先算月付與 APR',
@@ -116,7 +116,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/car-loan-calculator',
     label: '車貸試算',
-    desc: '車價扣頭期款後算每月還款、總利息與總費用年百分率（APR）。',
+    desc: '頭期與期數填進去，月付與總利息',
     category: '貸款與債務',
     scenario: '買車貸款、比較頭期款前',
     cta: '先算月付與 APR',
@@ -126,21 +126,21 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/debt-consolidation-calculator',
     label: '信貸／債務整合',
-    desc: '月付、總利息與提前清償比較。',
+    desc: '幾筆債整合前後，月付與總利息差多少',
     category: '貸款與債務',
     tags: ['信貸', '債務整合', '貸款', '提前清償', '利息'],
   },
   {
     href: '/tools/labor-insurance-pension-calculator',
     label: '勞保老年年金',
-    desc: '退休年齡、一次領與月領比較。',
+    desc: '提早領、延後領、一次領，各差多少',
     category: '投資與退休',
     tags: ['勞保', '老年年金', '退休', '一次領', '月領', '投保薪資'],
   },
   {
     href: '/tools/retirement-combined-calculator',
     label: '退休金合併試算',
-    desc: '勞保年金＋勞退專戶＋國民年金，合計月領與退休缺口一次算。',
+    desc: '勞保＋勞退＋國保，退休每月合計與缺口',
     category: '投資與退休',
     scenario: '想知道退休後每月三筆加起來夠不夠前',
     cta: '算退休每月合計',
@@ -150,21 +150,21 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/estate-gift-tax-calculator',
     label: '遺產稅／贈與稅',
-    desc: '115 年免稅額、扣除額與累進稅率。',
+    desc: '遺產贈與金額填進去，要繳多少稅',
     category: '薪資與稅務',
     tags: ['遺產稅', '贈與稅', '免稅額', '繼承', '傳承'],
   },
   {
     href: '/tools/parental-benefit-calculator',
     label: '育兒津貼與育嬰留停',
-    desc: '雙親給付、補助與收入缺口。',
+    desc: '雙親留停排法，津貼補助與收入缺口',
     category: '家庭與育兒',
     tags: ['育兒津貼', '育嬰留停', '育嬰假', '托育', '生育'],
   },
   {
     href: '/tools/long-term-investing-calculator',
     label: '長期投資與資產配置',
-    desc: '投入、成本、通膨與下跌情境一次檢視。',
+    desc: '定期投入扣費用通膨，購買力剩多少',
     category: '投資與退休',
     isCore: true,
     scenario: '開始定期投入、調整資產配置前',
@@ -174,7 +174,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/stock-calculator',
     label: '股票損益試算',
-    desc: '手續費、證交稅、當沖與損益平衡價。',
+    desc: '買賣價填進去，扣費稅後損益與平衡價',
     category: '投資與退休',
     isCore: true,
     scenario: '買賣前確認損益與最低費用',
@@ -185,7 +185,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/ipo-lottery-calculator',
     label: '新股抽籤試算',
-    desc: '中籤率×價差期望值，該不該抽先算。',
+    desc: '中籤率×價差，期望值多少該不該抽',
     category: '投資與退休',
     isCore: true,
     scenario: '看到新股申購消息、猶豫要不要抽之前',
@@ -196,7 +196,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/overtime-calculator',
     label: '加班費試算',
-    desc: '平日、休息日、國定假日加班費。',
+    desc: '平日休息日假日，加班費各領多少',
     category: '工作與收入',
     isCore: true,
     scenario: '月底算加班費、跟薪資單核對前',
@@ -207,7 +207,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/insurance-calculator',
     label: '勞健保計算',
-    desc: '勞保、健保保費與級距對照。',
+    desc: '月薪填進去，勞健保自付與雇主負擔',
     category: '薪資與稅務',
     isCore: true,
     scenario: '入職、調薪、對薪資單前',
@@ -218,7 +218,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/labor-pension-calculator',
     label: '勞退試算',
-    desc: '雇主 6% 提撥與勞工自提效益。',
+    desc: '雇主 6% 加自提，退休專戶累積多少',
     category: '投資與退休',
     isCore: true,
     scenario: '決定要不要自提前',
@@ -229,7 +229,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/subscription-tracker',
     label: '訂閱管家 | 別再被自動續訂扣錢',
-    desc: '記錄每筆訂閱扣款日與最晚取消日，3 天前紅色警示。',
+    desc: '登記訂閱扣款日，取消期限前紅字提醒',
     category: '投資與退休',
     icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><line x1="8" x2="8" y1="3" y2="7"/><line x1="16" x2="16" y1="3" y2="7"/><line x1="3" x2="21" y1="10" y2="10"/><circle cx="12" cy="15" r="2.5"/><line x1="12" x2="12" y1="15" y2="13.5"/>',
     tags: ['訂閱管理', '自動續訂', '取消訂閱', '訂閱追蹤', '扣款提醒', '訂閱管家', '試用期'],
@@ -237,7 +237,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/nestegg',
     label: 'NestEgg 退休現金流規劃',
-    desc: '勞保、國保、勞退與投資一起算，資產幾歲用完一次看清。',
+    desc: '三筆退休金加投資，資產幾歲用完',
     category: '投資與退休',
     isCore: true,
     scenario: '想一次算清退休夠不夠用前',
@@ -247,7 +247,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/overseas-card-calculator',
     label: '海外刷卡淨回饋試算器',
-    desc: '回饋扣掉 1.5% 海外手續費才是淨回饋。輸入消費金額與目的地，比較 10 張主流卡的淨回饋排行。',
+    desc: '扣 1.5% 手續費，10 張卡淨回饋排行',
     category: '投資與退休',
     scenario: '出國前想知道哪張卡刷下去實際拿回多少',
     cta: '比較海外刷卡淨回饋',
@@ -257,7 +257,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/refinance-calculator',
     label: '房貸轉貸損益平衡試算',
-    desc: '轉貸每月省多少、幾個月回本、總利息差。',
+    desc: '轉貸每月省多少，幾個月回本',
     category: '居住與房產',
     scenario: '銀行推轉貸、利率降了想換約時',
     cta: '算轉貸幾個月回本',
@@ -267,7 +267,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/house-tax-calculator',
     label: '房屋稅 2.0 試算器',
-    desc: '房屋評定現值乘稅率就是年稅額。自住 1.2%、單一自住 1.0%；非自住全國歸戶全數累進，六都 3.2% 起、7 戶以上 4.8%。',
+    desc: '評定現值×稅率，2.0 新制年稅額',
     category: '居住與房產',
     scenario: '多屋族想知道新制下每年多繳多少',
     cta: '試算房屋稅',
@@ -277,7 +277,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/rent-deduction-calculator',
     label: '租金特別扣除額試算',
-    desc: '租金扣除上限 18 萬，算實際省稅與房東漲租損益平衡。',
+    desc: '租金扣除 18 萬上限，實際省稅多少',
     category: '薪資與稅務',
     scenario: '五月報稅、房東說申報就漲租時',
     cta: '算租金能省多少稅',
@@ -287,7 +287,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/rent-subsidy-calculator',
     label: '租屋補助試算',
-    desc: '300 億租金補貼資格、級別與加碼後每月金額。',
+    desc: '資格級別加碼，租金補貼每月領多少',
     category: '居住與房產',
     scenario: '租屋想申請租金補貼、簽約前確認資格',
     cta: '算每月可領多少',
@@ -297,7 +297,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/etf-dividend-calculator',
     label: 'ETF 配息試算',
-    desc: '配息總額、補充保費 2.11% 與年化配息率。',
+    desc: '股數填進去，扣補充保費後實領多少',
     category: '投資與退休',
     isCore: true,
     scenario: '除息前確認實拿配息',
@@ -307,7 +307,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/year-end-bonus-calculator',
     label: '年終獎金試算',
-    desc: '5% 預扣稅、補充保費與實拿金額。',
+    desc: '扣預扣稅與補充保費，年終實拿多少',
     category: '工作與收入',
     isCore: true,
     scenario: '年終發放前先看實拿',
@@ -317,7 +317,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/real-estate-gains-tax-calculator',
     label: '房地合一稅 2.0 試算器',
-    desc: '賣房課稅所得與應納稅額，附再持有幾個月稅率降一級的臨界點與自用優惠試算。',
+    desc: '賣房稅額與再持有降稅臨界點',
     category: '居住與房產',
     scenario: '賣房簽約前先看稅額與臨界點',
     cta: '算賣房要繳多少稅',
@@ -326,7 +326,7 @@ export const toolCatalog: ToolCatalogItem[] = [
   {
     href: '/tools/unemployment-benefit-calculator',
     label: '失業給付試算器',
-    desc: '離職前 6 個月平均月投保薪資 60%，算每月給付、最長月數與領滿總額。',
+    desc: '平均投保薪資 60%，每月領多少領多久',
     category: '薪資與稅務',
     scenario: '非自願離職後先算生活費缺口',
     cta: '算每月失業給付',

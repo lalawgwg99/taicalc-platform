@@ -3,6 +3,7 @@
 
         <p class="text-sm text-ink-600 mb-3">月薪 5 萬、無勞退自提，每月實拿 <strong class="text-ink-800">48,070 元</strong>（勞保 1,145 元、健保 785 元）。輸入你的月薪，立刻算自己的實拿。</p>
 
+        <div class="calc-two-col">
         <!-- 輸入卡片 -->
         <div class="card-surface p-5">
             <!-- 模式切換 -->
@@ -97,7 +98,7 @@
         </div>
 
         <!-- ── 單一模式結果 ── -->
-        <div v-if="mode === 'single'" class="space-y-4">
+        <div v-if="mode === 'single'" class="calc-result-col">
             <!-- 主要數字（收據式） -->
             <div class="receipt-card">
                 <div class="receipt-head">
@@ -168,7 +169,9 @@
                 <p v-if="salary > 0 && salary < MINIMUM_WAGE" class="text-[11px] font-medium text-red-700 mt-2">月薪低於基本工資 {{ MINIMUM_WAGE.toLocaleString() }} 元：保費以最低投保級距計算，實拿可能低於月薪；部分工時投保級距不同，請以投保單位申報為準。</p>
                 <p class="text-[11px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
+        </div>
 
+        <div v-if="mode === 'single'" class="space-y-4">
             <!-- 六個薪資級距實拿對照 -->
             <div class="card-surface p-5">
                 <h3 class="text-sm font-medium text-ink-600 mb-2">六個薪資級距實拿對照（{{ PARAM_YEAR }} 年，月）</h3>
@@ -348,6 +351,8 @@
                 </div>
                 <p class="text-[11px] text-ink-400 mt-2">本表為扣勞健保後的整年實拿，未扣年度所得稅；扣完稅請看上方「扣完稅一年領多少」。「折現值」以首年為基準；「實質成長」為扣除通膨後的購買力變化。</p>
             </div>
+        </div>
+
         </div>
 
         <!-- ── 比較模式結果 ── -->

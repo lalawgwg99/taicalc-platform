@@ -2,6 +2,8 @@
   <div class="calculator-shell">
 
     <!-- 基本設定 -->
+    <div class="calc-two-col">
+    <div class="space-y-4">
     <section class="calculator-card">
         <div class="grid sm:grid-cols-2 gap-4">
             <div>
@@ -95,7 +97,9 @@
         </div>
     </section>
 
+    </div>
     <!-- 計算結果 -->
+    <div class="calc-result-col">
     <section class="calculator-card-warm" aria-live="polite">
         <div class="flex items-start justify-between mb-6 relative z-10">
             <div>
@@ -137,6 +141,9 @@
             加班 CP 值倍率： <span class="font-extrabold text-lg text-[#7A5C1E] ml-1">{{ overtimeMultiple }}{{ currentHours > 0 ? 'x' : '' }}</span>
         </div>
     </section>
+
+    </div>
+    </div>
 
     <!-- 月累計 -->
     <section class="calculator-card">

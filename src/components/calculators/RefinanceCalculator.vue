@@ -1,6 +1,8 @@
 <template>
   <div class="calculator-shell">
     <div class="calculator-card">
+      <div class="calc-two-col">
+      <div>
       <p class="text-sm text-ink-500 mb-4" aria-live="polite">{{ dynamicKicker }}</p>
       <h2 class="text-sm font-bold text-ink-700 mb-4">目前的房貸</h2>
       <div class="grid gap-5 md:grid-cols-3">
@@ -86,8 +88,10 @@
                   </div>
       </div>
 
-      <div v-if="balanceInvalid" class="mt-6 border-l-2 border-[#A58436] pl-4 py-1">
-        <p class="text-sm font-semibold text-ink-700">請先修正上方輸入再試算</p>
+      </div>
+      <div class="calc-result-col">
+      <div v-if="balanceInvalid" class="border-l-2 border-[#A58436] pl-4 py-1">
+        <p class="text-sm font-semibold text-ink-700">請先修正輸入再試算</p>
       </div>
 
       <div v-if="!balanceInvalid && yearsInvalid" class="mt-6 border-l-2 border-[#A58436] pl-4 py-1">
@@ -97,7 +101,7 @@
 
       <div v-if="!balanceInvalid && !yearsInvalid && monthlySaving <= 0" class="mt-6 border-l-2 border-[#A58436] pl-4 py-1">
         <p class="text-sm font-semibold text-ink-700">⚠️ 新條件的月付沒有比較低</p>
-        <p class="mt-1 text-xs leading-5 text-ink-400">月付差額為 {{ fmt(monthlySaving) }} 元。可能是新利率不夠低，或新年期比剩餘年期短。月付沒降就不會有回本點，先確認利率與年期有沒有填錯；但全期淨效益仍可能為正，請看下方全期欄。</p>
+        <p class="mt-1 text-xs leading-5 text-ink-400">月付差額為 {{ fmt(monthlySaving) }} 元。可能是新利率不夠低，或新年期比剩餘年期短。月付沒降就不會有回本點，先確認利率與年期有沒有填錯；但全期淨效益仍可能為正，請看全期欄。</p>
       </div>
 
       <div v-if="!balanceInvalid" class="calculator-subcard md:p-6 mt-6">
@@ -142,6 +146,8 @@
 
       <div v-if="!balanceInvalid" class="mt-5 flex justify-center">
         <SnapshotButton tool-name="房貸轉貸損益平衡試算" :metrics="snapshotMetrics" />
+      </div>
+      </div>
       </div>
     </div>
   </div>
