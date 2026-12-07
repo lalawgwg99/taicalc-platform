@@ -56,6 +56,57 @@ describe('calculateNationalPension', () => {
   });
 });
 
+describe('calculateRetirementCombined continueWorking', () => {
+  const nationalOnlyInput: RetirementCombinedInput = {
+    ...baseInput,
+    currentAge: 45,
+    retirementAge: 65,
+    laborInsuranceYears: 0,
+    laborSavingsYears: 0,
+    laborSavingsMonthlyWage: 0,
+    nationalPensionYears: 15,
+  };
+
+  it('continueWorking=false：勞保 0 年不可領，國保採 A 式 6,107', () => {
+    // 已離開勞保：勞保年資不再加計至退休年齡，推估年資維持 0
+    // 勞保月領 0 → 不觸發「領勞保年金不得選 A 式」，國保 15 年 A 式＝21,103×15×0.65%＋4,049＝6,107
+    const result = calculateRetirementCombined({ ...nationalOnlyInput, continueWorking: false });
+    expect(result.laborInsurance.projectedYears).toBe(0);
+    expect(result.laborInsurance.eligible).toBe(false);
+    expect(result.laborInsurance.monthly).toBe(0);
+    expect(result.nationalPension.monthly).toBe(6107);
+    expect(result.nationalPension.chosenFormula).toBe('A 式');
+    expect(result.continueWorking).toBe(false);
+  });
+
+  it('continueWorking=true（預設）：同輸入勞保加計 20 年，國保改 B 式 4,115', () => {
+    const result = calculateRetirementCombined(nationalOnlyInput);
+    expect(result.laborInsurance.projectedYears).toBe(20);
+    expect(result.laborInsurance.eligible).toBe(true);
+    expect(result.laborInsurance.monthly).toBeGreaterThan(0);
+    expect(result.nationalPension.monthly).toBe(4115);
+    expect(result.nationalPension.chosenFormula).toBe('B 式');
+    expect(result.continueWorking).toBe(true);
+  });
+
+  it('continueWorking=false：勞退不再新增提繳，既有餘額仍複利成長', () => {
+    // 已提繳 10 年、專戶餘額 500,000、報酬 4%：20 年後 ≈500,000×(1+0.04/12)^240
+    const result = calculateRetirementCombined({
+      ...baseInput,
+      continueWorking: false,
+      laborSavingsYears: 10,
+      laborSavingsCurrentBalance: 500000,
+    });
+    expect(result.laborSavings.totalYears).toBe(10);
+    expect(result.laborSavings.futureYears).toBe(0);
+    const expected = Math.round(500000 * Math.pow(1 + 0.04 / 12, 240));
+    expect(Math.abs(result.laborSavings.accountAtClaim - expected)).toBeLessThanOrEqual(2);
+    // 提繳年資未滿 15 年 → 只能一次領
+    expect(result.laborSavings.monthlyEligible).toBe(false);
+    expect(result.laborSavings.lumpSum).toBe(result.laborSavings.accountAtClaim);
+  });
+});
+
 describe('labor pension savings monthly payout', () => {
   it('reproduces the official annuity factor and example at age 60', () => {
     // 勞保局：60 歲平均餘命 23 年、利率 1.1473%，期初年金現值因子 20.239737682；專戶 200 萬月領 8,235 元

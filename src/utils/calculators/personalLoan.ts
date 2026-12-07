@@ -1,0 +1,92 @@
+import { calculateDebtConsolidation, fin, money, monthlyPayment, type DebtInput } from './decisionTools';
+
+// 信貸試算：本息攤還月付、總利息、總費用年百分率（APR）與整合對照。
+// APR 定義（比照金管會揭露口徑）：以「淨撥付＝貸款金額−開辦費」為現值，
+// 每期還款＝月付＋帳管費，求月 IRR 後 ×12 年化。無費用時 APR 等於名目年利率。
+
+export interface PersonalLoanInput {
+  amount: number;
+  annualRate: number;
+  months: number;
+  originationFee?: number;
+  monthlyFee?: number;
+}
+
+// 二分法求月 IRR：PV(r)＝outflow×(1−(1+r)^−n)/r 隨 r 遞減，解 PV＝淨撥付。
+// 總還款不超過淨撥付（零成本）時回傳 0。
+export function solveMonthlyIrr(netProceeds: number, monthlyOutflow: number, months: number): number {
+  if (!(netProceeds > 0) || !(monthlyOutflow > 0) || !(months >= 1)) return 0;
+  if (monthlyOutflow * months <= netProceeds) return 0;
+  const pv = (r: number) => (r === 0 ? monthlyOutflow * months : monthlyOutflow * (1 - Math.pow(1 + r, -months)) / r);
+  let lo = 0, hi = 0.01;
+  while (pv(hi) > netProceeds && hi < 10) hi *= 2;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (pv(mid) > netProceeds) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+export function calculatePersonalLoan(input: PersonalLoanInput) {
+  const amount = fin(input.amount);
+  const months = Math.max(0, Math.round(fin(input.months)));
+  const annualRate = Math.min(100, fin(input.annualRate));
+  // 開辦費內扣時不得超過貸款金額，否則淨撥付為負、IRR 無解
+  const originationFee = Math.min(amount, fin(input.originationFee ?? 0));
+  const monthlyFee = fin(input.monthlyFee ?? 0);
+  const hasLoan = amount > 0 && months > 0;
+
+  const payment = hasLoan ? monthlyPayment(amount, annualRate, months) : 0;
+  const totalInterest = hasLoan ? Math.max(0, payment * months - amount) : 0;
+  const totalFees = hasLoan ? originationFee + monthlyFee * months : 0;
+  const totalCost = totalInterest + totalFees;
+  // 總支出＝全部還款（月付×期數）＋全部費用；開辦費不論內扣或另付都計入成本
+  const totalPaid = hasLoan ? payment * months + totalFees : 0;
+  const netProceeds = amount - originationFee;
+  const monthlyOutflow = payment + monthlyFee;
+  const apr = hasLoan ? solveMonthlyIrr(netProceeds, monthlyOutflow, months) * 12 * 100 : 0;
+
+  return {
+    hasLoan,
+    amount: money(amount),
+    months,
+    annualRate,
+    payment: money(payment),
+    monthlyFee: money(monthlyFee),
+    monthlyOutflow: money(monthlyOutflow),
+    totalInterest: money(totalInterest),
+    originationFee: money(originationFee),
+    totalFees: money(totalFees),
+    totalCost: money(totalCost),
+    totalPaid: money(totalPaid),
+    netProceeds: money(netProceeds),
+    apr: Math.round(apr * 100) / 100,
+  };
+}
+
+// 整合對照：複用 calculateDebtConsolidation（逐筆反推利率、原總利息精確計算），
+// 再以新信貸參數算整合後 APR。newCosts 含新利息＋開辦費（違約金固定 0，本頁不建模）。
+export function calculateConsolidationComparison(
+  debts: DebtInput[],
+  newRate: number,
+  newMonths: number,
+  originationFee: number,
+) {
+  const months = Math.max(0, Math.round(fin(newMonths)));
+  const result = calculateDebtConsolidation(debts, newRate, months / 12, fin(originationFee), 0, 0);
+  const newLoan = calculatePersonalLoan({
+    amount: result.balance,
+    annualRate: newRate,
+    months,
+    originationFee,
+  });
+  return {
+    ...result,
+    newMonths: months,
+    newApr: newLoan.apr,
+    // 整合後總成本（利息＋開辦費）與原總利息的差：負＝整合後較省
+    savesTotal: result.totalCostDiff < 0,
+    // 月付變低但總成本反而更高＝只是拉長期數的假象
+    monthlyDownButCostUp: result.monthlySavings > 0 && result.totalCostDiff > 0,
+  };
+}

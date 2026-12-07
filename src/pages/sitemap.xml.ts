@@ -15,6 +15,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/electricity-calculator': '2026-12-07',
   '/tools/labor-insurance-pension-calculator': '2026-12-07',
   '/tools/retirement-combined-calculator': '2026-12-07',
+  '/tools/personal-loan-calculator': '2026-12-07',
   '/tools/mortgage-calculator': '2026-12-07',
   '/tools/salary-calculator': '2026-12-06',
   '/tools/split-calculator': '2026-12-06',

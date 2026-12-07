@@ -124,6 +124,10 @@ export interface RetirementCombinedInput {
   targetMonthlyExpense: number;
   annualReturnRate: number;
   currentYear?: number;
+  // 預設 true：勞保年資與勞退提繳持續累積至退休年齡。
+  // false（已離開勞保／終身國保）：勞保年資以目前為準不再加計，勞退不再新增提繳，
+  // 既有專戶餘額仍以假設報酬率複利成長至退休年齡。
+  continueWorking?: boolean;
 }
 
 const clampAge = (value: number) => Math.min(100, fin(value));
@@ -136,11 +140,15 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   const annualReturnRate = Math.min(20, fin(input.annualReturnRate));
   const monthlyReturnRate = annualReturnRate / 100 / 12;
   const targetMonthlyExpense = fin(input.targetMonthlyExpense);
+  const continueWorking = input.continueWorking !== false;
 
   // ── 勞保老年年金 ──
-  // 年資填「目前已累積年資」，假設持續工作投保至退休年齡，推估年資自動加計未來年數。
+  // 年資填「目前已累積年資」；continueWorking 時假設持續工作投保至退休年齡，推估年資自動加計未來年數。
+  // 未持續工作（已離開勞保）時推估年資＝目前年資，讓終身國保者能正確表達「不再累積勞保年資」。
   const laborYearsCurrent = Math.min(60, currentAge, fin(input.laborInsuranceYears));
-  const laborProjectedYears = Math.min(60, laborYearsCurrent + yearsToRetirement);
+  const laborProjectedYears = continueWorking
+    ? Math.min(60, laborYearsCurrent + yearsToRetirement)
+    : laborYearsCurrent;
   const nationalYears = Math.min(40, fin(input.nationalPensionYears));
   const combinedYears = laborProjectedYears + nationalYears;
   const laborEligible = laborProjectedYears >= 15;
@@ -178,13 +186,15 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   const selfMonthly = money(grade * selfRate / 100);
   const monthlyContribution = employerMonthly + selfMonthly;
   const savingsPastYears = Math.min(60, currentAge, fin(input.laborSavingsYears));
-  const savingsTotalYears = savingsPastYears + yearsToRetirement;
+  // 未持續工作時提繳年資不再增加，專戶只以假設報酬率複利成長
+  const savingsFutureYears = continueWorking ? yearsToRetirement : 0;
+  const savingsTotalYears = savingsPastYears + savingsFutureYears;
   const currentBalance = fin(input.laborSavingsCurrentBalance ?? 0);
   const usedCurrentBalance = currentBalance > 0;
   const startingBalance = usedCurrentBalance ? currentBalance : monthlyContribution * savingsPastYears * 12;
   let balanceAfterContributions = startingBalance;
   for (let month = 0; month < monthsToRetirement; month++) {
-    balanceAfterContributions = balanceAfterContributions * (1 + monthlyReturnRate) + monthlyContribution;
+    balanceAfterContributions = balanceAfterContributions * (1 + monthlyReturnRate) + (continueWorking ? monthlyContribution : 0);
   }
   const savingsClaimAge = Math.max(60, retirementAge, currentAge);
   const growthMonths = Math.max(0, Math.round((savingsClaimAge - Math.max(retirementAge, currentAge)) * 12));
@@ -233,6 +243,7 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
     monthsToRetirement,
     annualReturnRate,
     targetMonthlyExpense,
+    continueWorking,
     laborInsurance: {
       currentYears: laborYearsCurrent,
       projectedYears: laborProjectedYears,
@@ -263,7 +274,7 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
       monthlyContribution,
       selfRate,
       pastYears: savingsPastYears,
-      futureYears: yearsToRetirement,
+      futureYears: savingsFutureYears,
       totalYears: savingsTotalYears,
       startingBalance: money(startingBalance),
       usedCurrentBalance,

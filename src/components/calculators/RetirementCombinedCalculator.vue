@@ -64,13 +64,16 @@
               </div>
               <p class="mt-1 text-xs leading-relaxed text-ink-500">
                 <template v-if="result.laborInsurance.eligible">
-                  推估年資 {{ fmtYears(result.laborInsurance.projectedYears) }} 年（目前 {{ fmtYears(result.laborInsurance.currentYears) }} 年＋到退休 {{ fmtYears(result.yearsToRetirement) }} 年）；
+                  推估年資 {{ fmtYears(result.laborInsurance.projectedYears) }} 年<template v-if="result.continueWorking">（目前 {{ fmtYears(result.laborInsurance.currentYears) }} 年＋到退休 {{ fmtYears(result.yearsToRetirement) }} 年）</template><template v-else>（以目前年資計算，不再加計）</template>；
                   A 式 {{ fmtMoney(result.laborInsurance.formulaA) }}／B 式 {{ fmtMoney(result.laborInsurance.formulaB) }}，擇優 {{ result.laborInsurance.formula }}；
                   法定年齡 {{ result.laborInsurance.statutoryAge }} 歲、{{ result.laborInsurance.startAge }} 歲起領，增減給 {{ fmtAdjustment(result.laborInsurance.ageAdjustment) }}。
                 </template>
-                <template v-else>
+                <template v-else-if="result.laborInsurance.projectedYears > 0">
                   推估年資 {{ fmtYears(result.laborInsurance.projectedYears) }} 年，併計國保共 {{ fmtYears(result.laborInsurance.combinedYears) }} 年，未滿 15 年不能領月領年金；
                   65 歲老年一次金約 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.laborInsurance.lumpSum) }}</span>，不計入月領合計。
+                </template>
+                <template v-else>
+                  勞保年資 0 年，沒有勞保老年年金；國民年金不因勞保年金被擋下，可依資格適用 A 式。
                 </template>
               </p>
               <a href="/tools/labor-insurance-pension-calculator" class="mt-1 inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">單算勞保年金 →</a>
@@ -83,7 +86,7 @@
               </div>
               <p class="mt-1 text-xs leading-relaxed text-ink-500">
                 提繳工資級距 {{ fmtMoney(result.laborSavings.grade) }}，每月提繳 {{ fmtMoney(result.laborSavings.monthlyContribution) }}（雇主 6% {{ fmtMoney(result.laborSavings.employerMonthly) }}＋自提 {{ result.laborSavings.selfRate }}% {{ fmtMoney(result.laborSavings.selfMonthly) }}）；
-                {{ result.laborSavings.claimAge }} 歲請領時專戶約 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.laborSavings.accountAtClaim) }}</span>，提繳年資共 {{ fmtYears(result.laborSavings.totalYears) }} 年。
+                {{ result.laborSavings.claimAge }} 歲請領時專戶約 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.laborSavings.accountAtClaim) }}</span>，提繳年資共 {{ fmtYears(result.laborSavings.totalYears) }} 年<template v-if="!result.continueWorking">（未勾選持續工作：不再新增提繳，專戶只以報酬率成長）</template>。
                 <template v-if="result.laborSavings.monthlyEligible">
                   月領以平均餘命 {{ result.laborSavings.lifeExpectancyYears }} 年、利率 1.1473% 的期初年金現值因子換算。
                 </template>
@@ -135,7 +138,14 @@
 
       <!-- 輸入 -->
       <div class="order-2 lg:order-1">
-        <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成自己的。勞保與勞退年資填「目前已累積」，系統自動加計到退休年齡（假設持續工作）。</p>
+        <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成自己的。勞保與勞退年資填「目前已累積」{{ continueWorking ? '，系統自動加計到退休年齡（假設持續工作）' : '，以目前年資計算，不再加計' }}。</p>
+        <div class="mt-4 flex items-start gap-3">
+          <input id="rc-continue-working" v-model="continueWorking" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-[#1D4B34]" />
+          <div>
+            <label for="rc-continue-working" class="text-sm font-medium text-ink-700">退休前持續工作（勞保與勞退持續累積）</label>
+            <p class="mt-1 text-xs leading-relaxed text-ink-400">已離開勞保、只剩國保年資持續累積的人請取消勾選：勞保年資以目前為準、勞退不再新增提繳（既有餘額仍以報酬率成長），國保才可能適用 A 式。</p>
+          </div>
+        </div>
 
         <section class="mt-6">
           <h3 class="calculator-section-title">01 年齡與目標</h3>
@@ -255,6 +265,7 @@ const nationalPensionYears = ref(5);
 const nationalPensionAEligible = ref(true);
 const targetMonthlyExpense = ref(50000);
 const annualReturnRate = ref(4);
+const continueWorking = ref(true);
 
 const num = (value: unknown) => {
   const parsed = Number(value);
@@ -275,6 +286,7 @@ const result = computed(() => calculateRetirementCombined({
   nationalPensionAEligible: nationalPensionAEligible.value,
   targetMonthlyExpense: num(targetMonthlyExpense.value),
   annualReturnRate: num(annualReturnRate.value),
+  continueWorking: continueWorking.value,
 }));
 
 const fmtMoney = (value: number) => `$${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('zh-TW')}`;

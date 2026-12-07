@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import { calculateConsolidationComparison, calculatePersonalLoan, solveMonthlyIrr } from './personalLoan';
+
+describe('calculatePersonalLoan', () => {
+  it('30 萬／6%／36 期：月付 9,127、總利息 28,557', () => {
+    // 本息攤還：300000×0.005×1.005^36/(1.005^36−1)＝9,126.58 → 四捨五入 9,127
+    const result = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36 });
+    expect(result.payment).toBe(9127);
+    expect(result.totalInterest).toBe(28557);
+    expect(result.totalPaid).toBe(328557);
+    expect(result.netProceeds).toBe(300000);
+  });
+
+  it('無費用時 APR 等於名目年利率（容差 0.01pp）', () => {
+    const result = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36 });
+    expect(Math.abs(result.apr - 6)).toBeLessThanOrEqual(0.01);
+    const zeroRate = calculatePersonalLoan({ amount: 120000, annualRate: 0, months: 12 });
+    expect(zeroRate.payment).toBe(10000);
+    expect(zeroRate.apr).toBe(0);
+  });
+
+  it('開辦費 3,000（貸 30 萬／36 期）：APR 6.68%，高於名目 6%', () => {
+    // 淨撥付 297,000、每期還款 9,126.58，求月 IRR×12＝6.6761% → 6.68%
+    const result = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36, originationFee: 3000 });
+    expect(result.apr).toBe(6.68);
+    expect(result.apr).toBeGreaterThan(6);
+    expect(result.netProceeds).toBe(297000);
+    expect(result.totalFees).toBe(3000);
+    expect(result.totalCost).toBe(31557);
+  });
+
+  it('帳管費每月 100 元再推高 APR 至 7.41%', () => {
+    const result = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 36, originationFee: 3000, monthlyFee: 100 });
+    expect(result.apr).toBe(7.41);
+    expect(result.monthlyOutflow).toBe(9227);
+    expect(result.totalFees).toBe(6600);
+  });
+
+  it('期數 1 邊界：1 萬／12%／1 期、開辦費 100 → APR 24.24%', () => {
+    // 月付 10,100；淨撥付 9,900；月 IRR＝10100/9900−1＝2.0202% → 年化 24.24%
+    const result = calculatePersonalLoan({ amount: 10000, annualRate: 12, months: 1, originationFee: 100 });
+    expect(result.payment).toBe(10100);
+    expect(result.apr).toBe(24.24);
+  });
+
+  it('金額 0／負數／期數 0 防呆：不產生 NaN 與負值', () => {
+    const zero = calculatePersonalLoan({ amount: 0, annualRate: 6, months: 36 });
+    expect(zero.hasLoan).toBe(false);
+    expect(zero.payment).toBe(0);
+    expect(zero.apr).toBe(0);
+    const negative = calculatePersonalLoan({ amount: -50000, annualRate: -3, months: -12, originationFee: -100 });
+    expect(negative.hasLoan).toBe(false);
+    expect(negative.totalPaid).toBe(0);
+    const noMonths = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 0 });
+    expect(noMonths.hasLoan).toBe(false);
+    expect(noMonths.payment).toBe(0);
+  });
+
+  it('開辦費超過貸款金額時箝制為貸款金額，淨撥付不為負', () => {
+    const result = calculatePersonalLoan({ amount: 10000, annualRate: 6, months: 12, originationFee: 50000 });
+    expect(result.originationFee).toBe(10000);
+    expect(result.netProceeds).toBe(0);
+    expect(Number.isFinite(result.apr)).toBe(true);
+  });
+});
+
+describe('solveMonthlyIrr', () => {
+  it('還款總額等於淨撥付時回傳 0', () => {
+    expect(solveMonthlyIrr(120000, 10000, 12)).toBe(0);
+    expect(solveMonthlyIrr(0, 10000, 12)).toBe(0);
+    expect(solveMonthlyIrr(120000, 0, 12)).toBe(0);
+  });
+});
+
+describe('calculateConsolidationComparison', () => {
+  it('卡債 10 萬（月付 3,000、剩 40 期）整合 6%／36 期：月付微升、總利息大降', () => {
+    // 原總利息＝3,000×40−100,000＝20,000；推算年利率約 11.05%
+    // 整合後月付 3,042、總利息 9,519 → 總成本省 10,481，但每月多付 42 元
+    const result = calculateConsolidationComparison(
+      [{ balance: 100000, payment: 3000, months: 40 }],
+      6,
+      36,
+      0,
+    );
+    expect(result.currentInterest).toBe(20000);
+    expect(result.newPayment).toBe(3042);
+    expect(result.newInterest).toBe(9519);
+    expect(result.totalCostDiff).toBe(-10481);
+    expect(result.monthlySavings).toBe(-42);
+    expect(result.savesTotal).toBe(true);
+    expect(result.monthlyDownButCostUp).toBe(false);
+    expect(result.newApr).toBe(6);
+    expect(result.impliedRates[0]).toBeCloseTo(11.05, 1);
+  });
+
+  it('拉長期數讓月付變低但總成本更高時標記假象', () => {
+    // 原：10 萬／月付 3,000／剩 40 期（總利息 20,000）
+    // 整合 6% 拉到 84 期：月付降至約 1,460，但總利息約 22,669 > 20,000
+    const result = calculateConsolidationComparison(
+      [{ balance: 100000, payment: 3000, months: 40 }],
+      6,
+      84,
+      0,
+    );
+    expect(result.monthlySavings).toBeGreaterThan(0);
+    expect(result.totalCostDiff).toBeGreaterThan(0);
+    expect(result.monthlyDownButCostUp).toBe(true);
+    expect(result.savesTotal).toBe(false);
+  });
+
+  it('多筆負債加總正確，開辦費計入整合後總成本', () => {
+    const result = calculateConsolidationComparison(
+      [
+        { balance: 100000, payment: 3000, months: 40 },
+        { balance: 50000, payment: 2000, months: 30 },
+      ],
+      6,
+      36,
+      3000,
+    );
+    expect(result.balance).toBe(150000);
+    expect(result.currentPayment).toBe(5000);
+    // 原總利息：(3,000×40−100,000)＋(2,000×30−50,000)＝20,000＋10,000
+    expect(result.currentInterest).toBe(30000);
+    expect(result.newCosts).toBe(result.newInterest + 3000);
+    expect(result.newApr).toBeGreaterThan(6);
+  });
+
+  it('無有效負債時不計開辦費、結果為零', () => {
+    const result = calculateConsolidationComparison([], 6, 36, 3000);
+    expect(result.balance).toBe(0);
+    expect(result.newCosts).toBe(0);
+    expect(result.newApr).toBe(0);
+  });
+});

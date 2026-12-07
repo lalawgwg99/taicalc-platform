@@ -94,6 +94,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['離職', '資遣費', '預告工資', '特休', '勞基法'],
   },
   {
+    href: '/tools/personal-loan-calculator',
+    label: '信貸試算',
+    desc: '每月還款、總利息與總費用年百分率（APR），含整合對照。',
+    category: '貸款與債務',
+    scenario: '借信貸、整合卡債前',
+    cta: '先算月付與 APR',
+    icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    tags: ['信貸', '信貸試算', '信用貸款', '總費用年百分率', 'APR', '月付', '開辦費', '整合負債', '貸款'],
+  },
+  {
     href: '/tools/debt-consolidation-calculator',
     label: '信貸／債務整合',
     desc: '月付、總利息與提前清償比較。',
