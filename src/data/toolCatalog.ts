@@ -108,6 +108,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['勞保', '老年年金', '退休', '一次領', '月領', '投保薪資'],
   },
   {
+    href: '/tools/retirement-combined-calculator',
+    label: '退休金合併試算',
+    desc: '勞保年金＋勞退專戶＋國民年金，合計月領與退休缺口一次算。',
+    category: '投資與退休',
+    scenario: '想知道退休後每月三筆加起來夠不夠前',
+    cta: '算退休每月合計',
+    icon: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/>',
+    tags: ['退休金試算', '勞保年金', '勞退', '國民年金', '老年年金', '退休缺口', '月領', '退休規劃'],
+  },
+  {
     href: '/tools/estate-gift-tax-calculator',
     label: '遺產稅／贈與稅',
     desc: '115 年免稅額、扣除額與累進稅率。',

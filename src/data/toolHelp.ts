@@ -20,6 +20,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/overtime-calculator': ['先填月薪', '依平日、休息日或國定假日填加班時數', '不確定假別時，先看出勤紀錄或公司行事曆'],
   '/tools/insurance-calculator': ['先選受僱、自營或其他投保身分', '填月薪，工具會對應投保級距', '眷口只填依附在你名下的人數'],
   '/tools/labor-pension-calculator': ['填月薪、年齡、退休年齡與已提繳年資', '年資不知道可去勞保局 e 化服務系統查', '自提不知道可先比較 0% 與 6%'],
+  '/tools/retirement-combined-calculator': ['勞保與勞退年資填目前已累積，系統自動加計到退休年齡', '國保年資填 65 歲時累計，沒有就填 0', '先看三筆合計與每月缺口，再調整自提率與報酬率'],
 };
 
 export const defaultToolHelp: [string, string, string] = [

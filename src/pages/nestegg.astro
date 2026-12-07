@@ -45,5 +45,8 @@ const faqSchema = JSON.stringify({
 <Layout title={title} description={description} keywords={keywords} canonical={canonical} fullWidth>
   <script type="application/ld+json" set:html={faqSchema} slot="head" />
   <NestEggApp client:only="react" />
+  <div class="max-w-3xl mx-auto px-4 mt-6">
+    <p class="text-sm leading-relaxed text-ink-500">只想先快速估算勞保年金、勞退與國民年金三筆每月合計多少、離目標生活費差多少？用<a href="/tools/retirement-combined-calculator" class="font-semibold text-brand-700 underline-offset-4 hover:underline">退休金合併試算</a>，一分鐘看缺口與每月需再存多少。</p>
+  </div>
   <div class="max-w-3xl mx-auto px-4 mt-6"><YiwenPromo /></div>
 </Layout>

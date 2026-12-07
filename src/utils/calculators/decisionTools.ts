@@ -171,7 +171,7 @@ export function calculateLaborPension(
   // 薪資或年資為 0（或被清空成 NaN／負數）時，不應套用 A 式的 3,000 元固定加給，
   // 否則會顯示「0 年資月領 3,000 元」。0 年資本來就沒有年金可領，直接全歸零。
   if (!(averageInsuredSalary > 0) || !(insuredYears > 0)) {
-    return { formula: '—', ageAdjustment: 0, monthly: 0, annual: 0, lumpSum: 0, breakEvenYears: 0, appliedInsuredSalary: 0, insuredSalaryCapped: false };
+    return { formula: '—', formulaA: 0, formulaB: 0, ageAdjustment: 0, monthly: 0, annual: 0, lumpSum: 0, breakEvenYears: 0, appliedInsuredSalary: 0, insuredSalaryCapped: false };
   }
   // 平均月投保薪資上限 45,800 元：填月薪 10 萬直接試算會高估一倍以上
   const appliedInsuredSalary = Math.min(fin(averageInsuredSalary), LABOR_INSURED_SALARY_CAP);
@@ -189,6 +189,9 @@ export function calculateLaborPension(
   const lumpSum = lumpSumEligible ? appliedInsuredSalary * Math.min(45, monthsOfSalary) : 0;
   return {
     formula: formulaA >= formulaB ? 'A 式' : 'B 式',
+    // A／B 兩式金額（含提前／延後增減給），供合併試算並列顯示擇優過程
+    formulaA: money(formulaA * (1 + ageAdjustment)),
+    formulaB: money(formulaB * (1 + ageAdjustment)),
     // 年領以「四捨五入後的月領 × 12」計，與畫面月領金額一致（實際入帳即按月領金額發給）
     ageAdjustment, monthly: monthlyRounded, annual: monthlyRounded * 12,
     lumpSum: money(lumpSum),

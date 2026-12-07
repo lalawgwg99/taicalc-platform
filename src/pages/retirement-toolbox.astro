@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 
 const title = "退休規劃工具箱｜TaiCalc";
-const description = "退休金一次算清：勞保老年年金、勞退、FIRE 目標與通膨後實質報酬，用數字規劃退休。";
+const description = "退休金一次算清：勞保老年年金、勞退、國民年金合併試算、FIRE 目標與通膨後實質報酬，用數字規劃退休。";
 
 const steps = [
     {
@@ -10,6 +10,12 @@ const steps = [
         desc: "勞保、國保、勞退與每筆投資一起算，資產幾歲用完、還差多少一次看清。",
         href: "/nestegg",
         cta: "NestEgg 試算",
+    },
+    {
+        title: "算三筆退休金合計",
+        desc: "勞保年金＋勞退月領＋國民年金，每月合計、生活費缺口與每月需再存多少一次算。",
+        href: "/tools/retirement-combined-calculator",
+        cta: "退休金合併試算",
     },
     {
         title: "算勞保老年年金",
@@ -78,8 +84,8 @@ const compareLinks = [
     <section class="py-16 md:py-24 bg-white section-wash">
         <div class="max-w-7xl mx-auto px-4 md:px-6">
             <div class="max-w-xl mb-10 md:mb-14">
-                <span class="text-[11px] font-semibold text-brand uppercase tracking-widest">七步驟</span>
-                <h2 class="text-xl md:text-2xl font-medium text-ink-700 mt-2">用 7 個計算完成退休規劃</h2>
+                <span class="text-[11px] font-semibold text-brand uppercase tracking-widest">八步驟</span>
+                <h2 class="text-xl md:text-2xl font-medium text-ink-700 mt-2">用 8 個計算完成退休規劃</h2>
             </div>
             <div class="grid gap-4 md:grid-cols-3">
                 {steps.map((step) => (

@@ -13,7 +13,8 @@ const SITE = 'https://taicalc.com';
 const toolLastUpdated: Record<string, string> = {
   '/tools/delivery-income-calculator': '2026-12-07',
   '/tools/electricity-calculator': '2026-12-07',
-  '/tools/labor-insurance-pension-calculator': '2026-12-02',
+  '/tools/labor-insurance-pension-calculator': '2026-12-07',
+  '/tools/retirement-combined-calculator': '2026-12-07',
   '/tools/mortgage-calculator': '2026-12-07',
   '/tools/salary-calculator': '2026-12-06',
   '/tools/split-calculator': '2026-12-06',
@@ -32,7 +33,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/etf-dividend-calculator': '2026-12-06',
   '/tools/income-tax-calculator': '2026-12-05',
   '/tools/insurance-calculator': '2026-12-04',
-  '/tools/labor-pension-calculator': '2026-11-16',
+  '/tools/labor-pension-calculator': '2026-12-07',
   '/tools/overtime-calculator': '2026-12-04',
   '/tools/stock-calculator': '2026-11-08',
   '/tools/subscription-tracker': '2026-11-08',
