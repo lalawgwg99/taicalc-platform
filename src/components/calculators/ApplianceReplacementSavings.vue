@@ -171,7 +171,7 @@ const badgeText = (key) => {
 
 const onSlotClick = (key) => {
     track('partner_click', {
-        partner_id: key === 'momo' ? 'momo-appliance' : 'coupang-appliance',
+        partner_id: `${key}-appliance`,
         partner_placement: 'electricity_appliance_replace',
         offer_type: 'appliance',
         partner_status: AFFILIATE_LINKS[key] ? 'active' : 'pending',

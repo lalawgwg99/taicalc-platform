@@ -3,6 +3,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/income-tax-calculator': ['先填全年薪資，不是每月薪資', '沒有股利、利息或租金就填 0', '列舉扣除不確定，可先用標準扣除額'],
   '/tools/mortgage-calculator': ['貸款總額以「萬元」輸入', '先填年限與銀行提供的利率', '不懂寬限期或提前還款可先保持 0'],
   '/tools/electricity-calculator': ['有帳單就直接填本期用電度數', '估冷氣電費時選電器、功率與每日時數', '不知道功率，可先選常見電器預設'],
+  '/tools/aircon-sizing-calculator': ['坪數填冷氣要負責的連通空間，不要只抄權狀坪數', '西曬、頂樓逐項勾選，建議噸數會自動加成', '填看中的機型價格，即時算補助與退稅後的淨價'],
   '/tools/split-calculator': ['先填總金額與參與者', '有人多付時，再填各自已付款', '結果會整理成誰應轉給誰'],
   '/tools/delivery-income-calculator': ['填平台顯示的總收入', '再填總工時與總里程', '油價與油耗不知道，可先用畫面預設'],
   '/tools/car-cost-calculator': ['先填車價、頭期款與預計持有年數', '油耗可查原廠資料，不確定先用接近車型', '殘值會依持有年數自動估算，不用填'],

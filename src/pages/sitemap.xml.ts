@@ -18,6 +18,7 @@ const toolLastUpdated: Record<string, string> = {
   '/tools/personal-loan-calculator': '2026-12-07',
   '/tools/car-loan-calculator': '2026-12-07',
   '/tools/rent-subsidy-calculator': '2026-12-07',
+  '/tools/aircon-sizing-calculator': '2026-12-07',
   '/tools/mortgage-calculator': '2026-12-07',
   '/tools/salary-calculator': '2026-12-06',
   '/tools/split-calculator': '2026-12-06',

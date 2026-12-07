@@ -56,6 +56,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['電費', '電費計算機', '冷氣電費', '冷氣電費計算機', '台電', '夏月電價', '變頻冷氣', '家電耗電', '節能標章', '每年耗電量'],
   },
   {
+    href: '/tools/aircon-sizing-calculator',
+    label: '冷氣選購試算',
+    desc: '坪數換噸數、1 級年電費與補助後淨價。',
+    category: '生活工具',
+    scenario: '買冷氣前定噸數、比 1 級機型與補助淨價',
+    cta: '算該買幾噸',
+    icon: '<path d="M12 2v20"/><path d="m4.9 4.9 14.2 14.2"/><path d="M2 12h20"/><path d="m19.1 4.9-14.2 14.2"/>',
+    tags: ['冷氣選購', '冷氣噸數', '坪數換噸數', '冷氣幾噸', '變頻冷氣', '1級冷氣', '冷氣補助', '貨物稅退稅', 'CSPF'],
+  },
+  {
     href: '/tools/split-calculator',
     label: '分帳計算機 | AA制分錢速算',
     desc: '聚餐旅遊多人拆帳，自動產生最少轉帳次數與LINE複製文字。',
