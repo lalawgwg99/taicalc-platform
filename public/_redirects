@@ -112,3 +112,7 @@
 /blog/2027-child-growth-allowance-5000/ /blog/2027-child-growth-allowance-5000-guide 301
 /blog/2026-delivery-worker-labor-insurance-2027 /blog/2026-delivery-worker-labor-health-insurance-guide 301
 /blog/2026-delivery-worker-labor-insurance-2027/ /blog/2026-delivery-worker-labor-health-insurance-guide 301
+
+# nhi-premium 舊工具頁（GSC 仍有流量）導向勞健保頁
+/tools/nhi-premium-calculator /tools/insurance-calculator 301
+/tools/nhi-premium-calculator/ /tools/insurance-calculator 301
