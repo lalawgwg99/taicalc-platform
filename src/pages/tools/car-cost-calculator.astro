@@ -10,13 +10,13 @@ const sources = [
   { label: 'Honda｜2026 CR-V 規配', href: 'https://www.honda-taiwan.com.tw/2026CR-V/' },
 ];
 const faqs = [
-  { q: '買車只看車貸月付夠嗎？', a: '不夠。真正成本還包括牌照稅、燃料使用費、保險、能源、保養、停車、貸款利息與折舊。' },
+  { q: '買車只看車貸月付夠嗎？', a: '不夠。真正成本還包括牌照稅、燃料使用費、保險、能源、保養、停車、貸款利息與折舊。貸款本身的月付、總利息與 APR 可先用<a href="/tools/car-loan-calculator">車貸試算</a>抓量級，再回本頁把養車全帳算完。' },
   { q: '電動車目前要繳牌照稅嗎？', a: '完全以電能為動力的車輛免徵使用牌照稅優惠已延長至 2030 年底，仍以主管機關最新公告為準。' },
   { q: 'RAV4、CR-V、Corolla Cross 的預設值可以直接當成交條件嗎？', a: '不建議。車款預設採 2026 年台灣原廠公開售價、排氣量與測試油耗，用來快速建立比較基準；實際成交價、配備、道路油耗、保險、維修和殘值仍應自行修改。' },
   { q: '油電車的牌照稅與公路養管費怎麼算？', a: '一般非外接充電油電車仍依排氣量套用汽油小客車稅費級距，本工具會自動帶入。' },
 ];
 ---
-<ToolLayout title="買車總成本計算器｜RAV4、CR-V、Corolla Cross 養車成本" description="快速帶入 2026 RAV4、CR-V、Corolla Cross 原廠車價、排氣量與油耗，再整合車貸、稅費、保險、停車、保養和折舊，算出真正每月養車成本。" keywords="買車成本計算機,養車成本,RAV4養車成本,CRV養車成本,Corolla Cross養車成本,車貸試算,牌照稅,公路養管費,汽車折舊" category="交通與購車" kicker="先選熱門車款，再用自己的成交價與使用習慣算完整持有成本。" faqs={faqs} dataVersion="2026.07-car-v3" dataYear="2026 原廠規配與現行稅費" lastUpdated="2026-07-30" sources={sources}>
+<ToolLayout title="買車總成本計算器｜RAV4、CR-V、Corolla Cross 養車成本" description="快速帶入 2026 RAV4、CR-V、Corolla Cross 原廠車價、排氣量與油耗，再整合車貸、稅費、保險、停車、保養和折舊，算出真正每月養車成本。" keywords="買車成本計算機,養車成本,RAV4養車成本,CRV養車成本,Corolla Cross養車成本,車貸試算,牌照稅,公路養管費,汽車折舊" category="交通與購車" kicker="先選熱門車款，再用自己的成交價與使用習慣算完整持有成本。" faqs={faqs} dataVersion="2026.07-car-v3" dataYear="2026 原廠規配與現行稅費" lastUpdated="2026-12-07" sources={sources}>
   <DecisionCalculator type="car" client:load slot="tool" />
   <IntentPanel
     slot="after-tool"
@@ -30,5 +30,7 @@ const faqs = [
     <p>選擇 RAV4、CR-V 或 Corolla Cross 後，系統會帶入 2026 年台灣原廠公開的建議售價、排氣量與測試油耗。預設的用途是建立一致的比較起點，不是代替業務報價；請再改成自己的成交價、頭期款、保險與停車，殘值會依持有年數自動估算。</p>
     <h3>結果怎麼看</h3>
     <p>「每月總成本」適合拿來和大眾運輸、租車或不同車款比較；它不是每月實際扣款，而是把折舊等成本平均攤開。成本組成圖可協助辨識真正的大項，完成後也能儲存在本機、分享相同條件、下載附 TaiCalc 網址的分享圖，或列印成 PDF。</p>
+    <h3>貸款條件怎麼比？</h3>
+    <p>本頁把貸款利息併入持有成本估算；若要比較不同頭期款、期數與利率方案的月付、總利息與總費用年百分率（APR），用<a href="/tools/car-loan-calculator">車貸試算</a>逐方案算，含「頭期多付 10 萬省多少利息」對照。貸款成本定案後，再回本頁看加上稅費、保險與折舊的完整每月成本。</p>
   </div>
 </ToolLayout>

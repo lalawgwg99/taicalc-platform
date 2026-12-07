@@ -104,6 +104,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['信貸', '信貸試算', '信用貸款', '總費用年百分率', 'APR', '月付', '開辦費', '整合負債', '貸款'],
   },
   {
+    href: '/tools/car-loan-calculator',
+    label: '車貸試算',
+    desc: '車價扣頭期款後算每月還款、總利息與總費用年百分率（APR）。',
+    category: '貸款與債務',
+    scenario: '買車貸款、比較頭期款前',
+    cta: '先算月付與 APR',
+    icon: '<path d="M5 17h14M6.5 17l1.6-5.2A2 2 0 0 1 10 10.4h4a2 2 0 0 1 1.9 1.4L17.5 17"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/>',
+    tags: ['車貸', '車貸試算', '汽車貸款', '頭期款', '貸款成數', '總費用年百分率', 'APR', '月付', '新車貸款', '中古車貸款'],
+  },
+  {
     href: '/tools/debt-consolidation-calculator',
     label: '信貸／債務整合',
     desc: '月付、總利息與提前清償比較。',
