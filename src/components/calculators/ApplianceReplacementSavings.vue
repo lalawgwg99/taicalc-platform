@@ -74,15 +74,15 @@
         <div class="border-t border-[#E3DCCB] pt-4" ref="affiliateSection">
             <p class="text-xs font-semibold text-[#7A5C1E]">節能補助購買期限至 2026/12/31，額度有限</p>
             <p class="mt-1 text-xs leading-relaxed text-ink-400">以下為推廣連結，透過連結購買我們可能獲得分潤，不影響你的價格；試算結果與補助資格以官方公告為準。</p>
-            <div class="mt-3 grid gap-3 sm:grid-cols-2" data-affiliate-section="electricity_appliance_replace">
-                <component :is="slotTag('momo')" v-bind="slotAttrs('momo')"
+            <div class="mt-3 grid gap-3 sm:grid-cols-3" data-affiliate-section="electricity_appliance_replace">
+                <component :is="slotTag('shopee')" v-bind="slotAttrs('shopee')"
                     class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
-                    data-affiliate-slot data-partner-id="momo-appliance" data-partner-placement="electricity_appliance_replace"
-                    data-offer-type="appliance" :data-partner-status="AFFILIATE_LINKS.momo ? 'active' : 'pending'"
-                    @click="onSlotClick('momo')">
-                    <span class="block text-sm font-semibold text-ink-700">momo 購物網：1 級能效冷氣／冰箱</span>
+                    data-affiliate-slot data-partner-id="shopee-appliance" data-partner-placement="electricity_appliance_replace"
+                    data-offer-type="appliance" :data-partner-status="AFFILIATE_LINKS.shopee ? 'active' : 'pending'"
+                    @click="onSlotClick('shopee')">
+                    <span class="block text-sm font-semibold text-ink-700">蝦皮商城：1 級能效冷氣／冰箱</span>
                     <span class="mt-1 block text-xs leading-relaxed text-ink-500">挑 1 級能效機型，下單前先到補助專屬網站確認型號在補助名單內。</span>
-                    <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('momo') }}</span>
+                    <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('shopee') }}</span>
                 </component>
                 <component :is="slotTag('coupang')" v-bind="slotAttrs('coupang')"
                     class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
@@ -92,6 +92,15 @@
                     <span class="block text-sm font-semibold text-ink-700">酷澎：1 級能效冷氣／冰箱</span>
                     <span class="mt-1 block text-xs leading-relaxed text-ink-500">挑 1 級能效機型，記得約舊機回收並索取廢四機回收聯單第三聯。</span>
                     <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('coupang') }}</span>
+                </component>
+                <component :is="slotTag('momo')" v-bind="slotAttrs('momo')"
+                    class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
+                    data-affiliate-slot data-partner-id="momo-appliance" data-partner-placement="electricity_appliance_replace"
+                    data-offer-type="appliance" :data-partner-status="AFFILIATE_LINKS.momo ? 'active' : 'pending'"
+                    @click="onSlotClick('momo')">
+                    <span class="block text-sm font-semibold text-ink-700">momo 購物網：1 級能效冷氣／冰箱</span>
+                    <span class="mt-1 block text-xs leading-relaxed text-ink-500">挑 1 級能效機型，下單前先到補助專屬網站確認型號在補助名單內。</span>
+                    <span class="mt-2 inline-flex px-0 py-0.5 text-[10px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText('momo') }}</span>
                 </component>
             </div>
         </div>
@@ -103,9 +112,11 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { calcApplianceReplacementSavings } from '../../utils/calculators/electricity';
 
 // 分潤連結集中管理：帳號核准後把真連結填入對應欄位即上線；空字串 = 合作洽談中（不放假連結）。
+// shopee／coupang：聯盟網 Affiliates.One（2026-12-07 開通）；momo：待 momo 點點賺開通。
 const AFFILIATE_LINKS = {
+    shopee: 'https://vbshoptrax.com/track/clicks/5282/c627c2bc9b0727d9fc8dec23d62e9e44256645c863b2a0f90262ba0771401de3c021e7e5593c99616c?t=https%253A%252F%252Fshopee.tw%252Fsearch%253Fkeyword%253D%25E4%25B8%2580%25E7%25B4%259A%25E8%2583%25BD%25E6%2595%2588%25E5%2586%25B7%25E6%25B0%25A3',
+    coupang: 'https://affone.site/track/clicks/9197/c627c2bc9b0727d9fc82ec23d62e9e44256645c863b2a0f90e61bb0271401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.tw.coupang.com%252Fsearch%253Fq%253D%25E4%25B8%2580%25E7%25B4%259A%25E8%2583%25BD%25E6%2595%2588%25E5%2586%25B7%25E6%25B0%25A3',
     momo: '',
-    coupang: '',
 };
 
 const PRESETS = {
