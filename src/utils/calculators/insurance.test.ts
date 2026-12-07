@@ -31,4 +31,13 @@ describe('calculateInsurancePremiums', () => {
     expect(r.employerPension).toBe(1770);
     expect(r.employerTotal).toBe(5780);
   });
+
+  it('月薪 0（未填）：保費與級距全歸零，不顯示最低級距保費', () => {
+    const r = calculateInsurancePremiums({ salary: 0, role: 'employee', dependents: 2 });
+    expect(r.workerTotal).toBe(0);
+    expect(r.employerTotal).toBe(0);
+    expect(r.laborBracket).toBe(0);
+    expect(r.healthBracket).toBe(0);
+    expect(r.pensionBasis).toBe(0);
+  });
 });

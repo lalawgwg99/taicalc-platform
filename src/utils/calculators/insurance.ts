@@ -47,6 +47,14 @@ export const calculateInsurancePremiums = (
 ): InsuranceCalculationResult => {
   const salary = normalizeSalary(input.salary);
   const effectiveDependents = capHealthDependents(input.dependents ?? 0);
+  // 薪資未填（0）時不套最低級距顯示保費，避免「月薪 0 卻要繳 1,196 元」的誤導畫面
+  if (salary <= 0) {
+    return {
+      workerLabor: 0, workerHealth: 0, workerTotal: 0,
+      employerLabor: 0, employerHealth: 0, employerPension: 0, employerTotal: 0,
+      laborBracket: 0, healthBracket: 0, pensionBasis: 0, effectiveDependents
+    };
+  }
   const laborBracket = getInsuredSalary(salary, LABOR_INSURANCE_GRADES, LABOR_INSURANCE_MAX);
   const healthBracket = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX);
   const pensionBasis = Math.min(

@@ -47,7 +47,8 @@ export const calcElectricityBreakdown = (
   rawKwh: number,
   rates: ElectricityRateTier[]
 ): ElectricityBreakdownTier[] => {
-  let remain = Math.max(0, rawKwh);
+  // 度數守衛：Infinity（1e999）會讓總電費變 ∞、平均電價 NaN；上限 100 萬度
+  let remain = Number.isFinite(rawKwh) ? Math.min(1_000_000, Math.max(0, rawKwh)) : 0;
   let previousLimit = 0;
   const result: ElectricityBreakdownTier[] = [];
 
@@ -59,7 +60,8 @@ export const calcElectricityBreakdown = (
         label: `${previousLimit + 1}~${tier.limit === Infinity ? '以上' : tier.limit}度`,
         kwh: use,
         rate: tier.rate,
-        cost: Math.round(use * tier.rate)
+        // 台電計費：各級距金額計至角（小數 1 位），總金額才四捨五入至元
+        cost: Math.round(use * tier.rate * 10) / 10
       });
     }
     remain -= use;
@@ -74,7 +76,7 @@ export const calcElectricityCostSummary = (
   rates: ElectricityRateTier[]
 ): ElectricityCostSummary => {
   const tiers = calcElectricityBreakdown(rawKwh, rates);
-  const energyCharge = tiers.reduce((sum, tier) => sum + tier.cost, 0);
+  const energyCharge = Math.round(tiers.reduce((sum, tier) => sum + tier.cost, 0));
   // 台電表燈非時間電價有每月最低用電量（單相每電表 20 度）與每月最低收費 100 元：
   // 用電 0 度仍以最低收費計收，不能顯示 0 元（2026-12-03 每日優化實測發現）。
   const minimumChargeApplied = energyCharge < MINIMUM_MONTHLY_CHARGE

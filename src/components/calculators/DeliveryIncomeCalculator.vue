@@ -113,7 +113,7 @@
       <section class="calculator-card-accent flex flex-col justify-between">
         <div class="relative z-10">
           <p class="text-sm font-bold text-brand-800 mb-1">每月實際入袋<span v-if="netIncomeRaw < 0" class="text-rose-600">（入不敷出）</span></p>
-          <p class="receipt-main-value text-4xl font-extrabold tracking-tight mb-2 whitespace-nowrap">
+          <p class="receipt-main-value text-4xl font-extrabold tracking-tight mb-2 whitespace-nowrap" aria-live="polite">
             <span class="text-2xl opacity-70">{{ netIncomeRaw < 0 ? '−$' : '$' }}</span>{{ netIncomeDisplay }}
           </p>
           <div class="flex items-center gap-3 text-sm">
@@ -170,7 +170,7 @@
         </div>
         <div class="w-full sm:w-1/2 flex justify-center">
           <div class="chart-container w-32 h-32 relative">
-            <canvas ref="chartCanvas"></canvas>
+            <canvas ref="chartCanvas" role="img" aria-label="外送收入組成圖"></canvas>
           </div>
         </div>
       </section>
@@ -202,23 +202,33 @@ const chartCanvas = ref(null);
 let chartInstance = null;
 
 // Computed
-const grossIncome = computed(() => (baseIncome.value || 0) + (incentive.value || 0));
+// 所有輸入箝制為非負有限值：負里程會讓油錢變負成本、淨收入反而墊高（2026-12-07 稽核）
+const nn = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : 0);
+const cBaseIncome = computed(() => nn(baseIncome.value));
+const cIncentive = computed(() => nn(incentive.value));
+const cKilometers = computed(() => nn(kilometers.value));
+const cWorkHours = computed(() => nn(workHours.value));
+const cGasPrice = computed(() => nn(gasPrice.value));
+const cKmPerLiter = computed(() => nn(kmPerLiter.value));
+const cMaintenancePerKm = computed(() => nn(maintenancePerKm.value));
+const cInsuranceMonthly = computed(() => nn(insuranceMonthly.value));
+const grossIncome = computed(() => cBaseIncome.value + cIncentive.value);
 
 const gasCostRaw = computed(() => {
-  if (!kmPerLiter.value) return 0;
-  return (kilometers.value / kmPerLiter.value) * gasPrice.value;
+  if (!cKmPerLiter.value) return 0;
+  return (cKilometers.value / cKmPerLiter.value) * cGasPrice.value;
 });
-const maintenanceTotalRaw = computed(() => kilometers.value * maintenancePerKm.value);
+const maintenanceTotalRaw = computed(() => cKilometers.value * cMaintenancePerKm.value);
 
 const grossIncomeDisplay = computed(() => Math.round(grossIncome.value).toLocaleString());
 const gasCost = computed(() => Math.round(gasCostRaw.value).toLocaleString());
 const maintenanceTotal = computed(() => Math.round(maintenanceTotalRaw.value).toLocaleString());
-const insuranceMonthlyDisplay = computed(() => Math.round(insuranceMonthly.value).toLocaleString());
+const insuranceMonthlyDisplay = computed(() => Math.round(cInsuranceMonthly.value).toLocaleString());
 
 // 總成本以「各項先四捨五入再加總」計算，確保支出明細逐項加總與總成本、入袋金額完全一致
 // （舊算法先加總未四捨五入值再四捨五入，明細加總會與總成本差 1 元，2026-12-03 實測發現）
 const totalCostRaw = computed(() =>
-  Math.round(gasCostRaw.value) + Math.round(maintenanceTotalRaw.value) + Math.round(insuranceMonthly.value)
+  Math.round(gasCostRaw.value) + Math.round(maintenanceTotalRaw.value) + Math.round(cInsuranceMonthly.value)
 );
 const totalCost = computed(() => Math.round(totalCostRaw.value).toLocaleString());
 
@@ -230,10 +240,10 @@ const netIncomeDisplay = computed(() => Math.round(Math.abs(netIncomeRaw.value))
 const annualNetDisplay = computed(() => Math.round(Math.abs(netIncomeRaw.value * 12)).toLocaleString());
 
 const hourlyRate = computed(() =>
-  workHours.value > 0 ? Math.round(netIncomeRaw.value / workHours.value) : 0
+  cWorkHours.value > 0 ? Math.round(netIncomeRaw.value / cWorkHours.value) : 0
 );
 const perKm = computed(() =>
-  kilometers.value > 0 ? Math.round((netIncomeRaw.value / kilometers.value) * 10) / 10 : 0
+  cKilometers.value > 0 ? Math.round((netIncomeRaw.value / cKilometers.value) * 10) / 10 : 0
 );
 
 const fuelCostRatio = computed(() =>
@@ -261,7 +271,7 @@ const updateChart = () => {
 
   const net = Math.max(0, netIncomeRaw.value);
   const gas = Math.round(gasCostRaw.value);
-  const maint = Math.round(maintenanceTotalRaw.value) + Math.round(insuranceMonthly.value);
+  const maint = Math.round(maintenanceTotalRaw.value) + Math.round(cInsuranceMonthly.value);
 
   chartInstance = new Chart(chartCanvas.value, {
     type: 'doughnut',
@@ -297,14 +307,17 @@ onMounted(() => {
   if (saved) {
     try {
       const data = JSON.parse(saved);
-      if (data.baseIncome) baseIncome.value = data.baseIncome;
-      if (data.incentive) incentive.value = data.incentive;
-      if (data.kilometers) kilometers.value = data.kilometers;
-      if (data.gasPrice) gasPrice.value = data.gasPrice;
-      if (data.kmPerLiter) kmPerLiter.value = data.kmPerLiter;
-      if (data.workHours) workHours.value = data.workHours;
-      if (data.maintenancePerKm) maintenancePerKm.value = data.maintenancePerKm;
-       if (data.insuranceMonthly) insuranceMonthly.value = data.insuranceMonthly;
+      // 存檔可能被竄改成字串：一律轉有限數字，字串串接會讓收入變 10 倍
+      const restoreNum = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : null);
+      const apply = (refObj, v) => { const n = restoreNum(v); if (n !== null) refObj.value = n; };
+      apply(baseIncome, data.baseIncome);
+      apply(incentive, data.incentive);
+      apply(kilometers, data.kilometers);
+      apply(gasPrice, data.gasPrice);
+      apply(kmPerLiter, data.kmPerLiter);
+      apply(workHours, data.workHours);
+      apply(maintenancePerKm, data.maintenancePerKm);
+      apply(insuranceMonthly, data.insuranceMonthly);
     } catch (e) {}
   }
   setTimeout(updateChart, 100);
@@ -314,26 +327,28 @@ watch(
   [baseIncome, incentive, kilometers, gasPrice, kmPerLiter, workHours, maintenancePerKm, insuranceMonthly],
   (vals) => {
     updateChart();
-    localStorage.setItem(
-      STORAGE_KEY_INPUTS,
-      JSON.stringify({
-        baseIncome: vals[0],
-        incentive: vals[1],
-        kilometers: vals[2],
-        gasPrice: vals[3],
-        kmPerLiter: vals[4],
-        workHours: vals[5],
-        maintenancePerKm: vals[6],
-        insuranceMonthly: vals[7],
-      })
-    );
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_INPUTS,
+        JSON.stringify({
+          baseIncome: vals[0],
+          incentive: vals[1],
+          kilometers: vals[2],
+          gasPrice: vals[3],
+          kmPerLiter: vals[4],
+          workHours: vals[5],
+          maintenancePerKm: vals[6],
+          insuranceMonthly: vals[7],
+        })
+      );
+    } catch (e) {}
   }
 );
 
 watch(netIncome, (newVal) => {
   const val = parseInt(String(newVal).replace(/,/g, ''));
   if (val > 0) {
-    localStorage.setItem(STORAGE_KEY_NET, val);
+    try { localStorage.setItem(STORAGE_KEY_NET, val); } catch (e) {}
   }
 });
 </script>

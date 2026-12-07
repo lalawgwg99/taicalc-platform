@@ -39,9 +39,9 @@
       <div>
         <label class="block text-xs font-medium text-ink-400 mb-1.5">股利課稅方式</label>
         <div class="seg-control">
-          <button @click="dividendTaxMode = 'combined'"
+          <button @click="dividendTaxMode = 'combined'" :aria-pressed="dividendTaxMode === 'combined'"
             :class="['seg-btn', dividendTaxMode === 'combined' ? 'seg-btn-active' : '']">合併計稅</button>
-          <button @click="dividendTaxMode = 'separate'"
+          <button @click="dividendTaxMode = 'separate'" :aria-pressed="dividendTaxMode === 'separate'"
             :class="['seg-btn', dividendTaxMode === 'separate' ? 'seg-btn-active' : '']">分離課稅</button>
         </div>
         <p v-if="dividendTaxMode === 'combined'" class="text-[10px] text-ink-400 mt-1">合併計稅：股利併入所得，8.5% 可抵減（上限 8 萬）。</p>
@@ -61,7 +61,7 @@
           <label for="fld-0e27c24e" class="block text-xs font-medium text-ink-400 mb-1.5">納稅義務人</label>
           <select id="fld-0e27c24e" v-model="filingStatus" class="input-clean">
             <option value="single">單身</option>
-            <option value="married">已婚合併申報</option>
+            <option value="married">已婚</option>
           </select>
         </div>
         <div>
@@ -74,9 +74,9 @@
           <p class="text-[10px] text-ink-400 mt-1">115 年起未成年子女每人免稅額 151,500</p>
         </div>
         <div>
-          <label for="fld-elderly-dependents" class="block text-xs font-medium text-ink-400 mb-1.5">其中 70 歲以上扶養親屬</label>
+          <label for="fld-elderly-dependents" class="block text-xs font-medium text-ink-400 mb-1.5">其中 70 歲以上直系尊親屬</label>
           <input id="fld-elderly-dependents" type="text" inputmode="decimal" v-model.number="elderlyDependents" class="input-clean" placeholder="0" min="0" max="10" />
-          <p class="text-[10px] text-ink-400 mt-1">70 歲以上每人免稅額 151,500</p>
+          <p class="text-[10px] text-ink-400 mt-1">限父母、祖父母等直系尊親屬，每人免稅額 151,500</p>
         </div>
         <div>
           <label for="fld-e9c47932" class="block text-xs font-medium text-ink-400 mb-1.5">符合長照特扣人數</label>
@@ -91,6 +91,11 @@
           <label for="fld-675d6147" class="block text-xs font-medium text-ink-400 mb-1.5">學前幼兒人數</label>
           <input id="fld-675d6147" type="text" inputmode="decimal" v-model.number="preschoolCount" class="input-clean" placeholder="0" min="0" max="10" />
                   </div>
+        <div>
+          <label for="fld-education-count" class="block text-xs font-medium text-ink-400 mb-1.5">大專以上子女人數</label>
+          <input id="fld-education-count" type="text" inputmode="decimal" v-model.number="educationCount" class="input-clean" placeholder="0" min="0" max="10" />
+          <p class="text-[10px] text-ink-400 mt-1">教育學費特扣每人 25,000（空大、五專前三年及已領補助者不計）</p>
+        </div>
       </div>
 
       <div class="flex flex-wrap gap-x-5 gap-y-2">
@@ -102,11 +107,13 @@
         </label>
       </div>
 
-      <!-- 配偶所得（合併申報） -->
+      <!-- 配偶所得 -->
       <div v-if="filingStatus === 'married'" class="animate-fade-in-up">
         <label for="fld-20a3ac91" class="block text-xs font-medium text-ink-400 mb-1.5">配偶薪資所得（NT$）</label>
         <input id="fld-20a3ac91" type="text" inputmode="decimal" v-model.number="spouseSalary" class="input-clean tabular-nums" placeholder="0" />
+        <p class="text-[10px] text-ink-400 mt-1">已婚會自動比較合併計稅與夫妻薪資分開計稅，取稅額較低者；各類所得分開計稅需非薪資所得歸屬資料，本工具未提供。</p>
       </div>
+      <p v-if="countsClamped" class="text-[11px] text-red-700">人數欄位超過上限 20 人，已按 20 人計算，請確認輸入是否正確。</p>
     </div>
 
     <!-- ── 扣除額選擇 ── -->
@@ -114,15 +121,15 @@
       <h2 class="text-sm font-medium text-ink-600 flex items-center gap-2">
         <span class="w-1 h-4 bg-[#A58436] rounded-full"></span>
         扣除方式
-        <span v-if="recommendation" class="text-[10px] font-medium px-0 py-0.5 ml-auto text-[#A58436]">
+        <span v-if="recommendation" class="text-[10px] font-medium px-0 py-0.5 ml-auto text-[#7A5C1E]">
           建議選{{ recommendation === 'itemized' ? '列舉' : '標準' }}扣除
         </span>
       </h2>
 
       <div class="seg-control">
-        <button @click="deductionType = 'standard'"
+        <button @click="deductionType = 'standard'" :aria-pressed="deductionType === 'standard'"
           :class="['seg-btn', deductionType === 'standard' ? 'seg-btn-active' : '']">標準扣除</button>
-        <button @click="deductionType = 'itemized'"
+        <button @click="deductionType = 'itemized'" :aria-pressed="deductionType === 'itemized'"
           :class="['seg-btn', deductionType === 'itemized' ? 'seg-btn-active' : '']">列舉扣除</button>
       </div>
 
@@ -135,7 +142,7 @@
         <div class="py-2">
           <p class="text-ink-400 mb-0.5">列舉扣除額</p>
           <p class="font-semibold text-ink-700 tabular-nums whitespace-nowrap">${{ fmt(itemizedTotal) }}</p>
-          <p v-if="itemizedTotal <= standardDeduction" class="text-[10px] text-amber-500 mt-0.5">低於標準扣除</p>
+          <p v-if="itemizedTotal <= standardDeduction" class="text-[10px] text-amber-700 mt-0.5">低於標準扣除</p>
         </div>
       </div>
 
@@ -145,11 +152,18 @@
           <div>
             <label for="fld-fa8b67f7" class="block text-xs font-medium text-ink-400 mb-1.5">捐贈支出（NT$）</label>
             <input id="fld-fa8b67f7" type="text" inputmode="decimal" v-model.number="donationDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
+            <p class="text-[10px] text-ink-400 mt-1">上限為綜合所得總額 20%（對政府之捐獻除外）</p>
           </div>
           <div>
             <label for="fld-f3d951d7" class="block text-xs font-medium text-ink-400 mb-1.5">人身保險費（NT$）</label>
             <input id="fld-f3d951d7" type="text" inputmode="decimal" v-model.number="insuranceDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
+            <p class="text-[10px] text-ink-400 mt-1">壽險、醫療險等，每人每年上限 24,000</p>
                       </div>
+          <div>
+            <label for="fld-social-insurance" class="block text-xs font-medium text-ink-400 mb-1.5">社會保險費（NT$）</label>
+            <input id="fld-social-insurance" type="text" inputmode="decimal" v-model.number="socialInsuranceDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
+            <p class="text-[10px] text-ink-400 mt-1">健保＋勞保＋農保＋國保＋軍公教保險費，115 年起全額列扣、不受 24,000 限制</p>
+          </div>
           <div>
             <label for="fld-6fe7a47c" class="block text-xs font-medium text-ink-400 mb-1.5">醫藥及生育費（NT$）</label>
             <input id="fld-6fe7a47c" type="text" inputmode="decimal" v-model.number="medicalDeduction" class="input-clean-sm tabular-nums" placeholder="0" />
@@ -181,7 +195,7 @@
       <hr class="receipt-divider" />
       <div class="flex items-start justify-between mb-5">
         <div>
-          <p class="stat-value-lg" :class="totalTax > 0 ? 'text-ink-700' : 'text-green-600'">
+          <p class="stat-value-lg" aria-live="polite" :class="totalTax > 0 ? 'text-ink-700' : 'text-green-700'">
             {{ totalTax > 0 ? '$' + fmt(totalTax) : '免稅 ✓' }}
           </p>
         </div>
@@ -208,47 +222,56 @@
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">薪資特別扣除額</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(salarySpecialDeduction) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(salarySpecialDeduction) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">免稅額（{{ totalExemptions }} 人）</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(exemptionAmount) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(exemptionAmount) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">{{ deductionType === 'standard' ? '標準' : '列舉' }}扣除額</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(deductionType === 'standard' ? standardDeduction : itemizedTotal) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(deductionType === 'standard' ? standardDeduction : itemizedTotal) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">長照特別扣除額</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(longTermCareDeduction) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(longTermCareDeduction) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">身障特別扣除額</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(disabilityDeduction) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(disabilityDeduction) }}</span>
+        </div>
+        <div v-if="educationDeduction > 0" class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
+          <span class="text-ink-400">教育學費特扣</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(educationDeduction) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">幼兒學前特扣</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(preschoolDeduction) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(preschoolDeduction) }}</span>
         </div>
         <div v-if="rentSpecialDeduction > 0" class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">房屋租金特扣</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(rentSpecialDeduction) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(rentSpecialDeduction) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">儲蓄投資特別扣除額</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(savingsDeduction) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(savingsDeduction) }}</span>
         </div>
         <div v-if="basicLivingDifference > 0" class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">基本生活費差額</span>
-          <span class="tabular-nums text-red-500 whitespace-nowrap">− ${{ fmt(basicLivingDifference) }}</span>
+          <span class="tabular-nums text-red-700 whitespace-nowrap">− ${{ fmt(basicLivingDifference) }}</span>
         </div>
+        <p v-if="careRentExcluded" class="text-[11px] text-red-700 py-1">{{ careRentExclusionText }}</p>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB] font-medium">
           <span class="text-ink-600">真正要課稅的所得</span>
           <span class="tabular-nums text-ink-700 whitespace-nowrap">${{ fmt(Math.max(0, taxableIncome)) }}</span>
         </div>
+        <div v-if="filingStatus === 'married'" class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
+          <span class="text-ink-400">計稅方式</span>
+          <span class="font-medium text-ink-700 whitespace-nowrap">{{ taxMethodLabel }}</span>
+        </div>
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">你的稅率</span>
-          <span class="font-bold text-[#A58436]">{{ taxBracketLabel }}</span>
+          <span class="font-bold text-[#7A5C1E]">{{ taxBracketLabel }}</span>
         </div>
         <div v-if="dividendCredit > 0" class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">
           <span class="text-ink-400">股利可抵掉的稅</span>
@@ -303,7 +326,7 @@
           <p class="text-[10px] text-ink-400 mt-1">薪資單或扣繳憑單上的總額</p>
         </div>
         <div class="py-3 border-t border-[#E3DCCB] flex flex-col justify-center text-center">
-          <p class="text-xs mb-1" :class="netTax >= 0 ? 'text-red-500' : 'text-green-600'">
+          <p class="text-xs mb-1" :class="netTax >= 0 ? 'text-red-700' : 'text-green-600'">
             {{ netTax >= 0 ? '預估補繳' : '預估退稅' }}
           </p>
           <p class="text-base font-semibold tabular-nums" :class="netTax >= 0 ? 'text-red-600' : 'text-green-600'">
@@ -323,12 +346,12 @@
           <div class="flex items-center gap-2">
             <span v-if="isCurrentBracket(bracket)" class="w-1.5 h-1.5 bg-[#A58436] rounded-full shrink-0"></span>
             <span v-else class="w-1.5 h-1.5 rounded-full bg-paper-300 shrink-0"></span>
-            <span :class="['whitespace-nowrap', isCurrentBracket(bracket) ? 'text-[#A58436] font-medium' : 'text-ink-400']">
+            <span :class="['whitespace-nowrap', isCurrentBracket(bracket) ? 'text-[#7A5C1E] font-medium' : 'text-ink-400']">
               {{ fmt(bracket.min + 1) }} ~ {{ bracket.max === Infinity ? '以上' : fmt(bracket.max) }}
             </span>
           </div>
           <div class="flex items-center gap-2 whitespace-nowrap">
-            <span :class="['font-bold', isCurrentBracket(bracket) ? 'text-[#A58436]' : 'text-ink-500']">
+            <span :class="['font-bold', isCurrentBracket(bracket) ? 'text-[#7A5C1E]' : 'text-ink-500']">
               {{ bracket.rate * 100 }}%
             </span>
             <span v-if="bracket.subtract > 0" class="text-ink-400 text-[10px] whitespace-nowrap">
@@ -351,9 +374,11 @@
         <div>• 身障特別扣除：<strong>$227,000</strong>/人</div>
         <div>• 幼兒學前特扣：首名 <strong>$150,000</strong>、第二名起 $225,000</div>
         <div>• 長照特別扣除：<strong>$180,000</strong>/人</div>
+        <div>• 教育學費特扣：<strong>$25,000</strong>/人</div>
         <div>• 70 歲以上免稅額：<strong>$151,500</strong></div>
         <div>• 每人基本生活費：<strong>$220,000</strong></div>
       </div>
+      <p class="text-[10px] text-ink-400">長照與租金特別扣除有排富規定：減除後適用稅率 20% 以上、股利 28% 分開計稅、或基本所得額超過 750 萬元者不得扣除，本工具會自動判斷。社會保險費（健保、勞保等）115 年起全額列舉扣除。</p>
       <p class="text-[10px] text-ink-400">115 年度每人基本生活費 220,000 元（財政部 2026 年 12 月 1 日公告），差額已納入上方計算：基本生活費總額（220,000 × 申報戶成員人數）超過免稅額與扣除額合計（不含薪資特別扣除額）的部分，可再減除。</p>
     </details>
 
@@ -381,11 +406,13 @@ const spouseAge70 = ref(false);
 const longTermCareEligibleCount = ref(0);
 const disabilityCount = ref(0);
 const preschoolCount = ref(0);
+const educationCount = ref(0);
 const deductionType = ref('standard');
 const dividendTaxMode = ref('combined');
 
 const donationDeduction = ref(0);
 const insuranceDeduction = ref(0);
+const socialInsuranceDeduction = ref(0);
 const medicalDeduction = ref(0);
 const mortgageDeduction = ref(0);
 const rentDeduction = ref(0);
@@ -413,10 +440,12 @@ const taxResult = computed(() =>
     longTermCareEligibleCount: longTermCareEligibleCount.value,
     disabilityCount: disabilityCount.value,
     preschoolCount: preschoolCount.value,
+    educationCount: educationCount.value,
     deductionType: deductionType.value,
     dividendTaxMode: dividendTaxMode.value,
     donationDeduction: donationDeduction.value,
     insuranceDeduction: insuranceDeduction.value,
+    socialInsuranceDeduction: socialInsuranceDeduction.value,
     medicalDeduction: medicalDeduction.value,
     mortgageDeduction: mortgageDeduction.value,
     rentDeduction: rentDeduction.value,
@@ -434,6 +463,22 @@ const savingsDeduction = computed(() => taxResult.value.savingsDeduction);
 const longTermCareDeduction = computed(() => taxResult.value.longTermCareDeduction);
 const disabilityDeduction = computed(() => taxResult.value.disabilityDeduction);
 const preschoolDeduction = computed(() => taxResult.value.preschoolDeduction);
+const educationDeduction = computed(() => taxResult.value.educationDeduction);
+const careRentExcluded = computed(() => taxResult.value.careRentExcluded);
+const countsClamped = computed(() => taxResult.value.countsClamped);
+const careRentExclusionText = computed(() => {
+  const r = taxResult.value;
+  const items = [r.longTermCareRequested > 0 ? '長照' : '', r.rentRequested > 0 ? '租金' : ''].filter(Boolean).join('與');
+  if (r.careRentExclusionReason === 'dividend') return `股利採 28% 分開計稅，依規定不得扣除${items}特別扣除額，已按 0 計算。`;
+  if (r.careRentExclusionReason === 'basicIncome') return `基本所得額超過 750 萬元，依規定不得扣除${items}特別扣除額，已按 0 計算。`;
+  return `減除${items}特別扣除額後適用稅率達 20% 以上，依排富規定不得扣除，已按 0 計算。`;
+});
+const taxMethodLabel = computed(() => {
+  const m = taxResult.value.methodTaxes;
+  if (taxResult.value.taxMethod === 'selfSalarySeparate') return `本人薪資分開計稅（合併 $${fmt(m.combined)}）`;
+  if (taxResult.value.taxMethod === 'spouseSalarySeparate') return `配偶薪資分開計稅（合併 $${fmt(m.combined)}）`;
+  return '夫妻合併計稅';
+});
 const rentSpecialDeduction = computed(() => taxResult.value.rentSpecialDeduction);
 const basicLivingDifference = computed(() => taxResult.value.basicLivingDifference);
 const itemizedTotal = computed(() => taxResult.value.itemizedTotal);
@@ -476,9 +521,11 @@ onMounted(() => {
     }
 
     const data = JSON.parse(saved);
-    if (data.salary) {
-      const bonus = data.bonus !== undefined ? data.bonus : 0;
-      salaryIncome.value = data.salary * (12 + bonus);
+    const savedSalary = Number(data.salary);
+    const savedBonus = Number(data.bonus);
+    if (Number.isFinite(savedSalary) && savedSalary > 0) {
+      const bonus = Number.isFinite(savedBonus) && savedBonus >= 0 && savedBonus <= 24 ? savedBonus : 0;
+      salaryIncome.value = savedSalary * (12 + bonus);
     }
   } catch {}
 });

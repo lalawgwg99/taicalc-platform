@@ -8,7 +8,7 @@
             <label for="fld-9366803a" class="block text-xs font-medium text-ink-400 mb-1.5">貸款總額（萬）</label>
             <ThousandsInput v-model="amountWan" id="fld-9366803a" aria-label="貸款總額" placeholder="1000"
                 input-class="input-clean text-xl font-semibold tabular-nums" />
-            <p v-if="amountCapNote" class="mt-1.5 text-xs font-medium text-[#A58436]">{{ amountCapNote }}</p>
+            <p v-if="amountCapNote" class="mt-1.5 text-xs font-medium text-[#7A5C1E]">{{ amountCapNote }}</p>
             <p class="mt-2 text-[11px] text-ink-400">同一筆貸款金額，左右兩案即時對照</p>
         </div>
 
@@ -346,9 +346,11 @@ onMounted(() => {
 watch([amountWan, sides], () => {
     if (typeof localStorage === 'undefined') return
     validate()
-    localStorage.setItem('taicalc_mortgage_compare', JSON.stringify({
-        amountWan: amountWan.value,
-        sides: sides.value.map(s => ({ key: s.key, label: s.label, rate: s.rate, years: s.years, grace: s.grace })),
-    }))
+    try {
+        localStorage.setItem('taicalc_mortgage_compare', JSON.stringify({
+            amountWan: amountWan.value,
+            sides: sides.value.map(s => ({ key: s.key, label: s.label, rate: s.rate, years: s.years, grace: s.grace })),
+        }))
+    } catch (_) {}
 }, { deep: true })
 </script>

@@ -56,7 +56,7 @@
       <div class="flex items-end justify-between mb-6 pb-6 border-b border-paper-100">
         <div>
           <p class="text-xs text-ink-400 font-semibold uppercase tracking-wider mb-1">預估電費（每月）</p>
-          <p
+          <p aria-live="polite"
             class="receipt-main-value text-4xl sm:text-5xl font-bold tracking-tight whitespace-nowrap"
           >
             <span class="text-2xl text-ink-400 mr-1">$</span>{{ totalCost.toLocaleString() }}
@@ -278,7 +278,7 @@
 
         <div class="flex flex-col items-center justify-center p-4">
           <div class="w-full h-[200px] relative">
-            <canvas id="ghostChart"></canvas>
+            <canvas id="ghostChart" role="img" aria-label="電器耗電比較圖"></canvas>
           </div>
           <p class="text-xs text-ink-400 mt-2 text-center" v-if="ghostCoverage < 100">
             還有 {{ 100 - ghostCoverage }}% 用電未被分析到
@@ -486,7 +486,7 @@
             <span class="mx-1">→</span>
             推估輸入功率 {{ acEstimatedInputKw.toFixed(2) }} kW
           </p>
-          <button @click="addAcToGhost" class="mt-2 text-xs text-brand-600 hover:underline">
+          <button @click="addAcToGhost" :disabled="addAcLock" class="mt-2 min-h-[44px] px-2 text-xs text-brand-600 hover:underline disabled:opacity-50">
             + 加入到耗電怪獸分析
           </button>
         </div>
@@ -701,7 +701,11 @@ const getAcGhostName = () => {
   return `冷氣估算 (${acCoolingCapacityKw.value.toFixed(1)}kW 冷房, ${acEfficiencyType.value.toUpperCase()} ${normalizedAcEfficiencyValue.value.toFixed(1)})`;
 };
 
+const addAcLock = ref(false);
 const addAcToGhost = () => {
+  if (addAcLock.value) return;
+  addAcLock.value = true;
+  setTimeout(() => { addAcLock.value = false; }, 350);
   userAppliances.value.push({
     name: getAcGhostName(),
     watts: Math.round(acEstimatedInputKw.value * 1000),
@@ -806,11 +810,13 @@ function updateChart() {
 
 watch(totalCost, (newValue) => {
   const value = parseInt(newValue, 10);
-  if (value > 0) {
-    localStorage.setItem('taicalc_electricity_monthly', value);
-  } else {
-    localStorage.removeItem('taicalc_electricity_monthly');
-  }
+  try {
+    if (value > 0) {
+      localStorage.setItem('taicalc_electricity_monthly', value);
+    } else {
+      localStorage.removeItem('taicalc_electricity_monthly');
+    }
+  } catch (_) {}
 });
 
 onMounted(() => {
@@ -828,7 +834,18 @@ onMounted(() => {
       if (data.acEfficiencyType) acEfficiencyType.value = data.acEfficiencyType;
       if (data.acEfficiencyValue) acEfficiencyValue.value = data.acEfficiencyValue;
       if (data.acHours) acHours.value = data.acHours;
-      if (data.userAppliances) userAppliances.value = data.userAppliances;
+      if (Array.isArray(data.userAppliances)) {
+        // 還原驗形狀：非陣列或欄位異形會讓後續 reduce 拋錯整頁凍結
+        userAppliances.value = data.userAppliances
+          .filter((a) => a && typeof a === 'object' && Number.isFinite(Number(a.monthlyKwh)))
+          .map((a) => ({
+            name: typeof a.name === 'string' ? a.name : '電器',
+            watts: Math.max(0, Number(a.watts) || 0),
+            hours: Math.max(0, Number(a.hours) || 0),
+            monthlyKwh: Math.max(0, Number(a.monthlyKwh) || 0),
+            monthlyCost: Math.max(0, Number(a.monthlyCost) || 0),
+          }));
+      }
     } catch (_) {}
   }
 
@@ -838,6 +855,7 @@ onMounted(() => {
 });
 
 watch([kwh, isSummer, acInputMode, acPower, acBtu, acCapacityKw, acEfficiencyType, acEfficiencyValue, acHours, userAppliances], () => {
+  try {
   localStorage.setItem('taicalc_electricity_inputs', JSON.stringify({
     kwh: kwh.value,
     isSummer: isSummer.value,
@@ -850,5 +868,6 @@ watch([kwh, isSummer, acInputMode, acPower, acBtu, acCapacityKw, acEfficiencyTyp
     acHours: acHours.value,
     userAppliances: userAppliances.value
   }));
+  } catch (_) {}
 }, { deep: true });
 </script>

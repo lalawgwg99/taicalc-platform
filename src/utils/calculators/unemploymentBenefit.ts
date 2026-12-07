@@ -16,7 +16,13 @@ export interface UnemploymentResult {
   monthly: number;
   maxMonths: number;
   maxTotal: number;
+  appliedSalary: number;
+  salaryCapped: boolean;
 }
+
+// 就業保險投保薪資上限 45,800 元（115 年分級表最高級；116 年起上限提高至至少 5 萬元，
+// 分級表尚未公告，公告後同步更新）
+export const EMPLOYMENT_INSURED_SALARY_CAP = 45_800;
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -24,10 +30,12 @@ const num = (v: unknown): number => {
 };
 
 export function calculateUnemploymentBenefit(input: UnemploymentInput): UnemploymentResult {
-  const salary = num(input.averageSalary);
+  const rawSalary = num(input.averageSalary);
+  const salary = Math.min(rawSalary, EMPLOYMENT_INSURED_SALARY_CAP);
+  const salaryCapped = rawSalary > EMPLOYMENT_INSURED_SALARY_CAP;
   const age = Math.floor(num(input.age));
   const dependents = Math.min(2, Math.max(0, Math.floor(num(input.dependents ?? 0))));
   const maxMonths = age >= 45 || input.disabled === true ? 9 : 6;
   const monthly = Math.round(salary * (0.6 + 0.1 * dependents));
-  return { monthly, maxMonths, maxTotal: monthly * maxMonths };
+  return { monthly, maxMonths, maxTotal: monthly * maxMonths, appliedSalary: salary, salaryCapped };
 }

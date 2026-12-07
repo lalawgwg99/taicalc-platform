@@ -32,21 +32,30 @@ export function computeSplitSettlement(input: {
   mode: 'even' | 'weighted';
   members: SplitMember[];
 }): SplitSettlement {
-  const { grandTotal, mode } = input;
-  const list = input.members.map((m) => ({
-    name: m.name,
-    paid: m.paid || 0,
-    weight: m.weight || 1,
-  }));
+  const { mode } = input;
+  // 總額與已付一律箝制為非負整數；權重 0 代表該成員不用付（被請客），不可轉成 1
+  const grandTotal = Math.max(0, Math.round(Number.isFinite(input.grandTotal) ? input.grandTotal : 0));
+  const seenNames = new Map<string, number>();
+  const list = input.members.map((m) => {
+    const baseName = (m.name ?? '').trim() || '成員';
+    const seen = seenNames.get(baseName) ?? 0;
+    seenNames.set(baseName, seen + 1);
+    return {
+      // 同名成員加序號，避免結算出現「A → A」的自我轉帳
+      name: seen === 0 ? baseName : `${baseName} #${seen + 1}`,
+      paid: Math.max(0, Math.round(Number.isFinite(m.paid) ? m.paid : 0)),
+      weight: Number.isFinite(m.weight) ? Math.max(0, m.weight) : 1,
+    };
+  });
 
   const totalPaid = list.reduce((sum, m) => sum + m.paid, 0);
   const totalWeight = list.reduce((sum, m) => sum + (mode === 'weighted' ? m.weight : 1), 0);
 
+  // 加權模式全員權重皆 0 時退回均分，避免全員應付 0、總額無人承擔
+  const effectiveMode = mode === 'weighted' && totalWeight > 0 ? 'weighted' : 'even';
   const rawShares = list.map((m) =>
-    mode === 'weighted'
-      ? totalWeight > 0
-        ? grandTotal * (m.weight / totalWeight)
-        : 0
+    effectiveMode === 'weighted'
+      ? grandTotal * (m.weight / totalWeight)
       : list.length > 0
         ? grandTotal / list.length
         : 0,

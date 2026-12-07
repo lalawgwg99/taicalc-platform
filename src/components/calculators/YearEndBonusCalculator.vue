@@ -132,11 +132,19 @@ const grossBonus = computed(() =>
         : (bonus.value || 0)
 )
 
-// 月薪×月數模式：健保投保金額依月薪帶入健保分級表級距（切換模式與改月薪時同步），使用者仍可手動修改。
+// 月薪×月數模式：健保投保金額依月薪帶入健保分級表級距（切換模式與改月薪時同步）。
+// 使用者手改投保金額後不再自動覆寫（與轉貸設定規費同款 touched 做法）。
+const insuredTouched = ref(false)
 const syncInsuredFromSalary = () => {
-    if (inputMode.value !== 'monthly') return
+    if (inputMode.value !== 'monthly' || insuredTouched.value) return
     insuredAmount.value = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
 }
+watch(insuredAmount, (v, oldV) => {
+    if (inputMode.value === 'monthly' && v !== oldV) {
+        const synced = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
+        if (v !== synced) insuredTouched.value = true
+    }
+})
 watch(inputMode, syncInsuredFromSalary)
 watch(monthlySalary, syncInsuredFromSalary)
 
@@ -173,7 +181,9 @@ const insight = computed(() => {
     } else {
         parts.push('換算後年終為 0 元，本次沒有年終可領。')
     }
-    if (suppFee.value > 0) {
+    if (!(insuredAmount.value > 0)) {
+        parts.push('健保投保金額尚未填寫，補充保費暫不計算；填入投保金額後會自動試算是否超過 4 倍門檻。')
+    } else if (suppFee.value > 0) {
         parts.push(`全年獎金累計 $${fmt(totalBonus.value)}，超過投保金額 4 倍（$${fmt(suppThreshold.value)}），本次扣 2.11% 補充保費 $${fmt(suppFee.value)}。`)
     }
     if (withholdingTax.value > 0) {

@@ -5,7 +5,7 @@
       class="calculator-card-tight transition-all"
       :class="{ 'opacity-100': showSettings, 'opacity-70': !showSettings }"
     >
-      <div class="flex items-center justify-between cursor-pointer" @click="showSettings = !showSettings">
+      <button type="button" class="flex min-h-[44px] w-full items-center justify-between text-left" :aria-expanded="showSettings" aria-controls="stock-settings-panel" @click="showSettings = !showSettings">
         <h2 class="text-sm font-bold text-ink-500 flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -28,9 +28,9 @@
         <span class="text-xs text-ink-400 transform transition-transform" :class="{ 'rotate-180': showSettings }"
           >▼</span
         >
-      </div>
+      </button>
 
-      <div v-show="showSettings" class="mt-4 grid grid-cols-2 gap-4 border-t border-[#E3DCCB] pt-4">
+      <div v-show="showSettings" id="stock-settings-panel" class="mt-4 grid grid-cols-2 gap-4 border-t border-[#E3DCCB] pt-4">
         <div>
           <label for="fld-264a73f6" class="block text-xs font-semibold text-ink-400 mb-1">券商折扣 (折)</label>
           <input id="fld-264a73f6"
@@ -95,7 +95,7 @@
             <span class="text-sm font-bold text-ink-800">{{ stockResult.name }}</span>
             <span class="text-xs text-ink-400 ml-1.5">({{ stockResult.code }})</span>
           </div>
-          <span v-if="!stockResult.isMarketOpen" class="text-[10px] text-[#A58436]">收盤</span>
+          <span v-if="!stockResult.isMarketOpen" class="text-[10px] text-[#7A5C1E]">收盤</span>
         </div>
         <div class="flex items-baseline gap-3">
           <span class="text-xl font-serif font-bold text-ink-800">${{ stockResult.price.toFixed(2) }}</span>
@@ -573,7 +573,7 @@ onMounted(() => {
 watch(
   settings,
   (newVal) => {
-    localStorage.setItem('taicalc_stock_settings', JSON.stringify(newVal));
+    try { localStorage.setItem('taicalc_stock_settings', JSON.stringify(newVal)); } catch (_) {}
   },
   { deep: true }
 );
@@ -581,7 +581,7 @@ watch(
 watch(
   dcaRecords,
   (newVal) => {
-    localStorage.setItem('taicalc_stock_dca_records', JSON.stringify(newVal));
+    try { localStorage.setItem('taicalc_stock_dca_records', JSON.stringify(newVal)); } catch (_) {}
   },
   { deep: true }
 );

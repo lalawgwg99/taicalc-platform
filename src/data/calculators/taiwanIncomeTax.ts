@@ -29,6 +29,14 @@ export const RENT_DEDUCTION_MAX = 180000;
 export const DIVIDEND_CREDIT_RATE = 0.085;
 export const DIVIDEND_CREDIT_MAX = 80000;
 export const SEPARATE_DIVIDEND_TAX_RATE = 0.28;
+// 教育學費特別扣除：就讀大專以上院校子女每人每年 25,000 元（所得稅法第 17 條）。
+export const EDUCATION_DEDUCTION_PER_PERSON = 25000;
+// 捐贈列舉上限：綜合所得總額 20%（對政府之捐獻、國防勞軍捐贈除外）。
+export const DONATION_CAP_RATE = 0.2;
+// 長照／房屋租金特別扣除排富（所得稅法第 17 條）：減除兩項後適用稅率 20% 以上、
+// 股利 28% 分開計稅、或基本所得額超過所得基本稅額條例扣除金額（750 萬元）者不適用。
+export const CARE_RENT_EXCLUSION_RATE = 0.2;
+export const BASIC_INCOME_DEDUCTION_AMOUNT = 7500000;
 
 export const TAX_BRACKETS: readonly IncomeTaxBracket[] = [
   { min: 0, max: 610000, rate: 0.05, subtract: 0 },

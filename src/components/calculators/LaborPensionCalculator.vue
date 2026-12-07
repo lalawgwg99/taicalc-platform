@@ -145,7 +145,7 @@
 
           <!-- 複利圖表 -->
           <div class="chart-container relative h-80 w-full">
-            <canvas ref="growthChart"></canvas>
+            <canvas ref="growthChart" role="img" aria-label="勞退累積成長圖"></canvas>
           </div>
         </section>
 
@@ -158,7 +158,7 @@
               <div>
                 <div class="flex justify-between text-sm mb-1">
                   <span class="text-ink-400">投資賺的 ({{ interestPercent }}%)</span>
-                  <span class="text-[#A58436] font-bold whitespace-nowrap">+${{ totalInterest.toLocaleString() }}</span>
+                  <span class="text-[#7A5C1E] font-bold whitespace-nowrap">+${{ totalInterest.toLocaleString() }}</span>
                 </div>
                 <div class="w-full bg-[#E3DCCB] h-2 overflow-hidden">
                   <div class="bg-[#A58436] h-full" :style="{ width: interestPercent + '%' }"></div>

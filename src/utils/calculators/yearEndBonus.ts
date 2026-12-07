@@ -28,6 +28,8 @@ export const calculateSuppThreshold = (insuredAmount: number): number =>
 /** 補充保費：全年累計獎金（本次年終＋今年已領其他獎金）超過投保金額 4 倍的部分 × 2.11%；
  *  費基不超過本次給付金額（健保署官方公式：取單次給付與累計超過部分較小者）；未超過為 0。 */
 export const calculateSuppFee = (bonus: number, insuredAmount: number, otherBonus = 0): number => {
+  // 投保金額未填（清空重打字）時門檻無從計算，不可按全額扣補充保費
+  if (!(normalize(insuredAmount) > 0)) return 0;
   const cumulative = normalize(bonus) + normalize(otherBonus);
   const over = cumulative - calculateSuppThreshold(insuredAmount);
   if (over <= 0) return 0;

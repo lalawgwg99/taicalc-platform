@@ -9,12 +9,17 @@ import {
 } from './electricity';
 
 describe('electricity calculator rules', () => {
-  it('applies current non-summer tier pricing for 300 kWh', () => {
+  it('applies current non-summer tier pricing for 300 kWh (Taipower rounding: tiers to 0.1, total to integer)', () => {
     const summary = calcElectricityCostSummary(300, NON_SUMMER_ELECTRICITY_RATES);
 
-    expect(summary.energyCharge).toBe(621);
+    expect(summary.energyCharge).toBe(620);
     expect(summary.minimumChargeApplied).toBe(0);
-    expect(summary.totalCost).toBe(621);
+    expect(summary.totalCost).toBe(620);
+  });
+
+  it('guards non-finite kWh input', () => {
+    const summary = calcElectricityCostSummary(Infinity, NON_SUMMER_ELECTRICITY_RATES);
+    expect(Number.isFinite(summary.totalCost)).toBe(true);
   });
 
   it('applies current summer tier pricing for 300 kWh', () => {

@@ -55,9 +55,9 @@ describe('calculateSuppFee', () => {
     expect(calculateSuppFee(200000, 45800)).toBe(354);
   });
 
-  it('0、負數、NaN 獎金一律回 0；投保金額為 0 時門檻為 0，全額計費（與舊元件行為一致）', () => {
+  it('0、負數、NaN 獎金一律回 0；投保金額為 0（未填）時補充保費為 0，不按全額計費', () => {
     expect(calculateSuppFee(0, 45800)).toBe(0);
-    expect(calculateSuppFee(250000, 0)).toBe(5275);
+    expect(calculateSuppFee(250000, 0)).toBe(0);
     expect(calculateSuppFee(NaN, 45800)).toBe(0);
   });
 });
@@ -112,5 +112,13 @@ describe('calculateNetBonus', () => {
 
   it('全年累計：已領 100,000＋本次 100,000，100,000 − 5,000 − 354 = 94,646', () => {
     expect(calculateNetBonus(100000, 45800, 100000)).toBe(94646);
+  });
+});
+
+describe('2026-12-07 稽核回歸：投保金額未填', () => {
+  it('投保金額 0 或負數時補充保費為 0，不按全額扣', () => {
+    expect(calculateSuppFee(250000, 0, 0)).toBe(0);
+    expect(calculateSuppFee(250000, -45800, 0)).toBe(0);
+    expect(calculateNetBonus(250000, 0)).toBe(237500);
   });
 });

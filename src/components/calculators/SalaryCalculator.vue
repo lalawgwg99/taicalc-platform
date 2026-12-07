@@ -24,10 +24,10 @@
                         <input id="bonusA" type="text" inputmode="decimal" v-model.number="bonus" step="0.5" min="0" max="12" class="input-clean" placeholder="2">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-ink-400 mb-1.5">勞退自提比例</label>
+                        <span class="block text-xs font-medium text-ink-400 mb-1.5">勞退自提比例</span>
                         <div class="grid grid-cols-4 gap-1.5">
-                            <button v-for="n in [0, 2, 4, 6]" :key="n" @click="pension = n"
-                                :class="['py-1 text-sm font-medium transition-colors',
+                            <button v-for="n in [0, 2, 4, 6]" :key="n" @click="pension = n" :aria-pressed="pension === n"
+                                :class="['min-h-[44px] min-w-[44px] px-2 py-1 text-sm font-medium transition-colors',
                                     pension === n
                                         ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
                                         : 'text-ink-500 hover:text-ink-700']">
@@ -36,10 +36,10 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-ink-400 mb-1.5">健保眷屬人數</label>
+                        <span class="block text-xs font-medium text-ink-400 mb-1.5">健保眷屬人數</span>
                         <div class="grid grid-cols-4 gap-1.5">
-                            <button v-for="n in [0, 1, 2, 3]" :key="n" @click="healthDependents = n"
-                                :class="['py-1 text-sm font-medium transition-colors',
+                            <button v-for="n in [0, 1, 2, 3]" :key="n" @click="healthDependents = n" :aria-pressed="healthDependents === n"
+                                :class="['min-h-[44px] min-w-[44px] px-2 py-1 text-sm font-medium transition-colors',
                                     healthDependents === n
                                         ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
                                         : 'text-ink-500 hover:text-ink-700']">
@@ -52,7 +52,7 @@
 
                 <!-- B 方案 -->
                 <div v-if="mode === 'compare'" class="space-y-4 sm:border-l sm:border-paper-300 sm:pl-5">
-                    <div class="text-xs font-medium text-azure uppercase tracking-widest pb-1 border-b border-paper-300">方案 B（新 Offer）</div>
+                    <div class="text-xs font-medium text-[#075985] uppercase tracking-widest pb-1 border-b border-paper-300">方案 B（新 Offer）</div>
                     <div>
                         <label for="salaryB" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（NT$）</label>
                         <input id="salaryB" type="text" inputmode="decimal" v-model.number="salaryB" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
@@ -62,10 +62,10 @@
                         <input id="bonusB" type="text" inputmode="decimal" v-model.number="bonusB" step="0.5" min="0" max="12" class="input-clean" placeholder="1">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-ink-400 mb-1.5">勞退自提比例</label>
+                        <span class="block text-xs font-medium text-ink-400 mb-1.5">勞退自提比例</span>
                         <div class="grid grid-cols-4 gap-1.5">
-                            <button v-for="n in [0, 2, 4, 6]" :key="n" @click="pensionB = n"
-                                :class="['py-1 text-sm font-medium transition-colors',
+                            <button v-for="n in [0, 2, 4, 6]" :key="n" @click="pensionB = n" :aria-pressed="pensionB === n"
+                                :class="['min-h-[44px] min-w-[44px] px-2 py-1 text-sm font-medium transition-colors',
                                     pensionB === n
                                         ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
                                         : 'text-ink-500 hover:text-ink-700']">
@@ -74,10 +74,10 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-ink-400 mb-1.5">健保眷屬人數</label>
+                        <span class="block text-xs font-medium text-ink-400 mb-1.5">健保眷屬人數</span>
                         <div class="grid grid-cols-4 gap-1.5">
-                            <button v-for="n in [0, 1, 2, 3]" :key="n" @click="healthDependentsB = n"
-                                :class="['py-1 text-sm font-medium transition-colors',
+                            <button v-for="n in [0, 1, 2, 3]" :key="n" @click="healthDependentsB = n" :aria-pressed="healthDependentsB === n"
+                                :class="['min-h-[44px] min-w-[44px] px-2 py-1 text-sm font-medium transition-colors',
                                     healthDependentsB === n
                                         ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
                                         : 'text-ink-500 hover:text-ink-700']">
@@ -107,7 +107,7 @@
                 <hr class="receipt-divider" />
                 <div class="flex items-start justify-between mb-5">
                     <div>
-                        <p class="stat-value-lg">
+                        <p class="stat-value-lg" aria-live="polite">
                             <span class="text-2xl text-ink-400 font-light mr-1">$</span>{{ monthlyNet.toLocaleString() }}
                         </p>
                     </div>
@@ -118,7 +118,7 @@
                             <p class="text-xs text-ink-400 mt-0.5">≈ {{ (yearlyNet / 10000).toFixed(1) }} 萬</p>
                         </div>
                         <button @click="shareResult"
-                            class="btn-ghost text-xs flex items-center gap-1.5 px-2 py-1 -mr-2 text-azure hover:bg-azure/10 transition-colors">
+                            class="btn-ghost text-xs flex items-center gap-1.5 px-2 py-1 -mr-2 text-[#075985] hover:bg-[#075985]/10 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -142,29 +142,30 @@
 
                 <!-- 甜甜圈圖 -->
                 <div class="h-44 relative mb-5">
-                    <canvas ref="donutChartRef"></canvas>
+                    <canvas ref="donutChartRef" role="img" aria-label="薪資組成圖"></canvas>
                 </div>
 
                 <!-- 明細 4 格 -->
                 <div class="grid grid-cols-2 gap-2">
                     <div class="bg-red-50 rounded-xl p-3">
-                        <p class="text-xs text-red-400 mb-0.5">勞保費（自付／月）</p>
+                        <p class="text-xs text-red-700 mb-0.5">勞保費（自付／月）</p>
                         <p class="text-base font-semibold text-red-600 tabular-nums">{{ fmtNeg(laborIns) }}</p>
                     </div>
                     <div class="bg-red-50 rounded-xl p-3">
-                        <p class="text-xs text-red-400 mb-0.5">健保費（自付／月）<span v-if="res.healthDependents > 0">，含眷屬 {{ res.healthDependents }} 人</span></p>
+                        <p class="text-xs text-red-700 mb-0.5">健保費（自付／月）<span v-if="res.healthDependents > 0">，含眷屬 {{ res.healthDependents }} 人</span></p>
                         <p class="text-base font-semibold text-red-600 tabular-nums">{{ fmtNeg(healthIns) }}</p>
                     </div>
                     <div class="bg-amber-50 rounded-xl p-3">
-                        <p class="text-xs text-amber-500 mb-0.5">勞退自提／月</p>
+                        <p class="text-xs text-amber-700 mb-0.5">勞退自提／月</p>
                         <p class="text-base font-semibold text-amber-600 tabular-nums">{{ fmtNeg(pensionSelf) }}</p>
                     </div>
                     <div class="bg-green-50 rounded-xl p-3">
-                        <p class="text-xs text-green-500 mb-0.5">年省所得稅</p>
+                        <p class="text-xs text-green-700 mb-0.5">年省所得稅</p>
                         <p class="text-base font-semibold text-green-600 tabular-nums">+ {{ actualTaxSave.toLocaleString() }}</p>
-                        <p class="text-[10px] text-green-500/80 mt-0.5">依下方稅務試算實算（無自提稅額－有自提稅額）</p>
+                        <p class="text-[10px] text-green-700/80 mt-0.5">依下方稅務試算實算（無自提稅額－有自提稅額）</p>
                     </div>
                 </div>
+                <p v-if="salary > 0 && salary < 29500" class="text-[11px] font-medium text-red-700 mt-2">月薪低於基本工資 29,500 元：保費以最低投保級距計算，實拿可能低於月薪；部分工時投保級距不同，請以投保單位申報為準。</p>
                 <p class="text-[10px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
 
@@ -207,7 +208,7 @@
                     </div>
                     <div>
                         <p class="stat-label">公司多付</p>
-                        <p class="text-base font-semibold text-red-500 tabular-nums whitespace-nowrap">+ {{ employerCost.toLocaleString() }}</p>
+                        <p class="text-base font-semibold text-red-700 tabular-nums whitespace-nowrap">+ {{ employerCost.toLocaleString() }}</p>
                     </div>
                     <div>
                         <p class="stat-label">總成本</p>
@@ -226,7 +227,7 @@
                         <p class="text-base font-semibold text-ink-700 tabular-nums">$ {{ (monthlyExpense || 0).toLocaleString() }}</p>
                     </div>
                     <div class="rounded-xl p-3" :class="monthlyDisposable >= 0 ? 'bg-green-50' : 'bg-red-50'">
-                        <p class="text-xs mb-0.5" :class="monthlyDisposable >= 0 ? 'text-green-500' : 'text-red-500'">
+                        <p class="text-xs mb-0.5" :class="monthlyDisposable >= 0 ? 'text-green-700' : 'text-red-700'">
                             {{ monthlyDisposable >= 0 ? '每月可存' : '每月赤字' }}
                         </p>
                         <p class="text-base font-semibold tabular-nums" :class="monthlyDisposable >= 0 ? 'text-green-600' : 'text-red-600'">
@@ -306,17 +307,17 @@
                         <label class="flex items-center gap-1">
                             調薪
                             <input type="text" inputmode="decimal" v-model.number="raiseRate" step="0.5" aria-label="每年調薪幅度"
-                                class="w-12 input-clean-sm text-center px-2 py-1 text-xs">%
+                                class="w-16 input-clean-sm text-center px-2 py-1 text-base">%
                         </label>
                         <label class="flex items-center gap-1">
                             通膨
                             <input type="text" inputmode="decimal" v-model.number="inflationRate" step="0.5" aria-label="通膨率"
-                                class="w-12 input-clean-sm text-center px-2 py-1 text-xs">%
+                                class="w-16 input-clean-sm text-center px-2 py-1 text-base">%
                         </label>
                     </div>
                 </div>
                 <div class="h-44 relative mb-4">
-                    <canvas ref="lineChartRef"></canvas>
+                    <canvas ref="lineChartRef" role="img" aria-label="薪資五年預測圖"></canvas>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-xs">
@@ -377,9 +378,9 @@
                 </div>
                 <!-- 方案 B -->
                 <div class="text-center border-l border-paper-300 pl-4">
-                    <p class="text-xs text-azure mb-1">方案 B（新 Offer）</p>
+                    <p class="text-xs text-[#075985] mb-1">方案 B（新 Offer）</p>
                     <p class="text-2xl font-semibold tabular-nums whitespace-nowrap"
-                       :class="monthlyNetB >= monthlyNet ? 'text-azure' : 'text-red-500'">
+                       :class="monthlyNetB >= monthlyNet ? 'text-[#075985]' : 'text-red-700'">
                         ${{ monthlyNetB.toLocaleString() }}
                     </p>
                     <p class="text-xs text-ink-400 mt-2">年薪 {{ (yearlyNetB / 10000).toFixed(1) }} 萬</p>
@@ -403,7 +404,7 @@
                 <div class="border-l border-paper-300">
                     <p class="text-ink-400 mb-1">年薪（含年終）</p>
                     <p class="text-base font-semibold tabular-nums"
-                       :class="yearlyNetB >= yearlyNet ? 'text-azure' : 'text-red-500'">
+                       :class="yearlyNetB >= yearlyNet ? 'text-[#075985]' : 'text-red-700'">
                         $ {{ yearlyNetB.toLocaleString() }}
                     </p>
                 </div>
@@ -412,13 +413,13 @@
             <div class="border-t border-paper-300 mt-4 pt-4 grid grid-cols-2 gap-4 text-center text-xs">
                 <div>
                     <p class="text-ink-400 mb-1">每月可存</p>
-                    <p class="text-base font-semibold tabular-nums" :class="monthlyDisposable >= 0 ? 'text-ink-700' : 'text-red-500'">
+                    <p class="text-base font-semibold tabular-nums" :class="monthlyDisposable >= 0 ? 'text-ink-700' : 'text-red-700'">
                         {{ monthlyDisposable >= 0 ? '+' : '−' }} {{ Math.abs(monthlyDisposable).toLocaleString() }}
                     </p>
                 </div>
                 <div class="border-l border-paper-300">
                     <p class="text-ink-400 mb-1">每月可存</p>
-                    <p class="text-base font-semibold tabular-nums" :class="monthlyDisposableB >= 0 ? 'text-azure' : 'text-red-500'">
+                    <p class="text-base font-semibold tabular-nums" :class="monthlyDisposableB >= 0 ? 'text-[#075985]' : 'text-red-700'">
                         {{ monthlyDisposableB >= 0 ? '+' : '−' }} {{ Math.abs(monthlyDisposableB).toLocaleString() }}
                     </p>
                 </div>
@@ -459,7 +460,7 @@
             <!-- 3 年淨利基差 -->
             <div v-if="threeYearsNetGap" class="mt-4 flex justify-between items-center text-xs px-1">
                 <span class="text-ink-400">3 年後兩邊累計差多少：</span>
-                <span class="font-semibold tabular-nums" :class="threeYearsNetGap > 0 ? 'text-azure' : 'text-red-500'">
+                <span class="font-semibold tabular-nums" :class="threeYearsNetGap > 0 ? 'text-[#075985]' : 'text-red-700'">
                     {{ threeYearsNetGap > 0 ? '+' : '' }}$ {{ threeYearsNetGap.toLocaleString() }}
                 </span>
             </div>
@@ -637,10 +638,12 @@ const savingsGoals = computed(() => {
 // 月薪 50,000 時預測首年 528,000，但主結果整年總共 576,840），故改以實際值為基準。
 const forecast = computed(() => {
     const rows = []
-    let nominal = new Decimal(yearlyNet.value || 0)
+    // 清空欄位時 v-model.number 給 ''，new Decimal('') 會拋錯凍結預測區；一律先轉有限數字
+    const dec = (v) => new Decimal(Number.isFinite(Number(v)) ? Number(v) : 0)
+    let nominal = dec(yearlyNet.value || 0)
     let cumInf = new Decimal(1)
-    const rr = new Decimal(raiseRate.value).div(100).plus(1)
-    const ir = new Decimal(inflationRate.value).div(100).plus(1)
+    const rr = Decimal.max(dec(raiseRate.value).div(100).plus(1), new Decimal('0.01'))
+    const ir = Decimal.max(dec(inflationRate.value).div(100).plus(1), new Decimal('0.01'))
 
     for (let i = 0; i < 5; i++) {
         if (i > 0) nominal = nominal.mul(rr).round()
@@ -834,15 +837,18 @@ onMounted(() => {
         const saved = localStorage.getItem('taicalc_salary_inputs')
     if (saved) {
         const data = JSON.parse(saved)
-        if (data.salary)              salary.value  = data.salary
-        if (data.bonus  !== undefined) bonus.value  = data.bonus
+        // 存檔型別驗證：字串值會讓欄位顯示與計算脫節，一律轉有限數字
+        const savedSalary = Number(data.salary)
+        if (Number.isFinite(savedSalary) && savedSalary > 0) salary.value = savedSalary
+        const savedBonus = Number(data.bonus)
+        if (Number.isFinite(savedBonus)) bonus.value = Math.min(24, Math.max(0, savedBonus))
         // 還原時驗證範圍：自提法定上限 6%（舊存檔或外部竄改可能寫入 200%）、月支出不接受負數（2026-11-16 稽核）
         if (data.pension !== undefined) pension.value = Math.min(6, Math.max(0, Number(data.pension) || 0))
         // 眷屬人數還原時箝制 0–3（健保眷屬 3 人以上以 3 人計）
         if (data.healthDependents !== undefined) healthDependents.value = Math.min(3, Math.max(0, Math.floor(Number(data.healthDependents) || 0)))
-        if (data.relocationCost !== undefined) relocationCost.value = data.relocationCost
-        if (data.taxFilingStatus) taxFilingStatus.value = data.taxFilingStatus
-        if (data.taxDependents !== undefined) taxDependents.value = data.taxDependents
+        if (data.relocationCost !== undefined) relocationCost.value = Math.max(0, Number(data.relocationCost) || 0)
+        if (data.taxFilingStatus === 'single' || data.taxFilingStatus === 'married') taxFilingStatus.value = data.taxFilingStatus
+        if (data.taxDependents !== undefined) taxDependents.value = Math.min(20, Math.max(0, Math.floor(Number(data.taxDependents) || 0)))
         if (data.monthlyExpense !== undefined) monthlyExpense.value = Math.max(0, Number(data.monthlyExpense) || 0)
     }
 } catch (e) {}

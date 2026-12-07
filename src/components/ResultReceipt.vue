@@ -10,7 +10,7 @@
         <hr class="receipt-divider" />
         <div class="receipt-main">
             <p class="receipt-main-label">{{ mainLabel }}</p>
-            <p class="receipt-main-value" :class="toneClass">{{ mainValue }}</p>
+            <p class="receipt-main-value" aria-live="polite" :class="toneClass">{{ mainValue }}</p>
             <template v-if="secondaryLabel">
                 <p class="receipt-secondary-label">{{ secondaryLabel }}</p>
                 <p class="receipt-secondary-value">{{ secondaryValue }}</p>

@@ -142,3 +142,40 @@ describe('computeSplitSettlement', () => {
     expect(r.overpaid).toBe(0);
   });
 });
+
+describe('2026-12-07 稽核回歸', () => {
+  it('權重 0 代表不用付（被請客），不轉成 1', () => {
+    const r = computeSplitSettlement({ grandTotal: 1000, mode: 'weighted', members: [
+      { name: 'A', paid: 1000, weight: 1 }, { name: 'B', paid: 0, weight: 0 },
+    ] });
+    expect(r.shares.map((s) => s.shouldPay)).toEqual([1000, 0]);
+    expect(r.transactions).toEqual([]);
+  });
+
+  it('全員權重 0 退回均分', () => {
+    const r = computeSplitSettlement({ grandTotal: 900, mode: 'weighted', members: [
+      { name: 'A', paid: 900, weight: 0 }, { name: 'B', paid: 0, weight: 0 }, { name: 'C', paid: 0, weight: 0 },
+    ] });
+    expect(r.shares.map((s) => s.shouldPay)).toEqual([300, 300, 300]);
+    expect(r.transactions).toHaveLength(2);
+    expect(r.transactions.every((tx) => tx.amount === 300 && tx.to === 'A')).toBe(true);
+  });
+
+  it('負總額與負已付箝制為 0', () => {
+    const r = computeSplitSettlement({ grandTotal: -1000, mode: 'even', members: [
+      { name: 'A', paid: -500, weight: 1 }, { name: 'B', paid: 100, weight: 1 },
+    ] });
+    expect(r.grandTotal).toBe(0);
+    expect(r.totalPaid).toBe(100);
+    expect(r.overpaid).toBe(100);
+    expect(r.transactions).toEqual([{ from: '店家', to: 'B', amount: 100 }]);
+  });
+
+  it('同名成員加序號，不出現自我轉帳', () => {
+    const r = computeSplitSettlement({ grandTotal: 1000, mode: 'even', members: [
+      { name: 'A', paid: 1000, weight: 1 }, { name: 'A', paid: 0, weight: 1 },
+    ] });
+    expect(r.shares.map((s) => s.name)).toEqual(['A', 'A #2']);
+    expect(r.transactions).toEqual([{ from: 'A #2', to: 'A', amount: 500 }]);
+  });
+});

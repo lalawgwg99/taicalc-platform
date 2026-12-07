@@ -54,11 +54,11 @@
 
         <div v-if="selectedType === 'weekday'" class="grid grid-cols-2 gap-4">
             <div>
-                <label for="wd1" class="block text-xs text-ink-400 mb-2">前 2 小時 <span class="text-[#A58436] font-bold">(4/3x)</span></label>
+                <label for="wd1" class="block text-xs text-ink-400 mb-2">前 2 小時 <span class="text-[#7A5C1E] font-bold">(4/3x)</span></label>
                 <input id="wd1" type="text" inputmode="decimal" v-model.number="weekdayHours1" min="0" max="2" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-3 px-4 text-ink-800 text-xl font-bold focus:outline-none focus:border-amber-500">
             </div>
             <div>
-                <label for="wd2" class="block text-xs text-ink-400 mb-2">第 3~4 小時 <span class="text-[#A58436] font-bold">(5/3x)</span></label>
+                <label for="wd2" class="block text-xs text-ink-400 mb-2">第 3~4 小時 <span class="text-[#7A5C1E] font-bold">(5/3x)</span></label>
                 <input id="wd2" type="text" inputmode="decimal" v-model.number="weekdayHours2" min="0" max="2" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-3 px-4 text-ink-800 text-xl font-bold focus:outline-none focus:border-amber-500">
             </div>
         </div>
@@ -66,15 +66,15 @@
         <div v-else-if="selectedType === 'restday'" class="space-y-4">
             <div class="grid grid-cols-3 gap-3">
                 <div>
-                    <label for="rd1" class="block text-xs text-ink-400 mb-2 min-h-8">前 2 小時 <span class="text-[#A58436] font-bold">(4/3x)</span></label>
+                    <label for="rd1" class="block text-xs text-ink-400 mb-2 min-h-8">前 2 小時 <span class="text-[#7A5C1E] font-bold">(4/3x)</span></label>
                     <input id="rd1" type="text" inputmode="decimal" v-model.number="restdayHours1" min="0" max="2" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
                 <div>
-                    <label for="rd2" class="block text-xs text-ink-400 mb-2 min-h-8">3~8 小時 <span class="text-[#A58436] font-bold">(5/3x)</span></label>
+                    <label for="rd2" class="block text-xs text-ink-400 mb-2 min-h-8">3~8 小時 <span class="text-[#7A5C1E] font-bold">(5/3x)</span></label>
                     <input id="rd2" type="text" inputmode="decimal" v-model.number="restdayHours2" min="0" max="6" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
                 <div>
-                    <label for="rd3" class="block text-xs text-ink-400 mb-2 min-h-8">9~12 小時 <span class="text-[#A58436] font-bold">(8/3x)</span></label>
+                    <label for="rd3" class="block text-xs text-ink-400 mb-2 min-h-8">9~12 小時 <span class="text-[#7A5C1E] font-bold">(8/3x)</span></label>
                     <input id="rd3" type="text" inputmode="decimal" v-model.number="restdayHours3" min="0" max="4" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
             </div>
@@ -134,7 +134,7 @@
         </div>
 
         <div class="py-3 border-t border-[#E3DCCB] text-sm text-ink-700 text-center font-medium relative z-10">
-            加班 CP 值倍率： <span class="font-extrabold text-lg text-[#A58436] ml-1">{{ overtimeMultiple }}{{ currentHours > 0 ? 'x' : '' }}</span>
+            加班 CP 值倍率： <span class="font-extrabold text-lg text-[#7A5C1E] ml-1">{{ overtimeMultiple }}{{ currentHours > 0 ? 'x' : '' }}</span>
         </div>
     </section>
 
@@ -238,7 +238,22 @@ const holidayHours2 = ref(0);
 
 const weeklyRecords = ref([]);
 
-const baseHourlyRate = computed(() => Math.round((monthlySalary.value || 0) / (monthlyHours.value || 240)));
+// 時薪以精確值計算、最後才四捨五入（先四捨五入時薪會系統性差 1~2 元）；顯示用四捨五入值
+const exactHourlyRate = computed(() => {
+    const salary = Math.max(0, Number.isFinite(monthlySalary.value) ? monthlySalary.value : 0);
+    const hours = monthlyHours.value > 0 ? monthlyHours.value : 240;
+    return salary / hours;
+});
+const baseHourlyRate = computed(() => Math.round(exactHourlyRate.value));
+// 各段時數箝制在法定分段上限內（type=text 的 max 屬性無效，須在計算層箝制）
+const clampHours = (v, max) => Math.min(max, Math.max(0, Number.isFinite(v) ? v : 0));
+const wd1 = computed(() => clampHours(weekdayHours1.value, 2));
+const wd2 = computed(() => clampHours(weekdayHours2.value, 2));
+const rd1 = computed(() => clampHours(restdayHours1.value, 2));
+const rd2 = computed(() => clampHours(restdayHours2.value, 6));
+const rd3 = computed(() => clampHours(restdayHours3.value, 4));
+const hol1 = computed(() => clampHours(holidayHours1.value, 8));
+const hol2 = computed(() => clampHours(holidayHours2.value, 4));
 
 const overtimeTypes = [
     { id: 'weekday', label: '平日', activeClass: 'text-ink-800 border-[#A58436]' },
@@ -255,14 +270,14 @@ const typeInfo = {
 const currentType = computed(() => typeInfo[selectedType.value]);
 
 const currentOvertimePay = computed(() => {
-    const base = baseHourlyRate.value;
+    const base = exactHourlyRate.value;
     if (selectedType.value === 'weekday') {
-        return Math.round(base * (4 / 3) * (weekdayHours1.value || 0) + base * (5 / 3) * (weekdayHours2.value || 0));
+        return Math.round(base * (4 / 3) * wd1.value + base * (5 / 3) * wd2.value);
     } else if (selectedType.value === 'restday') {
-        return Math.round(base * (4 / 3) * (restdayHours1.value || 0) + base * (5 / 3) * (restdayHours2.value || 0) + base * (8 / 3) * (restdayHours3.value || 0));
+        return Math.round(base * (4 / 3) * rd1.value + base * (5 / 3) * rd2.value + base * (8 / 3) * rd3.value);
     } else {
-        const regularHolidayPay = (holidayHours1.value || 0) > 0 ? base * 8 : 0;
-        const extraHours = Math.max(0, Math.min(4, holidayHours2.value || 0));
+        const regularHolidayPay = hol1.value > 0 ? base * 8 : 0;
+        const extraHours = hol2.value;
         const extraPay = base * (4 / 3) * Math.min(2, extraHours)
           + base * (5 / 3) * Math.max(0, extraHours - 2);
         return Math.round(regularHolidayPay + extraPay);
@@ -270,13 +285,13 @@ const currentOvertimePay = computed(() => {
 });
 
 const currentHours = computed(() => {
-    if (selectedType.value === 'weekday') return (weekdayHours1.value || 0) + (weekdayHours2.value || 0);
-    if (selectedType.value === 'restday') return (restdayHours1.value || 0) + (restdayHours2.value || 0) + (restdayHours3.value || 0);
-    return (holidayHours1.value || 0) + (holidayHours2.value || 0);
+    if (selectedType.value === 'weekday') return wd1.value + wd2.value;
+    if (selectedType.value === 'restday') return rd1.value + rd2.value + rd3.value;
+    return hol1.value + hol2.value;
 });
 
 const effectiveRate = computed(() => currentHours.value > 0 ? Math.round(currentOvertimePay.value / currentHours.value) : 0);
-const overtimeMultiple = computed(() => currentHours.value > 0 && baseHourlyRate.value > 0 ? (effectiveRate.value / baseHourlyRate.value).toFixed(2) : '—');
+const overtimeMultiple = computed(() => currentHours.value > 0 && exactHourlyRate.value > 0 ? (effectiveRate.value / exactHourlyRate.value).toFixed(2) : '—');
 
 const addToWeekly = () => {
     if (currentHours.value > 0) {

@@ -21,7 +21,7 @@
         <div class="relative max-w-xs mx-auto flex items-center justify-center">
           <span class="text-2xl font-semibold text-ink-400 mr-1">$</span>
           <input 
-            v-model.number="totalAmount" 
+            v-model.number="totalAmount" aria-label="總消費金額"
             type="text" inputmode="decimal" 
             class="w-full text-center text-4xl font-bold receipt-main-value border-b-2 border-ink-100 focus:border-brand-500 outline-none py-1.5 transition-colors bg-transparent"
             placeholder="0"
@@ -32,13 +32,13 @@
       <!-- 模式切換 (iOS Segmented Control) -->
       <div class="seg-control mb-6">
         <button
-          @click="mode = 'even'"
+          @click="mode = 'even'" :aria-pressed="mode === 'even'"
           :class="['seg-btn', mode === 'even' ? 'seg-btn-active' : '']"
         >
           平均分攤
         </button>
         <button
-          @click="mode = 'weighted'"
+          @click="mode = 'weighted'" :aria-pressed="mode === 'weighted'"
           :class="['seg-btn', mode === 'weighted' ? 'seg-btn-active' : '']"
         >
           權重 / 自訂
@@ -49,7 +49,7 @@
       <div>
         <div class="flex justify-between items-center mb-3">
           <h3 class="text-xs font-semibold text-ink-400 uppercase tracking-wider">成員名單 ({{ members.length }} 人)</h3>
-          <button @click="addMember" class="text-xs text-[#1D4B34] font-semibold hover:underline underline-offset-4 px-0 py-1 transition-colors active:scale-95">
+          <button @click="addMember" class="text-xs text-[#1D4B34] font-semibold hover:underline underline-offset-4 px-1 min-h-[44px] transition-colors active:scale-95">
             + 新增成員
           </button>
         </div>
@@ -64,8 +64,8 @@
               {{ idx + 1 }}
             </div>
             <input 
-              v-model="m.name" 
-              class="flex-1 min-w-[120px] bg-transparent font-medium text-ink-900 text-sm outline-none placeholder-ink-300" 
+              v-model="m.name" :aria-label="`成員 ${idx + 1} 名字`"
+              class="flex-1 min-w-[120px] min-h-[44px] bg-transparent font-medium text-ink-900 text-base outline-none placeholder-ink-400" 
               placeholder="名字"
             />
             
@@ -75,9 +75,9 @@
                 <div class="flex items-center">
                   <span class="text-xs text-ink-400 mr-0.5">$</span>
                   <input 
-                    v-model.number="m.paid" 
+                    v-model.number="m.paid" :aria-label="`${m.name || '成員 ' + (idx + 1)} 已先付金額`"
                     type="text" inputmode="decimal" 
-                    class="w-16 text-right text-xs font-semibold font-mono bg-white border border-ink-100 rounded-md px-2 py-1 outline-none focus:border-brand-500" 
+                    class="w-20 min-h-[44px] text-right text-base font-semibold font-mono bg-white border border-ink-100 rounded-md px-2 py-2 outline-none focus:border-brand-500" 
                     placeholder="0"
                   />
                 </div>
@@ -85,14 +85,14 @@
               <div class="flex flex-col items-end" v-if="mode === 'weighted'">
                 <span class="text-[10px] text-ink-400 font-medium">權重 (份)</span>
                 <input 
-                  v-model.number="m.weight" 
+                  v-model.number="m.weight" :aria-label="`${m.name || '成員 ' + (idx + 1)} 權重（0 代表不用付）`"
                   type="text" inputmode="decimal" 
-                  class="w-12 text-center text-xs font-semibold font-mono bg-white border border-ink-100 rounded-md px-1.5 py-1 outline-none focus:border-brand-500" 
+                  class="w-14 min-h-[44px] text-center text-base font-semibold font-mono bg-white border border-ink-100 rounded-md px-1.5 py-2 outline-none focus:border-brand-500" 
                 />
               </div>
             </div>
             
-            <button @click="removeMember(idx)" class="text-ink-400 hover:text-red-500 px-1 text-sm transition-colors" v-if="members.length > 2" title="刪除">
+            <button @click="removeMember(idx)" class="text-ink-400 hover:text-red-500 px-2 min-w-[44px] min-h-[44px] text-sm transition-colors" v-if="members.length > 2" title="刪除" :aria-label="`刪除成員 ${idx + 1}`">
               ✕
             </button>
           </div>
@@ -100,9 +100,9 @@
       </div>
       <!-- 服務費率：預設 0% 不改變舊行為；填 10% 時以「餐費 × (1+費率)」為應付總額再分攤 -->
       <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <label class="text-xs font-semibold text-ink-400">服務費率</label>
+        <label for="split-service-rate" class="text-xs font-semibold text-ink-400">服務費率</label>
         <div class="flex items-center gap-1">
-          <input
+          <input id="split-service-rate"
             v-model.number="serviceRate"
             type="text" inputmode="decimal"
             class="w-16 text-center text-sm font-semibold font-mono text-ink-900 border-b-2 border-ink-100 focus:border-brand-500 outline-none py-1 bg-transparent"
@@ -233,16 +233,17 @@ const removeMember = (idx) => members.value.splice(idx, 1);
 
 // 服務費試算：應付總額 = 餐費 × (1 + 費率)，四捨五入到元
 const serviceFeeInfo = computed(() => {
-    const base = Math.round(totalAmount.value || 0);
-    const rate = Math.max(0, serviceRate.value || 0);
+    const base = Math.max(0, Math.round(Number.isFinite(Number(totalAmount.value)) ? Number(totalAmount.value) : 0));
+    const rate = Math.min(100, Math.max(0, Number.isFinite(Number(serviceRate.value)) ? Number(serviceRate.value) : 0));
     const grandTotal = Math.round(base * (1 + rate / 100));
     return { rate, base, fee: grandTotal - base, grandTotal };
 });
 const settlementInfo = computed(() => {
     const list = members.value.map((m, idx) => ({
         name: m.name || `成員 ${idx + 1}`,
-        paid: m.paid || 0,
-        weight: m.weight || 1,
+        paid: Number.isFinite(Number(m.paid)) ? Number(m.paid) : 0,
+        // 權重 0 代表不用付（被請客），不可用 || 轉成 1
+        weight: Number.isFinite(Number(m.weight)) ? Number(m.weight) : 1,
     }));
     // 結算邏輯（含已付不足付店家、已付超過店家找錢）在 utils/calculators/split.ts，有單元測試覆蓋
     return computeSplitSettlement({
@@ -285,7 +286,7 @@ const buildShareURL = () => {
         m:     JSON.stringify(members.value.map(m => ({
             n: m.name || '',
             p: m.paid  || 0,
-            w: m.weight || 1,
+            w: Number.isFinite(Number(m.weight)) ? Number(m.weight) : 1,
         }))),
     });
     return `${window.location.origin}/tools/split-calculator?${p.toString()}`;
@@ -302,12 +303,14 @@ const copyShareLink = async () => {
 // Persistence
 const STORAGE_KEY = 'taicalc_split_v2';
 watch([members, totalAmount, mode, serviceRate], () => {
+    try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
         members: members.value,
         totalAmount: totalAmount.value,
         mode: mode.value,
         serviceRate: serviceRate.value
     }));
+    } catch (_) {}
 }, { deep: true });
 
 onMounted(() => {
@@ -322,7 +325,7 @@ onMounted(() => {
             id: Date.now() + i,
             name: String(item.n ?? item.name ?? ''),
             paid: clampNum(item.p ?? item.paid, 0, 100000000, 0),
-            weight: clampNum(item.w ?? item.weight, 0.1, 100, 1),
+            weight: clampNum(item.w ?? item.weight, 0, 100, 1),
         }));
     };
     // 1. URL 參數優先（分享連結）

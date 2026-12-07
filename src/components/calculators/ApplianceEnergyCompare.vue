@@ -51,7 +51,7 @@
                     <input v-model="app.name" :aria-label="`家電${i + 1}名稱`"
                         class="input-clean text-base font-bold w-2/3" :placeholder="`A款家電`">
                     <span v-if="championIdx === i && hasResult"
-                        class="text-[11px] font-bold text-[#A58436] px-0 py-1">最省</span>
+                        class="text-[11px] font-bold text-[#7A5C1E] px-0 py-1">最省</span>
                 </div>
 
                 <div>

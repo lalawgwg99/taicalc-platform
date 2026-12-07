@@ -126,7 +126,7 @@
             <div v-else-if="effectiveGraceYears > 0" class="text-center">
                 <div class="mb-4">
                     <p class="text-xs text-ink-400 mb-1">寬限期內（{{ effectiveGraceYears }} 年）</p>
-                    <p class="stat-value-lg text-azure">$ {{ fmt(results.gracePay) }}</p>
+                    <p class="stat-value-lg text-[#075985]" aria-live="polite">$ {{ fmt(results.gracePay) }}</p>
                 </div>
                 <div class="h-px bg-paper-300 w-24 mx-auto my-4"></div>
                 <div>
@@ -137,7 +137,7 @@
 
             <!-- 無寬限期 -->
             <div v-else class="text-center">
-                <p class="stat-value-lg text-azure">${{ fmt(results.basePay) }}</p>
+                <p class="stat-value-lg text-[#075985]" aria-live="polite">${{ fmt(results.basePay) }}</p>
             </div>
 
             <!-- 摘要統計 -->
@@ -368,14 +368,17 @@ const yearlySchedule = computed(() => {
   const G = effectiveGraceYears.value
   if (P <= 0 || Y <= 0) return []
 
-  const totalMonths = Y * 12
-  const graceMonths = G * 12
+  // 小數年期（如 2.5 年）須含最後不滿一年的月份，年表本金合計才對得上總額
+  const totalMonths = Math.round(Y * 12)
+  const graceMonths = Math.round(G * 12)
+  const totalYears = Math.ceil(totalMonths / 12)
   let balance = P
   let payment = 0
-  for (let year = 1; year <= Y; year++) {
+  for (let year = 1; year <= totalYears; year++) {
     let yearPrincipal = 0
     let yearInterest = 0
-    for (let m = 1; m <= 12; m++) {
+    const monthsThisYear = Math.min(12, totalMonths - (year - 1) * 12)
+    for (let m = 1; m <= monthsThisYear; m++) {
       const month = (year - 1) * 12 + m
       const r = annualRateAt(month) / 100 / 12
       const interest = balance * r

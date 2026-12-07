@@ -131,6 +131,6 @@ onMounted(() => {
 watch(kwh, () => {
     if (typeof localStorage === 'undefined') return
     validate()
-    localStorage.setItem('taicalc_elec_compare', JSON.stringify({ kwh: kwh.value }))
+    try { localStorage.setItem('taicalc_elec_compare', JSON.stringify({ kwh: kwh.value })) } catch (_) {}
 })
 </script>

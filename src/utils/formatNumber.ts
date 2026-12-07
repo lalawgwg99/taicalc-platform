@@ -8,7 +8,9 @@ export function formatThousands(value: number | null | undefined): string {
   if (!Number.isFinite(n)) return '';
   const negative = n < 0;
   const abs = Math.abs(n);
-  const [intPart, decPart] = String(abs).split('.');
+  // String(1e21) 會變成 '1e+21'，先展開成完整數字字串再加千分位
+  const expanded = abs >= 1e21 ? BigInt(Math.trunc(abs)).toString() : String(abs);
+  const [intPart, decPart] = expanded.split('.');
   const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return (negative ? '-' : '') + grouped + (decPart !== undefined ? '.' + decPart : '');
 }

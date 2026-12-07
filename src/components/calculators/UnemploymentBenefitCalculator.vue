@@ -34,7 +34,8 @@
           <p class="receipt-main-value">
             <span class="text-2xl text-ink-400 align-top mr-1">$</span>{{ fmt(result.monthly) }}
           </p>
-          <p class="mt-2 text-xs text-ink-400 whitespace-nowrap">平均月投保薪資 ${{ fmt(num(averageSalary)) }} × {{ 60 + 10 * clampedDependents }}%</p>
+          <p class="mt-2 text-xs text-ink-400 whitespace-nowrap">平均月投保薪資 ${{ fmt(result.appliedSalary) }} × {{ 60 + 10 * clampedDependents }}%</p>
+          <p v-if="result.salaryCapped" class="mt-1 text-[11px] font-medium text-[#B3261E]">就保投保薪資上限為 45,800 元，已按上限計算。</p>
         </div>
 
         <div class="grid grid-cols-2 gap-4 text-center">

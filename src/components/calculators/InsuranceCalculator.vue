@@ -3,13 +3,13 @@
     <div class="calculator-card space-y-6">
       <!-- Identity Selection -->
       <div>
-        <label class="block text-xs font-semibold text-ink-400 mb-2">投保身分</label>
-        <div class="grid grid-cols-3 gap-2">
+        <span id="insurance-role-label" class="block text-xs font-semibold text-ink-400 mb-2">投保身分</span>
+        <div class="grid grid-cols-3 gap-2" role="group" aria-labelledby="insurance-role-label">
           <button
             v-for="role in roles"
             :key="role.id"
-            @click="currentRole = role.id"
-            class="py-2 px-0 text-sm font-bold border-b-2 transition-all whitespace-nowrap"
+            @click="currentRole = role.id" :aria-pressed="currentRole === role.id"
+            class="min-h-[44px] py-2 px-0 text-sm font-bold border-b-2 transition-all whitespace-nowrap"
             :class="
               currentRole === role.id
                 ? 'text-ink-800 border-[#A58436]'
@@ -35,18 +35,19 @@
         <p class="text-xs text-ink-400 mt-2 leading-5">
           勞保投保薪資 <span class="font-bold text-ink-500">{{ fmt(result.laborBracket) }}</span> 元・健保投保金額 <span class="font-bold text-ink-500">{{ fmt(result.healthBracket) }}</span> 元<span v-if="currentRole === 'employee'">・勞退提繳工資 <span class="font-bold text-ink-500">{{ fmt(result.pensionBasis) }}</span> 元</span>
         </p>
-        <p v-if="salary < MINIMUM_WAGE" class="text-xs text-red-500 mt-1">低於基本工資 29,500 元</p>
+        <p v-if="!(salary > 0)" class="text-xs text-red-700 mt-1">請輸入月薪，輸入後自動試算保費。</p>
+        <p v-else-if="salary < MINIMUM_WAGE" class="text-xs text-red-700 mt-1">低於基本工資 29,500 元：部分工時勞工投保級距不同，本工具以全時最低級距估算，實際以投保單位申報為準。</p>
       </div>
 
       <!-- Dependents -->
       <div>
-        <label class="block text-xs font-semibold text-ink-400 mb-2">健保依附眷口數</label>
-        <div class="flex items-center gap-2">
+        <span id="insurance-dependents-label" class="block text-xs font-semibold text-ink-400 mb-2">健保依附眷口數</span>
+        <div class="flex items-center gap-2" role="group" aria-labelledby="insurance-dependents-label">
           <button
             v-for="n in 5"
             :key="n - 1"
-            @click="dependents = n - 1"
-            class="flex h-10 w-10 items-center justify-center border-b-2 text-sm font-bold transition-all"
+            @click="dependents = n - 1" :aria-pressed="dependents === n - 1" :aria-label="`眷屬 ${n - 1} 人`"
+            class="flex min-h-[44px] min-w-[44px] items-center justify-center border-b-2 text-sm font-bold transition-all"
             :class="
               dependents === n - 1
                 ? 'text-ink-800 border-[#A58436]'
@@ -65,7 +66,7 @@
         <div class="calculator-subcard">
           <div class="flex justify-between items-end mb-2">
             <h3 class="text-sm font-bold text-ink-600">你每個月要繳</h3>
-            <span class="receipt-main-value whitespace-nowrap">{{ fmt(result.workerTotal) }}</span>
+            <span class="receipt-main-value whitespace-nowrap" aria-live="polite">{{ fmt(result.workerTotal) }}</span>
           </div>
           <div class="space-y-1 text-xs text-ink-400">
             <div class="flex justify-between">

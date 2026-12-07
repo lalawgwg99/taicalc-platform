@@ -8,7 +8,7 @@
       <div class="grid gap-4 sm:grid-cols-3">
         <label>現在已投入多少（元）<input v-model.number="principal" type="text" inputmode="decimal" min="0" class="input-clean" /><small>沒有就填 0</small></label>
         <label>每月願意投入（元）<input v-model.number="monthly" type="text" inputmode="decimal" min="0" class="input-clean" /><small>填扣除生活費後仍可持續的金額</small></label>
-        <label>預計投資幾年<input v-model.number="years" type="text" inputmode="decimal" min="1" max="60" class="input-clean" /><small>例如：退休前剩 20 年</small></label>
+        <label>預計投資幾年<input v-model.number="years" type="text" inputmode="decimal" min="1" max="60" class="input-clean" /><small>例如：退休前剩 20 年（上限 60 年，超過按 60 年計算）</small></label>
       </div>
       <div class="mt-6 border-l-2 border-[#A58436] pl-4 py-1">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><strong class="text-sm text-ink-700">不知道報酬要填多少？</strong><p class="mt-1 text-xs text-ink-500">先選一個估算情境，之後隨時可以修改。</p></div><div class="grid grid-cols-3 gap-2"><button v-for="preset in plans" :key="preset.id" type="button" @click="applyPlan(preset.id)" :class="selectedPlan === preset.id ? 'text-ink-800 border-[#A58436]' : 'text-ink-400 border-transparent'" class="border-b-2 px-1 py-2 text-xs font-semibold">{{ preset.label }}</button></div></div>
@@ -23,7 +23,7 @@
           <label>年通膨率（%）<input v-model.number="inflation" type="text" inputmode="decimal" min="0" step="0.1" class="input-clean" /></label>
         </div>
         <div class="mt-5 border-t border-[#E3DCCB] pt-4">
-        <div class="flex items-center justify-between gap-3"><div><strong class="text-sm text-ink-700">持有標的快速換算</strong><p class="mt-1 text-xs text-ink-500">輸入成交價與股數，換算為起始資金；不抓即時報價。</p></div><span class="text-[10px] font-semibold text-[#A58436]">非推薦</span></div>
+        <div class="flex items-center justify-between gap-3"><div><strong class="text-sm text-ink-700">持有標的快速換算</strong><p class="mt-1 text-xs text-ink-500">輸入成交價與股數，換算為起始資金；不抓即時報價。</p></div><span class="text-[10px] font-semibold text-[#7A5C1E]">非推薦</span></div>
         <div class="mt-3 grid gap-3 sm:grid-cols-4">
           <label>標的<select v-model="selectedAsset" class="input-clean" @change="applyAsset"><option v-for="asset in assets" :key="asset.id" :value="asset.id">{{ asset.label }}</option></select></label>
           <label>每股價格（{{ activeAsset.currency }}）<input v-model.number="unitPrice" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>
@@ -35,8 +35,8 @@
       </details>
     </div>
     <aside class="border-t border-[#E3DCCB] pt-5 sm:pt-7">
-      <p class="text-xs font-semibold tracking-[.12em] text-[#A58436]">換算成今天的錢</p>
-      <p class="receipt-main-value whitespace-nowrap">{{ money(result.realValue) }}</p>
+      <p class="text-xs font-semibold tracking-[.12em] text-[#7A5C1E]">換算成今天的錢</p>
+      <p class="receipt-main-value whitespace-nowrap" aria-live="polite">{{ money(result.realValue) }}</p>
       <p class="mt-2 text-sm leading-6 text-ink-400">用今天的錢來算；不是保證未來帳戶有這麼多。</p>
       <div class="mt-6 grid grid-cols-2 gap-3">
         <div v-for="item in metrics" :key="item.label" class="border-t border-[#E3DCCB] pt-3"><p class="text-xs text-ink-400">{{ item.label }}</p><strong class="mt-1 block whitespace-nowrap text-lg text-ink-800">{{ item.value }}</strong></div>
@@ -48,14 +48,14 @@
       <div class="mt-5 border-t border-[#E3DCCB] pt-4">
         <p class="text-xs font-semibold text-ink-700">如果中間遇到大跌，會變怎樣</p>
         <p class="mt-2 text-sm leading-6 text-ink-500">第 {{ shockYear }} 年跌 {{ drawdown }}% 後，照樣每月投，最後大概是 <strong>{{ money(shockResult) }}</strong>。</p>
-        <div class="mt-3 flex gap-2"><label class="flex-1 text-xs text-ink-400">第幾年跌<input v-model.number="shockYear" type="text" inputmode="decimal" min="1" :max="years" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label><label class="flex-1 text-xs text-ink-400">跌多少 %<input v-model.number="drawdown" type="text" inputmode="decimal" min="0" max="100" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label></div>
+        <div class="mt-3 flex gap-2"><label class="flex-1 text-xs text-ink-400">第幾年跌<input v-model.number="shockYear" type="text" inputmode="decimal" min="1" :max="years" class="mt-1 w-full min-h-[44px] border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-2.5 text-ink-800" /></label><label class="flex-1 text-xs text-ink-400">跌多少 %<input v-model.number="drawdown" type="text" inputmode="decimal" min="0" max="100" class="mt-1 w-full min-h-[44px] border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-2.5 text-ink-800" /></label></div>
       </div>
       <div class="mt-5 border-t border-[#E3DCCB] pt-4">
         <p class="text-xs font-semibold text-ink-700">費用 A／B 比較</p>
         <p class="mt-2 text-sm leading-6 text-ink-500">同樣條件，只差每年收費，看看 {{ compareYears }} 年差多少錢。</p>
         <div class="mt-4 grid grid-cols-2 gap-3">
-          <label class="text-xs text-ink-400">方案 A 費用率（%）<input v-model.number="feeA" type="text" inputmode="decimal" min="0" step="0.01" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label>
-          <label class="text-xs text-ink-400">方案 B 費用率（%）<input v-model.number="feeB" type="text" inputmode="decimal" min="0" step="0.01" class="mt-1 w-full border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-1.5 text-ink-800" /></label>
+          <label class="text-xs text-ink-400">方案 A 費用率（%）<input v-model.number="feeA" type="text" inputmode="decimal" min="0" step="0.01" class="mt-1 w-full min-h-[44px] border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-2.5 text-ink-800" /></label>
+          <label class="text-xs text-ink-400">方案 B 費用率（%）<input v-model.number="feeB" type="text" inputmode="decimal" min="0" step="0.01" class="mt-1 w-full min-h-[44px] border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-2.5 text-ink-800" /></label>
         </div>
         <p class="mt-4 text-center text-xs text-ink-400">{{ compareYears }} 年後，A 比 B {{ feeDiffAB >= 0 ? '少' : '多' }}</p>
         <p class="receipt-main-value whitespace-nowrap text-center">{{ money(feeDiffAbs) }}</p>
@@ -140,9 +140,11 @@ const holdingValue = computed(() => safe(unitPrice.value) * safe(shares.value) *
 const applyAsset = () => { unitPrice.value = 0; };
 const useHoldingValue = () => { principal.value = Math.round(holdingValue.value); window.taicalcTrackEvent?.('asset_preset_apply', { asset: selectedAsset.value }); };
 const safe = (n: number) => Math.max(0, Number.isFinite(n) ? n : 0);
+// 主流程年數箝制 0–60 年並取整（未箝制時 100,000 年會顯示 $∞、1e9 年凍結分頁）
+const calcYears = computed(() => Math.min(60, Math.max(0, Math.round(Number(years.value) || 0))));
 const futureValue = (rate: number, includeShock = false) => {
   let value = safe(principal.value);
-  const months = Math.round(safe(years.value) * 12);
+  const months = calcYears.value * 12;
   const monthlyRate = rate / 12;
   for (let month = 1; month <= months; month++) {
     value = value * (1 + monthlyRate) + safe(monthly.value);
@@ -155,7 +157,7 @@ const result = computed(() => {
   const net = gross - safe(feeRate.value) / 100;
   const nominalValue = futureValue(net);
   const noFeeValue = futureValue(gross);
-  const yearsValue = safe(years.value);
+  const yearsValue = calcYears.value;
   const contributions = safe(principal.value) + safe(monthly.value) * yearsValue * 12;
   const monthlyAmount = safe(monthly.value);
   const months = Math.round(yearsValue * 12);
@@ -163,7 +165,7 @@ const result = computed(() => {
   const simpleValue = safe(principal.value) * (1 + net * yearsValue) + simpleContributions;
   return { netRate: net, nominalValue, contributions, simpleValue, compoundGain: nominalValue - simpleValue, realValue: nominalValue / Math.pow(1 + safe(inflation.value) / 100, yearsValue), feeImpact: Math.max(0, noFeeValue - nominalValue) };
 });
-const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + safe(inflation.value) / 100, safe(years.value)));
+const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + safe(inflation.value) / 100, calcYears.value));
 const feeA = ref(1.5), feeB = ref(0.25);
 // 費用 A/B 比較沿用舊基金費用頁的複利邏輯（本金年複利、每月投入月複利），
 // 與本頁主流程的按月複利不同；為保留舊頁已驗證的數字（本金 100 萬、月投 1 萬、

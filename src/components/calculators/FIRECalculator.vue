@@ -4,7 +4,7 @@
     <!-- 輸入面板 -->
     <div class="card-surface p-5 space-y-5">
       <h2 class="text-sm font-medium text-ink-600 flex items-center gap-2">
-        <span class="w-1 h-4 bg-azure rounded-full"></span>
+        <span class="w-1 h-4 bg-[#075985] rounded-full"></span>
         現況輸入
       </h2>
 
@@ -38,17 +38,17 @@
       <!-- 報酬率 -->
       <div>
         <label class="block text-xs font-medium text-ink-400 mb-2">
-          預期年化報酬率：<span class="text-azure font-semibold">{{ annualReturn }}%</span>
+          預期年化報酬率：<span class="text-[#075985] font-semibold">{{ annualReturn }}%</span>
         </label>
-        <input type="range" v-model.number="annualReturn" min="1" max="15" step="0.5"
-          class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-azure" />
+        <input type="range" aria-label="預期年化報酬率" v-model.number="annualReturn" min="1" max="15" step="0.5"
+          class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-[#075985]" />
         <!-- 情境報酬快速帶入 -->
         <div class="flex flex-wrap gap-1.5 mt-2 items-center">
           <span class="text-[10px] text-ink-400">參考帶入：</span>
           <button v-for="p in returnPresets" :key="p.symbol"
                   @click="annualReturn = p.rate"
                   :title="p.note"
-                  :class="['text-[11px] px-2 py-1 border-b-2 transition-all duration-150 cursor-pointer',
+                  :class="['text-[11px] min-h-[44px] px-2 py-1 border-b-2 transition-all duration-150 cursor-pointer',
                            annualReturn === p.rate
                              ? 'border-[#A58436] text-ink-800 font-bold'
                              : 'border-transparent text-ink-600 hover:text-[#1D4B34]']">
@@ -60,8 +60,8 @@
 
       <!-- 進階設定 -->
       <div class="border-t border-[#E3DCCB] pt-4">
-        <button @click="showAdvanced = !showAdvanced"
-          class="flex items-center gap-2 text-xs font-medium text-ink-400 hover:text-ink-700 transition-colors">
+        <button type="button" @click="showAdvanced = !showAdvanced" :aria-expanded="showAdvanced" aria-controls="fire-advanced-settings"
+          class="flex min-h-[44px] items-center gap-2 text-xs font-medium text-ink-400 hover:text-ink-700 transition-colors">
           <span>進階設定（通膨 / 提領率）</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -70,12 +70,12 @@
           </svg>
         </button>
 
-        <div v-if="showAdvanced" class="space-y-4 mt-4 animate-fade-in-up">
+        <div v-if="showAdvanced" id="fire-advanced-settings" class="space-y-4 mt-4 animate-fade-in-up">
           <div>
             <label class="block text-xs font-medium text-ink-400 mb-2">
-              通膨率：<span class="text-red-500 font-semibold">{{ inflationRate }}%</span>
+              通膨率：<span class="text-red-700 font-semibold">{{ inflationRate }}%</span>
             </label>
-            <input type="range" v-model.number="inflationRate" min="0" max="10" step="0.1"
+            <input type="range" aria-label="通膨率" v-model.number="inflationRate" min="0" max="10" step="0.1"
               class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-red-400" />
             <!-- 主計總處即時 CPI -->
             <div v-if="liveCPI" class="flex items-center gap-2 mt-2 border-l-2 border-[#A58436] pl-3 py-1 animate-fade-in-up">
@@ -92,8 +92,8 @@
             <label class="block text-xs font-medium text-ink-400 mb-2">
               每年拿出來花的比例：<span class="text-ink-600 font-semibold">{{ withdrawalRate }}%</span>
             </label>
-            <input type="range" v-model.number="withdrawalRate" min="1" max="10" step="0.1"
-              class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-azure" />
+            <input type="range" aria-label="每年提領比例" v-model.number="withdrawalRate" min="1" max="10" step="0.1"
+              class="w-full h-2 bg-paper-200 rounded-lg appearance-none cursor-pointer accent-[#075985]" />
             <p class="text-[10px] text-ink-400 mt-1">一般抓 4%，保守一點設 3%</p>
           </div>
         </div>
@@ -109,12 +109,12 @@
           ${{ fmt(fireNumber) }}
         </p>
         <div class="w-full bg-[#E3DCCB] h-1.5 rounded-full overflow-hidden">
-          <div class="bg-azure h-full rounded-full transition-all duration-700"
+          <div class="bg-[#075985] h-full rounded-full transition-all duration-700"
             :style="{ width: progressPercent + '%' }"></div>
         </div>
         <div class="flex justify-between mt-2 text-[11px] text-ink-400">
           <span class="whitespace-nowrap">目前：${{ fmt(currentNetWorth || 0) }}</span>
-          <span class="text-azure font-medium">{{ progressPercent }}%</span>
+          <span class="text-[#075985] font-medium">{{ progressPercent }}%</span>
         </div>
       </div>
 
@@ -154,7 +154,7 @@
         <span class="badge-neutral">考慮複利</span>
       </div>
       <div class="h-56 chart-wrap">
-        <canvas ref="fireChartRef"></canvas>
+        <canvas ref="fireChartRef" role="img" aria-label="資產成長預測圖"></canvas>
       </div>
     </div>
 
@@ -175,7 +175,7 @@
       </div>
       <div class="card-surface p-3 text-center">
         <p class="stat-label">每月多存 1 萬</p>
-        <p class="text-base font-semibold text-azure tabular-nums whitespace-nowrap">{{ saveMoreImpact }}<span v-if="saveMoreImpact !== '—'"> 年</span></p>
+        <p class="text-base font-semibold text-[#075985] tabular-nums whitespace-nowrap">{{ saveMoreImpact }}<span v-if="saveMoreImpact !== '—'"> 年</span></p>
         <p class="text-[10px] text-ink-400 mt-0.5">提早退休</p>
       </div>
     </div>

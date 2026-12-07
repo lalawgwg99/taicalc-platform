@@ -8,7 +8,7 @@
             <label for="fld-3494183e" class="block text-xs font-medium text-ink-400 mb-1.5">貸款總額（萬）</label>
             <ThousandsInput v-model="amountWan" id="fld-3494183e" aria-label="貸款總額" placeholder="1000"
                 input-class="input-clean text-xl font-semibold tabular-nums" />
-            <p v-if="amountCapNote" class="mt-1.5 text-xs font-medium text-[#A58436]">{{ amountCapNote }}</p>
+            <p v-if="amountCapNote" class="mt-1.5 text-xs font-medium text-[#7A5C1E]">{{ amountCapNote }}</p>
             <div class="mt-3">
                 <label for="fld-7ad61440" class="block text-xs font-medium text-ink-400 mb-1.5">年利率（%）</label>
                 <input id="fld-7ad61440" type="text" inputmode="decimal" v-model.number="rate" v-sync-change step="0.005" aria-label="年利率"
@@ -228,10 +228,12 @@ onMounted(() => {
 watch([amountWan, rate, sides], () => {
     if (typeof localStorage === 'undefined') return
     validate()
-    localStorage.setItem('taicalc_mortgage_term_compare', JSON.stringify({
-        amountWan: amountWan.value,
-        rate: rate.value,
-        sides: sides.value.map(s => ({ key: s.key, label: s.label, years: s.years })),
-    }))
+    try {
+        localStorage.setItem('taicalc_mortgage_term_compare', JSON.stringify({
+            amountWan: amountWan.value,
+            rate: rate.value,
+            sides: sides.value.map(s => ({ key: s.key, label: s.label, years: s.years })),
+        }))
+    } catch (_) {}
 }, { deep: true })
 </script>

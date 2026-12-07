@@ -38,7 +38,7 @@
           <label for="re-months" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">持有月數（0–11）</label>
           <input id="re-months" type="text" inputmode="decimal" v-model.number="holdingMonths" v-sync-change @blur="applyCarryOver" @change="applyCarryOver"
             class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
-          <p v-if="carryHint" class="mt-1.5 text-xs font-medium text-[#A58436]">{{ carryHint }}</p>
+          <p v-if="carryHint" class="mt-1.5 text-xs font-medium text-[#7A5C1E]">{{ carryHint }}</p>
           <p class="mt-1.5 text-[11px] text-ink-400">合計持有 {{ totalMonths }} 個月；實際持有期間以取得日至交易日為準。</p>
         </div>
         <div class="md:col-span-2">

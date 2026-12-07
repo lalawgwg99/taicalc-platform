@@ -1,8 +1,13 @@
 export const money = (value: number) => Math.round(Number.isFinite(value) ? value : 0);
 
+// 有限值守衛：Infinity／NaN／負數一律歸零（1e999 這類輸入不可穿透計算）
+export const fin = (value: number) => (Number.isFinite(value) ? Math.max(0, value) : 0);
+// 勞保投保薪資上限 45,800 元（115 年分級表最高級）：育嬰留停、勞保年金、失業給付皆以此為上限
+export const LABOR_INSURED_SALARY_CAP = 45_800;
+
 export function monthlyPayment(principal: number, annualRate: number, months: number): number {
-  if (principal <= 0 || months <= 0) return 0;
-  const rate = annualRate / 100 / 12;
+  if (!(principal > 0) || !(months > 0) || !Number.isFinite(principal)) return 0;
+  const rate = Math.max(0, Number.isFinite(annualRate) ? annualRate : 0) / 100 / 12;
   if (rate === 0) return principal / months;
   return principal * rate * (1 + rate) ** months / ((1 + rate) ** months - 1);
 }
@@ -63,11 +68,12 @@ export function calculateSeparation(input: {
   noticeDaysGiven: number; unusedLeaveDays: number; workedDays: number;
 }) {
   // 負數輸入一律歸零，避免算出負資遣費（2026-12-07 實測：年資填 -1 顯示 -$22,500）
-  const averageMonthlyWage = Math.max(0, input.averageMonthlyWage || 0);
-  const regularMonthlyWage = Math.max(0, input.regularMonthlyWage || 0);
-  const serviceYears = Math.max(0, input.serviceYears || 0);
-  const noticeDaysGiven = Math.max(0, input.noticeDaysGiven || 0);
-  const unusedLeaveDays = Math.max(0, input.unusedLeaveDays || 0);
+  const averageMonthlyWage = fin(input.averageMonthlyWage);
+  const regularMonthlyWage = fin(input.regularMonthlyWage);
+  const serviceYears = fin(input.serviceYears);
+  const noticeDaysGiven = fin(input.noticeDaysGiven);
+  // 未休特休天數上限 365 天，避免填 10,000 天算出天文數字
+  const unusedLeaveDays = Math.min(365, fin(input.unusedLeaveDays));
   const workedDays = Math.min(31, Math.max(0, input.workedDays || 0));
   const severance = Math.min(averageMonthlyWage * serviceYears * 0.5, averageMonthlyWage * 6);
   const statutoryNoticeDays = serviceYears < 0.25 ? 0 : serviceYears < 1 ? 10 : serviceYears < 3 ? 20 : 30;
@@ -132,15 +138,19 @@ export function calculateDebtConsolidation(
   const currentInterest = good.reduce((sum, d) => sum + d.totalInterest, 0);
   const currentMonths = good.length ? Math.max(...good.map(d => d.months)) : 0;
 
-  const newMonths = Math.max(1, Math.round(newYears * 12));
-  const newPayment = monthlyPayment(balance, newRate, newMonths);
-  const newInterest = Math.max(0, newPayment * newMonths - balance);
+  const safeNewRate = fin(newRate);
+  const newTermValid = Number.isFinite(newYears) && newYears > 0;
+  const newMonths = newTermValid ? Math.max(1, Math.round(newYears * 12)) : 0;
+  const newPayment = newTermValid ? monthlyPayment(balance, safeNewRate, newMonths) : 0;
+  const newInterest = newTermValid ? Math.max(0, newPayment * newMonths - balance) : 0;
   // 沒有有效債務（本金為 0）時不應計入開辦費／違約金，否則清空欄位後仍顯示 $5,000
-  const newCosts = balance > 0 ? newInterest + Math.max(0, fee) + Math.max(0, penalty) : 0;
-  const monthlySavings = currentPayment - newPayment; // 每月少付（正=輕鬆）
-  const totalCostDiff = newCosts - currentInterest; // 總成本差（正=整合後總共多付）
+  const newCosts = newTermValid && balance > 0 ? newInterest + fin(fee) + fin(penalty) : 0;
+  const monthlySavings = newTermValid ? currentPayment - newPayment : 0; // 每月少付（正=輕鬆）
+  const totalCostDiff = newTermValid ? newCosts - currentInterest : 0; // 總成本差（正=整合後總共多付）
 
-  const extraPlan = simulateDebt(balance, newRate, newPayment, Math.max(0, extra));
+  const extraPlan = newTermValid
+    ? simulateDebt(balance, safeNewRate, newPayment, fin(extra))
+    : { months: 0, interest: 0 };
   return {
     balance: money(balance), currentPayment: money(currentPayment),
     currentInterest: money(currentInterest), currentMonths,
@@ -151,7 +161,7 @@ export function calculateDebtConsolidation(
     monthlySavings: money(monthlySavings),
     totalCostDiff: money(totalCostDiff),
     extraMonths: extraPlan.months, extraInterest: money(extraPlan.interest),
-    extraSavings: money(newInterest - extraPlan.interest),
+    extraSavings: money(newInterest - extraPlan.interest), newTermValid,
   };
 }
 
@@ -161,23 +171,29 @@ export function calculateLaborPension(
   // 薪資或年資為 0（或被清空成 NaN／負數）時，不應套用 A 式的 3,000 元固定加給，
   // 否則會顯示「0 年資月領 3,000 元」。0 年資本來就沒有年金可領，直接全歸零。
   if (!(averageInsuredSalary > 0) || !(insuredYears > 0)) {
-    return { formula: '—', ageAdjustment: 0, monthly: 0, annual: 0, lumpSum: 0, breakEvenYears: 0 };
+    return { formula: '—', ageAdjustment: 0, monthly: 0, annual: 0, lumpSum: 0, breakEvenYears: 0, appliedInsuredSalary: 0, insuredSalaryCapped: false };
   }
-  const formulaA = averageInsuredSalary * insuredYears * 0.00775 + 3000;
-  const formulaB = averageInsuredSalary * insuredYears * 0.0155;
-  const ageAdjustment = claimAge < 65
-    ? Math.max(-0.2, (claimAge - 65) * 0.04)
-    : Math.min(0.2, (claimAge - 65) * 0.04);
+  // 平均月投保薪資上限 45,800 元：填月薪 10 萬直接試算會高估一倍以上
+  const appliedInsuredSalary = Math.min(fin(averageInsuredSalary), LABOR_INSURED_SALARY_CAP);
+  const insuredSalaryCapped = fin(averageInsuredSalary) > LABOR_INSURED_SALARY_CAP;
+  const years = Math.min(60, fin(insuredYears));
+  const age = Number.isFinite(claimAge) ? claimAge : 65;
+  const formulaA = appliedInsuredSalary * years * 0.00775 + 3000;
+  const formulaB = appliedInsuredSalary * years * 0.0155;
+  const ageAdjustment = age < 65
+    ? Math.max(-0.2, (age - 65) * 0.04)
+    : Math.min(0.2, (age - 65) * 0.04);
   const monthly = Math.max(formulaA, formulaB) * (1 + ageAdjustment);
   const monthlyRounded = money(monthly);
-  const monthsOfSalary = insuredYears <= 15 ? insuredYears : 15 + (insuredYears - 15) * 2;
-  const lumpSum = lumpSumEligible ? averageInsuredSalary * Math.min(45, monthsOfSalary) : 0;
+  const monthsOfSalary = years <= 15 ? years : 15 + (years - 15) * 2;
+  const lumpSum = lumpSumEligible ? appliedInsuredSalary * Math.min(45, monthsOfSalary) : 0;
   return {
     formula: formulaA >= formulaB ? 'A 式' : 'B 式',
     // 年領以「四捨五入後的月領 × 12」計，與畫面月領金額一致（實際入帳即按月領金額發給）
     ageAdjustment, monthly: monthlyRounded, annual: monthlyRounded * 12,
     lumpSum: money(lumpSum),
     breakEvenYears: lumpSum > 0 && monthly > 0 ? lumpSum / monthly / 12 : 0,
+    appliedInsuredSalary, insuredSalaryCapped,
   };
 }
 
@@ -192,25 +208,38 @@ export function calculateEstateTax(input: {
   type: 'estate' | 'gift'; gross: number; debts: number; spouse: boolean;
   children: number; parents: number; disabled: number; otherDeductions: number;
   minorChildren?: number; minorYears?: number; siblings?: number;
+  minorSiblings?: number; minorSiblingYears?: number;
+  // 軍警公教人員因執行職務死亡者，遺產稅免稅額加倍（遺產及贈與稅法第 18 條）
+  dutyDeath?: boolean;
   // 116 年（2027）起免稅額調高：遺產稅 1,492 萬、贈與稅 273 萬（財政部 2026-12-01 公告，台財稅字第 11504670220 號）；
   // 課稅級距與各項扣除額 CPI 未達調整門檻，維持不變。
   year?: 115 | 116;
 }) {
   const is116 = input.year === 116;
+  const gross = fin(input.gross);
+  const debts = fin(input.debts);
+  const otherDeductions = fin(input.otherDeductions);
   if (input.type === 'gift') {
     const exemption = is116 ? 2_730_000 : 2_440_000;
-    const net = Math.max(0, input.gross - input.debts - exemption - input.otherDeductions);
-    return { exemption, deductions: input.debts + input.otherDeductions, net, tax: progressiveTax(net, 28_110_000, 56_210_000) };
+    const net = Math.max(0, gross - debts - exemption - otherDeductions);
+    return { exemption, deductions: debts + otherDeductions, net, tax: progressiveTax(net, 28_110_000, 56_210_000) };
   }
   const clampCount = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
-  // 未成年直系卑親屬加扣：人數 × 距成年年數（上限 18 年）× 56 萬；
-  // 受扶養兄弟姊妹及祖父母：每人 56 萬。未傳入時皆為 0，舊行為不變。
-  const minorExtra = clampCount(input.minorChildren) * Math.min(18, clampCount(input.minorYears)) * 560_000;
-  const siblingDed = clampCount(input.siblings) * 560_000;
-  const exemption = is116 ? 14_920_000 : 13_330_000;
-  const deductions = input.debts + (input.spouse ? 5_530_000 : 0) + input.children * 560_000 +
-    input.parents * 1_380_000 + input.disabled * 6_930_000 + 1_380_000 + minorExtra + siblingDed + input.otherDeductions;
-  const net = Math.max(0, input.gross - exemption - deductions);
+  // 距成年年數：不滿一年以一年計算（遺產及贈與稅法施行細則第 10 條之 1），上限 18 年
+  const yearsToAdult = (v: unknown) => Math.min(18, Math.ceil(fin(Number(v) || 0)));
+  // 未成年直系卑親屬是直系卑親屬的子集：人數取兩者較大值，基本扣除與加扣一併計
+  const minorChildren = clampCount(input.minorChildren);
+  const children = Math.max(clampCount(input.children), minorChildren);
+  const minorExtra = minorChildren * yearsToAdult(input.minorYears) * 560_000;
+  // 受扶養兄弟姊妹及祖父母每人 56 萬；未成年兄弟姊妹另按距成年年數每年加扣 56 萬
+  const minorSiblings = clampCount(input.minorSiblings);
+  const siblings = Math.max(clampCount(input.siblings), minorSiblings);
+  const siblingDed = siblings * 560_000 + minorSiblings * yearsToAdult(input.minorSiblingYears) * 560_000;
+  const baseExemption = is116 ? 14_920_000 : 13_330_000;
+  const exemption = input.dutyDeath ? baseExemption * 2 : baseExemption;
+  const deductions = debts + (input.spouse ? 5_530_000 : 0) + children * 560_000 +
+    clampCount(input.parents) * 1_380_000 + clampCount(input.disabled) * 6_930_000 + 1_380_000 + minorExtra + siblingDed + otherDeductions;
+  const net = Math.max(0, gross - exemption - deductions);
   return { exemption, deductions, net, tax: progressiveTax(net, 56_210_000, 112_420_000), minorExtra, siblingDed };
 }
 
@@ -221,7 +250,7 @@ export function calculateEstateTax(input: {
 export function calculateGiftSplit(input: { gross: number; debts: number; otherDeductions: number }, year: 115 | 116 = 115) {
   const firstExemption = year === 116 ? 2_730_000 : 2_440_000;
   const secondExemption = 2_730_000;
-  const base = Math.max(0, (Number(input.gross) || 0) - (Number(input.debts) || 0) - (Number(input.otherDeductions) || 0));
+  const base = Math.max(0, fin(Number(input.gross) || 0) - fin(Number(input.debts) || 0) - fin(Number(input.otherDeductions) || 0));
   const onceNet = Math.max(0, base - firstExemption);
   const once = progressiveTax(onceNet, 28_110_000, 56_210_000);
   const half = base / 2;
@@ -234,11 +263,14 @@ export function calculateParentalBenefits(input: {
   insuredSalary: number; parent1Months: number; parent2Months: number;
   childOrder: number; allowanceMonths: number; publicCare: boolean;
 }) {
-  const insuredSalary = Math.max(0, input.insuredSalary || 0);
-  const p1 = Math.min(6, Math.max(0, input.parent1Months || 0));
-  const p2 = Math.min(6, Math.max(0, input.parent2Months || 0));
-  // 育兒津貼只發到未滿 2 歲，最多 24 個月（2026-12-07 實測發現月數未設上限）
-  const allowanceMonths = Math.min(24, Math.max(0, input.allowanceMonths || 0));
+  // 平均月投保薪資上限 45,800 元（勞保分級表最高級），填月薪會高估給付
+  const insuredSalary = Math.min(fin(input.insuredSalary), LABOR_INSURED_SALARY_CAP);
+  const insuredSalaryCapped = fin(input.insuredSalary) > LABOR_INSURED_SALARY_CAP;
+  const p1 = Math.min(6, fin(input.parent1Months));
+  const p2 = Math.min(6, fin(input.parent2Months));
+  // 育兒津貼發放至滿 2 歲當月止、溯自出生月份，出生當月即申請最多 25 個月
+  const allowanceMonths = Math.min(25, fin(input.allowanceMonths));
+  const allowanceCapped = fin(input.allowanceMonths) > 25;
   const childOrder = Math.max(1, Math.floor(input.childOrder || 1));
   const leaveBenefit = insuredSalary * 0.8 * (p1 + p2);
   const allowanceMonthly = input.publicCare ? 0 : childOrder <= 1 ? 5000 : childOrder === 2 ? 6000 : 7000;
@@ -247,6 +279,8 @@ export function calculateParentalBenefits(input: {
     allowanceTotal: money(allowanceMonthly * allowanceMonths),
     total: money(leaveBenefit + allowanceMonthly * allowanceMonths),
     incomeGap: money(insuredSalary * 0.2 * (p1 + p2)),
+    appliedInsuredSalary: insuredSalary, insuredSalaryCapped, allowanceCapped,
+    appliedAllowanceMonths: allowanceMonths,
   };
 }
 
@@ -255,12 +289,17 @@ export function calculateHomeCost(input: {
   mortgageBalance: number; mortgageRate: number; mortgageYears: number;
   managementMonthly: number; repairAnnual: number; insuranceAnnual: number;
 }) {
-  const houseTax = input.assessedHouseValue * input.houseTaxRate / 100;
-  const landTax = input.declaredLandValue * input.landTaxRate / 100;
-  const mortgagePayment = monthlyPayment(input.mortgageBalance, input.mortgageRate, input.mortgageYears * 12);
-  const firstYearInterest = amortizationInterest(input.mortgageBalance, input.mortgageRate, mortgagePayment, 12);
-  const annualCost = houseTax + landTax + input.managementMonthly * 12 + input.repairAnnual + input.insuranceAnnual + firstYearInterest;
-  const annualCashOutflow = houseTax + landTax + input.managementMonthly * 12 + input.repairAnnual + input.insuranceAnnual + mortgagePayment * 12;
+  const houseTax = fin(input.assessedHouseValue) * fin(input.houseTaxRate) / 100;
+  const landTax = fin(input.declaredLandValue) * fin(input.landTaxRate) / 100;
+  const mortgageYears = fin(input.mortgageYears);
+  const mortgagePayment = mortgageYears > 0
+    ? monthlyPayment(fin(input.mortgageBalance), fin(input.mortgageRate), mortgageYears * 12)
+    : 0;
+  const firstYearInterest = mortgageYears > 0
+    ? amortizationInterest(fin(input.mortgageBalance), fin(input.mortgageRate), mortgagePayment, 12)
+    : 0;
+  const annualCost = houseTax + landTax + fin(input.managementMonthly) * 12 + fin(input.repairAnnual) + fin(input.insuranceAnnual) + firstYearInterest;
+  const annualCashOutflow = houseTax + landTax + fin(input.managementMonthly) * 12 + fin(input.repairAnnual) + fin(input.insuranceAnnual) + mortgagePayment * 12;
   return {
     houseTax: money(houseTax), landTax: money(landTax), mortgagePayment: money(mortgagePayment),
     firstYearInterest: money(firstYearInterest), annualCost: money(annualCost),
@@ -269,6 +308,7 @@ export function calculateHomeCost(input: {
 }
 
 function amortizationInterest(principal: number, annualRate: number, payment: number, months: number) {
+  if (!(payment > 0) || !(principal > 0)) return 0;
   let remaining = Math.max(0, principal);
   let interest = 0;
   const rate = annualRate / 100 / 12;
@@ -285,17 +325,23 @@ export interface ReturnScenario { name: string; nominalRate: number; feeRate: nu
 export function calculateRealReturns(
   principal: number, years: number, inflation: number, monthlyContribution: number, scenarios: ReturnScenario[]
 ) {
+  const safeYears = Math.min(60, fin(years));
+  const safePrincipal = fin(principal);
+  const safeContribution = fin(monthlyContribution);
+  // 通膨率下限 -99%：-100% 會讓實質值除以 0 變成 Infinity
+  const safeInflation = Math.max(-99, Math.min(100, Number.isFinite(inflation) ? inflation : 0));
   return scenarios.map(scenario => {
-    const netNominalRate = (scenario.nominalRate - scenario.feeRate - scenario.taxDrag) / 100;
+    const netNominalRate = ((Number.isFinite(scenario.nominalRate) ? scenario.nominalRate : 0)
+      - fin(scenario.feeRate) - fin(scenario.taxDrag)) / 100;
     const monthlyRate = netNominalRate / 12;
-    const months = years * 12;
-    const principalFuture = principal * (1 + monthlyRate) ** months;
+    const months = safeYears * 12;
+    const principalFuture = safePrincipal * (1 + monthlyRate) ** months;
     const contributionFuture = monthlyRate === 0
-      ? monthlyContribution * months
-      : monthlyContribution * (((1 + monthlyRate) ** months - 1) / monthlyRate);
+      ? safeContribution * months
+      : safeContribution * (((1 + monthlyRate) ** months - 1) / monthlyRate);
     const nominalValue = principalFuture + contributionFuture;
-    const realValue = nominalValue / (1 + inflation / 100) ** years;
-    const realAnnualRate = (1 + netNominalRate) / (1 + inflation / 100) - 1;
+    const realValue = nominalValue / (1 + safeInflation / 100) ** safeYears;
+    const realAnnualRate = (1 + netNominalRate) / (1 + safeInflation / 100) - 1;
     return { ...scenario, nominalValue: money(nominalValue), realValue: money(realValue), realAnnualRate };
   });
 }

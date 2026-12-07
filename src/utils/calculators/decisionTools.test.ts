@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateLaborPension, calculateParentalBenefits,
-  calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
+  calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost, calculateLaborPension, calculateParentalBenefits,
+  calculateRealReturns, calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
 } from './decisionTools';
 
 describe('decision calculators', () => {
@@ -155,14 +155,14 @@ describe('decision calculators', () => {
     expect(result.total).toBe(30_000);
   });
 
-  it('caps childcare allowance at 24 months and floors child order', () => {
+  it('caps childcare allowance at 25 months and floors child order', () => {
     const result = calculateParentalBenefits({
       insuredSalary: 45_800, parent1Months: 6, parent2Months: 6,
       childOrder: 2.9, allowanceMonths: 30, publicCare: false,
     });
     expect(result.allowanceMonthly).toBe(6000);
-    expect(result.allowanceTotal).toBe(144_000);
-    expect(result.total).toBe(583_680);
+    expect(result.allowanceTotal).toBe(150_000);
+    expect(result.total).toBe(589_680);
   });
 
   it('estimates car resale rate on a declining curve', () => {
@@ -218,5 +218,86 @@ describe('decision calculators', () => {
     expect(res.newInterest).toBe(0);
     expect(res.newCosts).toBe(0); // 開辦費不可在沒有債務時殘留
     expect(res.monthlySavings).toBe(0);
+  });
+});
+
+describe('2026-12-07 稽核回歸', () => {
+  it('育兒：投保薪資箝制 45,800、津貼上限 25 個月', () => {
+    const r = calculateParentalBenefits({ insuredSalary: 100_000, parent1Months: 6, parent2Months: 6, childOrder: 1, allowanceMonths: 30, publicCare: false });
+    expect(r.appliedInsuredSalary).toBe(45_800);
+    expect(r.insuredSalaryCapped).toBe(true);
+    expect(r.leaveBenefit).toBe(439_680);
+    expect(r.appliedAllowanceMonths).toBe(25);
+    expect(r.allowanceCapped).toBe(true);
+    expect(r.allowanceTotal).toBe(125_000);
+    expect(r.total).toBe(564_680);
+    expect(r.incomeGap).toBe(109_920);
+  });
+
+  it('勞保年金：投保薪資箝制 45,800、claimAge 非有限值以 65 計', () => {
+    const capped = calculateLaborPension(100_000, 30, 65, false);
+    expect(capped.appliedInsuredSalary).toBe(45_800);
+    expect(capped.insuredSalaryCapped).toBe(true);
+    expect(capped.monthly).toBe(21_297);
+    expect(capped.annual).toBe(255_564);
+    expect(calculateLaborPension(45_800, 30, NaN, false).monthly).toBe(21_297);
+  });
+
+  it('遺贈稅：負數箝制、人數取整、未成年年數進位、子女交叉箝制、未成年兄弟姊妹加扣', () => {
+    const r = calculateEstateTax({
+      type: 'estate', gross: 20_000_000, debts: -1_000_000, spouse: false,
+      children: 1.9, parents: 0, disabled: 0, otherDeductions: -500_000,
+      minorChildren: 2, minorYears: 0.2, siblings: 0, minorSiblings: 1, minorSiblingYears: 2.2,
+    });
+    expect(r.minorExtra).toBe(1_120_000);
+    expect(r.siblingDed).toBe(2_240_000);
+    expect(r.deductions).toBe(5_860_000);
+    expect(r.net).toBe(810_000);
+    expect(r.tax).toBe(81_000);
+    const duty = calculateEstateTax({
+      type: 'estate', gross: 20_000_000, debts: 0, spouse: false,
+      children: 0, parents: 0, disabled: 0, otherDeductions: 0, dutyDeath: true,
+    });
+    expect(duty.exemption).toBe(26_660_000);
+    expect(duty.tax).toBe(0);
+    expect(calculateEstateTax({ type: 'gift', gross: 3_000_000, debts: -1_000_000, spouse: false, children: 0, parents: 0, disabled: 0, otherDeductions: -500_000 }).tax).toBe(56_000);
+  });
+
+  it('債務整合：新期限 0 不產生假方案、負利率箝制為 0', () => {
+    const invalid = calculateDebtConsolidation([{ balance: 120_000, months: 12, payment: 10_000 }], 5, 0, 5_000, 0, 0);
+    expect(invalid.newTermValid).toBe(false);
+    expect(invalid.newPayment).toBe(0);
+    expect(invalid.newCosts).toBe(0);
+    expect(invalid.monthlySavings).toBe(0);
+    expect(calculateDebtConsolidation([{ balance: 120_000, months: 12, payment: 10_000 }], -5, 1, 0, 0, 0).newPayment).toBe(10_000);
+  });
+
+  it('資遣：未休特休天數上限 365 天', () => {
+    const base = { averageMonthlyWage: 60_000, regularMonthlyWage: 60_000, serviceYears: 3, noticeDaysGiven: 30, workedDays: 0 };
+    expect(calculateSeparation({ ...base, unusedLeaveDays: 1000 }).total)
+      .toBe(calculateSeparation({ ...base, unusedLeaveDays: 365 }).total);
+  });
+
+  it('持有成本：年期 0 不計利息、負現值歸零', () => {
+    const r = calculateHomeCost({
+      assessedHouseValue: 10_000_000, houseTaxRate: 1.2, declaredLandValue: 5_000_000, landTaxRate: 0.2,
+      mortgageBalance: 5_000_000, mortgageRate: 2, mortgageYears: 0,
+      managementMonthly: 3_000, repairAnnual: 12_000, insuranceAnnual: 6_000,
+    });
+    expect(r.houseTax).toBe(120_000);
+    expect(r.landTax).toBe(10_000);
+    expect(r.mortgagePayment).toBe(0);
+    expect(r.firstYearInterest).toBe(0);
+    expect(r.annualCost).toBe(184_000);
+    expect(calculateHomeCost({ assessedHouseValue: -10_000_000, houseTaxRate: 1.2, declaredLandValue: 0, landTaxRate: 0, mortgageBalance: 0, mortgageRate: 0, mortgageYears: 0, managementMonthly: 0, repairAnnual: 0, insuranceAnnual: 0 }).houseTax).toBe(0);
+  });
+
+  it('實質報酬：通膨 -100% 不產生 Infinity、負年數歸零', () => {
+    const [r] = calculateRealReturns(100_000, 1, -100, 0, [{ name: 'A', nominalRate: 0, feeRate: 0, taxDrag: 0 }]);
+    expect(Number.isFinite(r.realValue)).toBe(true);
+    expect(r.realValue).toBe(10_000_000);
+    expect(r.realAnnualRate).toBeCloseTo(99);
+    const [zero] = calculateRealReturns(100_000, -5, 2, 0, [{ name: 'A', nominalRate: 5, feeRate: 0, taxDrag: 0 }]);
+    expect(zero.realValue).toBe(100_000);
   });
 });

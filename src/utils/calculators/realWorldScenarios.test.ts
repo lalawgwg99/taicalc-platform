@@ -83,9 +83,9 @@ describe('real-world calculator scenarios', () => {
     }).toMatchInlineSnapshot(`
       {
         "electricity": {
-          "energyCharge": 621,
+          "energyCharge": 620,
           "tierCount": 2,
-          "totalCost": 621,
+          "totalCost": 620,
         },
         "incomeTax": {
           "afterTaxIncome": 973200,
