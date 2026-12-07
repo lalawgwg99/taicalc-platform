@@ -167,6 +167,7 @@
                     </div>
                 </div>
                 <p v-if="salary > 0 && salary < MINIMUM_WAGE" class="text-[11px] font-medium text-red-700 mt-2">月薪低於基本工資 {{ MINIMUM_WAGE.toLocaleString() }} 元：保費以最低投保級距計算，實拿可能低於月薪；部分工時投保級距不同，請以投保單位申報為準。</p>
+                <p v-if="!(salary > 0)" class="text-[11px] font-medium text-red-700 mt-2">月薪填 0 時保費以 0 顯示；實際投保以最低級距 {{ MINIMUM_WAGE.toLocaleString() }} 元起算，請填實際月薪試算。</p>
                 <p class="text-[11px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
         </div>

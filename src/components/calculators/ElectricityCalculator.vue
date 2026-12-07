@@ -27,6 +27,7 @@
             id="kwhInput"
             type="text" inputmode="decimal"
             v-model.number="kwh"
+            @blur="kwh = Math.max(0, Number(kwh) || 0)"
             class="w-full bg-white border border-ink-100 rounded-xl py-3 px-4 text-gray-900 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-ink-300"
           />
           <span class="absolute right-4 top-4 text-ink-400 font-medium">kWh</span>
@@ -140,7 +141,7 @@
         </table>
       </div>
       <p class="text-sm text-ink-600 leading-relaxed mt-4">
-        舉例：每月用 <span class="font-bold text-ink-800">300 度</span>，夏月約繳 <span class="font-bold text-orange-600 tabular-nums">$673</span>、非夏月約繳 <span class="font-bold text-brand-600 tabular-nums">$621</span>。
+        舉例：每月用 <span class="font-bold text-ink-800">300 度</span>，夏月約繳 <span class="font-bold text-orange-600 tabular-nums">$673</span>、非夏月約繳 <span class="font-bold text-brand-600 tabular-nums">$620</span>。
       </p>
       <p class="text-xs text-ink-400 mt-2">費率為台電 2025-10-01 起實施之住宅用電價，單位元/度。</p>
     </section>

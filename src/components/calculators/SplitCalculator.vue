@@ -155,7 +155,7 @@
           </li>
         </ul>
         <p v-if="settlementInfo.remainder" class="text-xs text-ink-400 mt-2">
-          總額無法整除：多出的 ${{ settlementInfo.remainder.amount }} 已由 {{ settlementInfo.remainder.names.join('、') }}{{ settlementInfo.remainder.names.length > 1 ? ' 各多付' : ' 多付' }} $1，每人應付合計正好 ${{ settlementInfo.grandTotal.toLocaleString() }}。
+          總額無法整除：多出的 ${{ settlementInfo.remainder.amount }} 已計入 {{ settlementInfo.remainder.names.join('、') }} 的應付金額（{{ settlementInfo.remainder.names.length > 1 ? '每人多' : '多' }} $1），每人應付合計正好 ${{ settlementInfo.grandTotal.toLocaleString() }}。
         </p>
       </div>
       <div v-if="settlementInfo.unpaid > 0" class="mt-3 border-l-2 border-[#A58436] pl-3 py-1">
