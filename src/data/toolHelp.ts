@@ -13,6 +13,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/labor-insurance-pension-calculator': ['填勞保年資，不是勞退年資', '平均投保薪資可先參考投保紀錄', '請領年齡不同，月領金額也會改變'],
   '/tools/estate-gift-tax-calculator': ['先選遺產或贈與情境', '填財產總額，再填符合條件的扣除額', '不知道可扣項目時不要自行猜測'],
   '/tools/rent-deduction-calculator': ['先填每月租金與承租月數', '有領租金補貼要填金額，申報時會先減掉', '稅率不知道，可用全年所得淨額推算'],
+  '/tools/rent-subsidy-calculator': ['先選租屋縣市與行政區，金額分區不同', '家庭月總收入填全家合計，會自動換算每人每月', '新婚、育兒、低收等身分逐項勾選，加碼自動擇高'],
   '/tools/refinance-calculator': ['先填目前餘額、利率與剩餘年期', '違約金看原契約綁約條款，過綁約期填 0', '新年期先跟剩餘年期填一樣，看同年期對照最準'],
   '/tools/house-tax-calculator': ['房屋評定現值看稅單上的數字，不是買賣市價', '自住要三項齊全：沒出租或營業、實際居住並設戶籍、全國 3 戶以內', '非自住是全數累進：戶數跳級距，全部房屋一起按新稅率算'],
   '/tools/overseas-card-calculator': ['先選目的地，日韓泰專屬卡只在對應國家適用', '回饋率是常態可達水準，登錄與新戶加碼沒有計入', '手續費不是每家都 1.5%，雙幣卡或 JCB 卡可改數字對照'],

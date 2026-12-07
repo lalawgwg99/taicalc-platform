@@ -275,6 +275,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['租金特別扣除額', '租金報稅', '房租報稅', '租屋節稅', '租金扣除額'],
   },
   {
+    href: '/tools/rent-subsidy-calculator',
+    label: '租屋補助試算',
+    desc: '300 億租金補貼資格、級別與加碼後每月金額。',
+    category: '居住與房產',
+    scenario: '租屋想申請租金補貼、簽約前確認資格',
+    cta: '算每月可領多少',
+    icon: '<path d="m3 10.5 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><circle cx="15.5" cy="15.5" r="2.5"/><path d="m17.3 17.3 1.7 1.7"/>',
+    tags: ['租屋補助', '租金補貼', '300億租金補貼', '租屋補助試算', '租金補貼資格', '單身青年', '新婚加碼', '育兒加碼'],
+  },
+  {
     href: '/tools/etf-dividend-calculator',
     label: 'ETF 配息試算',
     desc: '配息總額、補充保費 2.11% 與年化配息率。',
