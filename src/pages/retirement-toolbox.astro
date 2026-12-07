@@ -26,7 +26,7 @@ const steps = [
     {
         title: "算 FIRE 目標",
         desc: "用 4% 法則算出退休目標金額與所需年限。",
-        href: "/tools/fire-calculator",
+        href: "/tools/long-term-investing-calculator?tab=fire",
         cta: "FIRE 試算",
     },
     {
@@ -36,10 +36,10 @@ const steps = [
         cta: "長期投資試算",
     },
     {
-        title: "算通膨後實質報酬",
-        desc: "定存、債券、ETF 的購買力比較，別被名目報酬騙了。",
-        href: "/tools/real-return-calculator",
-        cta: "實質報酬試算",
+        title: "算通膨後購買力",
+        desc: "在長期投資試算填入通膨率與費用率，看期末金額換算成今天的購買力，別被名目報酬騙了。",
+        href: "/tools/long-term-investing-calculator",
+        cta: "購買力試算",
     },
     {
         title: "算 ETF 配息",
@@ -52,7 +52,7 @@ const steps = [
 const compareLinks = [
     { title: "一次領 vs 月領", href: "/tools/labor-pension-calculator?tab=lump" },
     { title: "勞退自提 0% vs 6%", href: "/tools/labor-pension-calculator?tab=selfpay" },
-    { title: "定存 vs 債券 vs ETF", href: "/tools/real-return-calculator?tab=assetvs" },
+    { title: "定存 vs 債券 vs ETF", href: "/tools/long-term-investing-calculator" },
 ];
 ---
 
@@ -70,7 +70,7 @@ const compareLinks = [
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="/tools/labor-insurance-pension-calculator" class="btn-primary rounded-xl px-5 py-3 text-sm">先算勞保年金</a>
-                <a href="/tools/fire-calculator" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-paper-300 text-ink-600 text-sm font-medium hover:border-brand hover:text-brand transition-colors">先算 FIRE 目標</a>
+                <a href="/tools/long-term-investing-calculator?tab=fire" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-paper-300 text-ink-600 text-sm font-medium hover:border-brand hover:text-brand transition-colors">先算 FIRE 目標</a>
             </div>
         </div>
     </section>

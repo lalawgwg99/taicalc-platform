@@ -269,28 +269,8 @@
 
     <section v-else class="calc-grid">
       <div class="input-panel">
-        <div class="panel-title"><span>01</span><div><h2>共同假設</h2><p>報酬率、費用與稅務耗損都可自行調整</p></div></div>
-        <div class="field-grid">
-          <label>起始本金<input v-model.number="returns.principal" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>投資年數<input v-model.number="returns.years" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>每月投入<input v-model.number="returns.monthlyContribution" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>預期通膨（%）<input v-model.number="returns.inflation" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-        </div>
-        <div v-for="scenario in returns.scenarios" :key="scenario.name" class="scenario-row">
-          <strong>{{ scenario.name }}</strong>
-          <label>名目報酬 %<input v-model.number="scenario.nominalRate" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-          <label>年費用 %<input v-model.number="scenario.feeRate" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-          <label>稅務耗損 %<input v-model.number="scenario.taxDrag" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-        </div>
+        <div class="panel-title"><span>01</span><div><h2>試算工具</h2><p>請從工具目錄選擇要使用的試算</p></div></div>
       </div>
-      <ResultPanel eyebrow="比比看購買力" label="扣掉通膨後，誰最後最值錢" :value="currency(Math.max(...returnResults.map(item => item.realValue)))" :insight="returnsInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: returnChartItems }" :comparison-items="scenarioComparisonItems">
-        <div v-for="item in returnResults" :key="item.name" class="return-result">
-          <div><strong>{{ item.name }}</strong><small>扣掉通膨年賺 {{ percent(item.realAnnualRate) }}</small></div>
-          <div><span>{{ currency(item.realValue) }}</span><small>帳面 {{ currency(item.nominalValue) }}</small></div>
-        </div>
-        <DecisionChart title="扣掉通膨後的購買力" caption="同樣本金、放同樣久來比" kind="columns" :items="returnChartItems" />
-        <div class="result-callout">這只是拿來比較的假設，不代表以後真的賺這麼多。</div>
-      </ResultPanel>
     </section>
   </div>
 </template>
@@ -303,7 +283,7 @@ import { vSyncChange } from '../../utils/vueSyncChange';
 import { carPresets, getCarPreset } from '../../data/carPresets';
 import {
   calculateCarCost, calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost,
-  calculateLaborPension, calculateParentalBenefits, calculateRealReturns, calculateSeparation,
+  calculateLaborPension, calculateParentalBenefits, calculateSeparation,
   estimateResaleRate,
 } from '../../utils/calculators/decisionTools';
 
@@ -801,21 +781,7 @@ const homeChartItems = computed(() => [
   { label: '住宅保險', value: home.insuranceAnnual },
 ].map((item) => ({ ...item, displayValue: compactCurrency(item.value) })));
 const homeInsight = computed(() => `房貸之外，每個月還要多花約 ${currency(homeResult.value.monthlyCost)} 在養房；看房子的時候，把它跟家裡固定開銷一起算算看撐不撐得住。`);
-const returns = reactive({ principal: 500_000, years: 10, monthlyContribution: 10_000, inflation: 2, scenarios: [
-  { name: '定存', nominalRate: 1.7, feeRate: 0, taxDrag: 0.15 },
-  { name: '債券', nominalRate: 3.5, feeRate: 0.3, taxDrag: 0.2 },
-  { name: 'ETF', nominalRate: 7, feeRate: 0.4, taxDrag: 0.3 },
-] });
-const returnResults = computed(() => calculateRealReturns(returns.principal, returns.years, returns.inflation, returns.monthlyContribution, returns.scenarios));
-const returnChartItems = computed(() => returnResults.value.map((item) => ({
-  label: item.name,
-  value: item.realValue,
-  displayValue: compactCurrency(item.realValue),
-})));
-const returnsInsight = computed(() => {
-  const leader = [...returnResults.value].sort((a, b) => b.realValue - a.realValue)[0];
-  return `${leader?.name ?? '最高情境'} 扣掉通膨後最後最值錢，但報酬只是假設不是保證；也要看波動、好不好變現、賠多少你受得了。`;
-});
+
 
 const scenarioSaved = ref(false);
 const hasSavedScenario = ref(false);
@@ -828,7 +794,6 @@ const scenarioReportTitle = computed(() => ({
   'estate-tax': '遺產與贈與稅試算',
   parental: '育兒與育嬰留停收入試算',
   'home-cost': '買房持有成本試算',
-  'real-return': '通膨後實質報酬比較',
 })[props.type] || 'TaiCalc 決策試算');
 
 const cloneScenario = (value) => JSON.parse(JSON.stringify(value));
@@ -840,7 +805,6 @@ const currentScenarioPayload = () => {
     case 'estate-tax': return { tax: cloneScenario(tax) };
     case 'parental': return { parental: cloneScenario(parental) };
     case 'home-cost': return { home: cloneScenario(home) };
-    case 'real-return': return { returns: cloneScenario(returns) };
     default: return {};
   }
 };
@@ -866,10 +830,6 @@ const scenarioPrimaryValue = (payload) => {
       return calculateParentalBenefits(payload.parental).total;
     case 'home-cost':
       return calculateHomeCost(payload.home).monthlyCost;
-    case 'real-return': {
-      const data = payload.returns;
-      return Math.max(0, ...calculateRealReturns(data.principal, data.years, data.inflation, data.monthlyContribution, data.scenarios).map((item) => item.realValue));
-    }
     default:
       return 0;
   }
@@ -930,12 +890,6 @@ const applyScenarioPayload = (payload) => {
     case 'home-cost':
       assignKnown(home, payload.home);
       break;
-    case 'real-return':
-      assignKnown(returns, payload.returns);
-      if (Array.isArray(payload.returns?.scenarios)) {
-        payload.returns.scenarios.slice(0, 3).forEach((item, index) => assignKnown(returns.scenarios[index], item));
-      }
-      break;
   }
 };
 
@@ -944,7 +898,10 @@ const scenarioShareUrl = computed(() => {
     return '';
   }
   const url = new URL(window.location.href);
+  // 保留 tab 參數：合併進宿主頁分頁的試算（如房貸頁持有成本）分享連結要能回到同一分頁
+  const tab = url.searchParams.get('tab');
   url.search = '';
+  if (tab) url.searchParams.set('tab', tab);
   url.searchParams.set('scenario', JSON.stringify(currentScenarioPayload()));
   return url.toString();
 });
@@ -1057,7 +1014,7 @@ onMounted(() => {
 @media screen and (min-width:1200px){.calc-grid{grid-template-columns:minmax(0,1.42fr) minmax(300px,.68fr)}.input-panel,.result-panel{padding:1.15rem}}
 @media screen and (max-width:640px){.debt-row,.scenario-row{grid-template-columns:1fr}.debt-row strong,.scenario-row strong{grid-column:1/-1}.input-clean{min-height:2.75rem}.result-metrics{grid-template-columns:1fr}}
 
-/* ── 書式覆寫：DecisionCalculator（home-cost／car／debt／estate／pension／parental／real-return／severance 共 8 支）── */
+/* ── 書式覆寫：DecisionCalculator（home-cost／car／debt／estate／pension／parental／severance 共 7 支）── */
 .book-tool .input-panel,.book-tool .result-panel{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important}
 .book-tool .result-panel{color:#1C1B1A !important;position:relative;top:auto}
 .book-tool .result-panel:before{display:none !important}

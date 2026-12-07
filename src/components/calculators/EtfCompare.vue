@@ -43,7 +43,7 @@
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-ink-800 hover:underline transition-all">
                 {{ shareCopied ? '已複製連結 ✓' : '複製比較結果連結' }}
             </button>
-            <a href="/tools/real-return-calculator"
+            <a href="/tools/long-term-investing-calculator"
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
                 看實質報酬
                 <span aria-hidden="true">→</span>

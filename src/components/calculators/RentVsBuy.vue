@@ -97,7 +97,7 @@
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-paper-300 bg-white text-sm text-ink-600 hover:border-brand-200 hover:text-brand-600 transition-all">
                 {{ shareCopied ? '已複製連結 ✓' : '複製比較結果連結' }}
             </button>
-            <a href="/tools/home-ownership-cost-calculator"
+            <a href="/tools/mortgage-calculator?tab=owncost"
                 class="flex-1 flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 transition-all hover:border-brand-400 hover:bg-brand-100">
                 進階：買房持有成本試算
                 <span aria-hidden="true">→</span>
@@ -109,6 +109,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
+import { calculateRentVsBuy } from '../../utils/calculators/rentVsBuy';
 
 const homePriceWan = ref(1200)
 const downWan = ref(300)
@@ -120,43 +121,24 @@ const homeAppr = ref(3)
 const rentAppr = ref(2)
 const investRate = ref(5)
 
-const homePrice = computed(() => homePriceWan.value * 10000)
-const down = computed(() => downWan.value * 10000)
-const loan = computed(() => Math.max(0, homePrice.value - down.value))
-
-// 買房：月付（本息平均攤還）
-const buyMonthly = computed(() => {
-    const P = loan.value, Y = loanYears.value, r = (rate.value || 0) / 100 / 12
-    if (P <= 0) return 0
-    if (Y <= 0) return 0
-    if (r === 0) return P / (Y * 12)
-    const n = Y * 12
-    const power = Math.pow(1 + r, n)
-    return (P * r * power) / (power - 1)
-})
-// 每月持有成本（房屋稅+地價稅+管理費 約房價 1%/年）
-const carryMonthly = computed(() => homePrice.value * 0.01 / 12)
-const buyTotalMonthly = computed(() => buyMonthly.value + carryMonthly.value)
-
-// 期末房產價值與剩餘貸款
-const homeValue = computed(() => Math.round(homePrice.value * Math.pow(1 + (homeAppr.value || 0) / 100, years.value)))
-const remainingLoan = computed(() => {
-    const P = loan.value, r = (rate.value || 0) / 100 / 12, N = loanYears.value * 12, n = years.value * 12
-    if (P <= 0 || r === 0) return Math.max(0, P * (1 - n / N))
-    const powerN = Math.pow(1 + r, N)
-    const powerNn = Math.pow(1 + r, N - n)
-    return Math.max(0, P * (powerN - powerNn) / (powerN - 1))
-})
-const buyNetAsset = computed(() => Math.max(0, homeValue.value - remainingLoan.value))
-
-// 租屋：頭期款投資增值 + 租金成長
-const downInvest = computed(() => Math.round(down.value * Math.pow(1 + (investRate.value || 0) / 100, years.value)))
-const rentNetAsset = computed(() => downInvest.value)
-const totalRentPaid = computed(() => {
-    const g = (rentAppr.value || 0) / 100, n = years.value, r0 = monthlyRent.value * 12
-    if (g === 0) return r0 * n
-    return Math.round(r0 * ((Math.pow(1 + g, n) - 1) / g))
-})
+// 計算邏輯在 utils/calculators/rentVsBuy.ts（2026-12-07 合併時抽出，公式逐字保留）
+const result = computed(() => calculateRentVsBuy({
+    homePriceWan: homePriceWan.value,
+    downWan: downWan.value,
+    rate: rate.value,
+    loanYears: loanYears.value,
+    monthlyRent: monthlyRent.value,
+    years: years.value,
+    homeAppr: homeAppr.value,
+    rentAppr: rentAppr.value,
+    investRate: investRate.value,
+}))
+const buyMonthly = computed(() => result.value.buyMonthly)
+const homeValue = computed(() => result.value.homeValue)
+const remainingLoan = computed(() => result.value.remainingLoan)
+const buyNetAsset = computed(() => result.value.buyNetAsset)
+const downInvest = computed(() => result.value.downInvest)
+const rentNetAsset = computed(() => result.value.rentNetAsset)
 
 const insight = computed(() => {
     const diff = buyNetAsset.value - rentNetAsset.value
@@ -188,7 +170,7 @@ const buildShareURL = () => {
         r: String(rate.value), ly: String(loanYears.value), rent: String(Math.round(monthlyRent.value)),
         y: String(years.value), ha: String(homeAppr.value), ra: String(rentAppr.value), ir: String(investRate.value),
     })
-    return `${window.location.origin}/tools/rent-cost-calculator?tab=rentbuy&${p.toString()}`
+    return `${window.location.origin}/tools/mortgage-calculator?tab=rentbuy&${p.toString()}`
 }
 const copyShareLink = async () => {
     try {

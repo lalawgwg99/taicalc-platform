@@ -191,6 +191,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { calculateRentCost, estimateRentSubsidy, hasValidRent as hasValidRentValue } from '../../utils/calculators/rentCost';
 
 const activeTab = ref('basic');
 const monthlyRent = ref(15000);
@@ -203,65 +204,27 @@ const electricityFee = ref(1000);
 const subsidyLocation = ref('Taipei');
 const subsidyStatus = ref('SingleL40');
 
-const baseSubsidyMap = {
-    Taipei: 3000,
-    NewTaipei: 2400,
-    Taoyuan: 2400,
-    Taichung: 2400,
-    Tainan: 2200,
-    Kaohsiung: 2200,
-    Hsinchu: 2400,
-    Other: 2000
-};
-
-const multiplierMap = {
-    SingleL40: 1.2,
-    Single: 1,
-    Newlywed: 1.3,
-    Newlywed2026: 1.5,
-    Child1: 1.4,
-    Child2: 1.6,
-    Child3: 1.8,
-    Baby2026_1: 2,
-    Baby2026_2: 2.5,
-    Baby2026_3: 3,
-    LowIncome: 1.4
-};
-
-const estimatedSubsidy = computed(() => {
-    const base = baseSubsidyMap[subsidyLocation.value] || 2000;
-    const multi = multiplierMap[subsidyStatus.value] || 1;
-    const raw = Math.round(base * multi);
-    // 補貼金額以實際租金為上限（核實補貼原則）；未填月租時不顯示（見 hasValidRent）
-    const rent = Number(monthlyRent.value);
-    const capped = Number.isFinite(rent) && rent > 0 ? Math.min(raw, rent) : raw;
-    return capped.toLocaleString();
-});
+// 計算邏輯在 utils/calculators/rentCost.ts（2026-12-07 合併時抽出，公式逐字保留）
+const estimatedSubsidy = computed(() =>
+    estimateRentSubsidy(subsidyLocation.value, subsidyStatus.value, monthlyRent.value).toLocaleString()
+);
 
 // 月租未填／0／非數字時，補貼分頁不顯示幽靈投影
-const hasValidRent = computed(() => {
-    const rent = Number(monthlyRent.value);
-    return Number.isFinite(rent) && rent > 0;
-});
+const hasValidRent = computed(() => hasValidRentValue(monthlyRent.value));
 
 // Basic Calcs
-const actualMonthly = computed(() =>
-  ((monthlyRent.value || 0) + (managementFee.value || 0) + (electricityFee.value || 0)).toLocaleString()
-);
-const depositTotal = computed(() => ((monthlyRent.value || 0) * (depositMonths.value || 0)).toLocaleString());
-const depositCost = computed(() => {
-  const deposit = (monthlyRent.value || 0) * (depositMonths.value || 0);
-  return Math.round(deposit * 0.017).toLocaleString();
-});
-const totalCost = computed(() => {
-  const monthly = (monthlyRent.value || 0) + (managementFee.value || 0) + (electricityFee.value || 0);
-  return (monthly * (leaseMonths.value || 0)).toLocaleString();
-});
-const firstMonthTotal = computed(() => {
-  const monthly = (monthlyRent.value || 0) + (managementFee.value || 0) + (electricityFee.value || 0);
-  const deposit = (monthlyRent.value || 0) * (depositMonths.value || 0);
-  return (monthly + deposit).toLocaleString();
-});
+const rentResult = computed(() => calculateRentCost({
+  monthlyRent: monthlyRent.value,
+  depositMonths: depositMonths.value,
+  leaseMonths: leaseMonths.value,
+  managementFee: managementFee.value,
+  electricityFee: electricityFee.value,
+}));
+const actualMonthly = computed(() => rentResult.value.actualMonthly.toLocaleString());
+const depositTotal = computed(() => rentResult.value.depositTotal.toLocaleString());
+const depositCost = computed(() => rentResult.value.depositCostAnnual.toLocaleString());
+const totalCost = computed(() => rentResult.value.totalCost.toLocaleString());
+const firstMonthTotal = computed(() => rentResult.value.firstMonthTotal.toLocaleString());
 
 // Auto-save for Dashboard
 watch(actualMonthly, (newVal) => {

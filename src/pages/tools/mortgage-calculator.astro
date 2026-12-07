@@ -4,6 +4,8 @@ import YiwenPromo from '../../components/YiwenPromo.astro';
 import MortgageCalculator from '../../components/calculators/MortgageCalculator.vue';
 import MortgageTermCompare from '../../components/calculators/MortgageTermCompare.vue';
 import MortgageCompare from '../../components/calculators/MortgageCompare.vue';
+import DecisionCalculator from '../../components/calculators/DecisionCalculator.vue';
+import RentVsBuy from '../../components/calculators/RentVsBuy.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 import { coreToolGovernance } from '../../data/regulatoryMetadata';
 
@@ -74,6 +76,22 @@ const faqs = [
         a: "1,000萬30年：2.0%月付約3.70萬，2.1%約3.75萬，2.2%約3.80萬，每差0.1%差400～500元，30年差距可達15～18萬。2026 年 10 月公股銀報價最高已到 3.5%：<a href=\"/blog/2026-mortgage-rate-3-5-percent-guide\">公股銀 10 月報價最高 3.5%</a>。"
     },
     {
+        q: "買房持有成本除了房貸還有哪些？",
+        a: "房屋稅、地價稅、管理費、維修準備與住宅保險。房貸本金償還是在累積房屋淨值、不算財務成本，但每月現金流出要算進去；「持有成本」分頁把利息成本與含本金的現金流分開呈現。"
+    },
+    {
+        q: "房屋稅是用成交價計算嗎？",
+        a: "不是。房屋稅以房屋評定現值乘稅率；地價稅則以申報地價為基礎。評定現值通常低於成交價，實際稅率依自住要件、全國持有戶數與地方政府差別稅率而不同。"
+    },
+    {
+        q: "買房一定比租屋划算嗎？",
+        a: "不一定，取決於房價漲幅、租金水準與頭期款投資報酬；房價漲幅高於投資報酬時買房較佳，反之租屋＋投資可能更划算。用「租 vs 買」分頁輸入條件試算最準。"
+    },
+    {
+        q: "租 vs 買比較忽略了什麼？",
+        a: "未計裝潢、搬家、心理安定感、學區與生活品質等非財務因素。買房的「穩定感」與租屋的「彈性」各有價值，無法量化；頭期款投資報酬率保守可用 4~5%（股債配置），積極 7%，報酬率越高租屋＋投資越有利。"
+    },
+    {
         q: "第二戶房貸現在最高幾成？2026 年 9 月 18 日新制",
         a: "2026 年 9 月 18 日起，央行將自然人第 2 戶購屋貸款最高成數由 6 成調升為 7 成（看名下房貸筆數，不看房屋間數），仍不得有寬限期；第 3 戶以上維持最高 3 成。清償第 1 戶房貸後，不受第 2 戶成數上限限制。7 成是上限、不是保證核貸，實際成數仍看銀行審核。另依內政部 115 年第 1 季房價負擔能力統計，全國房貸負擔率 41.46%（負擔能力偏低）、房價所得比 9.47 倍；市場傳出部分首購利率達 3%、有民營銀行暫緩受理房貸至 12 月（業者說法，請以承辦銀行最新公告為準）。來源：央行 2026-09-17 理監事會決議、內政部不動產資訊平台。"
     },
@@ -98,6 +116,8 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
             <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">房貸試算</button>
             <button type="button" data-tabbtn="term" role="tab" aria-selected="false">30年 vs 40年</button>
             <button type="button" data-tabbtn="qingan" role="tab" aria-selected="false">青安 vs 一般</button>
+            <button type="button" data-tabbtn="owncost" role="tab" aria-selected="false">持有成本</button>
+            <button type="button" data-tabbtn="rentbuy" role="tab" aria-selected="false">租 vs 買</button>
         </div>
         <div data-tabpanel="calc" role="tabpanel">
             <MortgageCalculator client:load></MortgageCalculator>
@@ -107,6 +127,12 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         </div>
         <div data-tabpanel="qingan" role="tabpanel" hidden>
             <MortgageCompare client:load></MortgageCompare>
+        </div>
+        <div data-tabpanel="owncost" role="tabpanel" hidden>
+            <DecisionCalculator type="home-cost" client:load></DecisionCalculator>
+        </div>
+        <div data-tabpanel="rentbuy" role="tabpanel" hidden>
+            <RentVsBuy client:load></RentVsBuy>
         
     <script is:inline>
         (function () {
@@ -117,6 +143,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
                 btns.forEach(function (b) {
                     var on = b.getAttribute('data-tabbtn') === name;
                     b.setAttribute('aria-selected', on ? 'true' : 'false');
+                    if (on && b.scrollIntoView) { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
                 });
                 panels.forEach(function (p) { p.hidden = p.getAttribute('data-tabpanel') !== name; });
                 // 通知比較分頁重新讀取共用貸款總額（三個分頁是各自掛載的 Vue 島）
@@ -349,6 +376,23 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         <p>央行 12 月 17 日召開第 4 季理監事會。央行理事、台經院院長張建一稱，貨幣政策維持「中性略緊」，央行不排除預防性升息，但幅度可能有限（經濟日報 2026-11-16 報導）。關鍵變數之一是台電、中油能否拿到撥補——11 月 20 日立院已三讀通過台電 711 億撥補，油電漲價壓力暫緩，升息必要性跟著降低；是否升息以 12 月 17 日決議為準。先算好升息半碼的影響：以 1,000 萬元、30 年期、本息平均攤還為例，利率 2.312% 月付約 38,542 元，升息半碼至 2.437% 月付約 39,185 元，每月多約 644 元（本站房貸公式重算）。</p>
 
         <p class="note-box">數字為比較器採本息平均攤還法產生，四捨五入至萬元級；青安3.0總利息約 542 萬元為分段利率實算（前 3 年 1.775%、第 4 年 1.9%、第 5 年 2.025%、第 6 年 2.15%、第 7 年起 2.275%，寬限期 5 年），基準利率變動會改變各階段實際利率，實際利率以承貸銀行通知為準。試算僅供比較，正式金額以銀行核貸為準（{policyRange}）。</p>
+
+        <h2>買房持有成本：房貸之外，每個月還要花多少？</h2>
+        <p>利息、房屋稅、地價稅、管理費、維修與住宅保險是持有成本；房貸本金會轉為房屋淨值，但仍占用每月現金。因此「持有成本」分頁同時呈現「每月持有成本」和「每年現金流出」，兩個數字分開看才不會誤判負擔。</p>
+        <p>房屋稅實際稅率會依自住要件、全國持有戶數與地方政府差別稅率而不同（房屋稅以房屋評定現值計算，不是成交價）；一般用地地價稅另採累進稅率，試算提供自填稅率以避免錯套。自住資格可先看<a href="/blog/2026-house-tax-self-use-rate-registration">2026 房屋稅 2.0 與戶籍申請整理</a>。以預設情境（評定現值 200 萬、自住 1.2%、申報地價 150 萬、房貸 1,000 萬 2.3% 30 年）試算：每年房屋稅 24,000 元、地價稅 3,000 元、首年利息約 227,541 元，每月持有成本約 28,795 元，每年現金流出約 579,762 元。</p>
+
+        <h2>買房 vs 租屋：不是二分法，是財務算術</h2>
+        <p>「買房好還是租屋好」沒有標準答案，關鍵在三個數字：<strong>房價漲幅、租金水準、頭期款的投資報酬</strong>。用「租 vs 買」分頁輸入自己的條件，看 10 年後的淨資產差異。</p>
+        <h3>1,200 萬房、頭期 300 萬、租金 2.5 萬試算情境</h3>
+        <ul>
+            <li><strong>買房</strong>：貸款 900 萬、2%、30 年，月付約 33,266 元＋持有成本約 10,000 元，10 年後房產價值約 1,613 萬、剩餘貸款約 362 萬，淨資產約 <strong>1,251 萬</strong>（含房價漲幅 3%）</li>
+            <li><strong>租屋</strong>：月租 2.5 萬（年漲 2%），頭期 300 萬投資（5%），10 年後淨資產約 <strong>489 萬</strong>，期間共付租金約 328 萬</li>
+            <li>房價持續上漲時，買房累積資產的速度通常勝過租屋；房價漲幅低、投資報酬高時結論會反轉</li>
+        </ul>
+        <blockquote>
+            <strong>判斷原則：</strong>房價漲幅高、租金貴、且你打算長住 → 買房；房價漲幅低、投資報酬高、或你重視彈性 → 租屋＋投資。
+        </blockquote>
+        <p class="note-box">本比較為估算，未計裝潢/仲介/搬家等成本；買房持有成本以每年約房價 1% 估算，房價與租金漲幅假設會大幅影響結果。</p>
 
         <!-- ── 下一步 affiliate 導流區（2026-11-05，榮德「都做免費」拍板） ──
              現況：合作洽談中，尚未接任何 affiliate 連結；兩個欄位皆為待接洽狀態，

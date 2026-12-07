@@ -319,29 +319,3 @@ function amortizationInterest(principal: number, annualRate: number, payment: nu
   }
   return interest;
 }
-
-export interface ReturnScenario { name: string; nominalRate: number; feeRate: number; taxDrag: number }
-
-export function calculateRealReturns(
-  principal: number, years: number, inflation: number, monthlyContribution: number, scenarios: ReturnScenario[]
-) {
-  const safeYears = Math.min(60, fin(years));
-  const safePrincipal = fin(principal);
-  const safeContribution = fin(monthlyContribution);
-  // 通膨率下限 -99%：-100% 會讓實質值除以 0 變成 Infinity
-  const safeInflation = Math.max(-99, Math.min(100, Number.isFinite(inflation) ? inflation : 0));
-  return scenarios.map(scenario => {
-    const netNominalRate = ((Number.isFinite(scenario.nominalRate) ? scenario.nominalRate : 0)
-      - fin(scenario.feeRate) - fin(scenario.taxDrag)) / 100;
-    const monthlyRate = netNominalRate / 12;
-    const months = safeYears * 12;
-    const principalFuture = safePrincipal * (1 + monthlyRate) ** months;
-    const contributionFuture = monthlyRate === 0
-      ? safeContribution * months
-      : safeContribution * (((1 + monthlyRate) ** months - 1) / monthlyRate);
-    const nominalValue = principalFuture + contributionFuture;
-    const realValue = nominalValue / (1 + safeInflation / 100) ** safeYears;
-    const realAnnualRate = (1 + netNominalRate) / (1 + safeInflation / 100) - 1;
-    return { ...scenario, nominalValue: money(nominalValue), realValue: money(realValue), realAnnualRate };
-  });
-}

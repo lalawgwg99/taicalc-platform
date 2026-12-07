@@ -53,7 +53,7 @@ author: "TaiCalc 編輯部"
 3. 是否有其他穩定退休現金流。
 4. 一次領後的投資風險、費用與通膨。
 
-若要把年金購買力納入，可再使用 [實質報酬計算器](/tools/real-return-calculator) 測試通膨情境，但不要把假設報酬當成保證。
+若要把年金購買力納入，可再使用 [長期投資試算](/tools/long-term-investing-calculator) 測試通膨情境，但不要把假設報酬當成保證。
 
 ## 常見問題 FAQ
 

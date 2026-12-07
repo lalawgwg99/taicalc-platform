@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost, calculateLaborPension, calculateParentalBenefits,
-  calculateRealReturns, calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
+  calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
 } from './decisionTools';
 
 describe('decision calculators', () => {
@@ -292,12 +292,18 @@ describe('2026-12-07 稽核回歸', () => {
     expect(calculateHomeCost({ assessedHouseValue: -10_000_000, houseTaxRate: 1.2, declaredLandValue: 0, landTaxRate: 0, mortgageBalance: 0, mortgageRate: 0, mortgageYears: 0, managementMonthly: 0, repairAnnual: 0, insuranceAnnual: 0 }).houseTax).toBe(0);
   });
 
-  it('實質報酬：通膨 -100% 不產生 Infinity、負年數歸零', () => {
-    const [r] = calculateRealReturns(100_000, 1, -100, 0, [{ name: 'A', nominalRate: 0, feeRate: 0, taxDrag: 0 }]);
-    expect(Number.isFinite(r.realValue)).toBe(true);
-    expect(r.realValue).toBe(10_000_000);
-    expect(r.realAnnualRate).toBeCloseTo(99);
-    const [zero] = calculateRealReturns(100_000, -5, 2, 0, [{ name: 'A', nominalRate: 5, feeRate: 0, taxDrag: 0 }]);
-    expect(zero.realValue).toBe(100_000);
+  it('持有成本：合併前預設輸入結果（2026-12-07 合併驗算基準）', () => {
+    const r = calculateHomeCost({
+      assessedHouseValue: 2_000_000, houseTaxRate: 1.2, declaredLandValue: 1_500_000, landTaxRate: 0.2,
+      mortgageBalance: 10_000_000, mortgageRate: 2.3, mortgageYears: 30,
+      managementMonthly: 3_000, repairAnnual: 50_000, insuranceAnnual: 5_000,
+    });
+    expect(r.houseTax).toBe(24_000);
+    expect(r.landTax).toBe(3_000);
+    expect(r.mortgagePayment).toBe(38_480);
+    expect(r.firstYearInterest).toBe(227_541);
+    expect(r.annualCost).toBe(345_541);
+    expect(r.monthlyCost).toBe(28_795);
+    expect(r.annualCashOutflow).toBe(579_762);
   });
 });

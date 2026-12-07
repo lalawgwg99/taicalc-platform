@@ -525,7 +525,7 @@ const homeCostTransferUrl = computed(() => {
             mortgageYears: Math.max(1, effectiveYears.value ?? 1),
         },
     }
-    return `/tools/home-ownership-cost-calculator?scenario=${encodeURIComponent(JSON.stringify(scenario))}`
+    return `/tools/mortgage-calculator?tab=owncost&scenario=${encodeURIComponent(JSON.stringify(scenario))}`
 })
 
 // ── 驗證 ───────────────────────────────────────────────────────

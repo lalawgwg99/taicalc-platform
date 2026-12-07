@@ -11,7 +11,7 @@ author: "TaiCalc 編輯部"
 
 這篇不談房價會不會漲，只算一件事：**收租這條現金流，到底賺多少。** 算法分三層：毛報酬率是廣告數字，淨報酬率是真實數字，房貸槓桿後的自備款報酬率才是你的數字。三層算完，再決定要不要買。
 
-先把自己的數字跑一遍：用 [租金報酬率計算機](/tools/rental-yield-calculator) 輸入房價、租金與持有成本，毛報酬、淨報酬、回本年限一次算出來；還在猶豫要不要買的，先用 [房貸計算機](/tools/mortgage-calculator) 算月付金，再回來看第三張表。
+先把自己的數字跑一遍：毛報酬率＝年租金÷房價，淨報酬率再扣掉稅費、管理費、維修與空租損失；持有成本那一側可用 [房貸頁的持有成本分頁](/tools/mortgage-calculator?tab=owncost) 先算清楚；還在猶豫要不要買的，先用 [房貸計算機](/tools/mortgage-calculator) 算月付金，再回來看第三張表。
 
 ## 數據試算一：三間房，毛報酬好看、淨報酬現形
 
@@ -101,7 +101,7 @@ author: "TaiCalc 編輯部"
 
 ### 行動 1：先算淨報酬率，再談價格
 
-用 [租金報酬率計算機](/tools/rental-yield-calculator) 輸入總價、月租、管理費、稅費、維修與預估空租月數，看淨報酬率是否落在你能接受的區間。淨報酬率連定存都比不上、又沒有其他持有理由的物件，價格再便宜都是貴的。
+把總價、月租、管理費、稅費、維修與預估空租月數逐項列出來算淨報酬率（持有成本可用 [持有成本分頁](/tools/mortgage-calculator?tab=owncost) 估），看是否落在你能接受的區間。淨報酬率連定存都比不上、又沒有其他持有理由的物件，價格再便宜都是貴的。
 
 ### 行動 2：把房貸月付金與現金流一起算
 
@@ -119,10 +119,10 @@ author: "TaiCalc 編輯部"
 
 毛報酬率是廣告，淨報酬率是真相，自備款報酬率是槓桿後的你的數字。買房收租之前，先把這三層算清楚，再問自己兩個問題：每月現金流貼不貼得起？空租 3 個月的缺口補不補得上？兩個答案都是肯定的，這間房才值得談價格。
 
-👉 立刻使用 [租金報酬率計算機](/tools/rental-yield-calculator)，輸入你的房價與租金，算出毛報酬、淨報酬與回本年限。還在猶豫買房自住還是出租的，延伸閱讀我們之前整理的 [買房每月成本不只是房貸](/blog/buying-home-monthly-cost-not-just-mortgage)；純租屋族想算房租佔收入比例的，可以用 [租金負擔計算機](/tools/rent-cost-calculator) 對照自己的租金水位。數字先算清楚，簽約才不會後悔。
+👉 先用本文公式算出毛報酬、淨報酬與回本年限，持有成本那一側可用 [持有成本分頁](/tools/mortgage-calculator?tab=owncost) 逐項估。還在猶豫買房自住還是出租的，延伸閱讀我們之前整理的 [買房每月成本不只是房貸](/blog/buying-home-monthly-cost-not-just-mortgage)；純租屋族想算房租佔收入比例的，可以用 [租金負擔試算](/tools/rent-deduction-calculator?tab=burden) 對照自己的租金水位。數字先算清楚，簽約才不會後悔。
 
 ---
 
 *免責聲明：本文試算為假設情境（管理費、稅費、維修、保險與空租月數皆為估計值），實際金額依物件條件、縣市稅率與個人所得稅率而異，不構成投資建議。租金所得稅務規定以財政部最新公告為準，出租前建議諮詢專業人士。*
 
-**延伸閱讀**：[買房每月成本不只是房貸](/blog/buying-home-monthly-cost-not-just-mortgage) ｜ [房貸計算機](/tools/mortgage-calculator) ｜ [租金負擔計算機](/tools/rent-cost-calculator)
+**延伸閱讀**：[買房每月成本不只是房貸](/blog/buying-home-monthly-cost-not-just-mortgage) ｜ [房貸計算機](/tools/mortgage-calculator) ｜ [租金負擔試算](/tools/rent-deduction-calculator?tab=burden)

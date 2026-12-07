@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import RentDeductionCalculator from '../../components/calculators/RentDeductionCalculator.vue';
+import RentCostCalculator from '../../components/calculators/RentCostCalculator.vue';
 
 const title = "租金特別扣除額試算｜18 萬能省多少稅、房東漲租還划不划算｜TaiCalc";
 const description = "輸入月租金與邊際稅率，算出房屋租金支出特別扣除額（每戶上限 18 萬）實際省多少稅；另有房東漲租情境，算出漲幅多少以內申報仍划算。";
@@ -32,19 +33,80 @@ const faqs = [
         a: "損益平衡漲幅＝一年省稅額÷年租金。例：月租1.5萬、稅率12%，年省稅21,600元，平衡漲幅12%；漲租在12%以內，整年付出仍比不申報少。"
     },
     {
+        q: "租屋的真實成本除了房租還有什麼？",
+        a: "四筆：押金機會成本（兩個月押金）、電費價差（分租套房高於台電費率）、通勤成本（住遠交通費與時間也是錢）、搬家與家具折舊；加總除以 12 即每月居住成本。用「租金負擔」分頁輸入月租、押金與租期一次算清。"
+    },
+    {
+        q: "房東押金最多可以收幾個月？",
+        a: "依《租賃住宅市場發展及管理條例》，押金不得超過 2 個月租金總額；超收可拒絕，已超收可要求返還。適用住宅租賃，簽約前先確認契約內容。"
+    },
+    {
+        q: "租屋電費一度 5 元、7 元合法嗎？",
+        a: "2024 年 7 月起新版住宅租賃定型化契約規定，房東收電費不得超過台電當期每度平均電價；以一度 5 元、7 元超收，可向各縣市消保官申訴，最高可罰 30 萬元。"
+    },
+    {
         q: "夫妻或室友合租，扣除額怎麼分？",
         a: "扣除額是「每戶」18萬，不是每人；夫妻合併申報一戶共用18萬上限，室友各戶按自己實際支付的租金申報，同一筆租金不能重複申報，付款證明對應各自負擔金額。"
     },
 ];
 ---
 
-<ToolLayout title={title} description={description} keywords={keywords} category="薪資與稅務" kicker="月租 1.5 萬、稅率 12%，申報一年省 21,600 元。" faqs={faqs} dataVersion="RENT-DED-2026.10-v1" dataYear="2026 年度" lastUpdated="2026-10-22" sources={[
+<ToolLayout title={title} description={description} keywords={keywords} category="薪資與稅務" kicker="月租 1.5 萬、稅率 12%，申報一年省 21,600 元。" faqs={faqs} dataVersion="RENT-DED-2026.10-v1" dataYear="2026 年度" lastUpdated="2026-12-07" sources={[
     { label: '財政部｜房屋租金支出特別扣除額說明（113.12.3 新聞稿）', href: 'https://www.mof.gov.tw' },
     { label: '財政部稅務入口網', href: 'https://www.etax.nat.gov.tw' },
 ]}>
     <div slot="tool">
-        <RentDeductionCalculator client:load />
+        <div class="tool-tabs" role="tablist" aria-label="租金功能切換">
+            <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">租金扣除額試算</button>
+            <button type="button" data-tabbtn="burden" role="tab" aria-selected="false">租金負擔</button>
+        </div>
+        <div data-tabpanel="calc" role="tabpanel">
+            <RentDeductionCalculator client:load />
+        </div>
+        <div data-tabpanel="burden" role="tabpanel" hidden>
+            <RentCostCalculator client:load />
+        </div>
+        <script is:inline>
+        (function () {
+            var btns = Array.prototype.slice.call(document.querySelectorAll('[data-tabbtn]'));
+            var panels = Array.prototype.slice.call(document.querySelectorAll('[data-tabpanel]'));
+            if (!btns.length) return;
+            function activate(name) {
+                btns.forEach(function (b) {
+                    var on = b.getAttribute('data-tabbtn') === name;
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                    if (on && b.scrollIntoView) { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+                });
+                panels.forEach(function (p) { p.hidden = p.getAttribute('data-tabpanel') !== name; });
+            }
+            btns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var name = b.getAttribute('data-tabbtn');
+                    activate(name);
+                    try {
+                        var url = new URL(window.location.href);
+                        url.searchParams.set('tab', name);
+                        history.replaceState(null, '', url.toString());
+                    } catch (e) {}
+                });
+            });
+            var init = null;
+            try { init = new URLSearchParams(window.location.search).get('tab'); } catch (e) {}
+            var valid = btns.map(function (b) { return b.getAttribute('data-tabbtn'); });
+            activate(valid.indexOf(init) >= 0 ? init : 'calc');
+        })();
+    </script>
     </div>
+    <style>
+        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none; }
+        .tool-tabs [data-tabbtn] { white-space: nowrap; flex-shrink: 0;
+            padding: 0.6rem 1.1rem; font-size: 0.875rem; font-weight: 600;
+            color: #78716c; background: transparent; border: none; cursor: pointer;
+            border-bottom: 2px solid transparent; margin-bottom: -2px;
+        }
+        .tool-tabs [data-tabbtn][aria-selected="true"] { color: #1C1B1A; border-bottom-color: #A58436; }
+        .tool-tabs [data-tabbtn]:hover { color: #44403c; }
+    </style>
 
     <div slot="article">
         <h2>租金特別扣除額的規則（所得稅法第 17 條）</h2>
@@ -66,12 +128,22 @@ const faqs = [
         </ul>
 
         <h2>省稅金額怎麼估</h2>
-        <p>省稅額＝可申報扣除額 × 你的邊際稅率。月租 1 萬、稅率 5%：年租金 12 萬全額可扣，省 6,000 元；月租 2 萬、稅率 12%：年租金 24 萬超過上限，按 18 萬計，省 21,600 元。租金越高、稅率越高，省得越多，但稅率到 20% 就被排富排除，省稅歸零。用本站<a href="/tools/income-tax-calculator">綜合所得稅試算</a>可以先算出自己的所得淨額與適用稅率；租屋的整體成本（押金、電費價差、通勤）用<a href="/tools/rent-cost-calculator">租金成本計算</a>一起看。</p>
+        <p>省稅額＝可申報扣除額 × 你的邊際稅率。月租 1 萬、稅率 5%：年租金 12 萬全額可扣，省 6,000 元；月租 2 萬、稅率 12%：年租金 24 萬超過上限，按 18 萬計，省 21,600 元。租金越高、稅率越高，省得越多，但稅率到 20% 就被排富排除，省稅歸零。用本站<a href="/tools/income-tax-calculator">綜合所得稅試算</a>可以先算出自己的所得淨額與適用稅率；租屋的整體成本（押金、電費價差、通勤）切換上方「租金負擔」分頁一起看。</p>
 
         <blockquote>
             <strong>漲租談判的算法：</strong>房東若因申報漲租，先算你的損益平衡漲幅（省稅額 ÷ 年租金）。低於這個幅度，申報後整年仍省錢；高於這個幅度，可以拿這個數字跟房東談，或評估換租處的總成本再決定。
         </blockquote>
 
         <p class="note-box">本工具依財政部 113 年 12 月 3 日新聞稿與台財稅字第 11304656750 號令整理，金額估算供申報前評估；實際可申報金額以國稅局核定為準。</p>
+
+        <h2>租金負擔：租屋不只是繳房租</h2>
+        <p>很多租屋族只看到每個月「房租」，忽略押金的時間價值與其他潛在費用，低估真實居住成本。切換上方「租金負擔」分頁，輸入月租、押金月數、租期、管理費與水電，即可算出實際每月支出、押金總額與少賺的利息、整個租期總支出與入住首月支出；分頁內另有「補貼查詢」，依縣市與身分估算租金補貼金額（以實際租金為上限，金額以政府核定為準）。</p>
+        <h3>租屋三大隱形成本</h3>
+        <ul>
+            <li><strong>押金機會成本：</strong>兩個月的押金壓在房東那裡，這筆錢若拿去定存或投資（試算以年化 1.7% 計），一年少賺數百至數千元利息。</li>
+            <li><strong>電費價差：</strong>分租套房一度電 5 元甚至更高，遠高於台電費率；2024 年 7 月起房東收電費不得超過台電當期每度平均電價。</li>
+            <li><strong>通勤成本：</strong>為了省房租住得遠，反而增加每日交通費與時間成本。</li>
+        </ul>
+        <p>以預設情境（月租 15,000 元、押金 2 個月、租期 12 個月、管理費與水電各 1,000 元）試算：實際每月支出 17,000 元、押金總額 30,000 元、押金少賺利息每年約 510 元、租期總支出 204,000 元、入住首月支出 47,000 元。</p>
     </div>
 </ToolLayout>

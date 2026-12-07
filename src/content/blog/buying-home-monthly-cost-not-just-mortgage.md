@@ -11,7 +11,7 @@ author: "TaiCalc 編輯部"
 
 這篇不替你決定該買多少房，而是把容易漏掉的支出拆開，讓你用自己的收入與生活費判斷：這筆房子會不會讓現金流過度緊繃。
 
-> 先用 [房貸試算](/tools/mortgage-calculator) 算每月本息，再用 [買房持有成本計算器](/tools/home-ownership-cost-calculator) 把稅費、管理費與維修一起放進去。
+> 先用 [房貸試算](/tools/mortgage-calculator) 算每月本息，再用 [買房持有成本計算器](/tools/mortgage-calculator?tab=owncost) 把稅費、管理費與維修一起放進去。
 
 ## 第一筆錢：不只是頭期款
 
@@ -66,4 +66,4 @@ author: "TaiCalc 編輯部"
 
 ## 下一步：先用兩張表試算
 
-先用 [房貸試算](/tools/mortgage-calculator) 比較利率、年限與寬限期，再用 [買房持有成本計算器](/tools/home-ownership-cost-calculator) 補齊稅費、管理費與維修。想了解新青安申請條件與常見風險，可延伸閱讀 [2026 新青安房貸懶人包](/blog/2026-new-youth-mortgage)。
+先用 [房貸試算](/tools/mortgage-calculator) 比較利率、年限與寬限期，再用 [買房持有成本計算器](/tools/mortgage-calculator?tab=owncost) 補齊稅費、管理費與維修。想了解新青安申請條件與常見風險，可延伸閱讀 [2026 新青安房貸懶人包](/blog/2026-new-youth-mortgage)。

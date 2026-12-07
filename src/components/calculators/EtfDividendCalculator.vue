@@ -73,7 +73,7 @@
                 算股票買賣損益
                 <span aria-hidden="true">→</span>
             </a>
-            <a href="/tools/real-return-calculator"
+            <a href="/tools/long-term-investing-calculator"
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-ink-800 hover:underline transition-all">
                 看實質報酬
                 <span aria-hidden="true">→</span>

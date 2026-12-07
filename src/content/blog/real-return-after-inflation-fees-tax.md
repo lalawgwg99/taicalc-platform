@@ -9,7 +9,7 @@ author: "TaiCalc 編輯部"
 
 投資報表顯示賺 5%，不代表購買力增加 5%。管理費、交易與稅務耗損會先降低名目報酬，物價上漲又會降低同一筆錢能買到的商品與服務。真正要比較的是**扣除成本與通膨後的實質報酬**。
 
-> 使用 [定存、債券、ETF 實質報酬比較](/tools/real-return-calculator)，可同時輸入名目報酬、費用、稅務耗損、通膨、本金、每月投入與年期。
+> 使用 [長期投資試算](/tools/long-term-investing-calculator)，可輸入本金、每月投入與年期，並在進階設定填入報酬、費用與通膨假設，看扣掉通膨後的購買力。
 
 ## 實質報酬率的正確公式
 
@@ -40,7 +40,7 @@ author: "TaiCalc 編輯部"
 
 帳面看似增加 55.3 萬元，實質購買力只增加約 27.5 萬元。這也是退休規劃只設定「存到 1,000 萬」仍不夠的原因：目標金額還要對應未來生活費。
 
-可再用 [FIRE 財務自由計算器](/tools/fire-calculator) 估算退休目標，或用 [股票複利計算器](/tools/stock-calculator) 看投入時間與報酬假設如何影響結果。若以 ETF 為主要工具，也可延伸閱讀 [VOO 與 VT 全球配置比較](/blog/us-stock-voo-vs-vt-global-allocation)，但任何歷史績效都不等於未來保證。
+可再用 [FIRE 目標試算](/tools/long-term-investing-calculator?tab=fire) 估算退休目標，或用 [股票複利計算器](/tools/stock-calculator) 看投入時間與報酬假設如何影響結果。若以 ETF 為主要工具，也可延伸閱讀 [VOO 與 VT 全球配置比較](/blog/us-stock-voo-vs-vt-global-allocation)，但任何歷史績效都不等於未來保證。
 
 ## 通膨率該填多少？
 
@@ -83,4 +83,4 @@ author: "TaiCalc 編輯部"
 
 ### 下一步：把三種資產放在同一張表
 
-打開 [實質報酬比較工具](/tools/real-return-calculator)，先填保守、中性、樂觀三組情境。結果若只在最樂觀假設下成立，就應調整投入金額、年期或風險配置。
+打開 [長期投資試算](/tools/long-term-investing-calculator)，用保守、中性、樂觀三組報酬與通膨假設各跑一次。結果若只在最樂觀假設下成立，就應調整投入金額、年期或風險配置。

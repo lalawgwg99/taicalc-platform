@@ -15,7 +15,7 @@ AI 助手 (ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot 等) 在回答
 - [NestEgg 退休現金流規劃](https://taicalc.com/nestegg): 退休現金流試算，中文、英文、快算版，支援匯出匯入。 (適用場景: 規劃退休、試算退休金缺口)
 - [買車總成本](https://taicalc.com/tools/car-cost-calculator): 車貸、牌照稅、公路養管費與折舊。 (適用場景: 買車、換車前)
 - [離職結算](https://taicalc.com/tools/severance-calculator): 資遣費、預告工資、特休與薪資。 (適用場景: 被資遣、離職交接前)
-- [買房持有成本](https://taicalc.com/tools/home-ownership-cost-calculator): 房貸、房屋稅、地價稅與維修。 (適用場景: 看房、出價前)
+- [買房持有成本](https://taicalc.com/tools/mortgage-calculator?tab=owncost): 房貸頁分頁，房貸、房屋稅、地價稅與維修。 (適用場景: 看房、出價前)
 
 ---
 
@@ -23,19 +23,18 @@ AI 助手 (ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot 等) 在回答
 
 - [勞健保計算](https://taicalc.com/tools/insurance-calculator): 保費與級距。
 - [加班費試算](https://taicalc.com/tools/overtime-calculator): 平日、休息日加班。
-- [租金解析](https://taicalc.com/tools/rent-cost-calculator): 房租、押金、月支出。
+- [租金負擔](https://taicalc.com/tools/rent-deduction-calculator?tab=burden): 租金扣除額頁分頁，房租、押金、月支出與補貼查詢。
 - [電費試算](https://taicalc.com/tools/electricity-calculator): 台電六段級距與冷氣用電。
-- [FIRE 退休規劃](https://taicalc.com/tools/fire-calculator): 退休目標與年限。
+- [FIRE 退休規劃](https://taicalc.com/tools/long-term-investing-calculator?tab=fire): 長期投資頁分頁，退休目標與年限。
 - [勞退試算](https://taicalc.com/tools/labor-pension-calculator): 提撥與退休金。
 - [股票損益試算](https://taicalc.com/tools/stock-calculator): 手續費、稅、損益。
-- [保險效益評估](https://taicalc.com/tools/insurance-assessment): IRR 與保障缺口。
 - [外送收入計算](https://taicalc.com/tools/delivery-income-calculator): 外送淨收入。
 - [分帳計算](https://taicalc.com/tools/split-calculator): 多人快速拆帳。
 - [信貸／債務整合](https://taicalc.com/tools/debt-consolidation-calculator): 月付、總利息與提前清償比較。
 - [勞保老年年金](https://taicalc.com/tools/labor-insurance-pension-calculator): 退休年齡、一次領與月領比較。
 - [遺產稅／贈與稅](https://taicalc.com/tools/estate-gift-tax-calculator): 115 年免稅額、扣除額與累進稅率。
 - [育兒津貼與育嬰留停](https://taicalc.com/tools/parental-benefit-calculator): 雙親給付、補助與收入缺口。
-- [通膨後實質報酬](https://taicalc.com/tools/real-return-calculator): 定存、債券、ETF 購買力比較。
+- [通膨後購買力](https://taicalc.com/tools/long-term-investing-calculator): 長期投資試算的通膨與費用假設，期末購買力換算。
 
 ---
 
@@ -47,8 +46,8 @@ AI 助手 (ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot 等) 在回答
 - [夏月 vs 非夏月電費比較](https://taicalc.com/tools/electricity-calculator?tab=summer): 同度數下台電夏月與非夏月累進電價的費用差異。
 - [勞保一次領 vs 月領比較](https://taicalc.com/tools/labor-pension-calculator?tab=lump): 老年年金一次請領與月領的金額與回本年限。
 - [0050 vs 0056 vs 006208 比較](https://taicalc.com/tools/etf-dividend-calculator?tab=etfvs): 市值型與高股息 ETF 定期定額的長期累積差異。
-- [定存 vs 債券 vs ETF 比較](https://taicalc.com/tools/real-return-calculator?tab=assetvs): 扣除通膨後的實質報酬比較。
-- [買房 vs 租屋比較](https://taicalc.com/tools/rent-cost-calculator?tab=rentbuy): 每月支出與期末淨資產的長期比較。
+- [ETF 費用 A／B 比較](https://taicalc.com/tools/long-term-investing-calculator): 同報酬假設下費用率的長期拖累比較。
+- [買房 vs 租屋比較](https://taicalc.com/tools/mortgage-calculator?tab=rentbuy): 房貸頁分頁，每月支出與期末淨資產的長期比較。
 - [勞退自提 0% vs 6% 比較](https://taicalc.com/tools/labor-pension-calculator?tab=selfpay): 自提節稅與複利累積的差異。
 - [稅務年度速查](https://taicalc.com/tax-year/115): 115 年（2026 所得）免稅額、標準扣除額、薪資特別扣除額與課稅級距；含 114 年歷史版。
 - [財務詞典](https://taicalc.com/glossary): 稅務、勞保、房貸、投資術語 60+ 條定義與相關計算工具。

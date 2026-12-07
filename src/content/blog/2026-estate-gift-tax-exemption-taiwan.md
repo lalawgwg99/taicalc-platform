@@ -106,7 +106,7 @@ author: "TaiCalc 編輯部"
 3. 子女是否在婚嫁時點，能適用父母各 100 萬元的不計入贈與總額規定。
 4. 房貸核准、實際自備款與未來持有成本是否可負擔。
 
-先用 [房貸試算](/tools/mortgage-calculator) 算出貸款月付，再用 [買房持有成本計算器](/tools/home-ownership-cost-calculator) 把房屋稅、地價稅、管理費與維修費納入。不要只為了省贈與稅，就讓子女承擔超出收入能力的房貸。
+先用 [房貸試算](/tools/mortgage-calculator) 算出貸款月付，再用 [買房持有成本計算器](/tools/mortgage-calculator?tab=owncost) 把房屋稅、地價稅、管理費與維修費納入。不要只為了省贈與稅，就讓子女承擔超出收入能力的房貸。
 
 若正在評估政策性房貸，也可閱讀 [2026 新青安房貸完整解析](/blog/2026-new-youth-mortgage)，再把贈與頭期款與貸款條件分開比較。
 

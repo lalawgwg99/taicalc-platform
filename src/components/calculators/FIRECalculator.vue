@@ -208,6 +208,7 @@
 import { ref, computed, watch, onMounted } from 'vue';
 import Chart from 'chart.js/auto';
 import SnapshotButton from '../SnapshotButton.vue';
+import { calculateFire, fireProjection } from '../../utils/calculators/fire';
 
 // ── 輸入狀態 ───────────────────────────────────────────────────
 const currentAge      = ref(30);
@@ -250,79 +251,34 @@ let chartInstance  = null;
 // ── 工具 ───────────────────────────────────────────────────────
 const fmt = (n) => (n ? n.toLocaleString() : '0');
 
-// ── Computed ───────────────────────────────────────────────────
-const realSavings = computed(() => monthlySavings.value + (coffeeMode.value ? 4500 : 0));
+// ── Computed（計算邏輯在 utils/calculators/fire.ts，2026-12-07 合併時抽出）──
+const fireInputs = computed(() => ({
+  currentNetWorth: currentNetWorth.value,
+  monthlyExpense: monthlyExpense.value,
+  monthlySavings: monthlySavings.value,
+  annualReturn: annualReturn.value,
+  inflationRate: inflationRate.value,
+  withdrawalRate: withdrawalRate.value,
+  coffeeMode: coffeeMode.value,
+}));
 
-const fireNumber = computed(() => {
-  if (withdrawalRate.value <= 0) return 0;
-  return Math.round((monthlyExpense.value * 12) / (withdrawalRate.value / 100));
-});
-
-const progressPercent = computed(() => {
-  if (fireNumber.value <= 0) return 100;
-  return Math.min(100, Math.round((currentNetWorth.value / fireNumber.value) * 100));
-});
-
-// 實質報酬率（扣通膨）
-const realReturnRate = computed(() => {
-  return (1 + annualReturn.value / 100) / (1 + inflationRate.value / 100) - 1;
-});
-
-// 核心計算：距離目標的年數
-const calcYears = (start, target, monthlySave) => {
-  if (start >= target) return 0;
-  if (monthlySave <= 0 && start <= 0) return 999;
-  const r = realReturnRate.value / 12;
-  if (Math.abs(r) < 1e-9) {
-    if (monthlySave <= 0) return 999;
-    return (target - start) / (monthlySave * 12);
-  }
-  const num = target * r + monthlySave;
-  const den = start * r  + monthlySave;
-  if (den <= 0) return 999;
-  const nMonths = Math.log(num / den) / Math.log(1 + r);
-  const years   = nMonths / 12;
-  return years > 100 ? 100 : Math.ceil(years * 10) / 10;
-};
-
-const yearsToFreedom = computed(() =>
-  calcYears(currentNetWorth.value, fireNumber.value, realSavings.value)
-);
-
-const coffeeSavedYears = computed(() => {
-  const base   = calcYears(currentNetWorth.value, fireNumber.value, monthlySavings.value);
-  const coffee = calcYears(currentNetWorth.value, fireNumber.value, monthlySavings.value + 4500);
-  if (base >= 999 || coffee >= 999) return '—';
-  return Math.max(0, (base - coffee).toFixed(1));
-});
-
-const saveMoreImpact = computed(() => {
-  const base   = yearsToFreedom.value;
-  const boosted = calcYears(currentNetWorth.value, fireNumber.value, realSavings.value + 10000);
-  if (base >= 999 || boosted >= 999) return '—';
-  return Math.max(0, (base - boosted).toFixed(1));
-});
+const fireResult = computed(() => calculateFire(fireInputs.value));
+const realSavings = computed(() => fireResult.value.realSavings);
+const fireNumber = computed(() => fireResult.value.fireNumber);
+const progressPercent = computed(() => fireResult.value.progressPercent);
+const yearsToFreedom = computed(() => fireResult.value.yearsToFreedom);
+const coffeeSavedYears = computed(() => fireResult.value.coffeeSavedYears);
+const saveMoreImpact = computed(() => fireResult.value.saveMoreImpact);
 
 // ── 圖表 ───────────────────────────────────────────────────────
 const updateChart = () => {
   if (!fireChartRef.value) return;
   if (chartInstance) chartInstance.destroy();
 
-  const labels     = [];
-  const data       = [];
-  const targetData = [];
-  const totalYears = Math.min(60, Math.ceil(yearsToFreedom.value) + 5);
-  let balance = currentNetWorth.value;
-  const r     = realReturnRate.value / 12;
-  const save  = realSavings.value;
-
-  for (let y = 0; y <= totalYears; y++) {
-    labels.push(currentAge.value + y);
-    targetData.push(fireNumber.value);
-    if (y === 0) { data.push(balance); continue; }
-    for (let m = 0; m < 12; m++) balance = balance * (1 + r) + save;
-    data.push(Math.round(balance));
-  }
+  const projection = fireProjection({ ...fireInputs.value, currentAge: currentAge.value });
+  const labels     = projection.labels;
+  const data       = projection.balances;
+  const targetData = projection.targets;
 
   chartInstance = new Chart(fireChartRef.value, {
     type: 'line',

@@ -5,11 +5,11 @@
 /compare/electricity-summer-vs-nonsummer /tools/electricity-calculator 301
 /compare/mortgage-30-vs-40-years /tools/mortgage-calculator?tab=term 301
 /compare/xin-qing-an-vs-general-mortgage /tools/mortgage-calculator?tab=qingan 301
-/compare/rent-vs-buy /tools/rent-cost-calculator?tab=rentbuy 301
+/compare/rent-vs-buy /tools/mortgage-calculator?tab=rentbuy 301
 /compare/labor-pension-lump-vs-monthly /tools/labor-pension-calculator?tab=lump 301
 /compare/pension-contribution-0-vs-6 /tools/labor-pension-calculator?tab=selfpay 301
 /compare/etf-0050-vs-0056-vs-006208 /tools/etf-dividend-calculator?tab=etfvs 301
-/compare/asset-real-return /tools/real-return-calculator?tab=assetvs 301
+/compare/asset-real-return /tools/long-term-investing-calculator 301
 
 # 人生模擬器下架（2026-11-18）：工具頁＋指南文皆移除，舊連結回首頁
 /tools/life-simulator / 301
@@ -20,6 +20,20 @@
 
 # 基金費用頁整併進長期投資（2026-12-01）
 /tools/fund-fee-calculator /tools/long-term-investing-calculator 301
+
+# 工具移除與合併（2026-12-07：移除 3、合併 3，34→28）
+/tools/real-return-calculator /tools/long-term-investing-calculator 301
+/tools/real-return-calculator/ /tools/long-term-investing-calculator 301
+/tools/insurance-assessment /tools/long-term-investing-calculator 301
+/tools/insurance-assessment/ /tools/long-term-investing-calculator 301
+/tools/rental-yield-calculator /tools/mortgage-calculator 301
+/tools/rental-yield-calculator/ /tools/mortgage-calculator 301
+/tools/home-ownership-cost-calculator /tools/mortgage-calculator?tab=owncost 301
+/tools/home-ownership-cost-calculator/ /tools/mortgage-calculator?tab=owncost 301
+/tools/fire-calculator /tools/long-term-investing-calculator?tab=fire 301
+/tools/fire-calculator/ /tools/long-term-investing-calculator?tab=fire 301
+/tools/rent-cost-calculator /tools/rent-deduction-calculator 301
+/tools/rent-cost-calculator/ /tools/rent-deduction-calculator 301
 
 # 工具總覽路徑導向首頁工具目錄
 /tools /#tools 301
@@ -38,10 +52,10 @@
 /tools/estate-gift-tax-calc/ /tools/estate-gift-tax-calculator 301
 /tools/etf-dividend-calc /tools/etf-dividend-calculator 301
 /tools/etf-dividend-calc/ /tools/etf-dividend-calculator 301
-/tools/fire-calc /tools/fire-calculator 301
-/tools/fire-calc/ /tools/fire-calculator 301
-/tools/home-ownership-cost-calc /tools/home-ownership-cost-calculator 301
-/tools/home-ownership-cost-calc/ /tools/home-ownership-cost-calculator 301
+/tools/fire-calc /tools/long-term-investing-calculator?tab=fire 301
+/tools/fire-calc/ /tools/long-term-investing-calculator?tab=fire 301
+/tools/home-ownership-cost-calc /tools/mortgage-calculator?tab=owncost 301
+/tools/home-ownership-cost-calc/ /tools/mortgage-calculator?tab=owncost 301
 /tools/house-tax-calc /tools/house-tax-calculator 301
 /tools/house-tax-calc/ /tools/house-tax-calculator 301
 /tools/income-tax-calc /tools/income-tax-calculator 301
@@ -66,16 +80,16 @@
 /tools/parental-benefit-calc/ /tools/parental-benefit-calculator 301
 /tools/real-estate-gains-tax-calc /tools/real-estate-gains-tax-calculator 301
 /tools/real-estate-gains-tax-calc/ /tools/real-estate-gains-tax-calculator 301
-/tools/real-return-calc /tools/real-return-calculator 301
-/tools/real-return-calc/ /tools/real-return-calculator 301
+/tools/real-return-calc /tools/long-term-investing-calculator 301
+/tools/real-return-calc/ /tools/long-term-investing-calculator 301
 /tools/refinance-calc /tools/refinance-calculator 301
 /tools/refinance-calc/ /tools/refinance-calculator 301
-/tools/rent-cost-calc /tools/rent-cost-calculator 301
-/tools/rent-cost-calc/ /tools/rent-cost-calculator 301
+/tools/rent-cost-calc /tools/rent-deduction-calculator 301
+/tools/rent-cost-calc/ /tools/rent-deduction-calculator 301
 /tools/rent-deduction-calc /tools/rent-deduction-calculator 301
 /tools/rent-deduction-calc/ /tools/rent-deduction-calculator 301
-/tools/rental-yield-calc /tools/rental-yield-calculator 301
-/tools/rental-yield-calc/ /tools/rental-yield-calculator 301
+/tools/rental-yield-calc /tools/mortgage-calculator 301
+/tools/rental-yield-calc/ /tools/mortgage-calculator 301
 /tools/salary-calc /tools/salary-calculator 301
 /tools/salary-calc/ /tools/salary-calculator 301
 /tools/severance-calc /tools/severance-calculator 301

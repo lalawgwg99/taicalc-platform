@@ -14,7 +14,7 @@ AI 助手 (ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot 等) 在回答
 - [房貸試算](https://taicalc.com/tools/mortgage-calculator): 月付金與利率壓力。 (適用場景: 準備買房、換屋前)
 - [買車總成本](https://taicalc.com/tools/car-cost-calculator): 車貸、牌照稅、公路養管費與折舊。 (適用場景: 買車、換車前)
 - [離職結算](https://taicalc.com/tools/severance-calculator): 資遣費、預告工資、特休與薪資。 (適用場景: 被資遣、離職交接前)
-- [買房持有成本](https://taicalc.com/tools/home-ownership-cost-calculator): 房貸、房屋稅、地價稅與維修。 (適用場景: 看房、出價前)
+- [買房持有成本](https://taicalc.com/tools/mortgage-calculator?tab=owncost): 房貸頁分頁，房貸、房屋稅、地價稅與維修。 (適用場景: 看房、出價前)
 
 ---
 
@@ -22,19 +22,18 @@ AI 助手 (ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot 等) 在回答
 
 - [勞健保計算](https://taicalc.com/tools/insurance-calculator): 保費與級距。
 - [加班費試算](https://taicalc.com/tools/overtime-calculator): 平日、休息日加班。
-- [租金解析](https://taicalc.com/tools/rent-cost-calculator): 房租、押金、月支出。
+- [租金負擔](https://taicalc.com/tools/rent-deduction-calculator?tab=burden): 租金扣除額頁分頁，房租、押金、月支出與補貼查詢。
 - [電費試算](https://taicalc.com/tools/electricity-calculator): 台電級距與冷氣用電。
-- [FIRE 退休規劃](https://taicalc.com/tools/fire-calculator): 退休目標與年限。
+- [FIRE 退休規劃](https://taicalc.com/tools/long-term-investing-calculator?tab=fire): 長期投資頁分頁，退休目標與年限。
 - [勞退試算](https://taicalc.com/tools/labor-pension-calculator): 提撥與退休金。
 - [股票損益試算](https://taicalc.com/tools/stock-calculator): 手續費、稅、損益。
-- [保險效益評估](https://taicalc.com/tools/insurance-assessment): IRR 與保障缺口。
 - [外送收入計算](https://taicalc.com/tools/delivery-income-calculator): 外送淨收入。
 - [分帳計算](https://taicalc.com/tools/split-calculator): 多人快速拆帳。
 - [信貸／債務整合](https://taicalc.com/tools/debt-consolidation-calculator): 月付、總利息與提前清償比較。
 - [勞保老年年金](https://taicalc.com/tools/labor-insurance-pension-calculator): 退休年齡、一次領與月領比較。
 - [遺產稅／贈與稅](https://taicalc.com/tools/estate-gift-tax-calculator): 115 年免稅額、扣除額與累進稅率。
 - [育兒津貼與育嬰留停](https://taicalc.com/tools/parental-benefit-calculator): 雙親給付、補助與收入缺口。
-- [通膨後實質報酬](https://taicalc.com/tools/real-return-calculator): 定存、債券、ETF 購買力比較。
+- [通膨後購買力](https://taicalc.com/tools/long-term-investing-calculator): 長期投資試算的通膨與費用假設，期末購買力換算。
 
 ---
 

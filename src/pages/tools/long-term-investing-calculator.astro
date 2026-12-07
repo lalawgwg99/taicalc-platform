@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import LongTermInvesting from '../../components/calculators/LongTermInvesting.vue';
+import FIRECalculator from '../../components/calculators/FIRECalculator.vue';
 const faqs = [
   { q: '這是報酬預測嗎？', a: '不是。使用者自行輸入年化報酬、費用與通膨情境；結果只呈現這些假設下的複利計算。' },
   { q: '為什麼不提供選股與買賣訊號？', a: '本工具聚焦可控制的投入、成本、分散與持有紀律，不提供個股推薦、進出場訊號或保證報酬。' },
@@ -11,9 +12,63 @@ const faqs = [
   { q: '費用率越低就一定越好嗎？', a: '費用確定發生、報酬不確定，同類型同標的基金費用率低通常有利；跨類型比較沒意義，換基金前看追蹤標的、規模、買賣價差與稅務成本。' },
   { q: 'ETF 的費用率大概是多少？', a: '台股原型指數ETF總費用率常見0.1%～0.6%，規模大的市值型在低檔；主題型、海外股票型較高；美國大型指數ETF可低到0.03%。' },
   { q: '申購手續費和贖回費有算進去嗎？', a: '沒有。費用 A／B 比較只算每年內扣總費用率的長期拖累；申購手續費（牌告1.5%～3%）、信託管理費、贖回費是一次性或通路成本，換基金時另外加進換檔成本。' },
+  { q: '在台灣實現 FIRE 要存多少錢？', a: '按 4% 法則，需年支出 25 倍。雙北月支出 3～4 萬，年支出 36～48 萬，FIRE 約 900～1,200 萬；有房支出 2～2.5 萬，FIRE 約 600～750 萬。用「FIRE 目標」分頁輸入自己的月支出與每月投入即可算出目標與達成年齡。' },
+  { q: '月薪 5 萬幾歲可以退休？儲蓄率多少才夠？', a: '月薪 5 萬、儲蓄率 30%（月存 1.5 萬）、報酬 7%、月支 3.5 萬：FIRE 約 1,050 萬，從零 27 年，50 多歲退休；儲蓄率 50% 月存 2.5 萬只需 17 年。儲蓄率是達成年數最敏感的變數。' },
+  { q: '4% 法則適用台灣嗎？台股報酬率夠嗎？', a: '4% 法則來自美股：年均 10%，扣通膨約 7%；台股長期 8～10%（含息），台灣通膨 1.5～2%、壽命近 80 歲，建議 3.5% 提領率，留 2～3 年生活費。「FIRE 目標」分頁的提領率可自行調整。' },
 ];
 ---
-<ToolLayout title="長期投資與資產配置試算" description="用投入、成本、通膨與下跌情境，檢視長期投資計畫的購買力與續航力。" keywords="長期投資試算,指數投資,資產配置,複利,ETF,通膨後報酬,基金費用率,費用拖累" category="投資與退休" kicker="先看能否長期做到，再談可能的報酬。" dataVersion="2026.09-investing-v1" dataYear="自訂情境" lastUpdated="2026-12-01" sources={[{ label: '天下文化｜周冠男談指數化投資', href: 'https://bookzone.cwgv.com.tw/article/35704' }, { label: '初日會客室｜闕又上談阿甘投資法', href: 'https://www.youtube.com/watch?v=4qpBzE19WRs' }, { label: '基金資訊觀測站｜各基金總費用率查詢', href: 'https://www.fundclear.com.tw' }] } faqs={faqs}>
-  <LongTermInvesting client:load slot="tool" />
-  <div slot="article"><h2>方法，不是代言</h2><p>此頁整理公開可查的長期投資、低成本分散與紀律投入觀點，並以一般複利公式呈現情境。TaiCalc 為獨立製作，未經周冠男教授或闕又上老師審閱、合作或背書。</p><h3>怎麼使用</h3><p>先填入自己能持續的月投入與保守報酬假設，再把費用、通膨及下跌情境納入。需要比較不同商品購買力，可接著使用<a href="/tools/real-return-calculator">通膨後實質報酬比較</a>；規劃退休現金流，使用<a href="/tools/labor-pension-calculator">勞退試算</a>。</p><h2>費用拖累怎麼算</h2><p>費用 A／B 比較用同一組本金、每月投入與年報酬假設，差別只有費用率：淨報酬＝假設報酬 − 費用率，再各自複利到期末。期末差額就是「費用率差距」在這段期間的全部代價，其中包含被扣走的費用本身，和這些費用失去的複利。這個算法刻意不讓兩檔基金用不同報酬假設——主動基金宣稱的高報酬是不確定的，費用卻是確定會扣的。</p><p>先查費用率再談報酬：到<a href="https://www.fundclear.com.tw">基金資訊觀測站</a>或基金月報查「總費用率」，不要只看經理費；本站<a href="/etf-fees">ETF 費用率資料庫</a>整理了台股主要 ETF 的費用率。換檔前先把贖回費、手續費等換檔成本除以每年省下的費用，算出幾年回本再決定。</p><p><strong>判讀原則：</strong>同標的、同類型的兩檔基金，費用率低的那檔在數學上長期占優；跨標的比較時，費用率只是其中一項，先確認兩檔買的是不是同一批資產。</p></div>
+<ToolLayout title="長期投資與資產配置試算" description="用投入、成本、通膨與下跌情境，檢視長期投資計畫的購買力與續航力。" keywords="長期投資試算,指數投資,資產配置,複利,ETF,通膨後報酬,基金費用率,費用拖累" category="投資與退休" kicker="先看能否長期做到，再談可能的報酬。" dataVersion="2026.09-investing-v1" dataYear="自訂情境" lastUpdated="2026-12-07" sources={[{ label: '天下文化｜周冠男談指數化投資', href: 'https://bookzone.cwgv.com.tw/article/35704' }, { label: '初日會客室｜闕又上談阿甘投資法', href: 'https://www.youtube.com/watch?v=4qpBzE19WRs' }, { label: '基金資訊觀測站｜各基金總費用率查詢', href: 'https://www.fundclear.com.tw' }] } faqs={faqs}>
+  <div slot="tool">
+    <div class="tool-tabs" role="tablist" aria-label="長期投資功能切換">
+      <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">長期投資試算</button>
+      <button type="button" data-tabbtn="fire" role="tab" aria-selected="false">FIRE 目標</button>
+    </div>
+    <div data-tabpanel="calc" role="tabpanel">
+      <LongTermInvesting client:load />
+    </div>
+    <div data-tabpanel="fire" role="tabpanel" hidden>
+      <FIRECalculator client:load />
+    </div>
+    <script is:inline>
+    (function () {
+      var btns = Array.prototype.slice.call(document.querySelectorAll('[data-tabbtn]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[data-tabpanel]'));
+      if (!btns.length) return;
+      function activate(name) {
+        btns.forEach(function (b) {
+          var on = b.getAttribute('data-tabbtn') === name;
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          if (on && b.scrollIntoView) { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} }
+        });
+        panels.forEach(function (p) { p.hidden = p.getAttribute('data-tabpanel') !== name; });
+      }
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var name = b.getAttribute('data-tabbtn');
+          activate(name);
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set('tab', name);
+            history.replaceState(null, '', url.toString());
+          } catch (e) {}
+        });
+      });
+      var init = null;
+      try { init = new URLSearchParams(window.location.search).get('tab'); } catch (e) {}
+      var valid = btns.map(function (b) { return b.getAttribute('data-tabbtn'); });
+      activate(valid.indexOf(init) >= 0 ? init : 'calc');
+    })();
+  </script>
+  </div>
+  <style>
+    .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none; }
+    .tool-tabs [data-tabbtn] { white-space: nowrap; flex-shrink: 0;
+      padding: 0.6rem 1.1rem; font-size: 0.875rem; font-weight: 600;
+      color: #78716c; background: transparent; border: none; cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -2px;
+    }
+    .tool-tabs [data-tabbtn][aria-selected="true"] { color: #1C1B1A; border-bottom-color: #A58436; }
+    .tool-tabs [data-tabbtn]:hover { color: #44403c; }
+  </style>
+  <div slot="article"><h2>方法，不是代言</h2><p>此頁整理公開可查的長期投資、低成本分散與紀律投入觀點，並以一般複利公式呈現情境。TaiCalc 為獨立製作，未經周冠男教授或闕又上老師審閱、合作或背書。</p><h3>怎麼使用</h3><p>先填入自己能持續的月投入與保守報酬假設，再把費用、通膨及下跌情境納入。進階設定裡的通膨率會把期末金額換算成今天的購買力；想先算「要存多少才夠」，切換「FIRE 目標」分頁；規劃退休現金流，使用<a href="/tools/labor-pension-calculator">勞退試算</a>。</p><h2>費用拖累怎麼算</h2><p>費用 A／B 比較用同一組本金、每月投入與年報酬假設，差別只有費用率：淨報酬＝假設報酬 − 費用率，再各自複利到期末。期末差額就是「費用率差距」在這段期間的全部代價，其中包含被扣走的費用本身，和這些費用失去的複利。這個算法刻意不讓兩檔基金用不同報酬假設——主動基金宣稱的高報酬是不確定的，費用卻是確定會扣的。</p><p>先查費用率再談報酬：到<a href="https://www.fundclear.com.tw">基金資訊觀測站</a>或基金月報查「總費用率」，不要只看經理費；本站<a href="/etf-fees">ETF 費用率資料庫</a>整理了台股主要 ETF 的費用率。換檔前先把贖回費、手續費等換檔成本除以每年省下的費用，算出幾年回本再決定。</p><p><strong>判讀原則：</strong>同標的、同類型的兩檔基金，費用率低的那檔在數學上長期占優；跨標的比較時，費用率只是其中一項，先確認兩檔買的是不是同一批資產。</p><h2>FIRE 目標：不用上班要存到多少？</h2><p>FIRE（Financial Independence, Retire Early）的核心是透過高儲蓄率與指數化投資，累積到足以支付生活開銷的生息資產。依 4% 法則，你需要的退休金總額是<strong>年支出的 25 倍</strong>：每月開銷 4 萬元 → 年支出 48 萬元 → FIRE 數字 1,200 萬元。切換「FIRE 目標」分頁，輸入年齡、現有淨資產、退休月支出與每月投入，即可看到目標金額、達成進度與預計達成年齡。</p><p>以預設情境（30 歲、淨資產 100 萬、月支出 4 萬、每月投入 2 萬、報酬 6%、通膨 2%）試算：目標 1,200 萬元、目前達成 8%、約 23.9 年後（53.9 歲）達成；每月多存 1 萬可提早約 5.1 年。4% 法則基於美股歷史數據，未考慮極端市場與惡性通膨，台灣實務上可改用 3.5% 提領率並保留 2～3 年生活費緩衝。</p></div>
 </ToolLayout>

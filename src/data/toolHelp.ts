@@ -15,16 +15,11 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/house-tax-calculator': ['房屋評定現值看稅單上的數字，不是買賣市價', '自住要三項齊全：沒出租或營業、實際居住並設戶籍、全國 3 戶以內', '非自住是全數累進：戶數跳級距，全部房屋一起按新稅率算'],
   '/tools/overseas-card-calculator': ['先選目的地，日韓泰專屬卡只在對應國家適用', '回饋率是常態可達水準，登錄與新戶加碼沒有計入', '手續費不是每家都 1.5%，雙幣卡或 JCB 卡可改數字對照'],
   '/tools/parental-benefit-calculator': ['先填投保薪資與預計留停月數', '選擇父母各自可能請領期間', '地方補助不同，結果仍需向所在地確認'],
-  '/tools/home-ownership-cost-calculator': ['先填房價、頭期款和貸款條件', '管理費填每月；稅與維修填每年', '房價漲跌是假設，不確定可先填 0'],
-  '/tools/real-return-calculator': ['先填本金、每月投入與年限', '報酬率是自行假設，不是保證', '費用與通膨不確定可先用預設情境比較'],
   '/tools/long-term-investing-calculator': ['只要先填目前金額、每月投入與年限', '報酬不知道就選保守、中性或成長估算', '費用比較用「總費用率」，兩檔先用同一個報酬假設'],
   '/tools/stock-calculator': ['填實際買進價、股數與預計賣出價', '一張台股通常是 1,000 股', '股利沒有或不計入時填 0'],
   '/tools/overtime-calculator': ['先填月薪', '依平日、休息日或國定假日填加班時數', '不確定假別時，先看出勤紀錄或公司行事曆'],
   '/tools/insurance-calculator': ['先選受僱、自營或其他投保身分', '填月薪，工具會對應投保級距', '眷口只填依附在你名下的人數'],
   '/tools/labor-pension-calculator': ['填月薪、年齡、退休年齡與已提繳年資', '年資不知道可去勞保局 e 化服務系統查', '自提不知道可先比較 0% 與 6%'],
-  '/tools/insurance-assessment': ['保單比較先填年繳保費與繳費年期', '解約金請查保單年度價值表', '保障缺口再填負債、家庭支出與現有資產'],
-  '/tools/rent-cost-calculator': ['先填月租、押金與預計租期', '管理費與水電填每月估計', '租金補貼資格與金額仍以審核為準'],
-  '/tools/fire-calculator': ['先填年齡、現有資產與每月投入', '退休月支出請用今天的生活水準估算', '報酬、通膨與提領率不確定可先保留預設'],
 };
 
 export const defaultToolHelp: [string, string, string] = [

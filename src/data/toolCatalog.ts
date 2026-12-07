@@ -122,23 +122,6 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['育兒津貼', '育嬰留停', '育嬰假', '托育', '生育'],
   },
   {
-    href: '/tools/home-ownership-cost-calculator',
-    label: '買房持有成本',
-    desc: '房貸、房屋稅、地價稅與維修。',
-    category: '居住與房產',
-    isCore: true,
-    scenario: '看房、出價前',
-    cta: '算每月養房成本',
-    tags: ['買房', '房屋稅', '地價稅', '管理費', '維修', '房貸'],
-  },
-  {
-    href: '/tools/real-return-calculator',
-    label: '通膨後實質報酬',
-    desc: '定存、債券、ETF 購買力比較。',
-    category: '投資與退休',
-    tags: ['定存', '債券', 'ETF', '通膨', '實質報酬', '複利'],
-  },
-  {
     href: '/tools/long-term-investing-calculator',
     label: '長期投資與資產配置',
     desc: '投入、成本、通膨與下跌情境一次檢視。',
@@ -204,13 +187,6 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['勞退', '勞工退休金', '自提', '6%提撥', '退休金試算'],
   },
   {
-    href: '/tools/insurance-assessment',
-    label: '保險效益評估',
-    desc: 'IRR、保障缺口與保費壓力。',
-    category: '投資與退休',
-    tags: ['保險', 'IRR', '保單', '保障缺口', '保險效益'],
-  },
-  {
     href: '/tools/subscription-tracker',
     label: '訂閱管家 | 別再被自動續訂扣錢',
     desc: '記錄每筆訂閱扣款日與最晚取消日，3 天前紅色警示。',
@@ -227,23 +203,6 @@ export const toolCatalog: ToolCatalogItem[] = [
     scenario: '想一次算清退休夠不夠用前',
     cta: '規劃退休現金流',
     tags: ['退休規劃', '退休金', '勞保', '勞退', '國民年金', '現金流', 'NestEgg'],
-  },
-  {
-    href: '/tools/fire-calculator',
-    label: 'FIRE 退休規劃',
-    desc: '財務自由數字、儲蓄率與提早退休年齡試算。',
-    category: '投資與退休',
-    isCore: true,
-    scenario: '想知道幾歲能財務自由前',
-    cta: '算你的 FIRE 數字',
-    tags: ['FIRE', '財務自由', '提早退休', '4%法則', '退休規劃', '儲蓄率'],
-  },
-  {
-    href: '/tools/rent-cost-calculator',
-    label: '租金解析',
-    desc: '房租、押金與月支出明細。',
-    category: '居住與房產',
-    tags: ['租金', '租屋', '押金', '房租', '租房成本'],
   },
   {
     href: '/tools/overseas-card-calculator',
@@ -284,16 +243,6 @@ export const toolCatalog: ToolCatalogItem[] = [
     cta: '算租金能省多少稅',
     icon: '<line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
     tags: ['租金特別扣除額', '租金報稅', '房租報稅', '租屋節稅', '租金扣除額'],
-  },
-  {
-    href: '/tools/rental-yield-calculator',
-    label: '租金報酬率計算',
-    desc: '包租投報率：租金扣掉稅費管理維修後的真實報酬。',
-    category: '居住與房產',
-    scenario: '買房收租、評估包租划不划算前',
-    cta: '算包租投報率',
-    icon: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 0-2-2V7Z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-    tags: ['租金報酬率', '投報率', '包租', '收租', '租金投報率', '報酬率計算'],
   },
   {
     href: '/tools/etf-dividend-calculator',
@@ -373,14 +322,12 @@ export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem
     .map((href) => getToolByHref(href))
     .filter((tool): tool is ToolCatalogItem => Boolean(tool));
 
-  // 買房置產 6 支的相關工具不推薦電費計算機：它雖同屬「居住與房產」分類，
-  // 主題是水電帳單、與買房決策無關，6 支頁面長期誤導使用者點去不相關的工具。
+  // 買房置產 4 支的相關工具不推薦電費計算機：它雖同屬「居住與房產」分類，
+  // 主題是水電帳單、與買房決策無關，4 支頁面長期誤導使用者點去不相關的工具。
   const BUY_HOUSE_TOOL_HREFS = new Set([
     '/tools/mortgage-calculator',
     '/tools/refinance-calculator',
     '/tools/house-tax-calculator',
-    '/tools/home-ownership-cost-calculator',
-    '/tools/rental-yield-calculator',
     '/tools/real-estate-gains-tax-calculator',
   ]);
   const isBuyHousePage = BUY_HOUSE_TOOL_HREFS.has(currentPath);
