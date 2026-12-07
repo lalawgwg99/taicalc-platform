@@ -118,3 +118,58 @@ export const estimateAcMonthlyKwh = (inputKw: number, hoursPerDay: number): numb
   const normalizedHours = clamp(Number(hoursPerDay) || 0, 0, 24);
   return Math.round(Math.max(0, inputKw) * normalizedHours * 30);
 };
+
+// ── 換機省多少（2026-12-07 新增） ──
+// 住宅家電汰舊換新節能補助（經濟部能源署）：1 級能效冷氣/冰箱每台 3,000 元，
+// 購買與舊機回收須在 2026/12/31 前、2027/1/31 前申請，經費用罄提前截止。
+export const APPLIANCE_TRADE_IN_SUBSIDY = 3000;
+// 節能電器貨物稅退稅（財政部）：1/2 級冷氣、冰箱、除濕機每台 500–2,000 元（依規格），至 2029/12/31。
+export const APPLIANCE_TAX_REFUND_MAX = 2000;
+
+export interface ApplianceReplacementSavings {
+  oldMonthlyKwh: number;
+  newMonthlyKwh: number;
+  savedKwhPerYear: number;
+  savedCostPerYear: number;
+  savedCost10Years: number;
+  isSaving: boolean;
+}
+
+const sanitizeYearKwh = (value: number): number =>
+  Number.isFinite(value) ? Math.min(100_000, Math.max(0, value)) : 0;
+
+/**
+ * 換機省電試算：年耗電平均分攤到 12 個月，舊/新機月電費分別以站上費率函式實算後相減，
+ * 年省電費 = 非夏月月省 × 8 + 夏月（6～9 月）月省 × 4。
+ * 以單台月均度數單獨計價（energyCharge，不含每月最低收費——最低收費以電表計、非單台家電）；
+ * 家中總用電級距越高，實際省下的金額會比試算更高。
+ */
+export const calcApplianceReplacementSavings = (
+  oldYearKwh: number,
+  newYearKwh: number
+): ApplianceReplacementSavings => {
+  const oldYear = sanitizeYearKwh(oldYearKwh);
+  const newYear = sanitizeYearKwh(newYearKwh);
+  const oldMonthlyKwh = oldYear / 12;
+  const newMonthlyKwh = newYear / 12;
+
+  const monthlySaving = (rates: ElectricityRateTier[]): number =>
+    calcElectricityCostSummary(oldMonthlyKwh, rates).energyCharge -
+    calcElectricityCostSummary(newMonthlyKwh, rates).energyCharge;
+
+  const savedKwhPerYear = oldYear - newYear;
+  const savedCostPerYear = Math.max(
+    0,
+    monthlySaving(NON_SUMMER_ELECTRICITY_RATES) * 8 +
+      monthlySaving(SUMMER_ELECTRICITY_RATES) * 4
+  );
+
+  return {
+    oldMonthlyKwh,
+    newMonthlyKwh,
+    savedKwhPerYear,
+    savedCostPerYear,
+    savedCost10Years: savedCostPerYear * 10,
+    isSaving: savedKwhPerYear > 0
+  };
+};

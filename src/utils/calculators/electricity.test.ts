@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   NON_SUMMER_ELECTRICITY_RATES,
   SUMMER_ELECTRICITY_RATES,
+  calcApplianceReplacementSavings,
   calcElectricityCostSummary,
   estimateAcInputKw,
   estimateAcMonthlyKwh
@@ -54,5 +55,56 @@ describe('electricity calculator rules', () => {
 
     expect(inputKw).toBeCloseTo(0.879, 3);
     expect(estimateAcMonthlyKwh(inputKw, 8)).toBe(211);
+  });
+});
+
+describe('appliance replacement savings（換機省多少）', () => {
+  it('fridge preset: 550 → 300 kWh saves 250 kWh and NT$444/year', () => {
+    // 月均 45.83 度電費 82 元、25 度電費 45 元（皆第 1 級距 1.78 元/度）→ 月省 37 元 × 12
+    const result = calcApplianceReplacementSavings(550, 300);
+
+    expect(result.savedKwhPerYear).toBe(250);
+    expect(result.savedCostPerYear).toBe(444);
+    expect(result.savedCost10Years).toBe(4440);
+    expect(result.isSaving).toBe(true);
+  });
+
+  it('AC preset: 1100 → 650 kWh saves 450 kWh and NT$804/year', () => {
+    // 月均 91.67 度電費 163 元、54.17 度電費 96 元 → 月省 67 元 × 12
+    const result = calcApplianceReplacementSavings(1100, 650);
+
+    expect(result.savedKwhPerYear).toBe(450);
+    expect(result.savedCostPerYear).toBe(804);
+    expect(result.savedCost10Years).toBe(8040);
+    expect(result.isSaving).toBe(true);
+  });
+
+  it('blends 8 non-summer + 4 summer months when tiers differ by season', () => {
+    // 月均 200 度：非夏月 394 元、夏月 418 元；月均 100 度：178 元
+    // 年省 = (394-178)×8 + (418-178)×4 = 2,688 元
+    const result = calcApplianceReplacementSavings(2400, 1200);
+
+    expect(result.savedKwhPerYear).toBe(1200);
+    expect(result.savedCostPerYear).toBe(2688);
+  });
+
+  it('reports no saving when the new appliance uses more', () => {
+    const result = calcApplianceReplacementSavings(300, 550);
+
+    expect(result.savedKwhPerYear).toBe(-250);
+    expect(result.savedCostPerYear).toBe(0);
+    expect(result.savedCost10Years).toBe(0);
+    expect(result.isSaving).toBe(false);
+  });
+
+  it('handles zero and non-finite inputs without NaN', () => {
+    const zero = calcApplianceReplacementSavings(0, 0);
+    expect(zero.savedKwhPerYear).toBe(0);
+    expect(zero.savedCostPerYear).toBe(0);
+    expect(zero.isSaving).toBe(false);
+
+    const nan = calcApplianceReplacementSavings(Number.NaN, Infinity);
+    expect(Number.isFinite(nan.savedCostPerYear)).toBe(true);
+    expect(Number.isFinite(nan.savedKwhPerYear)).toBe(true);
   });
 });

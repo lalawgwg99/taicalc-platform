@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import ElectricityCalculator from '../../components/calculators/ElectricityCalculator.vue';
 import ElectricityCompare from '../../components/calculators/ElectricityCompare.vue';
 import ApplianceEnergyCompare from '../../components/calculators/ApplianceEnergyCompare.vue';
+import ApplianceReplacementSavings from '../../components/calculators/ApplianceReplacementSavings.vue';
 import { coreToolGovernance } from '../../data/regulatoryMetadata';
 
 const title = "電費試算｜輸入度數 3 秒算出台電電費";
@@ -62,6 +63,10 @@ const faqs = [
     {
         q: "一級能效冰箱一年電費多少？換掉老冰箱省多少？",
         a: "看能源效率標示的「年耗電量」。以年耗電 300 度的一級能效冰箱為例，月均 25 度，25 × 1.78＝44.5 元，未達每月最低計收 100 元，以 100 元計收，一年電費約 1,200 元。老舊冰箱（200W 全年不停，年耗電約 1,752 度）一年電費約 3,276 元，換新一年可省約 2,076 元。"
+    },
+    {
+        q: "換 1 級冰箱一年省多少電費？",
+        a: "看兩台標示的年耗電量差多少。以本頁「換機省多少」範例試算：舊冰箱年耗電 550 度、換 1 級新機 300 度，一年省 250 度電、電費約省 444 元，10 年約 4,440 元（年耗電平均分攤 12 個月，夏月 4 個月用夏月費率、非夏月 8 個月用非夏月費率，以單台月均度數計價；家中總用電級距越高，實際省得越多）。老冰箱耗電差異很大，有的年耗電破 1,700 度，換之前先看兩台標示、用本頁試算最準。另可申請節能補助每台 3,000 元加貨物稅退稅最高 2,000 元，2026/12/31 前購買並回收舊機、2027/1/31 前申請，額度有限、以能源署公告與審核為準。"
     },
     {
         q: "為什麼夏天的電費帳單特別貴？",
@@ -154,6 +159,12 @@ const faqs = [
                 </div>
                 <p class="text-xs text-ink-500 leading-relaxed mt-2">以台電 2025-10-01 住宅累進費率逐級試算（每月金額；台電多為雙月抄表，帳單級距加倍）。度數超過 500 度後單價跳升，800 度夏月比非夏月多 472 元。</p>
             </div>
+        </section>
+
+        <section class="ec-section" aria-label="換機省多少">
+            <h2 class="ec-h2">換機省多少？老家電換 1 級能效</h2>
+            <p class="ec-lead">舊冰箱、舊冷氣換成 1 級能效新機，一年省多少電費？輸入兩台能源效率標示的年耗電量，立刻算出年省金額，節能補助與貨物稅退稅另外列給你看。</p>
+            <ApplianceReplacementSavings client:load />
         </section>
 
         <details class="ec-section ec-collapse" aria-label="電價審議追蹤">

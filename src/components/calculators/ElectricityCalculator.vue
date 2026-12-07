@@ -557,12 +557,6 @@ const trimNum = (n) => {
   const r = Math.round(Number(n) * 100) / 100;
   return Number.isInteger(r) ? r.toString() : r.toFixed(2).replace(/0$/, '');
 };
-// 每日時數超過 24 自動收斂到 24，避免無聲封頂誤導
-watch(() => newAppliance.value.hours, (v) => {
-  if (typeof v === 'number' && v > 24) newAppliance.value.hours = 24;
-  if (typeof v === 'number' && v < 0) newAppliance.value.hours = 0;
-});
-
 const kwh = ref(400);
 // 預設季節跟著當下月份走（6～9 月夏月，其餘非夏月），避免 11 月進站還預設夏月費率
 const _nowMonth = new Date().getMonth() + 1;
@@ -590,6 +584,14 @@ const newAppliance = ref({
   preset: '',
   watts: '',
   hours: ''
+});
+
+// 每日時數超過 24 自動收斂到 24，避免無聲封頂誤導
+// 注意：此 watch 必須放在 newAppliance 宣告之後，watch 的 getter 會立即執行，
+// 放在宣告前會因 TDZ 報錯（2026-12-07 實測發現，原 watch 因此從未生效）
+watch(() => newAppliance.value.hours, (v) => {
+  if (typeof v === 'number' && v > 24) newAppliance.value.hours = 24;
+  if (typeof v === 'number' && v < 0) newAppliance.value.hours = 0;
 });
 
 const appliancePresets = APPLIANCE_PRESETS;

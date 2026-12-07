@@ -12,7 +12,7 @@ const SITE = 'https://taicalc.com';
 // 頁面改版時同步更新此表；未列出的工具頁（如 /nestegg 非 ToolLayout 頁）省略 lastmod。
 const toolLastUpdated: Record<string, string> = {
   '/tools/delivery-income-calculator': '2026-12-07',
-  '/tools/electricity-calculator': '2026-12-06',
+  '/tools/electricity-calculator': '2026-12-07',
   '/tools/labor-insurance-pension-calculator': '2026-12-02',
   '/tools/mortgage-calculator': '2026-12-05',
   '/tools/salary-calculator': '2026-12-06',
