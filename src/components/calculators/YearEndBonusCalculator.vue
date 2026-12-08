@@ -13,13 +13,13 @@
             </div>
             <div v-if="inputMode === 'total'">
                 <label for="fld-452f2a5a" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金總額（元）</label>
-                <input id="fld-452f2a5a" type="text" inputmode="decimal" v-model.number="bonus" aria-label="年終獎金總額" placeholder="100000"
+                <input id="fld-452f2a5a" type="text" inputmode="decimal" v-model.number="bonus" aria-label="年終獎金總額" placeholder="輸入獎金總額"
                     class="input-clean text-lg font-semibold tabular-nums">
             </div>
             <div v-else class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="fld-monthly-salary" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（元）</label>
-                    <input id="fld-monthly-salary" type="text" inputmode="decimal" v-model.number="monthlySalary" aria-label="月薪" placeholder="50000"
+                    <input id="fld-monthly-salary" type="text" inputmode="decimal" v-model.number="monthlySalary" aria-label="月薪" placeholder="輸入月薪"
                         class="input-clean text-lg font-semibold tabular-nums">
                 </div>
                 <div>
@@ -31,7 +31,7 @@
             </div>
             <div>
                 <label for="fld-00d1059e" class="block text-xs font-medium text-ink-400 mb-1.5">健保投保金額（元）</label>
-                <input id="fld-00d1059e" type="text" inputmode="decimal" v-model.number="insuredAmount" aria-label="健保投保金額" placeholder="50600"
+                <input id="fld-00d1059e" type="text" inputmode="decimal" v-model.number="insuredAmount" aria-label="健保投保金額" placeholder="輸入投保金額"
                     class="input-clean font-semibold tabular-nums">
             </div>
             <div>

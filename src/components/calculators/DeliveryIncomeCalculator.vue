@@ -128,7 +128,7 @@
         <div class="relative z-10 pt-6 mt-6 border-t border-[#E3DCCB] grid grid-cols-2 gap-4">
           <div>
             <p class="text-xs text-brand-600 mb-1">油錢佔收入</p>
-             <p class="text-lg font-bold text-rose-600">{{ fuelCostRatio }}%</p>
+             <p class="text-lg font-bold text-rose-600">{{ fuelCostRatioDisplay }}</p>
           </div>
           <div>
             <p class="text-xs text-brand-600 mb-1">真正賺的比例</p>
@@ -258,10 +258,14 @@ const hourlyDisplay = computed(() =>
   hourlyRate.value < 0 ? `−$${Math.abs(hourlyRate.value)}` : `$${hourlyRate.value}`
 );
 const perKmDisplay = computed(() =>
-  perKm.value < 0 ? `−$${Math.abs(perKm.value)}` : `$${perKm.value}`
+  cKilometers.value <= 0 ? '—' : perKm.value < 0 ? `−$${Math.abs(perKm.value)}` : `$${perKm.value}`
+);
+// 收入為 0 時百分比未定義，顯示「—」而非 0%（2026-12-09 實測修正）
+const fuelCostRatioDisplay = computed(() =>
+  grossIncome.value > 0 ? `${fuelCostRatio.value}%` : '—'
 );
 const profitMarginDisplay = computed(() =>
-  profitMargin.value < 0 ? `−${Math.abs(profitMargin.value)}%` : `${profitMargin.value}%`
+  grossIncome.value <= 0 ? '—' : profitMargin.value < 0 ? `−${Math.abs(profitMargin.value)}%` : `${profitMargin.value}%`
 );
 
 // Chart

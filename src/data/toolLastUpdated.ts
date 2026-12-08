@@ -3,12 +3,12 @@
 // 日期為該頁內容實際最後更新日（取頁面顯示值與 sitemap 舊值兩者較新者，2026-12-07 統一）。
 export const toolLastUpdated: Record<string, string> = {
   '/tools/salary-calculator': '2026-12-08',
-  '/tools/income-tax-calculator': '2026-12-05',
+  '/tools/income-tax-calculator': '2026-12-09',
   '/tools/mortgage-calculator': '2026-12-07',
   '/tools/electricity-calculator': '2026-12-08',
   '/tools/aircon-sizing-calculator': '2026-12-07',
   '/tools/split-calculator': '2026-12-08',
-  '/tools/delivery-income-calculator': '2026-12-07',
+  '/tools/delivery-income-calculator': '2026-12-09',
   '/tools/car-cost-calculator': '2026-12-07',
   '/tools/severance-calculator': '2026-12-07',
   '/tools/personal-loan-calculator': '2026-12-07',
@@ -31,7 +31,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/rent-deduction-calculator': '2026-12-07',
   '/tools/rent-subsidy-calculator': '2026-12-07',
   '/tools/etf-dividend-calculator': '2026-12-06',
-  '/tools/year-end-bonus-calculator': '2026-12-06',
+  '/tools/year-end-bonus-calculator': '2026-12-09',
   '/tools/real-estate-gains-tax-calculator': '2026-11-08',
   '/tools/unemployment-benefit-calculator': '2026-11-08',
   '/tools/freelance-tax-calculator': '2026-12-08',

@@ -315,7 +315,7 @@
         </div>
         <div class="py-3 text-center">
           <p class="text-ink-400 mb-0.5">實拿比例</p>
-          <p class="text-base font-bold text-ink-700">{{ afterTaxRate }}%</p>
+          <p class="text-base font-bold text-ink-700">{{ afterTaxRateDisplay }}</p>
         </div>
       </div>
     </div>
@@ -505,6 +505,10 @@ const totalIncomeForDisplay = computed(() => taxResult.value.totalIncomeForDispl
 const afterTaxIncome = computed(() => taxResult.value.afterTaxIncome);
 const effectiveRate = computed(() => taxResult.value.effectiveRate.toFixed(1));
 const afterTaxRate = computed(() => taxResult.value.afterTaxRate.toFixed(1));
+// 收入為 0 時實拿比例未定義，顯示「—」而非 100.0%（2026-12-09 實測修正）
+const afterTaxRateDisplay = computed(() =>
+  totalIncomeForDisplay.value > 0 ? `${afterTaxRate.value}%` : '—'
+);
 const netTax = computed(() => taxResult.value.netTax);
 
 const isCurrentBracket = (bracket) => bracket === currentBracket.value && taxableIncome.value > 0;
