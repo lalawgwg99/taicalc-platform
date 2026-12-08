@@ -34,4 +34,5 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/year-end-bonus-calculator': '2026-12-06',
   '/tools/real-estate-gains-tax-calculator': '2026-11-08',
   '/tools/unemployment-benefit-calculator': '2026-11-08',
+  '/tools/freelance-tax-calculator': '2026-12-08',
 };

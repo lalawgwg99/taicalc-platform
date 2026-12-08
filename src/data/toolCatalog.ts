@@ -324,6 +324,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['房地合一稅', '房地合一稅2.0', '賣房稅', '自用住宅優惠', '持有期間'],
   },
   {
+    href: '/tools/freelance-tax-calculator',
+    label: '接案報稅試算',
+    desc: 'CSV 歸類收入費用，設帳與費用率哪個省稅',
+    category: '薪資與稅務',
+    scenario: '接案年底整理帳、5 月報稅前',
+    cta: '算設帳省多少稅',
+    icon: '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 15l2 2 4-4"/>',
+    tags: ['接案報稅', '執行業務所得', '費用率', '設帳核實', '9A', '9B', '自由工作者報稅', '扣繳', '補退稅'],
+  },
+  {
     href: '/tools/unemployment-benefit-calculator',
     label: '失業給付試算器',
     desc: '平均投保薪資 60%，每月領多少領多久',
