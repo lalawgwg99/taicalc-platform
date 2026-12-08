@@ -8,7 +8,8 @@
 // 稿費等 9B 收入：所得稅法第 4 條第 1 項第 23 款，全年合計 18 萬元內免稅，
 // 超過部分減除 30% 必要費用（自行出版 75%）。
 // 扣繳：各類所得扣繳率標準第 2 條第 8 款，執行業務者之報酬按給付額扣繳 10%；
-// 第 13 條：每次應扣繳稅額不超過 2,000 元免扣。
+// 第 13 條：每次應扣繳稅額不超過 2,000 元免扣；稅額計至元、角以下捨去，
+// 故實際起扣點為單次給付 20,010 元（20,000 元稅額剛好 2,000 元免扣）。
 // 補充保費：全民健康保險扣取及繳納補充保險費辦法，執行業務收入單次給付達
 // 20,000 元按 2.11% 扣取，單次計費上限 1,000 萬元。
 // 綜所稅級距、免稅額與扣除額複用 src/data/calculators/taiwanIncomeTax.ts 既有常數，
@@ -195,7 +196,9 @@ export const calculateFreelanceTax = (input: FreelanceTaxInput): FreelanceTaxRes
 /** 單次給付的扣繳與補充保費估計（供頁面提示與範例說明） */
 export const estimateWithholding = (payment: number): { withholdingTax: number; supplementaryPremium: number } => {
   const amount = nonNegative(payment);
-  const tax = Math.round(amount * WITHHOLDING_RATE);
+  // 扣繳稅額計至元、角以下捨去（不可四捨五入）：20,005 元稅額 2,000.5 捨去為
+  // 2,000 元仍免扣，20,010 元起才扣 2,001 元。補充保費則四捨五入至元。
+  const tax = Math.floor(amount * WITHHOLDING_RATE + 1e-9);
   return {
     withholdingTax: tax > WITHHOLDING_EXEMPT_TAX_MAX ? tax : 0,
     supplementaryPremium: amount >= SUPPLEMENTARY_PREMIUM_THRESHOLD

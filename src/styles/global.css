@@ -2680,6 +2680,9 @@ a.v2-card:hover {
         top: 1.5rem;
         grid-column: 2;
         grid-row: 1 / span 2;
+        /* 結果欄比視窗高時（低高度筆電展開明細）欄內捲動，避免底部總計被裁切 */
+        max-height: calc(100vh - 3rem);
+        overflow-y: auto;
     }
     .book-tool .calc-two-col > :not(.calc-result-col) {
         grid-column: 1;

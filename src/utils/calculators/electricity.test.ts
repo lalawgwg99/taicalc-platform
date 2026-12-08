@@ -18,6 +18,21 @@ describe('electricity calculator rules', () => {
     expect(summary.totalCost).toBe(620);
   });
 
+  it('truncates tier amounts below the 角位 instead of rounding (Taipower 營業規章施行細則）', () => {
+    // 夏月 127 度：120×1.78=213.6；7×2.55=17.85 分位捨去為 17.8 → 合計 231.4 → 231 元。
+    // 若誤用四捨五入至角會得到 232 元（2026-12-08 Gemini 審查指出、已對台電規章核實）。
+    const summary = calcElectricityCostSummary(127, SUMMER_ELECTRICITY_RATES);
+    expect(summary.tiers[1].cost).toBe(17.8);
+    expect(summary.totalCost).toBe(231);
+  });
+
+  it('keeps exact-角 tier amounts intact despite float error (500 kWh non-summer)', () => {
+    // 210×2.26=474.6 在浮點為 474.5999…，捨去邏輯不可誤殺為 474.5。
+    const summary = calcElectricityCostSummary(500, NON_SUMMER_ELECTRICITY_RATES);
+    expect(summary.tiers[1].cost).toBe(474.6);
+    expect(summary.totalCost).toBe(1220);
+  });
+
   it('guards non-finite kWh input', () => {
     const summary = calcElectricityCostSummary(Infinity, NON_SUMMER_ELECTRICITY_RATES);
     expect(Number.isFinite(summary.totalCost)).toBe(true);

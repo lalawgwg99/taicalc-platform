@@ -60,8 +60,11 @@ export const calcElectricityBreakdown = (
         label: `${previousLimit + 1}~${tier.limit === Infinity ? '以上' : tier.limit}度`,
         kwh: use,
         rate: tier.rate,
-        // 台電計費：各級距金額計至角（小數 1 位），總金額才四捨五入至元
-        cost: Math.round(use * tier.rate * 10) / 10
+        // 台電計費（營業規章施行細則）：各級距金額計至角位、分位以下捨棄，
+        // 總金額才四捨五入至元。不可四捨五入至角：夏月 127 度第二級 17.85
+        // 捨去為 17.8（總額 231），四捨五入會變 17.9（總額 232）。
+        // +1e-6 抵銷浮點誤差（如 210×2.26=474.5999… 應為 474.6）。
+        cost: Math.floor(use * tier.rate * 10 + 1e-6) / 10
       });
     }
     remain -= use;

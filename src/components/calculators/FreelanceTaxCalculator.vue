@@ -87,9 +87,18 @@
           <!-- 明細與歸類 -->
           <div v-if="transactions.length" class="mt-5 border-t border-paper-300 pt-5">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <p class="text-sm font-semibold text-ink-700">交易明細（{{ transactions.length }} 筆）</p>
+              <p class="text-sm font-semibold text-ink-700">交易明細（{{ visibleTransactions.length }} 筆）</p>
               <p class="text-xs text-ink-400">{{ dataSourceLabel }}</p>
             </div>
+            <div v-if="availableYears.length > 1" class="mt-3">
+              <label for="ft-year" class="calculator-label">報稅年度</label>
+              <select id="ft-year" v-model="selectedYear" class="input-clean min-h-[44px]">
+                <option value="all">全部年份（{{ transactions.length }} 筆）</option>
+                <option v-for="year in availableYears" :key="year" :value="year">{{ year }} 年</option>
+              </select>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">明細含多個年度；申報以單一年度為準，選好年份後總額只加總該年。</p>
+            </div>
+            <p v-if="zeroAmountCount > 0" class="mt-2 text-xs leading-relaxed text-ink-400">其中 {{ zeroAmountCount }} 筆金額為 0，若非真實交易，請檢查匯入時的欄位對應是否正確。</p>
             <div class="mt-3 space-y-1">
               <div v-for="row in categoryRows" :key="row.key" class="flex items-baseline justify-between gap-3 py-1">
                 <span class="text-sm text-ink-600">{{ row.label }}</span>
@@ -107,7 +116,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="tx in transactions" :key="tx.id" class="border-b border-paper-200">
+                  <tr v-for="tx in visibleTransactions" :key="tx.id" class="border-b border-paper-200">
                     <td class="whitespace-nowrap py-2 pr-2 text-xs text-ink-500 tabular-nums">{{ tx.date }}</td>
                     <td class="min-w-0 py-2 pr-2 text-ink-700">
                       {{ tx.description }}
@@ -115,7 +124,7 @@
                     </td>
                     <td class="whitespace-nowrap py-2 pr-2 text-right tabular-nums" :class="tx.amount >= 0 ? 'text-brand-700' : 'text-ink-700'">{{ fmtSigned(tx.amount) }}</td>
                     <td class="py-2">
-                      <select :value="tx.category" class="input-clean min-h-[44px] w-[7.5rem] !px-2 !py-1 text-sm" :aria-label="`${tx.description} 的類別`" @change="onCategoryChange(tx, $event)">
+                      <select :value="tx.category" class="input-clean min-h-[44px] w-[8.5rem] !px-2 !py-1 text-base" :aria-label="`${tx.description} 的類別`" @change="onCategoryChange(tx, $event)">
                         <option v-for="(label, key) in CATEGORY_LABELS" :key="key" :value="key">{{ label }}</option>
                       </select>
                     </td>
@@ -200,13 +209,17 @@
             <div>
               <label for="ft-withholding" class="calculator-label">全年已扣繳稅額（元）</label>
               <input id="ft-withholding" v-model.number="withholdingTax" type="number" min="0" step="100" class="input-clean min-h-[44px]" />
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">扣繳憑單合計。執行業務報酬通常按給付額扣繳 10%（每次稅額不超過 2,000 元免扣），5 月申報時多退少補。</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">扣繳憑單合計。執行業務報酬通常按給付額扣繳 10%（每次稅額不超過 2,000 元免扣，約單次給付未達 20,010 元），5 月申報時多退少補。</p>
             </div>
             <div>
               <label for="ft-payment" class="calculator-label">單次給付扣繳估計（元）</label>
               <input id="ft-payment" v-model.number="singlePayment" type="number" min="0" step="1000" class="input-clean min-h-[44px]" />
+              <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="健保投保身分">
+                <button type="button" class="min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-semibold transition" :class="!nhiExempt ? 'border-brand-600 bg-brand-600 text-white' : 'border-paper-300 bg-white text-ink-600 hover:border-brand-400'" @click="nhiExempt = false">一般身分</button>
+                <button type="button" class="min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-semibold transition" :class="nhiExempt ? 'border-brand-600 bg-brand-600 text-white' : 'border-paper-300 bg-white text-ink-600 hover:border-brand-400'" @click="nhiExempt = true">職業工會／專技自行執業</button>
+              </div>
               <p class="mt-1.5 text-xs leading-relaxed text-ink-400">
-                這筆約扣繳稅 {{ fmtMoney(singleEstimate.withholdingTax) }}、補充保費 {{ fmtMoney(singleEstimate.supplementaryPremium) }}（單次達 2 萬元按 2.11% 整筆扣取；參加職業工會者備證明可免扣補充保費）。
+                這筆約扣繳稅 {{ fmtMoney(singleEstimate.withholdingTax) }}、補充保費 {{ fmtMoney(singlePremium) }}（單次達 2 萬元按 2.11% 整筆扣取；職業工會投保或專技自行執業者，受領前出示投保證明可免扣補充保費）。
               </p>
             </div>
           </div>
@@ -348,6 +361,8 @@ const salaryIncome = ref(0);
 const otherIncome = ref(0);
 const withholdingTax = ref(0);
 const singlePayment = ref(100000);
+const nhiExempt = ref(false);
+const selectedYear = ref('all');
 const manualIncome = ref(0);
 const manualExpenses = ref(0);
 const manualOverride = ref(false);
@@ -369,7 +384,22 @@ const effectiveRate = computed(() =>
     : Math.min(100, Math.max(0, Number(customRate.value) || 0)) / 100,
 );
 
-const summary = computed(() => summarizeTransactions(transactions.value));
+const availableYears = computed(() => {
+  const years = new Set<string>();
+  for (const tx of transactions.value) {
+    const match = tx.date.match(/^(\d{4})-/);
+    if (match) years.add(match[1]);
+  }
+  return [...years].sort();
+});
+const visibleTransactions = computed(() =>
+  selectedYear.value === 'all'
+    ? transactions.value
+    : transactions.value.filter((tx) => tx.date.startsWith(`${selectedYear.value}-`)),
+);
+const zeroAmountCount = computed(() => visibleTransactions.value.filter((tx) => tx.amount === 0).length);
+
+const summary = computed(() => summarizeTransactions(visibleTransactions.value));
 const categoryRows = computed(() =>
   (Object.keys(CATEGORY_LABELS) as TransactionCategory[])
     .map((key) => ({ key, label: CATEGORY_LABELS[key], total: summary.value.byCategory[key] }))
@@ -398,6 +428,9 @@ const settlementLabel = computed(() =>
   result.value.settlementKind === 'refund' ? '預估退稅' : result.value.settlementKind === 'pay' ? '預估補稅' : '預估不補不退',
 );
 const singleEstimate = computed(() => estimateWithholding(Number(singlePayment.value) || 0));
+// 補充保費免扣：專技自行執業者、職業工會投保者之執行業務收入
+// （補充保險費辦法第 4 條第 2 項第 3 款，受領前出示投保證明）。
+const singlePremium = computed(() => (nhiExempt.value ? 0 : singleEstimate.value.supplementaryPremium));
 const dataSourceLabel = computed(() =>
   dataSource.value === 'sample' ? '範例資料（假資料）' : dataSource.value === 'csv' ? '已匯入明細' : '',
 );
@@ -446,6 +479,7 @@ const onFileChange = async (event: Event) => {
 const confirmImport = () => {
   if (!pending.value) return;
   transactions.value = rowsToTransactions(pending.value.rows, pending.value.mapping);
+  selectedYear.value = 'all';
   dataSource.value = 'csv';
   pending.value = null;
   manualOverride.value = false;
@@ -454,6 +488,7 @@ const confirmImport = () => {
 
 const loadSample = () => {
   transactions.value = buildSampleTransactions();
+  selectedYear.value = 'all';
   dataSource.value = 'sample';
   professionId.value = 'programmer';
   withholdingTax.value = SAMPLE_WITHHOLDING;

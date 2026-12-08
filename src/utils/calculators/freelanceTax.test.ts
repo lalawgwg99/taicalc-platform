@@ -139,6 +139,13 @@ describe('單次給付扣繳估計', () => {
   it('19,999 元：兩者皆不扣', () => {
     expect(estimateWithholding(19999)).toEqual({ withholdingTax: 0, supplementaryPremium: 0 });
   });
+
+  it('20,009 元：稅額 2,000.9 角以下捨去為 2,000 仍免扣，補充保費照扣', () => {
+    // 扣繳稅額計至元、角以下捨去；20,010 元起才扣 2,001 元
+    // （2026-12-08 Gemini 審查指出、已對扣繳率標準第 13 條核實）。
+    expect(estimateWithholding(20009)).toEqual({ withholdingTax: 0, supplementaryPremium: 422 });
+    expect(estimateWithholding(20010)).toEqual({ withholdingTax: 2001, supplementaryPremium: 422 });
+  });
 });
 
 describe('CSV 解析', () => {
