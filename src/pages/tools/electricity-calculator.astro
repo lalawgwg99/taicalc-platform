@@ -132,7 +132,7 @@ const faqs = [
             <p class="ec-hero-kicker">一度電多少錢？</p>
             <p class="ec-hero-big">1.78 <span class="ec-hero-tilde">～</span> 8.86 <span class="ec-hero-unit">元 / 度</span></p>
             <p class="ec-hero-note">雙月帳單先除以 2 再輸入，立刻算出夏月與非夏月金額。</p>
-            <p class="ec-hero-note">2028/1/31 前油電凍漲（立院 11/20 三讀；住宅 500 度以下、小商家 1,500 度以下）。</p>
+            <p class="ec-hero-note">立院主決議要求 2028/1/31 前油電凍漲（11/20 三讀；住宅 500 度以下、小商家 1,500 度以下），12 月電價審議會決議待公布。</p>
         </section>
 
         <section class="ec-section" id="calculator" aria-label="電費試算">
@@ -167,14 +167,14 @@ const faqs = [
             <ApplianceReplacementSavings client:load />
         </section>
 
-        <details class="ec-section ec-collapse" aria-label="電價審議追蹤">
-            <summary class="ec-summary">電價凍漲追蹤（已定案，凍漲至 2028/1/31）<span class="ec-summary-hint">點開看進展</span></summary>
+        <details class="ec-section ec-collapse" id="price-freeze" aria-label="電價審議追蹤">
+            <summary class="ec-summary">電價凍漲追蹤（立院主決議凍漲至 2028/1/31，審議會決議待公布）<span class="ec-summary-hint">點開看進展</span></summary>
             <p class="ec-lead">台電 2026 年 9 月電價審議會提報平均電價應調 12.83%，審議會決議優先爭取政府 711 億元撥補，並預留伏筆、將在 12 月第 3 次電價審議會審議輸配電費率時一併討論電價；若 12 月作成調整，新費率自 2027 年 1 月 1 日起適用（9 月 18 日審議會結論）。台電 10 月 22 日說法：今年民生用電估計吸收逾 760 億元，民生高用電度數會被優先討論。11 月 4 日立法院聯席會議審查 115 年度追加預算案（台電撥補 711 億元），立委質詢提議中油、台電各砍 500 億元，撥補能否全額通過尚未定案；台電董事長曾文生同日表示今年民生用電已吸收逾 750 億元。11 月 5 日立法院財政等 7 個委員會聯席會議完成 115 年度追加預算案初審，台電 711 億元撥補因朝野無共識全數保留送院會處理、須先經黨團協商，依 10 月 30 日朝野協商結論於 11 月 20 日前完成三讀；台電同日表示，今年吸收補貼民生用電已逾 750 億元，其中每月 700 度以下的一般住宅及小商家約 1,300 萬戶、就吸收約 720 億元。11 月 7 日太報引台電說法：10 月每度售電成本已攀升至 3.64 元，民生 120 度以下每度僅售 1.78 元。11 月 16 日經濟部次長賴建信表示，本週立法院將審查追加預算案，盼爭取立委支持、力拚 11 月 20 日前完成三讀（10 月 30 日朝野協商結論）；TVBS 同日報導，若油電大幅調漲，CPI 恐破 3%，央行總裁楊金龍稱利率政策將重新評估（皆為預測，非定案）。11 月 20 日立法院三讀通過 115 年度追加預算，台電 711 億 400 萬元撥補全數通過；院會同時無異議通過主決議，要求政府在 2028 年 1 月 31 日前全面凍漲油、電價（住宅每月 500 度以下、小商家每月 1,500 度以下民生用電凍漲），經濟部表示 12 月電價審議會將表達民生用電不漲價立場。本頁費率維持台電 2025-10-01 住宅費率。</p>
         </details>
 
         <details class="ec-section ec-collapse" aria-label="歷史備註：漲價情境試算">
             <summary class="ec-summary">歷史備註：若漲 12.83%，電費差多少？</summary>
-            <p class="ec-lead">已凍漲至 2028/1/31，此為漲價假設情境、非現行費率：以下只是把 9 月審議提報的平均電價應調幅度 12.83% 套用到同一用電量的粗估，供參考；本頁計算機仍用現行費率。實際調幅若按級距分開調整，數字會與粗估不同。</p>
+            <p class="ec-lead">立院主決議要求凍漲至 2028/1/31（審議會決議待公布），以下為漲價假設情境、非現行費率：以下只是把 9 月審議提報的平均電價應調幅度 12.83% 套用到同一用電量的粗估，供參考；本頁計算機仍用現行費率。實際調幅若按級距分開調整，數字會與粗估不同。</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
                     <tr class="border-b border-paper-300 text-left text-ink-400">
@@ -214,7 +214,7 @@ const faqs = [
             <p class="text-xs text-ink-400 mt-2">台電多為雙月抄表，實際帳單約為上表 × 2。同樣度數直接比較：夏月費率較貴，度數越高差距越大。</p>
         </section>
 
-        <section class="ec-section" aria-label="夏月 vs 非夏月">
+        <section class="ec-section" id="summer-compare" aria-label="夏月 vs 非夏月">
             <h2 class="ec-h2">夏月 vs 非夏月</h2>
             <p class="ec-lead">6～9 月適用較貴的夏月費率。同樣度數，夏天就是比較貴——直接比較看看差多少：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">

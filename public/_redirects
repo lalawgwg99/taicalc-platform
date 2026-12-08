@@ -116,3 +116,11 @@
 # nhi-premium 舊工具頁（GSC 仍有流量）導向勞健保頁
 /tools/nhi-premium-calculator /tools/insurance-calculator 301
 /tools/nhi-premium-calculator/ /tools/insurance-calculator 301
+
+# 電費三文舊址（GSC 仍有曝光）導向電費工具頁對應段落
+/blog/summer-electricity-bill-2-months-guide /tools/electricity-calculator#summer-compare 301
+/blog/summer-electricity-bill-2-months-guide/ /tools/electricity-calculator#summer-compare 301
+/blog/electricity-bill-rising-cause-taiwan /tools/electricity-calculator#price-freeze 301
+/blog/electricity-bill-rising-cause-taiwan/ /tools/electricity-calculator#price-freeze 301
+/blog/electricity-calculator-taipower-tier-guide /tools/electricity-calculator#calculator 301
+/blog/electricity-calculator-taipower-tier-guide/ /tools/electricity-calculator#calculator 301
