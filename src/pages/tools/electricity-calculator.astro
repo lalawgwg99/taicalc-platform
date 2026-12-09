@@ -6,8 +6,8 @@ import ApplianceEnergyCompare from '../../components/calculators/ApplianceEnergy
 import ApplianceReplacementSavings from '../../components/calculators/ApplianceReplacementSavings.vue';
 import { coreToolGovernance } from '../../data/regulatoryMetadata';
 
-const title = "2026 電費試算｜台電夏月非夏月 6 段級距對照｜TaiCalc";
-const description = "每月 350 度電費：非夏月約 751 元、夏月約 825 元；一度電 1.78～8.86 元，輸入度數 3 秒算出電費，免註冊免費試算。";
+const title = "電費試算｜350 度 751 元・一度 1.78 元起｜TaiCalc";
+const description = "每月 350 度電費：非夏月約 751 元、夏月約 825 元；一度電 1.78～8.86 元。立院主決議凍漲至 2028/1/31，輸入度數 3 秒算出電費，免註冊免費試算。";
 const keywords = "電費計算機,電費試算,電費計算線上,冷氣電費計算機,台電電費,累進電價,夏月電費,非夏月電費,省電試算,冷氣耗電,BTU/h,CSPF,一度電多少錢,租屋電費,家電耗電比較,節能標章,每年耗電量";
 const governance = coreToolGovernance.electricity;
 
@@ -34,7 +34,7 @@ const faqs = [
     },
     {
         q: "如何有效降低夏季電費？",
-        a: "冷氣設26～28°C，搭配電扇可省電10～20%；每月洗一次濾網；夏季尖峰減少高耗電家電同時運轉；換用LED燈泡。用電量大的家庭可評估改<a href=\"/blog/2026-time-of-use-electricity-rate-guide\">時間電價</a>，把用電移到離峰時段。"
+        a: "冷氣設26～28°C，搭配電扇可省電10～20%；每月洗一次濾網；夏季尖峰減少高耗電家電同時運轉；換用LED燈泡。用電量大的家庭可評估改<a href=\"/tools/electricity-calculator#rate-table\">時間電價</a>，把用電移到離峰時段。"
     },
     {
         q: "租屋電費一度 5 元合理嗎？房東這樣收算超收嗎？",
@@ -150,7 +150,7 @@ const faqs = [
         <section class="ec-section" id="calculator" aria-label="電費試算">
             <h2 class="ec-h2">電費試算</h2>
             <ElectricityCalculator client:load />
-            <div class="mt-4">
+            <div class="mt-4" id="rate-table">
                 <h3 class="text-sm font-medium text-ink-600 mb-2">度數速查：一個月用這麼多度，電費多少？</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm border-collapse">
@@ -353,11 +353,8 @@ const faqs = [
             <li><a href="/tools/rent-deduction-calculator?tab=burden" class="text-ink-700 underline underline-offset-4">租金負擔試算</a>：房租、水電、管理費一次算清，租屋族比價簽約前必用。</li>
             <li><a href="/tools/mortgage-calculator?tab=owncost" class="text-ink-700 underline underline-offset-4">買房持有成本試算</a>：買房後的水電、管理費等長期持有成本一起估。</li>
             <li><a href="/tools/year-end-bonus-calculator" class="text-ink-700 underline underline-offset-4">年終獎金試算</a>：12–1 月發放旺季，輸入年終總額算預扣稅、補充保費與實拿。</li>
-            <li><a href="/blog/2026-october-electricity-price-freeze-guide" class="text-ink-700 underline underline-offset-4">2026年10月電價凍漲解讀：應漲沒漲，你的電費單差了多少？</a></li>
-            <li><a href="/blog/2026-december-electricity-price-hike-scenarios" class="text-ink-700 underline underline-offset-4">2026年12月電價會漲嗎？台電10/22最新表態：高用電度數優先討論，4種家庭電費試算表</a></li>
             <li><a href="/blog/2026-rental-electricity-rate-legal-guide" class="text-ink-700 underline underline-offset-4">2026租屋電費一度收多少才合法？租屋電費新制懶人包</a></li>
             <li><a href="/blog/2026-air-conditioner-electricity-cost-guide" class="text-ink-700 underline underline-offset-4">2026 冷氣電費一個月多少？變頻冷氣耗電試算表＋3種開法電費差＋台電省電祕訣</a></li>
-            <li><a href="/blog/2026-time-of-use-electricity-rate-guide" class="text-ink-700 underline underline-offset-4">2026 時間電價划算嗎？二段式、三段式費率＋3 種家庭實算：每月幾度才開始省錢</a></li>
             <li><a href="/blog/2026-dehumidifier-winter-electricity-cost-guide" class="text-ink-700 underline underline-offset-4">2026 除濕機開一整天電費多少？冬天濕冷實算：一級機月多 196 元，老機全速破 800 元</a></li>
         </ul>
     </div>

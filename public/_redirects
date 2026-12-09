@@ -126,3 +126,17 @@
 /blog/electricity-calculator-taipower-tier-guide/ /tools/electricity-calculator#calculator 301
 /tools/year-end-bonus /tools/year-end-bonus-calculator 301
 /tools/year-end-bonus/ /tools/year-end-bonus-calculator 301
+
+# 電費六篇整併進電費工具頁（2026-12-10）：A 組已 404、B 組仍活著，統一 301 至對應段落
+/blog/2026-summer-electricity-bill-2-months /tools/electricity-calculator#summer-compare 301
+/blog/2026-summer-electricity-bill-2-months/ /tools/electricity-calculator#summer-compare 301
+/blog/2026-electricity-price-rising-cause /tools/electricity-calculator#price-freeze 301
+/blog/2026-electricity-price-rising-cause/ /tools/electricity-calculator#price-freeze 301
+/blog/2026-electricity-tier-guide /tools/electricity-calculator#rate-table 301
+/blog/2026-electricity-tier-guide/ /tools/electricity-calculator#rate-table 301
+/blog/2026-december-electricity-price-hike-scenarios /tools/electricity-calculator#price-freeze 301
+/blog/2026-december-electricity-price-hike-scenarios/ /tools/electricity-calculator#price-freeze 301
+/blog/2026-october-electricity-price-freeze-guide /tools/electricity-calculator#price-freeze 301
+/blog/2026-october-electricity-price-freeze-guide/ /tools/electricity-calculator#price-freeze 301
+/blog/2026-time-of-use-electricity-rate-guide /tools/electricity-calculator#rate-table 301
+/blog/2026-time-of-use-electricity-rate-guide/ /tools/electricity-calculator#rate-table 301
