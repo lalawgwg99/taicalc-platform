@@ -396,8 +396,34 @@ export const guessColumnMapping = (headers: string[]): CsvColumnMapping => {
   return mapping;
 };
 
+/** 合併引號未閉合的跨行儲存格（Excel／Google 試算表複製貼上時，含換行的儲存格會被引號包住跨多行） */
+const joinQuotedLines = (lines: string[]): string[] => {
+  const merged: string[] = [];
+  let buffer: string | null = null;
+  const quoteCount = (s: string) => (s.match(/"/g) ?? []).length;
+  for (const line of lines) {
+    if (buffer !== null) {
+      buffer += `\n${line}`;
+      if (quoteCount(buffer) % 2 === 0) {
+        merged.push(buffer);
+        buffer = null;
+      }
+      continue;
+    }
+    if (quoteCount(line) % 2 === 1) {
+      buffer = line;
+    } else {
+      merged.push(line);
+    }
+  }
+  if (buffer !== null) merged.push(buffer);
+  return merged;
+};
+
 export const parseCsvText = (text: string): ParsedCsv => {
-  const lines = text.split(/\r\n|\r|\n/).filter((line) => line.trim().length > 0);
+  const lines = joinQuotedLines(
+    text.split(/\r\n|\r|\n/).filter((line) => line.trim().length > 0),
+  );
   if (lines.length === 0) {
     return { headers: [], rows: [], mapping: { date: 0, description: 1, debit: -1, credit: -1, amount: -1 }, headerRowIndex: 0 };
   }
@@ -412,6 +438,10 @@ export const parseCsvText = (text: string): ParsedCsv => {
   const rows = allRows.slice(headerRowIndex + 1).filter((row) => row.some((cell) => cell.length > 0));
   return { headers, rows, mapping: guessColumnMapping(headers), headerRowIndex };
 };
+
+/** GA 漏斗用筆數區間（只傳區間、不傳原始資料） */
+export const rowsBucket = (count: number): 'le10' | '11_50' | 'gt50' =>
+  count <= 10 ? 'le10' : count <= 50 ? '11_50' : 'gt50';
 
 export const parseAmount = (raw: string | undefined): number => {
   if (!raw) return 0;

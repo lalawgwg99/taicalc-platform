@@ -7,6 +7,7 @@ import {
   estimateWithholding,
   normalizeDate,
   parseCsvText,
+  rowsBucket,
   rowsToTransactions,
   summarizeTransactions,
   SAMPLE_WITHHOLDING,
@@ -186,6 +187,42 @@ describe('CSV 解析', () => {
   it('UTF-8 BOM 去除', () => {
     const bytes = new TextEncoder().encode('﻿日期,摘要,金額\n2026/01/01,測試,100');
     expect(decodeCsvBytes(bytes).startsWith('日期')).toBe(true);
+  });
+
+  it('TSV 貼上（Excel／Google 試算表複製）自動偵測 Tab 分隔', () => {
+    const parsed = parseCsvText('日期\t摘要\t支出\t存入\n115/03/05\t匯款收入\t0\t80000\n115/03/06\tAdobe 訂閱\t1680\t0');
+    expect(parsed.mapping).toMatchObject({ date: 0, description: 1, debit: 2, credit: 3 });
+    const txs = rowsToTransactions(parsed.rows, parsed.mapping);
+    expect(txs).toHaveLength(2);
+    expect(txs[0]).toMatchObject({ date: '2026-03-05', amount: 80000, category: 'income' });
+    expect(txs[1]).toMatchObject({ amount: -1680, category: 'software' });
+  });
+
+  it('TSV 與 CSV 解析結果一致（貼上路徑與檔案路徑等價）', () => {
+    const csv = parseCsvText('日期,摘要,金額\n2026/01/02,匯款案款,120000\n2026/01/03,高鐵車票,-1400');
+    const tsv = parseCsvText('日期\t摘要\t金額\n2026/01/02\t匯款案款\t120000\n2026/01/03\t高鐵車票\t-1400');
+    const strip = (txs: ReturnType<typeof rowsToTransactions>) =>
+      txs.map(({ date, description, amount, category }) => ({ date, description, amount, category }));
+    expect(strip(rowsToTransactions(tsv.rows, tsv.mapping))).toEqual(
+      strip(rowsToTransactions(csv.rows, csv.mapping)),
+    );
+  });
+
+  it('TSV 引號儲存格含逗號與跨行換行', () => {
+    const parsed = parseCsvText('日期\t摘要\t金額\n2026/01/02\t"匯款, 案款\n第二行備註"\t120000\n2026/01/03\t高鐵車票\t-1400');
+    const txs = rowsToTransactions(parsed.rows, parsed.mapping);
+    expect(txs).toHaveLength(2);
+    expect(txs[0].description).toContain('匯款, 案款');
+    expect(txs[0].amount).toBe(120000);
+    expect(txs[1].amount).toBe(-1400);
+  });
+
+  it('rowsBucket 筆數區間', () => {
+    expect(rowsBucket(0)).toBe('le10');
+    expect(rowsBucket(10)).toBe('le10');
+    expect(rowsBucket(11)).toBe('11_50');
+    expect(rowsBucket(50)).toBe('11_50');
+    expect(rowsBucket(51)).toBe('gt50');
   });
 
   it('normalizeDate 支援西元與民國', () => {

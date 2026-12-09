@@ -16,19 +16,19 @@
               <input type="file" accept=".csv,.txt,text/csv" class="sr-only" @change="onFileChange" />
             </label>
             <button type="button" class="inline-flex min-h-[44px] items-center rounded-xl border border-paper-300 bg-white px-4 text-sm font-semibold text-ink-600 transition hover:border-brand-400" @click="showPaste = !showPaste">
-              貼上 CSV 文字
+              貼上明細文字
             </button>
             <button type="button" class="inline-flex min-h-[44px] items-center rounded-xl border border-paper-300 bg-white px-4 text-sm font-semibold text-ink-600 transition hover:border-brand-400" @click="loadSample">
               載入範例資料
             </button>
           </div>
           <p class="mt-2 text-xs leading-relaxed text-ink-400">
-            網銀交易明細下載 CSV 後上傳即可（UTF-8 與 Big5 都支援）；Excel 檔請先另存為 CSV。沒有明細也可以直接在下方手填總額。
+            網銀交易明細下載 CSV 後上傳即可（UTF-8 與 Big5 都支援）；Excel／Google 試算表可直接複製整段貼上，或另存 CSV 上傳。沒有明細也可以直接在下方手填總額。
           </p>
 
           <div v-if="showPaste" class="mt-4">
-            <label for="ft-paste" class="calculator-label">貼上 CSV 內容</label>
-            <textarea id="ft-paste" v-model="pasteText" rows="6" class="input-clean" placeholder="日期,摘要,支出,存入&#10;2026/03/05,匯款收入,0,80000"></textarea>
+            <label for="ft-paste" class="calculator-label">貼上明細內容（CSV 或試算表複製的表格都可以）</label>
+            <textarea id="ft-paste" v-model="pasteText" rows="6" class="input-clean" placeholder="從 Excel／Google 試算表複製整段貼上，或貼 CSV：&#10;日期,摘要,支出,存入&#10;2026/03/05,匯款收入,0,80000"></textarea>
             <button type="button" class="mt-2 inline-flex min-h-[44px] items-center rounded-xl border border-brand-600 bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700" @click="importFromText(pasteText)">
               匯入這段文字
             </button>
@@ -333,6 +333,7 @@ import {
   estimateWithholding,
   getProfession,
   parseCsvText,
+  rowsBucket,
   rowsToTransactions,
   summarizeTransactions,
   type BankTransaction,
@@ -445,22 +446,26 @@ watch(summary, () => {
   if (transactions.value.length && !manualOverride.value) syncTotalsFromTransactions();
 });
 
-const prepareImport = (text: string) => {
+const prepareImport = (text: string, method: 'upload' | 'paste') => {
   importError.value = '';
   const parsed = parseCsvText(text);
   if (parsed.rows.length === 0) {
-    importError.value = '讀不到資料列，請確認 CSV 有表頭與交易列，或改用貼上文字。';
+    importError.value = '讀不到資料列，請確認明細有表頭與交易列，或改用貼上文字。';
     return;
   }
   pending.value = { headers: parsed.headers, rows: parsed.rows, mapping: { ...parsed.mapping } };
+  track('freelance_paste_or_upload', {
+    tool_path: '/tools/freelance-tax-calculator',
+    method,
+  });
 };
 
 const importFromText = (text: string) => {
   if (!text.trim()) {
-    importError.value = '請先貼上 CSV 內容。';
+    importError.value = '請先貼上明細內容。';
     return;
   }
-  prepareImport(text);
+  prepareImport(text, 'paste');
 };
 
 const onFileChange = async (event: Event) => {
@@ -470,7 +475,7 @@ const onFileChange = async (event: Event) => {
   if (!file) return;
   try {
     const buffer = await file.arrayBuffer();
-    prepareImport(decodeCsvBytes(new Uint8Array(buffer)));
+    prepareImport(decodeCsvBytes(new Uint8Array(buffer)), 'upload');
   } catch {
     importError.value = '檔案讀取失敗，請確認是 CSV 檔後再試一次。';
   }
@@ -484,6 +489,11 @@ const confirmImport = () => {
   pending.value = null;
   manualOverride.value = false;
   syncTotalsFromTransactions();
+  track('freelance_mapping_done', { tool_path: '/tools/freelance-tax-calculator' });
+  track('freelance_rows_bucket', {
+    tool_path: '/tools/freelance-tax-calculator',
+    bucket: rowsBucket(transactions.value.length),
+  });
 };
 
 const loadSample = () => {
@@ -494,6 +504,14 @@ const loadSample = () => {
   withholdingTax.value = SAMPLE_WITHHOLDING;
   manualOverride.value = false;
   syncTotalsFromTransactions();
+  track('freelance_paste_or_upload', {
+    tool_path: '/tools/freelance-tax-calculator',
+    method: 'sample',
+  });
+  track('freelance_rows_bucket', {
+    tool_path: '/tools/freelance-tax-calculator',
+    bucket: rowsBucket(transactions.value.length),
+  });
 };
 
 const onCategoryChange = (tx: BankTransaction, event: Event) => {
