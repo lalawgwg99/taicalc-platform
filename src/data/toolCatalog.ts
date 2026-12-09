@@ -162,6 +162,15 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['育兒津貼', '育嬰留停', '育嬰假', '托育', '生育'],
   },
   {
+    href: '/tools/parental-leave-benefit-calculator',
+    label: '育嬰留停津貼試算',
+    desc: '月薪換級距，留停每月領多少、雙親合計',
+    category: '家庭與育兒',
+    scenario: '決定要不要請育嬰留停、排雙親請領順序前',
+    cta: '算留停每月領多少',
+    tags: ['育嬰留停津貼', '育嬰留職停薪津貼', '育嬰假薪水', '育兒留停津貼', '育嬰留停80%'],
+  },
+  {
     href: '/tools/long-term-investing-calculator',
     label: '長期投資與資產配置',
     desc: '定期投入扣費用通膨，購買力剩多少',
