@@ -206,7 +206,19 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import Chart from 'chart.js/auto';
+import {
+  Chart,
+  LineController,
+  LineElement,
+  PointElement,
+  CategoryScale,
+  LinearScale,
+  Filler,
+  Legend,
+  Tooltip,
+} from 'chart.js';
+
+Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 import SnapshotButton from '../SnapshotButton.vue';
 import { calculateFire, fireProjection } from '../../utils/calculators/fire';
 

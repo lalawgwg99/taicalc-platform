@@ -505,7 +505,21 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import Chart from 'chart.js/auto';
+import {
+  Chart,
+  LineController,
+  DoughnutController,
+  LineElement,
+  PointElement,
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  Filler,
+  Legend,
+  Tooltip,
+} from 'chart.js';
+
+Chart.register(LineController, DoughnutController, LineElement, PointElement, ArcElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';

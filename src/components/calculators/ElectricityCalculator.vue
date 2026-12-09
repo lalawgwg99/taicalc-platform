@@ -514,7 +514,15 @@
 
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
-import Chart from 'chart.js/auto';
+import {
+  Chart,
+  DoughnutController,
+  ArcElement,
+  Legend,
+  Tooltip,
+} from 'chart.js';
+
+Chart.register(DoughnutController, ArcElement, Legend, Tooltip);
 import {
   BTU_PER_KW,
   NON_SUMMER_ELECTRICITY_RATES,

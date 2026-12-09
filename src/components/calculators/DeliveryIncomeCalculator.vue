@@ -187,7 +187,15 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import Chart from 'chart.js/auto';
+import {
+  Chart,
+  DoughnutController,
+  ArcElement,
+  Legend,
+  Tooltip,
+} from 'chart.js';
+
+Chart.register(DoughnutController, ArcElement, Legend, Tooltip);
 
 const baseIncome = ref(0);
 const incentive = ref(0);
