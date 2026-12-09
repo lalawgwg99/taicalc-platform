@@ -25,6 +25,25 @@ export interface TaxYearData {
 
 export const taxYears: TaxYearData[] = [
   {
+    year: '116',
+    incomeYear: '2027 年（民國 116 年）',
+    filingNote: '2027 年全年所得，於 2028 年 5 月申報綜合所得稅。財政部 115/12/1 公告：CPI 累計漲幅 1.87% 未達 3%，免稅額、扣除額與級距維持 115 年度金額。',
+    exemption: 101000,
+    exemption70: 151500,
+    stdSingle: 136000,
+    stdMarried: 272000,
+    salarySpecial: 227000,
+    brackets: [
+      { min: 0, max: 610000, rate: 0.05, subtract: 0 },
+      { min: 610000, max: 1380000, rate: 0.12, subtract: 42700 },
+      { min: 1380000, max: 2770000, rate: 0.2, subtract: 153100 },
+      { min: 2770000, max: 5190000, rate: 0.3, subtract: 430100 },
+      { min: 5190000, max: Number.POSITIVE_INFINITY, rate: 0.4, subtract: 949100 },
+    ],
+    isLatest: false,
+    announced: true,
+  },
+  {
     year: '115',
     incomeYear: '2026 年（民國 115 年）',
     filingNote: '2026 年全年所得，於 2027 年 5 月申報綜合所得稅。',

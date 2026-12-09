@@ -38,7 +38,7 @@
           勞保投保薪資 <span class="font-bold text-ink-500">{{ fmt(result.laborBracket) }}</span> 元・健保投保金額 <span class="font-bold text-ink-500">{{ fmt(result.healthBracket) }}</span> 元<span v-if="currentRole === 'employee'">・勞退提繳工資 <span class="font-bold text-ink-500">{{ fmt(result.pensionBasis) }}</span> 元</span>
         </p>
         <p v-if="!(salary > 0)" class="text-xs text-red-700 mt-1">請輸入月薪，輸入後自動試算保費。</p>
-        <p v-else-if="salary < MINIMUM_WAGE" class="text-xs text-red-700 mt-1">低於基本工資 29,500 元：部分工時勞工投保級距不同，本工具以全時最低級距估算，實際以投保單位申報為準。</p>
+        <p v-else-if="salary < MINIMUM_WAGE" class="text-xs text-red-700 mt-1">低於基本工資 30,900 元：部分工時勞工投保級距不同，本工具以全時最低級距估算，實際以投保單位申報為準。</p>
       </div>
 
       <!-- Dependents -->

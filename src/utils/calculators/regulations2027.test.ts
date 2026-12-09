@@ -4,7 +4,7 @@ import { calculateProgressiveIncomeTax } from '../../data/calculators/taiwanInco
 import { calculateIncomeTax } from './incomeTax';
 import { calculateInsurancePremiums } from './insurance';
 
-describe('115-year Taiwan regulation values', () => {
+describe('116-year Taiwan regulation values', () => {
   it('uses the announced 115-year income tax brackets', () => {
     expect(calculateProgressiveIncomeTax(610000)).toBe(30500);
     expect(calculateProgressiveIncomeTax(610001)).toBe(30500);
@@ -29,7 +29,7 @@ describe('115-year Taiwan regulation values', () => {
     expect(result.itemizedTotal).toBe(0);
   });
 
-  it('uses the 115-year labor and NHI grades and contribution factors', () => {
+  it('uses the 116-year labor grades (10 levels) and contribution factors', () => {
     const employee = calculateInsurancePremiums({
       salary: 30000,
       role: 'employee',
@@ -41,9 +41,9 @@ describe('115-year Taiwan regulation values', () => {
       dependents: 0
     });
 
-    expect(employee.laborBracket).toBe(30300);
+    expect(employee.laborBracket).toBe(30900);
     expect(employee.healthBracket).toBe(30300);
-    expect(employee.workerLabor).toBe(758);
+    expect(employee.workerLabor).toBe(804);
     expect(employee.workerHealth).toBe(470);
     expect(employee.employerHealth).toBe(1466);
     expect(highIncome.healthBracket).toBe(228200);

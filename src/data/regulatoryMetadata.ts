@@ -13,13 +13,13 @@ export interface GovernanceMeta {
 }
 
 export const platformGovernance: GovernanceMeta = {
-  version: 'TW-2026.07',
-  dataYear: '2026 年度',
-  updatedAt: '2026-10-08',
+  version: 'TW-2027.01',
+  dataYear: '2027 年度',
+  updatedAt: '2027-01-01',
   sources: [
-    { label: '勞動部（115 年最低工資）', href: 'https://www.mol.gov.tw/1607/28162/28652/28922/28931/28937/28940/34586/post' },
-    { label: '勞保局（115 年勞保投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
-    { label: '健保署（115 年投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+    { label: '勞動部（116 年最低工資）', href: 'https://www.mol.gov.tw/1607/28162/28652/28922/28931/28937/28940/34586/post' },
+    { label: '勞保局（116 年勞保投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
+    { label: '健保署（投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
     { label: '財政部（115 年綜所稅免稅額與扣除額）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=34b463dc8f1b49f29d440d92a6fd5139' },
     { label: '中央銀行（五大銀行新承做房貸利率）', href: 'https://www.cbc.gov.tw/tw/cp-302-192614-192cb-1.html' },
   ],
@@ -27,13 +27,13 @@ export const platformGovernance: GovernanceMeta = {
 
 export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity', GovernanceMeta> = {
   salary: {
-    version: 'SALARY-2026.07',
-    dataYear: '2026 年度',
+    version: 'SALARY-2027.01',
+    dataYear: '2027 年度',
     updatedAt: toolLastUpdated['/tools/salary-calculator'],
     sources: [
-      { label: '勞動部（115 年最低工資）', href: 'https://www.mol.gov.tw/1607/28162/28652/28922/28931/28937/28940/34586/post' },
-      { label: '勞保局（115 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
-      { label: '健保署（115 年投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+      { label: '勞動部（116 年最低工資）', href: 'https://www.mol.gov.tw/1607/28162/28652/28922/28931/28937/28940/34586/post' },
+      { label: '勞保局（116 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
+      { label: '健保署（投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
     ],
   },
   incomeTax: {

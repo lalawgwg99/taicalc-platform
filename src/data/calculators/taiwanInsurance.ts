@@ -3,27 +3,28 @@ import Decimal from 'decimal.js';
 export type InsuranceRole = 'employee' | 'union' | 'employer';
 
 // 現行參數年度（西元）；2027/1/1 切換時與下方費率、級距表一併更新。
-export const PARAM_YEAR = 2026;
+export const PARAM_YEAR = 2027;
 
-export const MINIMUM_WAGE = 29500;
-export const MINIMUM_HOURLY_WAGE = 196;
+export const MINIMUM_WAGE = 30900;
+export const MINIMUM_HOURLY_WAGE = 205;
 export const LABOR_INSURANCE_MAX = 45800;
-// 就業保險投保薪資上限：115 年與勞保同為 45,800 元；116 年起可能與勞保分流調升，
-// 保留獨立具名常數，公告後只改此處。
+// 就業保險投保薪資上限：116 年分級表草案（勞動部 115/12/3 預告）上限 50,600 元，
+// 正式公告未發布（2026-12-09 查證），公告後改為 50600 並同步失業給付/育兒津貼上限。
+// TODO(2027-switch): 就保正式公告後 EMPLOYMENT_INSURED_SALARY_CAP = 50600
 export const EMPLOYMENT_INSURED_SALARY_CAP = 45800;
 export const HEALTH_INSURANCE_MAX = 313000;
 export const LABOR_PENSION_MAX = 150000;
 export const MAX_HEALTH_DEPENDENTS = 3;
 
-// 115 年一般受僱勞工：勞保普通事故 11.5% + 就業保險 1%。
-export const LABOR_INSURANCE_RATE = 0.125;
+// 116 年一般受僱勞工：勞保普通事故 12% + 就業保險 1%（勞保局 116 年費率公告）。
+export const LABOR_INSURANCE_RATE = 0.13;
 // 勞保普通事故費率（不含就業保險 1%）：115 年 11.5%。勞保局〈勞工保險普通事故
 // 及就業保險合計之保險費分擔金額表〉將勞保與就保分開四捨五入再相加；合計費率
 // 一次四捨五入會在 40,100 元級距差 1 元（勞工自付 1,002 vs 1,003），29,500 元
 // 級距雇主負擔差 1 元（2,582 vs 2,581）。本站勞保費依勞保局分表方式計算。
-export const LABOR_ORDINARY_INSURANCE_RATE = 0.115;
+export const LABOR_ORDINARY_INSURANCE_RATE = 0.12;
 export const EMPLOYMENT_INSURANCE_RATE = 0.01;
-export const NON_EMPLOYEE_LABOR_INSURANCE_RATE = 0.115;
+export const NON_EMPLOYEE_LABOR_INSURANCE_RATE = 0.12;
 export const HEALTH_INSURANCE_RATE = 0.0517;
 export const SUPPLEMENTARY_HEALTH_RATE = 0.0211;
 
@@ -37,9 +38,12 @@ export const UNION_LABOR_SHARE = 0.6;
 export const UNION_HEALTH_SHARE = 0.6;
 
 export const LABOR_INSURANCE_GRADES: readonly number[] = [
-  29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800
+  30900, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800
 ];
 
+// TODO(2027-switch): 健保分級表 57 級正式公告後，將下表改為草案值
+// [30900, 31800, 33300, ...313000]（刪 29,500/30,300 兩級，其餘金額不變，
+// 衛部保字第 1151260596 號預告）；2026-12-09 查證正式公告未發布，暫維持 58 級。
 export const HEALTH_INSURANCE_GRADES: readonly number[] = [
   29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800,
   48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800,

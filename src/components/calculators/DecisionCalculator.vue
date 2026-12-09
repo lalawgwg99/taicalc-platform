@@ -728,7 +728,7 @@ const pensionInsight = computed(() => pensionUnder15.value
   : laborPension.claimAge < 65
     ? '提早領會永久打折；如果錢夠用，可以把延後領之後每個月多領的也一起比比看。'
     : '月領適合拿來規劃長期生活費；能不能一次領、實際領多少，還是要查你勞保局的個人資料。');
-const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, minorSiblings: 0, minorSiblingYears: 0, dutyDeath: false, year: 115 });
+const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, minorSiblings: 0, minorSiblingYears: 0, dutyDeath: false, year: 116 });
 watch(() => tax.type, (type) => {
   tax.gross = type === 'gift' ? 3_000_000 : 30_000_000;
   tax.debts = type === 'gift' ? 0 : 2_000_000;
@@ -882,7 +882,7 @@ const applyScenarioPayload = (payload) => {
     case 'estate-tax':
       assignKnown(tax, payload.tax);
       if (tax.type !== 'estate' && tax.type !== 'gift') tax.type = 'estate';
-      if (tax.year !== 115 && tax.year !== 116) tax.year = 115;
+      if (tax.year !== 115 && tax.year !== 116) tax.year = 116;
       break;
     case 'parental':
       assignKnown(parental, payload.parental);

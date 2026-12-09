@@ -18,6 +18,7 @@ import {
   capHealthDependents,
   getInsuredSalary
 } from '../../data/calculators/taiwanInsurance';
+import { getPensionGrade } from './pensionGrade';
 
 export interface SalaryCalculationInput {
   salary: number;
@@ -88,12 +89,7 @@ export const calculateSalaryBreakdown = (
   const healthGrade = new Decimal(
     getInsuredSalary(salary.toNumber(), HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
   );
-  const pensionBasis = new Decimal(
-    Math.min(
-      getInsuredSalary(salary.toNumber(), HEALTH_INSURANCE_GRADES, LABOR_PENSION_MAX),
-      LABOR_PENSION_MAX
-    )
-  );
+  const pensionBasis = new Decimal(getPensionGrade(salary.toNumber()));
 
   // 勞保費＝勞保普通事故費＋就業保險費，各自四捨五入再相加（勞保局分擔表算法；
   // 合計費率一次四捨五入會在 40,100 元級距差 1 元）。職災、健保與勞退算法不變。

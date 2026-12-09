@@ -267,7 +267,7 @@ export function calculateEstateTax(input: {
 // 第一年用所選年度免稅額、第二年用次年免稅額（115 年選項＝今年 244 萬＋明年 273 萬跨年拆分；
 // 116 年選項＝273 萬＋273 萬，117 年未公告暫以 273 萬估）。
 // 以可扣除後金額（總額－負擔－其他扣除額）平分兩年試算。
-export function calculateGiftSplit(input: { gross: number; debts: number; otherDeductions: number }, year: 115 | 116 = 115) {
+export function calculateGiftSplit(input: { gross: number; debts: number; otherDeductions: number }, year: 115 | 116 = 116) {
   const firstExemption = year === 116 ? 2_730_000 : 2_440_000;
   const secondExemption = 2_730_000;
   const base = Math.max(0, fin(Number(input.gross) || 0) - fin(Number(input.debts) || 0) - fin(Number(input.otherDeductions) || 0));

@@ -19,6 +19,7 @@ import {
   getInsuredSalary,
   type InsuranceRole
 } from '../../data/calculators/taiwanInsurance';
+import { getPensionGrade } from './pensionGrade';
 
 export interface InsuranceCalculationInput {
   salary: number;
@@ -57,10 +58,7 @@ export const calculateInsurancePremiums = (
   }
   const laborBracket = getInsuredSalary(salary, LABOR_INSURANCE_GRADES, LABOR_INSURANCE_MAX);
   const healthBracket = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX);
-  const pensionBasis = Math.min(
-    getInsuredSalary(salary, HEALTH_INSURANCE_GRADES, LABOR_PENSION_MAX),
-    LABOR_PENSION_MAX
-  );
+  const pensionBasis = getPensionGrade(salary);
 
   let workerLabor = 0;
   let workerHealth = 0;

@@ -22,7 +22,7 @@
           <p v-if="mode === 'salary'" class="mt-1.5 text-[11px] text-ink-400">
             對應投保級距 ${{ fmt(selfResolved.averageSalary) }}，以此為平均月投保薪資試算（假設前 6 個月同級距）。
             <span v-if="selfResolved.capped" class="font-medium text-[#B3261E]">就保投保薪資上限 45,800 元，已按上限計算。</span>
-            <span v-if="selfResolved.floored">月薪低於最低級距 29,500 元，已按最低級距計算；部分工時請改用「直接填平均月投保薪資」。</span>
+            <span v-if="selfResolved.floored">月薪低於最低級距 30,900 元，已按最低級距計算；部分工時請改用「直接填平均月投保薪資」。</span>
           </p>
           <p v-else class="mt-1.5 text-[11px] text-ink-400">
             前 6 個月月投保薪資合計 ÷ 6。投保薪資查勞保局 e 化服務系統。

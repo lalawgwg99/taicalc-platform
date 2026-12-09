@@ -52,9 +52,9 @@ describe('育嬰留職停薪津貼', () => {
     expect(r.self.monthlyTotal).toBe(36_640);
   });
 
-  it('月薪低於最低級距：25,000 → 按最低級距 29,500 並標示 floored', () => {
+  it('月薪低於最低級距：25,000 → 按最低級距 30,900 並標示 floored', () => {
     const resolved = resolveAverageInsuredSalary({ mode: 'salary', salary: 25_000 });
-    expect(resolved.grade).toBe(29_500);
+    expect(resolved.grade).toBe(30_900);
     expect(resolved.floored).toBe(true);
   });
 

@@ -99,17 +99,21 @@ describe('decision calculators', () => {
   });
 
   it('compares one-time gift vs split over two years', () => {
-    // 115 年選項：一次給淨額＝10,000,000－2,440,000＝7,560,000，稅＝756,000
-    // 跨年平分：第一年淨額 2,560,000 稅 256,000，第二年（273 萬額度）淨額 2,270,000 稅 227,000，合計 483,000，省 273,000
+    // 預設 116 年選項：一次給淨額＝10,000,000－2,730,000＝7,270,000，稅＝727,000
+    // 跨年平分：兩年各淨額 2,270,000 稅 227,000，合計 454,000，省 273,000
     const split = calculateGiftSplit({ gross: 10_000_000, debts: 0, otherDeductions: 0 });
-    expect(split.once).toBe(756_000);
-    expect(split.split).toBe(483_000);
+    expect(split.once).toBe(727_000);
+    expect(split.split).toBe(454_000);
     expect(split.saved).toBe(273_000);
-    // 4,880,000 跨年平分：每年 2,440,000 皆在免稅額內（244 萬／273 萬），合計 0
+    // 115 年選項：一次給淨額＝10,000,000－2,440,000＝7,560,000，稅＝756,000
+    const split115 = calculateGiftSplit({ gross: 10_000_000, debts: 0, otherDeductions: 0 }, 115);
+    expect(split115.once).toBe(756_000);
+    expect(split115.split).toBe(483_000);
+    // 4,880,000 跨年平分（116 年預設）：每年 2,440,000 皆在 273 萬免稅額內，合計 0
     const edge = calculateGiftSplit({ gross: 4_880_000, debts: 0, otherDeductions: 0 });
-    expect(edge.once).toBe(244_000);
+    expect(edge.once).toBe(215_000);
     expect(edge.split).toBe(0);
-    expect(edge.saved).toBe(244_000);
+    expect(edge.saved).toBe(215_000);
     // 116 年選項：一次給淨額＝10,000,000－2,730,000＝7,270,000，稅＝727,000；平分兩年各 227,000，合計 454,000
     const split116 = calculateGiftSplit({ gross: 10_000_000, debts: 0, otherDeductions: 0 }, 116);
     expect(split116.once).toBe(727_000);
