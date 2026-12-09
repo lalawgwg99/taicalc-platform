@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import PersonalLoanCalculator from '../../components/calculators/PersonalLoanCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
+import YiwenPromo from '../../components/YiwenPromo.astro';
 
 const sources = [
   { label: '金融監督管理委員會｜金融消費資訊', href: 'https://www.fsc.gov.tw/' },
@@ -56,7 +57,11 @@ const faqs = [
     partnerTitle="貸款顧問諮詢"
   />
 
-  <div slot="article">
+    <div slot="after-tool">
+    <YiwenPromo tool="personal-loan" lead="月付算清楚了，借不借、借多少，心裡還有疙瘩？" cta="去易問起一卦，把盲點攤開看 →" />
+  </div>
+
+<div slot="article">
     <h2>月付怎麼算：本息攤還一條公式</h2>
     <p>信用貸款多數採本息攤還，每月還款固定：月付＝貸款金額×月利率×(1＋月利率)^期數÷[(1＋月利率)^期數−1]，月利率＝年利率÷12。借 30 萬元、年利率 6%、36 期，月付約 9,127 元，三年總利息約 28,557 元。期數是月付最有感的槓桿：同樣 30 萬元、6%，拉長到 84 期月付降到約 4,383 元，但總利息變成約 68,200 元——月付輕鬆的代價是多付約 4 萬元利息。決定期數前，先把總利息那一欄看完。</p>
 

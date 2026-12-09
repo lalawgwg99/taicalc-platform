@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RetirementCombinedCalculator from '../../components/calculators/RetirementCombinedCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
+import YiwenPromo from '../../components/YiwenPromo.astro';
 
 const sources = [
   { label: '勞保局｜國民年金老年年金給付試算（A／B 式與資格限制）', href: 'https://www.bli.gov.tw/0100754.html' },
@@ -61,7 +62,11 @@ const faqs = [
     partnerTitle="退休保障服務"
   />
 
-  <div slot="article">
+    <div slot="after-tool">
+    <YiwenPromo tool="retirement" href="https://yiwen.taicalc.com/liunian.html" lead="退休數字有了，2027 的節奏呢？" cta="易問流年命書免費預覽 →" />
+  </div>
+
+<div slot="article">
     <h2>三筆退休金，公式各算各的</h2>
     <p>退休後每月能領多少，通常來自三個不同制度：勞保老年年金（社會保險）、勞退新制專戶（雇主提繳的個人帳戶）、國民年金老年年金（沒勞保期間的保險）。三筆的年資、請領年齡與公式都不同，這個工具把它們分開算完，再加總看夠不夠支應你填的目標生活費。</p>
 

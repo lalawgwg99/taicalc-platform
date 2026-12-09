@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RentSubsidyCalculator from '../../components/calculators/RentSubsidyCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
+import YiwenPromo from '../../components/YiwenPromo.astro';
 
 const sources = [
   { label: '內政部國土管理署｜三百億元中央擴大租金補貼專案計畫作業規定（115 年 1 月 9 日修正全文，附表一～五）', href: 'https://www.nlma.gov.tw/uploads/files/2581c133745f37a8aa50431a92440680.pdf' },
@@ -57,7 +58,11 @@ const faqs = [
     partnerTitle="租屋服務合作"
   />
 
-  <div slot="article">
+    <div slot="after-tool">
+    <YiwenPromo tool="rent-subsidy" lead="補助資格算完了，搬不搬、租哪間還沒定？" cta="易問決策卦陣對照看看 →" />
+  </div>
+
+<div slot="article">
     <h2>誰可以申請：三個條件</h2>
     <p>「300 億元中央擴大租金補貼」2026 年（115 年度）計畫戶數 75 萬戶，受理期間 2026 年 1 月 1 日上午 9 時至 12 月 31 日下午 5 時，隨到隨辦、額滿截止。資格看三件事：第一，家庭成員沒有自有住宅——家庭成員指申請人、配偶、未成年子女（含胎兒）與受監護人，父母名下有房不算，在外租屋的學生只審查本人。第二，每人每月平均所得低於當地門檻（下段）。第三，租的房子要合法、租金不能超過當地租金上限，且家庭成員未重複接受其他住宅補貼。申請人須年滿 18 歲。</p>
 
