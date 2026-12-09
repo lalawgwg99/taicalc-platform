@@ -148,6 +148,17 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['退休金試算', '勞保年金', '勞退', '國民年金', '老年年金', '退休缺口', '月領', '退休規劃'],
   },
   {
+    href: '/tools/life-simulator',
+    label: '台灣人生模擬器',
+    desc: '年齡、月薪、每月存多少填進去，幾歲退休、要存多少一次算給你看',
+    category: '投資與退休',
+    isCore: true,
+    scenario: '想知道自己幾歲能退休、退休後每月能花多少前',
+    cta: '算我幾歲能退休',
+    icon: '<path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/>',
+    tags: ['人生模擬器', '台灣人生模擬器', '會計人生模擬器', '退休試算', '幾歲退休', '退休要存多少', '人生模擬'],
+  },
+  {
     href: '/tools/estate-gift-tax-calculator',
     label: '遺產稅／贈與稅',
     desc: '遺產贈與金額填進去，要繳多少稅',

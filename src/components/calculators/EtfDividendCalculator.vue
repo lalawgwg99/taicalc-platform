@@ -14,7 +14,7 @@
                 </div>
                 <div>
                     <label for="fld-e2f97d4a" class="block text-xs font-medium text-ink-400 mb-1.5">每股配息（元）</label>
-                    <input id="fld-e2f97d4a" type="text" inputmode="decimal" v-model.number="dividendPerShare" step="0.01" aria-label="每股配息" placeholder="0.8"
+                    <input id="fld-e2f97d4a" type="text" inputmode="decimal" v-model.number="dividendPerShare" step="0.01" aria-label="每股配息" placeholder="1.5"
                         class="input-clean text-lg font-semibold tabular-nums">
                 </div>
             </div>
@@ -35,7 +35,6 @@
                 </div>
             </div>
             <p class="text-[11px] text-ink-400">單次配息滿 2 萬元要扣 2.11% 健保補充保費。配息還要併進綜合所得稅申報。</p>
-            <p class="text-[11px] text-ink-400">預設值是 0050 2026 年實際配息的平均：全年每單位 1.6 元（1 月 1.0 元＋7 月 0.6 元），兩次平均 0.8 元、半年配 2 次。算其他 ETF，請改填自己的每股配息與次數。</p>
         </div>
 
         </div>
@@ -95,8 +94,8 @@ import ResultReceipt from '../ResultReceipt.vue';
 import { SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
 
 const shares = ref(1000)
-const dividendPerShare = ref(0.8)
-const frequency = ref(2)
+const dividendPerShare = ref(1.5)
+const frequency = ref(4)
 const price = ref(0)
 
 const SUPP_THRESHOLD = 20000

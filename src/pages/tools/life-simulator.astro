@@ -1,0 +1,225 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import LifeSimulator from '../../components/calculators/LifeSimulator.vue';
+import LifeYearlySim from '../../components/calculators/LifeYearlySim.vue';
+import { computeHeadline } from '../../utils/calculators/lifeHeadline';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
+
+const title = "台灣人生模擬器｜薪資、退休金與會計等職涯路線試算｜TaiCalc";
+const description = "輸入年齡、月薪與每月存多少，30 秒看到幾歲退休、要存多少、退休後每月可花多少。含會計事務所與企業財會雙路線、公務員、科技業、外送範例與逐年人生事件模擬。";
+const keywords = "人生模擬器,台灣人生模擬器,會計人生模擬器,退休試算,幾歲退休,退休要存多少,人生模擬,外送員退休,公務員退休";
+
+const faqs = [
+    {
+        q: "台灣上班族 65 歲退休大概要存多少？",
+        a: "35 歲、月薪 5 萬、每月存 1.5 萬、報酬 5%、通膨 2%：到 65 歲約存 848 萬（今天的物價），退休後每月約可花 28,275 元。想每月花 4 萬，目標是 1,200 萬，還差約 352 萬——每月存到約 21,200 元可以補上；只延到 70 歲退休約存 1,076 萬，還差一點。月薪 5 萬是主計總處 114 年本國籍全時總薪資中位數 60.2 萬 ÷ 12 換算。"
+    },
+    {
+        q: "會計路線在模擬器裡怎麼算？",
+        a: "會計分兩條線。事務所線 24 歲起步、月薪 42,000 元（2026 年 5 月四大調薪後新人起薪，產業調查）、薪資年成長 3%；企業財會線 28 歲轉任、月薪 45,000 元。事務所職級約 22–24 歲查帳起步、25–27 歲升資深、28–32 歲升經理或轉任企業課長，沒考過會計師常遇到升遷天花板。會計師高考 7 科、科別及格成績保留 3 年，忙季是 1–5 月。職級跳階的薪資數字是範例假設，不是官方統計。"
+    },
+    {
+        q: "試算結果有沒有包含勞保年金與勞退 6%？",
+        a: "沒有。這支工具只算自己存的部分。勞保年金與勞退專戶月領是另外兩筆錢，先用勞保年金試算與勞退試算算出來，填進試算器「預估每月法定退休金」，自己要存的目標就會扣掉那兩筆，缺口更接近真實。"
+    },
+    {
+        q: "為什麼設定 2% 通膨，30 年後的金額縮水這麼多？",
+        a: "因為畫面上的錢都換算成今天的物價。每年通膨 2%，30 年後同樣的錢只剩約 55% 的購買力，所以名目看起來很大的數字，換算回來就小一截。每月可花用 4% 法則估（資產 × 4% ÷ 12），是提領上限的經驗法則，不是保證領得到的金額。"
+    },
+    {
+        q: "逐年人生事件模擬是什麼？",
+        a: "平順試算假設每年穩定存錢、穩定報酬；逐年版會隨機加入獎金、轉職、短暫待業、市場回檔等事件，逐年推進到退休年齡，並給一個含財務進度、幸福與壓力的綜合分數。兩版差很多，代表你的計畫對波折比較敏感，緊急預備金要留厚一點。逐年版是遊戲化呈現，不是人生預測。"
+    },
+];
+
+// 五階段長卷的數字全部用同一套公式在 build 時算出（Stitch 稿數字是佔位，不可照抄）。
+const fmtWan = (n: number) => {
+    const v = Number.isFinite(n) ? n : 0;
+    if (Math.abs(v) >= 10000) return `${(v / 10000).toFixed(v >= 1000000 ? 0 : 1)} 萬元`;
+    return `${Math.round(v).toLocaleString('zh-TW')} 元`;
+};
+const fmt = (n: number) => Math.round(Number.isFinite(n) ? n : 0).toLocaleString('zh-TW');
+
+const stage28 = computeHeadline({ age: 28, retireAge: 65, monthlyIncome: 42000, monthlySave: 10000, targetSpend: 35000, annualReturn: 5, incomeGrowth: 3, inflation: 2 });
+const stage35 = computeHeadline({ age: 35, retireAge: 65, monthlyIncome: 68000, monthlySave: 22000, targetSpend: 45000, annualReturn: 5, incomeGrowth: 3, inflation: 2 });
+const stage45 = computeHeadline({ age: 45, retireAge: 65, monthlyIncome: 65000, monthlySave: 25000, targetSpend: 45000, annualReturn: 5, incomeGrowth: 2, inflation: 2 });
+const stage55 = computeHeadline({ age: 55, retireAge: 65, monthlyIncome: 58000, monthlySave: 20000, targetSpend: 45000, annualReturn: 5, incomeGrowth: 1, inflation: 2 });
+const stage60 = computeHeadline({ age: 60, retireAge: 65, monthlyIncome: 50000, monthlySave: 20000, targetSpend: 40000, annualReturn: 5, incomeGrowth: 1, inflation: 2 });
+---
+
+<ToolLayout
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="投資與退休"
+    kicker="輸入 4 個數字，30 秒看到答案"
+    faqs={faqs}
+    lastUpdated={toolLastUpdated['/tools/life-simulator']}
+>
+    <LifeSimulator client:load slot="tool" />
+
+    <div slot="article">
+        <!-- 五階段長卷（B 版）：時間軸＋每階段一個重點數字，數字皆為 build 時實算 -->
+        <div id="life-scroll" class="relative pl-6 md:pl-10">
+            <div aria-hidden="true" class="absolute left-2 md:left-3 top-2 bottom-0 w-px bg-[#E3DCCB]"></div>
+
+            <section class="life-stage relative pb-12" data-age="28">
+                <span class="timeline-node absolute -left-[21px] md:-left-[33px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#FAF7F0] border border-[#E3DCCB]"></span>
+                <p class="text-xs font-medium tracking-[.1em] text-ink-400 mb-4">28 歲 — 起步</p>
+                <h2 class="font-serif text-[32px] leading-[44px] md:text-[40px] md:leading-[52px] font-semibold text-ink-800 mb-6">第一份薪水，決定了四十年的複利斜率</h2>
+                <p class="text-[17px] leading-7 text-ink-500 max-w-xl mb-8">
+                    剛出社會的存款總顯得微薄，但時間是唯一無法用金錢買回的槓桿。現在每多存下一千元，都將在三十七年後翻倍成長。
+                </p>
+                <p class="font-serif text-[48px] leading-[56px] font-bold text-[#1F4E3D] tabular-nums whitespace-nowrap">{fmtWan(stage28.assetsReal)}</p>
+                <p class="mt-2 text-sm text-ink-500">28 歲會計、月薪 42,000 元、每月存 10,000 元，65 歲約存到這個數字（今天的物價）。</p>
+                <a href="/tools/life-simulator?role=accounting-firm&age=28#calculator-panel" class="mt-6 inline-flex min-h-[44px] items-center text-[15px] text-[#1F4E3D] underline underline-offset-4">
+                    以 28 歲會計試算 →
+                </a>
+            </section>
+
+            <section class="life-stage relative py-12" data-age="35">
+                <span class="timeline-node absolute -left-[21px] md:-left-[33px] top-14 w-2.5 h-2.5 rounded-full bg-[#FAF7F0] border border-[#E3DCCB]"></span>
+                <p class="text-xs font-medium tracking-[.1em] text-ink-400 mb-4">35 歲 — 累積</p>
+                <h2 class="font-serif text-[32px] leading-[44px] md:text-[40px] md:leading-[52px] font-semibold text-ink-800 mb-6">成家與房貸之間，守住儲蓄率</h2>
+                <p class="text-[17px] leading-7 text-ink-500 max-w-xl mb-8">
+                    結婚、育兒與居住成本同步攀升，許多人在這個階段中斷了投資。即使生活開銷緊繃，維持穩定的每月投入仍是拉開資產差距的關鍵。
+                </p>
+                <p class="font-serif text-[48px] leading-[56px] font-bold text-[#1F4E3D] tabular-nums whitespace-nowrap">{fmtWan(stage35.assetsReal)}</p>
+                <p class="mt-2 text-sm text-ink-500">35 歲工程師、月薪 68,000 元、每月存 22,000 元，65 歲約存到這個數字（今天的物價）。</p>
+                <a href="/tools/life-simulator?role=tech&age=35#calculator-panel" class="mt-6 inline-flex min-h-[44px] items-center text-[15px] text-[#1F4E3D] underline underline-offset-4">
+                    以 35 歲工程師試算 →
+                </a>
+            </section>
+
+            <section class="life-stage relative py-12" data-age="45">
+                <span class="timeline-node absolute -left-[21px] md:-left-[33px] top-14 w-2.5 h-2.5 rounded-full bg-[#FAF7F0] border border-[#E3DCCB]"></span>
+                <p class="text-xs font-medium tracking-[.1em] text-ink-400 mb-4">45 歲 — 高峰</p>
+                <h2 class="font-serif text-[32px] leading-[44px] md:text-[40px] md:leading-[52px] font-semibold text-ink-800 mb-6">收入達到頂峰，時間卻開始倒數</h2>
+                <p class="text-[17px] leading-7 text-ink-500 max-w-xl mb-8">
+                    職涯進入最成熟的高薪期，資產雪球開始產生可觀的被動收益。此時需要檢視資產配置，讓複利效應在最後二十年發揮最大力量。
+                </p>
+                <p class="font-serif text-[48px] leading-[56px] font-bold text-[#1F4E3D] tabular-nums whitespace-nowrap">{fmtWan(stage45.assetsReal)}</p>
+                <p class="mt-2 text-sm text-ink-500">45 歲上班族、月薪 65,000 元、每月存 25,000 元，65 歲約存到這個數字（今天的物價）。</p>
+                <a href="/tools/life-simulator?role=general&age=45&income=65000&save=25000&spend=45000#calculator-panel" class="mt-6 inline-flex min-h-[44px] items-center text-[15px] text-[#1F4E3D] underline underline-offset-4">
+                    以 45 歲上班族試算 →
+                </a>
+            </section>
+
+            <section class="life-stage relative py-12" data-age="55">
+                <span class="timeline-node absolute -left-[21px] md:-left-[33px] top-14 w-2.5 h-2.5 rounded-full bg-[#FAF7F0] border border-[#E3DCCB]"></span>
+                <p class="text-xs font-medium tracking-[.1em] text-ink-400 mb-4">55 歲 — 退休前夕</p>
+                <h2 class="font-serif text-[32px] leading-[44px] md:text-[40px] md:leading-[52px] font-semibold text-ink-800 mb-6">從衝刺轉為防禦，鎖定現金流</h2>
+                <p class="text-[17px] leading-7 text-ink-500 max-w-xl mb-8">
+                    距離退休只剩最後十年，首要任務不再是追求極致報酬，而是降低市場劇烈波動對退休金的衝擊，建立足夠應對景氣循環的防禦緩衝。
+                </p>
+                <p class="font-serif text-[48px] leading-[56px] font-bold text-[#1F4E3D] tabular-nums whitespace-nowrap">{fmtWan(stage55.assetsReal)}</p>
+                <p class="mt-2 text-sm text-ink-500">55 歲公務員、月薪 58,000 元、每月存 20,000 元，65 歲約存到這個數字（今天的物價）。</p>
+                <a href="/tools/life-simulator?role=civil&age=55&income=58000&save=20000&spend=45000&growth=1#calculator-panel" class="mt-6 inline-flex min-h-[44px] items-center text-[15px] text-[#1F4E3D] underline underline-offset-4">
+                    以 55 歲公務員試算 →
+                </a>
+            </section>
+
+            <section class="life-stage relative py-12" data-age="65">
+                <span class="timeline-node absolute -left-[21px] md:-left-[33px] top-14 w-2.5 h-2.5 rounded-full bg-[#FAF7F0] border border-[#E3DCCB]"></span>
+                <p class="text-xs font-medium tracking-[.1em] text-ink-400 mb-4">65 歲 — 退休生活</p>
+                <h2 class="font-serif text-[32px] leading-[44px] md:text-[40px] md:leading-[52px] font-semibold text-ink-800 mb-6">不再為薪水工作，讓資產為你支付日常</h2>
+                <p class="text-[17px] leading-7 text-ink-500 max-w-xl mb-8">
+                    勞保年金、勞退專戶與自己存的錢加起來，才是退休後真正的月收入。先把那兩筆算出來，再看自己要存多少。
+                </p>
+                <p class="font-serif text-[48px] leading-[56px] font-bold text-[#1F4E3D] tabular-nums whitespace-nowrap"><span class="whitespace-nowrap">每月可花 {fmt(stage60.monthlySpendable)} 元</span></p>
+                <p class="mt-2 text-sm text-ink-500">60 歲準退休、月薪 50,000 元、每月存 20,000 元，65 歲起每月約可花這個數字（今天的物價）。</p>
+                <a href="/tools/life-simulator?role=general&age=60&retire=65&income=50000&save=20000&spend=40000&growth=1#calculator-panel" class="mt-6 inline-flex min-h-[44px] items-center text-[15px] text-[#1F4E3D] underline underline-offset-4">
+                    以 60 歲準退休試算 →
+                </a>
+            </section>
+        </div>
+
+        <script>
+            (function () {
+                var stages = document.querySelectorAll('.life-stage');
+                if (!('IntersectionObserver' in window)) return;
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        var node = entry.target.querySelector('.timeline-node');
+                        if (!node) return;
+                        if (entry.isIntersecting) {
+                            node.style.backgroundColor = '#A58436';
+                            node.style.borderColor = '#A58436';
+                        }
+                    });
+                }, { rootMargin: '-20% 0px -50% 0px', threshold: 0.1 });
+                stages.forEach(function (stage) { observer.observe(stage); });
+            })();
+        </script>
+
+        <!-- 逐年人生（獨立島嶼，捲到才載入） -->
+        <div id="yearly-sim" class="mt-16 border-t border-[#E3DCCB] pt-10">
+            <LifeYearlySim client:visible />
+        </div>
+
+        <!-- 會計靜態專節（接「會計人生模擬器」查詢，爬蟲可讀） -->
+        <h2>會計人生模擬器：事務所 vs. 企業財會</h2>
+        <p>會計這條路分岔得很早，兩邊的錢長得不一樣。事務所起薪不高，成長靠年資與證照；轉進企業財會，月薪與分紅穩一點，但天花板看公司規模。</p>
+        <h3>事務所線：查帳起步，證照決定天花板</h3>
+        <ul>
+            <li><strong>22–24 歲</strong>：查帳員起步，2026 年 5 月四大調薪後新人起薪學士 42,000 元（產業調查）。</li>
+            <li><strong>25–27 歲</strong>：升資深查帳員，第一次分岔——留下來拚經理，或轉任上市櫃財會、主辦會計。</li>
+            <li><strong>28–32 歲</strong>：升經理或企業課長、財務主管。沒考過會計師，事務所升遷常卡關。</li>
+            <li><strong>證照</strong>：會計師高考 7 科、科別及格成績保留 3 年；忙季是 1–5 月財報與報稅季，邊工作邊拚證照最辛苦也在這段。</li>
+        </ul>
+        <h3>企業財會線：穩定，但要看公司</h3>
+        <ul>
+            <li>轉任起點約 28 歲、月薪 45,000 元（範例假設）；分紅與年終看公司獲利，大小年差很多。</li>
+            <li>加班比事務所少，壓力下來了，但薪資成長也跟著慢下來。</li>
+            <li>職級跳階的薪資數字都是範例假設——官方沒有公布四大各職級的薪資中位數，查不到就寫查不到，不編數字。</li>
+        </ul>
+        <p>
+            <a href="/tools/life-simulator?role=accounting-firm#calculator-panel">直接帶入事務所線試算</a>、
+            <a href="/tools/life-simulator?role=accounting-corp#calculator-panel">直接帶入企業財會線試算</a>。
+        </p>
+
+        <h2>人生模擬器：先看懂你的錢走到哪裡</h2>
+        <p>多數退休試算一打開就是一排看不懂的欄位。這支人生模擬器反過來：<strong>先給結論</strong>——你現在的存錢速度，到退休那年約存到多少、退休後每月約可花多少；數字改了，結論馬上跟著變。</p>
+
+        <h3>怎麼算的（講白話）</h3>
+        <ul>
+            <li>每年存入的錢，假設跟著薪資一起成長（預設年成長 2%，可改）。</li>
+            <li>資產以假設報酬率成長（預設 5%，可改），再扣掉通膨（預設 2%），所以畫面上的錢都是<strong>今天的物價</strong>，不用自己換算。</li>
+            <li>退休後每月可花，用 4% 法則估：資產 × 4% ÷ 12。保守一點可以自己打八折看。</li>
+            <li>存夠目標＝每月想花的錢 × 12 × 25。這是年支出的 25 倍，和 FIRE 工具同一套邏輯。</li>
+            <li>逐年版先以名目金額算、再換算成今天的物價，和平順版同一口徑，不會兩邊數字對不起來。</li>
+        </ul>
+
+        <h3>職業範例的數字從哪來</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-[#E3DCCB] text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">路線</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪基準</th>
+                        <th class="py-2 font-medium whitespace-nowrap">來源等級</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E3DCCB] text-ink-600">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">一般上班族</td><td class="py-2 pr-3">月薪 5 萬</td><td class="py-2">官方統計：主計總處 114 年本國籍全時總薪資中位數 60.2 萬 ÷ 12</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">會計・事務所</td><td class="py-2 pr-3">月薪 42,000 元</td><td class="py-2">產業調查：2026 年 5 月四大調薪後新人起薪（學士）</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">會計・企業財會</td><td class="py-2 pr-3">月薪 45,000 元</td><td class="py-2">範例假設</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">公務員</td><td class="py-2 pr-3">月薪 44,970 元</td><td class="py-2">官方公告：普考起薪（2026 年 7 月專業加給調增後）</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">科技業／工程師</td><td class="py-2 pr-3">月薪 60,000 元</td><td class="py-2">範例假設（只算固定月薪，不含分紅）</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">外送／接案</td><td class="py-2 pr-3">月薪 55,000 元</td><td class="py-2">範例假設（查無官方全職淨所得中位數）</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>儲蓄率、薪資成長與事件影響一律是範例假設，換成你自己的月薪與存錢速度才準。</p>
+
+        <h3>平順版與逐年版，差在哪</h3>
+        <p>上方試算是平順版：每年穩定存錢、穩定報酬。下方「逐年跑一次人生」會隨機加入獎金、轉職、待業、家人照顧、市場回檔等事件，逐年推進到退休年齡，並給一個含財務進度、幸福與壓力的綜合分數。兩版結果差很多時，代表你的計畫對波折敏感——這時候先把緊急預備金留厚，比追求報酬率重要。逐年版是遊戲化呈現，不是預測。</p>
+
+        <h3>算完之後</h3>
+        <p>退休收入不是全靠自己存：勞保年金與勞退會先補上一部分。先用<a href="/tools/labor-insurance-pension-calculator">勞保年金試算</a>與<a href="/tools/labor-pension-calculator">勞退試算</a>算出那兩筆，再回來看缺口；想提早退休，用<a href="/tools/long-term-investing-calculator?tab=fire">FIRE 退休規劃</a>看儲蓄率要拉到多少；存錢放哪裡報酬差多少，看<a href="/tools/long-term-investing-calculator">長期投資試算</a>的費用對照。</p>
+
+        <blockquote>
+            <strong>提醒：</strong>本工具是試算假設，不是投資建議。報酬率、薪資成長與通膨都會變，結果請當方向參考，重要決定前先把假設改成保守版再看一次。
+        </blockquote>
+    </div>
+</ToolLayout>

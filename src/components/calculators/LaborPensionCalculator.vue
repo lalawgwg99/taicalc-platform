@@ -249,7 +249,7 @@ const salary = ref(45000);
 const currentAge = ref(30);
 const retireAge = ref(65);
 const pastYears = ref(0); // 已經提繳的年資（過去）
-const selfRate = ref(0);
+const selfRate = ref(6);
 const roi = ref(5); // Annual ROI
 const taxRate = ref(12); // Tax Rate
 

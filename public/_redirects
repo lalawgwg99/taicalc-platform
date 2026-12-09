@@ -11,11 +11,9 @@
 /compare/etf-0050-vs-0056-vs-006208 /tools/etf-dividend-calculator?tab=etfvs 301
 /compare/asset-real-return /tools/long-term-investing-calculator 301
 
-# 人生模擬器下架（2026-11-18）：工具頁＋指南文皆移除，舊連結回首頁
-/tools/life-simulator / 301
-/tools/life-simulator/ / 301
-/life-simulator / 301
-/life-simulator/ / 301
+# 人生模擬器重構上線（2026-12-10）：工具頁恢復，短 slug 導向工具頁；指南文維持 301 回首頁（REVIEW P16，不恢復）
+/life-simulator /tools/life-simulator 301
+/life-simulator/ /tools/life-simulator 301
 /blog/2026-taiwan-life-simulator-guide / 301
 
 # 基金費用頁整併進長期投資（2026-12-01）
