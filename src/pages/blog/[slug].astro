@@ -100,7 +100,7 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
             <!-- Cover Image -->
             {post.data.coverImage && (
                 <div class="rounded-2xl overflow-hidden shadow-lg mb-8">
-                    <img src={post.data.coverImage} alt={post.data.title} class="w-full h-auto object-cover" />
+                    <img src={post.data.coverImage.replace(/\.(png|jpe?g)$/i, '.webp')} alt={post.data.title} width="1024" height="1024" fetchpriority="high" class="w-full h-auto object-cover" />
                 </div>
             )}
         </header>

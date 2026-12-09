@@ -43,7 +43,7 @@ const placeSchema = JSON.stringify({
         </nav>
 
         <div class="overflow-hidden rounded-2xl border border-paper-300 bg-white">
-            <img src={city.image} alt={city.name['zh-TW']} class="h-48 w-full object-cover md:h-64" />
+            <img src={city.image} alt={city.name['zh-TW']} width="1024" height="1024" fetchpriority="high" class="h-48 w-full object-cover md:h-64" />
             <div class="p-6">
                 <p class="text-[11px] font-semibold uppercase tracking-[.18em] text-brand-300">{city.region} · {city.currency}</p>
                 <h1 class="mt-2 text-2xl font-semibold md:text-3xl">{city.name['zh-TW']}</h1>

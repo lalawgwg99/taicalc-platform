@@ -313,7 +313,7 @@ const toolListSchema = JSON.stringify({
                 {latestPosts.map((post) => (
                     <a href={`/blog/${post.id}`} class="book-post">
                         {post.data.coverImage && (
-                            <img src={post.data.coverImage} alt="" loading="lazy" />
+                            <img src={post.data.coverImage.replace(/\.(png|jpe?g)$/i, '.webp')} alt="" width="1024" height="1024" loading="lazy" />
                         )}
                         <div class="book-post-meta">
                             <span>{post.data.category}</span><span> · </span><time datetime={post.data.date}>{post.data.date}</time>
