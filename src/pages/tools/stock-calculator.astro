@@ -41,13 +41,13 @@ const faqs = [
     />
 
     <div slot="article">
-        <h2>股票交易成本全解析：別讓手續費吃掉你的獲利</h2>
-        <p>許多股市新手只關注股價漲跌，卻忽略了「交易成本」其實是影響獲利的關鍵。在台灣股市交易，主要可以分為「買進」與「賣出」兩個階段的費用。本工具支援<strong>「台股 2026 手續費試算」</strong>、<strong>「當沖損益平衡點計算」</strong>與<strong>「ETF 交易稅率比較」</strong>。</p>
+        <h2>交易成本：買賣各收一次手續費，賣出再收證交稅</h2>
+        <p>台股交易成本就兩筆：手續費（買賣都收）與證交稅（賣出才收）。本工具算三件事：<strong>台股 2026 手續費試算</strong>、<strong>當沖損益平衡點</strong>、<strong>ETF 交易稅率比較</strong>。</p>
 
         <h3>股市交易費用明細</h3>
         <ul>
-            <li><strong>手續費 (買賣皆收)：</strong> 公定價為成交金額的 <strong>0.1425%</strong>。通常券商會給予折扣（常見為 2.8 折 ~ 6 折）。單筆最低通常收 20 元（零股除外）。</li>
-            <li><strong>證交稅 (僅賣出收)：</strong> 這是政府收的稅，無法打折。
+            <li><strong>手續費（買賣皆收）：</strong>公定價為成交金額的 <strong>0.1425%</strong>。券商通常給折扣（常見 2.8 折 ~ 6 折）。單筆最低通常收 <span class="whitespace-nowrap">20 元</span>（零股除外）。</li>
+            <li><strong>證交稅（僅賣出收）：</strong>政府收的稅，無法打折。
                 <ul>
                     <li>一般股票：<strong>0.3%</strong></li>
                     <li>ETF：<strong>0.1%</strong></li>
@@ -57,7 +57,9 @@ const faqs = [
         </ul>
 
         <blockquote>
-            <strong>當沖客注意：</strong> 雖然當沖稅率減半，但別忘了還是要付兩次手續費。本計算機已內建最新的證交稅率，輸入成交價與股數，直接幫您算出「損益平衡點」是多少錢。
+            <strong>當沖也要付兩次手續費：</strong>稅率減半不等於成本減半。填成交價與股數，損益平衡點直接算給你。
         </blockquote>
+
+        <p class="note-box">本工具只算買賣差價與交易成本，不含股利，也不構成投資建議；手續費折扣與稅率以券商與官方公告為準。</p>
     </div>
 </ToolLayout>

@@ -1,15 +1,14 @@
 ---
 // 分潤版位區塊（2026-12-09 變現衝刺統一元件，比照房貸頁 mortgage_result_next 模式）
 // - slot.href 有值 → 渲染 <a rel="sponsored nofollow noopener">，partner_click 由 Layout 全域監聽送出
-// - slot.href 空 → 渲染 button「合作洽談中」，點擊由本元件 script 送 partner_click（partner_status: pending）
 // - 曝光：區塊進入可視區發 affiliate_section_view 一次
-// 換真連結時只需在呼叫頁的 slots 填 href，事件與樣式不用改。
+// - 2026-12-10：無連結的佔位欄位已全數移除，不再渲染「合作洽談中」按鈕；新欄位一律填真連結才上線。
 interface Slot {
     partnerId: string;
     title: string;
     desc: string;
     offerType: string;
-    href?: string;
+    href: string;
 }
 interface Props {
     section: string;
@@ -25,18 +24,12 @@ const { section, toolId, heading, intro, slots, disclosure } = Astro.props;
 <h2>{heading}</h2>
 <p>{intro}</p>
 <div class="grid gap-3 sm:grid-cols-2" data-affiliate-section={section}>
-    {slots.map((slot) => slot.href ? (
+    {slots.map((slot) => (
         <a href={slot.href} rel="sponsored nofollow noopener" target="_blank" class="block text-left border-t border-[#E3DCCB] pt-4 transition-all" data-partner-id={slot.partnerId} data-partner-placement={section} data-offer-type={slot.offerType} data-partner-status="active">
             <span class="block text-sm font-semibold text-ink-700">{slot.title}</span>
             <span class="mt-1 block text-xs leading-relaxed text-ink-500">{slot.desc}</span>
             <span class="mt-3 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]">前往查看</span>
         </a>
-    ) : (
-        <button type="button" class="text-left border-t border-[#E3DCCB] pt-4 transition-all" data-affiliate-slot data-partner-id={slot.partnerId} data-partner-placement={section} data-offer-type={slot.offerType} data-partner-status="pending">
-            <span class="block text-sm font-semibold text-ink-700">{slot.title}</span>
-            <span class="mt-1 block text-xs leading-relaxed text-ink-500">{slot.desc}</span>
-            <span class="mt-3 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>合作洽談中</span>
-        </button>
     ))}
 </div>
 <p class="text-xs text-ink-400 mt-2">{disclosure}</p>
@@ -75,21 +68,5 @@ const { section, toolId, heading, intro, slots, disclosure } = Astro.props;
         window.addEventListener('scroll', checkVisible, { passive: true });
         window.addEventListener('resize', checkVisible);
         setTimeout(checkVisible, 800);
-        el.querySelectorAll('[data-affiliate-slot]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                track('partner_click', {
-                    partner_id: btn.getAttribute('data-partner-id'),
-                    partner_placement: btn.getAttribute('data-partner-placement') || section,
-                    offer_type: btn.getAttribute('data-offer-type') || 'unspecified',
-                    partner_status: 'pending'
-                });
-                var badge = btn.querySelector('[data-affiliate-badge]');
-                if (badge && !badge.dataset.clicked) {
-                    badge.dataset.clicked = '1';
-                    badge.textContent = '已記錄您的興趣';
-                    setTimeout(function () { badge.textContent = '合作洽談中'; delete badge.dataset.clicked; }, 2500);
-                }
-            });
-        });
     })();
 </script>
