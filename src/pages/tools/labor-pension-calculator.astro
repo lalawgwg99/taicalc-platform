@@ -81,10 +81,10 @@ const faqs = [
         </div>
         <div data-tabpanel="lump" role="tabpanel" hidden>
             <p class="text-xs leading-relaxed text-ink-500 mb-3">此分頁算的是<strong>勞保老年給付</strong>（月領每年資給 1.55%），不是上方的勞退專戶；請用你自己的平均月投保薪資與勞保年資輸入，數字與勞退試算各自獨立。</p>
-            <LaborPensionLumpVsMonthly client:load />
+            <LaborPensionLumpVsMonthly client:visible />
         </div>
         <div data-tabpanel="selfpay" role="tabpanel" hidden>
-            <PensionContributionCompare client:load />
+            <PensionContributionCompare client:visible />
         
     <script is:inline>
         (function () {

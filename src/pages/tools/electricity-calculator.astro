@@ -176,7 +176,7 @@ const faqs = [
         <section class="ec-section" aria-label="換機省多少">
             <h2 class="ec-h2">換機省多少？老家電換 1 級能效</h2>
             <p class="ec-lead">舊冰箱、舊冷氣換成 1 級能效新機，一年省多少電費？輸入兩台能源效率標示的年耗電量，立刻算出年省金額，節能補助與貨物稅退稅另外列給你看。還沒決定買幾噸，先到<a href="/tools/aircon-sizing-calculator">冷氣選購試算</a>用坪數定級距與補助後淨價。</p>
-            <ApplianceReplacementSavings client:load />
+            <ApplianceReplacementSavings client:visible />
         </section>
 
         <details class="ec-section ec-collapse" id="price-freeze" aria-label="電價審議追蹤">
@@ -247,7 +247,7 @@ const faqs = [
                 </tbody>
             </table></div>
             <p class="text-xs text-ink-400 mt-2">以台電 2025-10-01 住宅費率逐級計價：每級距金額計至角（小數 1 位）、總額四捨五入至元；度數越高、夏月貴的差距越大。下方互動比較器可輸入自己的度數即時對照。</p>
-            <ElectricityCompare client:load />
+            <ElectricityCompare client:visible />
         </section>
 
         <section class="ec-section" aria-label="級距拆解與租屋對照">
@@ -306,7 +306,7 @@ const faqs = [
         <section class="ec-section" aria-label="比家電">
             <h2 class="ec-h2">比家電：誰是吃電怪獸？</h2>
             <p class="ec-lead">看不懂能源效率標示？選家電類型，照著黃色指引找到標示上的數字，3 台家電直接比年電費：</p>
-            <ApplianceEnergyCompare client:load />
+            <ApplianceEnergyCompare client:visible />
         </section>
     </div>
 

@@ -123,16 +123,16 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
             <MortgageCalculator client:load></MortgageCalculator>
         </div>
         <div data-tabpanel="term" role="tabpanel" hidden>
-            <MortgageTermCompare client:load></MortgageTermCompare>
+            <MortgageTermCompare client:visible></MortgageTermCompare>
         </div>
         <div data-tabpanel="qingan" role="tabpanel" hidden>
-            <MortgageCompare client:load></MortgageCompare>
+            <MortgageCompare client:visible></MortgageCompare>
         </div>
         <div data-tabpanel="owncost" role="tabpanel" hidden>
-            <DecisionCalculator type="home-cost" client:load></DecisionCalculator>
+            <DecisionCalculator type="home-cost" client:visible></DecisionCalculator>
         </div>
         <div data-tabpanel="rentbuy" role="tabpanel" hidden>
-            <RentVsBuy client:load></RentVsBuy>
+            <RentVsBuy client:visible></RentVsBuy>
         
     <script is:inline>
         (function () {
