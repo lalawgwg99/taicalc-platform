@@ -5,7 +5,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/salary-calculator': '2026-12-08',
   '/tools/income-tax-calculator': '2026-12-09',
   '/tools/mortgage-calculator': '2026-12-07',
-  '/tools/electricity-calculator': '2026-12-08',
+  '/tools/electricity-calculator': '2026-12-09',
   '/tools/aircon-sizing-calculator': '2026-12-07',
   '/tools/split-calculator': '2026-12-08',
   '/tools/delivery-income-calculator': '2026-12-09',

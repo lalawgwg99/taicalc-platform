@@ -77,6 +77,18 @@ const faqs = [
         a: "台電按日數比例分攤：把整期度數分別用夏月與非夏月單價各算一次，再依兩段日數占全期日數的比例加權。台電範例：計費期間 9 月 13 日至 11 月 11 日共 60 天、用電 350 度，其中夏月 18 天、非夏月 42 天；夏月單價算出 707.7 元，非夏月單價算出 675.8 元，電費＝707.7×18/60＋675.8×42/60＝約 685 元。看帳單要看「計費期間」，不是繳費月份。"
     },
     {
+        q: "租屋一度 5 元，一年多付多少錢？",
+        a: "以每月 300 度計：5 元/度每月 1,500 元，台電非夏月 620 元，每月多付 880 元、一年約多付 10,560 元（以非夏月費率概算，含夏月差距略小）。500 度每月多付 1,280 元、一年約 15,360 元。2024 年 7 月租賃電費新制規定房東每度收取金額不得超過台電該期「每度平均電價」，超收可請求返還，詳見<a href=\"/blog/2026-rental-electricity-rate-legal-guide\">租屋電費一度收多少才合法</a>。"
+    },
+    {
+        q: "夏月費率是哪幾個月？帳單上的月份怎麼對？",
+        a: "台電夏月期間為 6 月 1 日至 9 月 30 日，以「計費期間」認定、不是繳費月份。台電多為雙月抄表，計費期間跨夏月與非夏月時按日數比例加權計價（整期度數分別用夏月、非夏月單價各算一次，再依兩段日數占比加權）。例如 9 月中抄表的一期帳單，裡面有一半天數是夏月費率，看起來比純非夏月貴是正常的。"
+    },
+    {
+        q: "為什麼用電從 500 度變 800 度，電費跳這麼多？",
+        a: "因為多出的 300 度落在高級距：非夏月 501–700 度每度 4.24 元、701–1,000 度 5.27 元。500 度電費 1,220 元，800 度 2,595 元，多 300 度卻多 1,375 元，邊際單價約 4.58 元，遠高於平均單價 2.44 元。反過來說，用電量大的家庭每省 1 度電省的是最高級距的錢，換一級能效家電、減少尖峰用電的效益比小用電家庭更明顯。"
+    },
+    {
         q: "為什麼現在的電費比 20 年前還便宜？",
         a: "120 度以下每度 1.78 元，比 2004 年的 2.1 元還便宜：2015 年電價三連降，之後幾次調漲民生 330 度以下都凍漲，直到 2024 年 4 月才結束。代價是台電吸收價差，2026 年 10 月每度售電成本已達 3.64 元。（太報 2026-11-07）"
     },
@@ -236,6 +248,52 @@ const faqs = [
             </table></div>
             <p class="text-xs text-ink-400 mt-2">以台電 2025-10-01 住宅費率逐級計價：每級距金額計至角（小數 1 位）、總額四捨五入至元；度數越高、夏月貴的差距越大。下方互動比較器可輸入自己的度數即時對照。</p>
             <ElectricityCompare client:load />
+        </section>
+
+        <section class="ec-section" aria-label="級距拆解與租屋對照">
+            <h2 class="ec-h2">300／500／800 度怎麼算出來的？級距拆解</h2>
+            <p class="ec-lead">台電累進費率是「逐段計價」：前 120 度用最便宜的單價，超過的度數才用下一段單價，不是全部度數用最高段單價。以非夏月 500 度為例：120 度 × 1.78 元＋210 度 × 2.26 元＋170 度 × 3.13 元＝1,220 元（各級距金額計至角、總額四捨五入至元）。三種常見度數的完整拆解：</p>
+            <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">每月用電</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">1–120 度</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">121–330 度</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">331–500 度</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">501–700 度</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">701–1,000 度</th>
+                        <th class="py-2 font-medium whitespace-nowrap">合計</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">300 度（非夏月）</td><td class="py-2 pr-3 whitespace-nowrap">213.6 元</td><td class="py-2 pr-3 whitespace-nowrap">406.8 元</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">620 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">300 度（夏月）</td><td class="py-2 pr-3 whitespace-nowrap">213.6 元</td><td class="py-2 pr-3 whitespace-nowrap">459.0 元</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">673 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">500 度（非夏月）</td><td class="py-2 pr-3 whitespace-nowrap">213.6 元</td><td class="py-2 pr-3 whitespace-nowrap">474.6 元</td><td class="py-2 pr-3 whitespace-nowrap">532.1 元</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">1,220 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">500 度（夏月）</td><td class="py-2 pr-3 whitespace-nowrap">213.6 元</td><td class="py-2 pr-3 whitespace-nowrap">535.5 元</td><td class="py-2 pr-3 whitespace-nowrap">646.0 元</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 pr-3 whitespace-nowrap">—</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">1,395 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">800 度（非夏月）</td><td class="py-2 pr-3 whitespace-nowrap">213.6 元</td><td class="py-2 pr-3 whitespace-nowrap">474.6 元</td><td class="py-2 pr-3 whitespace-nowrap">532.1 元</td><td class="py-2 pr-3 whitespace-nowrap">848.0 元</td><td class="py-2 pr-3 whitespace-nowrap">527.0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">2,595 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">800 度（夏月）</td><td class="py-2 pr-3 whitespace-nowrap">213.6 元</td><td class="py-2 pr-3 whitespace-nowrap">535.5 元</td><td class="py-2 pr-3 whitespace-nowrap">646.0 元</td><td class="py-2 pr-3 whitespace-nowrap">1,028.0 元</td><td class="py-2 pr-3 whitespace-nowrap">644.0 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">3,067 元</td></tr>
+                </tbody>
+            </table></div>
+            <p class="text-xs text-ink-400 mt-2">單價（台電 2025-10-01 住宅費率）：1–120 度 1.78 元（夏月／非夏月同價）；121–330 度 2.55／2.26 元；331–500 度 3.80／3.13 元；501–700 度 5.14／4.24 元；701–1,000 度 6.44／5.27 元；1,001 度以上 8.86／7.03 元。注意 800 度比 500 度多 300 度、電費多 1,375 元（非夏月），因為多出的度數落在 4.24 與 5.27 元的高級距——省電先砍高級距的度數最有感。</p>
+            <h3 class="ec-h2" style="font-size:1.15rem;margin-top:1.5rem">租屋一度 5 元 vs 台電級距：差多少？</h3>
+            <p class="ec-lead">不少租屋處以每度 5 元計收電費。台電平均單價隨度數上升，300 度平均一度約 2.07 元（非夏月），和 5 元的差距一年下來很可觀：</p>
+            <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">每月用電</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">一度 5 元</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">台電非夏月</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">每月多付</th>
+                        <th class="py-2 font-medium whitespace-nowrap">一年多付約</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">300 度</td><td class="py-2 pr-3 whitespace-nowrap">1,500 元</td><td class="py-2 pr-3 whitespace-nowrap">620 元</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">880 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">10,560 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">500 度</td><td class="py-2 pr-3 whitespace-nowrap">2,500 元</td><td class="py-2 pr-3 whitespace-nowrap">1,220 元</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">1,280 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">15,360 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">800 度</td><td class="py-2 pr-3 whitespace-nowrap">4,000 元</td><td class="py-2 pr-3 whitespace-nowrap">2,595 元</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">1,405 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">16,860 元</td></tr>
+                </tbody>
+            </table></div>
+            <p class="text-xs text-ink-400 mt-2">「一年多付」以非夏月費率 × 12 個月概算，實際含夏月 4 個月差距略小。2024 年 7 月起租賃電費新制：房東收取的每度電價不得超過該期「每度平均電價」，超收部分房客可請求返還；上限怎麼算、怎麼舉證，見下方常見問題與<a href="/blog/2026-rental-electricity-rate-legal-guide" class="underline underline-offset-2">租屋電費一度收多少才合法</a>。</p>
         </section>
 
         <section class="ec-section" aria-label="帳單對不起來">

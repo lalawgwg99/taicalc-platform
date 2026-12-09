@@ -22,6 +22,12 @@ const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
 });
 const fmt = (n: number) => n.toLocaleString('zh-TW');
 
+// 90,501 門檻對照：門檻前後實拿（僅預扣稅、補充保費假設未達 4 倍門檻）
+const thresholdRows = [90000, 90500, 90501, 91000, 95000, 100000].map((bonus) => {
+    const withholding = calculateWithholdingTax(bonus);
+    return { bonus, withholding, net: bonus - withholding };
+});
+
 const title = "年終獎金試算機｜2026 年終扣稅、實拿金額計算｜TaiCalc";
 const description = "年終獎金計算機：輸入年終總額，算出 5% 預扣稅額、二代健保補充保費與實際入帳金額。2026 年起扣點 90,501 元。";
 const keywords = "年終獎金計算,年終扣稅,年終獎金稅,年終實拿,年終獎金二代健保,年終扣繳,90501,年終獎金試算,年終幾個月";
@@ -57,7 +63,11 @@ const faqs = [
     },
     {
         q: "離職了還有年終獎金嗎？",
-        a: "看契約：保障年薪屬工資，離職按在職比例領；恩惠性獎金看公司規定，常要求發放時在職，提前走可能領不到。按比例領的，用上方計算機的「在職月數」欄位填實際在職月數，年終會先按月數 ÷ 12 換算再扣稅與補充保費。"
+        a: "看契約：保障年薪屬工資，離職按在職比例領；恩惠性獎金看公司規定，常要求發放時在職，提前走可能領不到。按比例領的，用上方計算機的「在職月數」欄位填實際在職月數，年終會先按月數 ÷ 12 換算再扣稅與補充保費。年底離職的比例計算與保障年薪的認定，見<a href=\"/blog/2026-year-end-bonus-resignation-take-home-guide\">年前離職年終領得到嗎</a>。"
+    },
+    {
+        q: "年底離職，年終按在職比例怎麼算？",
+        a: "保障年薪（契約寫明保障幾個月）屬工資性質，年底離職按在職月數比例發放：例如保障 2 個月、月薪 50,000 元，12 月離職在職 11 個月，年終＝100,000×11/12≈91,667 元，仍達 90,501 元起扣點、預扣 5% 後實拿 87,084 元。恩惠性年終則看公司工作規則，多數要求發放時在職。比例計算、離職時點與稅務歸屬的完整說明見<a href=\"/blog/2026-year-end-bonus-resignation-take-home-guide\">年前離職年終領得到嗎</a>。"
     },
     {
         q: "年終獎金要扣勞保費嗎？",
@@ -90,6 +100,27 @@ const faqs = [
 
         <h3>第一關：90,501 魔咒</h3>
         <p>115 年度（2026）薪資所得扣繳稅額表起扣點為 90,501 元。116 年度免稅額、扣除額與級距經財政部 2025 年 12 月 1 日公告維持不變，薪資扣繳起扣點維持 90,501 元（116 年度扣繳稅額表待發布，參數不變故起扣點不變）。年終單次發放達此金額，雇主必須按「給付總額」扣 5%——注意是總額，不是超過部分。這產生一個荒謬但真實的現象：年終 90,501 元實拿 85,976 元，反而比年終 90,500 元（免扣、全拿）少了 4,524 元。發放金額剛好壓線的人，可以跟公司商量拆成兩筆發放或調整金額。</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+            <thead>
+                <tr class="border-b border-paper-300 text-left text-ink-400">
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">年終總額</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">預扣 5%</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">入帳實拿</th>
+                    <th class="py-2 font-medium whitespace-nowrap">和 90,500 元比</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-paper-200 text-ink-600">
+                {thresholdRows.map((r) => (
+                    <tr>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(r.bonus)} 元</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{r.withholding === 0 ? '免預扣' : `${fmt(r.withholding)} 元`}</td>
+                        <td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">{fmt(r.net)} 元</td>
+                        <td class="py-2 whitespace-nowrap">{r.bonus <= 90500 ? '—' : `少 ${fmt(90500 - r.net)} 元`}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table></div>
+        <p>看門檻的殺傷力：領 90,000 元全拿 90,000 元，領 91,000 元被預扣 4,550 元、實拿 86,450 元——名目多領 1,000 元，入帳反而少 3,550 元。要到年終約 95,263 元，實拿才追平 90,500 元的水準。不過預扣只是「暫扣」：隔年 5 月申報綜所稅時，已扣繳稅額全數抵減應納稅額，多退少補。適用 5% 稅率的人，這筆預扣通常會退回大半甚至全退；真正被吃掉的只有補充保費（不退）。先用<a href="/tools/income-tax-calculator">所得稅試算</a>估你明年 5 月的應納稅額，就知道預扣會退多少回來。</p>
 
         <h3>第二關：獎金補充保費</h3>
         <p>這關更隱形。健保署規定，全年累計獎金（年終、三節、績效、分紅都在內）超過當月投保金額 4 倍，超過部分扣 2.11%。投保金額 45,800 元的人，門檻是 183,200 元；科技業年終動輒 10 幾個月，幾乎人人中獎。這筆由公司代扣，薪資單上常只寫一行，很多人沒發現。</p>
