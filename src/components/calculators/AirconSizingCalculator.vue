@@ -227,18 +227,37 @@ const track = (name: string, params: Record<string, unknown>) => {
 // partner_click 由 Layout 全域 listener 依 data-partner-id 送出（兩版位皆為 <a>），元件內不重複送。
 
 onMounted(() => {
-  if (!affiliateSection.value || !('IntersectionObserver' in window)) return;
+  if (!affiliateSection.value) return;
   let seen = false;
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting && !seen) {
-        seen = true;
-        track('affiliate_section_view', { section: 'aircon_sizing_result', tool_id: 'aircon-sizing-calculator' });
-        observer?.disconnect();
-      }
-    });
-  }, { threshold: 0.3 });
-  observer.observe(affiliateSection.value);
+  const fireView = () => {
+    if (seen) return;
+    seen = true;
+    track('affiliate_section_view', { section: 'aircon_sizing_result', tool_id: 'aircon-sizing-calculator' });
+  };
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          fireView();
+          observer?.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    observer.observe(affiliateSection.value);
+  }
+  // 備援：部分環境 IntersectionObserver 不觸發時，以捲動位置判斷曝光（只送一次）
+  const checkVisible = () => {
+    if (seen || !affiliateSection.value) return;
+    const r = affiliateSection.value.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.85 && r.bottom > 0) fireView();
+  };
+  window.addEventListener('scroll', checkVisible, { passive: true });
+  window.addEventListener('resize', checkVisible);
+  setTimeout(checkVisible, 800);
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', checkVisible);
+    window.removeEventListener('resize', checkVisible);
+  });
 });
 
 onBeforeUnmount(() => {

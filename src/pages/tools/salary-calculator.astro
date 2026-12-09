@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import SalaryCalculator from '../../components/calculators/SalaryCalculator.vue';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { coreToolGovernance } from '../../data/regulatoryMetadata';
 
 const title = "2026 薪資實拿計算機｜TaiCalc";
@@ -117,6 +118,19 @@ const faqs = [
         <p class="text-xs text-ink-500 leading-relaxed mt-3">月薪 45,000 元起勞保費同為 1,191 元，因為勞保投保薪資已到頂（上限 45,800 元）。實拿差以同月薪比較：月薪 40,000 元少 40 元、45,000 元以上少 46 元，差額全來自勞保費率 12.5%→13%；月薪 30,900 元因健保投保金額由 31,800 元降為 30,900 元（健保少 14 元、勞保多 9 元），實拿反而多 5 元。就業保險投保薪資上限已三讀規劃由 45,800 元調至至少 50,000 元、分級表尚未公告，上表暫以現行上限 45,800 元計算；若上限以 50,000 元實施，月薪 50,000 元以上者就保費每月再多 8 元（實拿差變 −54 元），公告後本表更新。勞保 10 級全表見<a href="/blog/2027-labor-insurance-grade-table-10-levels-guide" class="underline underline-offset-2">2027 勞保投保薪資分級表剩 10 級</a>；詳細的 2026 vs 2027 逐筆對照，見<a href="/blog/2027-salary-take-home-labor-insurance-13-percent-guide" class="underline underline-offset-2">2027 月薪 3 萬到 6 萬實拿對照</a>；最低工資族的 2026 vs 2027 對照，見<a href="/blog/2027-minimum-wage-take-home-guide" class="underline underline-offset-2">2027 最低工資 30,900 元實拿試算</a>。</p>
     </div>
 
+    <div slot="after-tool">
+        <AffiliateSlotSection
+            section="salary_result_next"
+            toolId="salary-calculator"
+            heading="把薪資權益搞懂"
+            intro="實拿算清楚之後，勞保、勞退與加班費的規則值得一次看懂。以下為合作推廣連結（目前合作洽談中、尚未開放）：試算本身完全免費，點不點都不影響試算結果與數字。"
+            slots={[
+                { partnerId: 'book-labor-rights', title: '勞保／勞基法權益書（博客來／Readmoo）', desc: '投保薪資、加班費、特休與資遣的規則整理，薪資單看不懂時先查這本。', offerType: 'book' },
+                { partnerId: 'book-finance-start', title: '理財入門書（博客來／Readmoo）', desc: '把每月可存金額變成預算與緊急預備金的實際做法，適合剛開始理財的人。', offerType: 'book' },
+            ]}
+            disclosure="推廣連結說明：本站不收取試算費用；未來合作連結上線時，點擊後前往書店頁面，本站可能獲得推廣分潤，分潤不影響您的購書價格。書籍內容為作者觀點，法規適用以主管機關公告為準。"
+        />
+    </div>
     <div slot="article">
         <h2>2026 薪資實拿怎麼算？扣除項目全解析</h2>
         <p>「月薪 4 萬，為什麼實領只有 3 萬多？」這是許多職場新人的疑問。其實，發薪水時老闆必須依法代扣三筆費用：<strong>勞保費</strong>、<strong>健保費</strong>與<strong>勞退自提</strong>（若有設定）。若您正在評估 Offer，可直接輸入月薪查看<strong>「2026 月薪 X 萬實拿多少」</strong>。</p>
@@ -150,5 +164,6 @@ const faqs = [
         <p>五個薪資級距的 2027 年實拿對照表已移到計算區下方，<a href="#salary-2027">點此看 2027 年實拿對照表</a>。</p>
 
         <p>擔心工作不保？先用<a href="/tools/severance-calculator">離職結算計算器</a>算算資遣費、預告工資有多少，心裡有個底再做決定。</p>
+
     </div>
 </ToolLayout>

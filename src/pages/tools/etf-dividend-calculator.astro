@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import EtfDividendCalculator from '../../components/calculators/EtfDividendCalculator.vue';
 import EtfCompare from '../../components/calculators/EtfCompare.vue';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 
 const title = "0050 配息試算｜2026 一張領多少、二代健保與 0056 比較｜TaiCalc";
 const description = "ETF 配息試算：輸入股數與每股配息，算出配息總額、二代健保補充保費 2.11%、實拿金額與年化配息率。另有「0050 vs 0056 vs 006208」分頁，比較三檔 ETF 定期定額 20 年的期末價值差異。";
@@ -146,6 +147,19 @@ const faqs = [
         .tool-tabs [data-tabbtn]:hover { color: #44403c; }
     </style>
 
+    <div slot="after-tool">
+        <AffiliateSlotSection
+            section="etf_result_next"
+            toolId="etf-dividend-calculator"
+            heading="定期定額之前，先把觀念補齊"
+            intro="配息與總報酬的差別搞懂了，再決定張數不遲。以下為合作推廣連結（目前合作洽談中、尚未開放）：試算本身完全免費，點不點都不影響試算結果與數字。"
+            slots={[
+                { partnerId: 'book-etf-investing', title: 'ETF／存股投資書（博客來／Readmoo）', desc: '配息、總報酬與再投入的觀念整理，定期定額前先建立正確預期。', offerType: 'book' },
+                { partnerId: 'book-finance-start', title: '理財入門書（博客來／Readmoo）', desc: '先分緊急預備金、再談投資的順序，一本把預算與儲蓄習慣講清楚的入門書。', offerType: 'book' },
+            ]}
+            disclosure="推廣連結說明：本站不收取試算費用；未來合作連結上線時，點擊後前往書店頁面，本站可能獲得推廣分潤，分潤不影響您的購書價格。書籍內容為作者觀點，非投資建議，投資前請詳閱公開說明書並自行評估風險。"
+        />
+    </div>
     <div slot="article">
         <h2>ETF 配息的三層算法：毛配息不是實拿</h2>
         <p>看到「0050 配息 1.5 元、持有 1000 股＝領 1500 元」就覺得賺到？先別急。ETF 配息要經過三層扣除，實拿往往比你想的少。第一層是<strong>二代健保補充保費</strong>：單次配息達 2 萬元扣 2.11%。第二層是<strong>綜合所得稅</strong>：隔年報稅時股利要二選一課稅。第三層是多數人忽略的——<strong>除息後股價下跌</strong>，配息並不是憑空多出來的錢。</p>
@@ -207,5 +221,6 @@ const faqs = [
         <p><strong>指數換股提醒：</strong>臺灣指數公司 12/4 公告臺灣 50 指數定期審核結果，納入台塑（1301）、刪除京元電子（2449），2026 年 12 月 18 日收盤後生效。0050 與 006208 都追蹤臺灣 50 指數，換股由基金經理人依指數調整持股，投資人不需任何操作；換股不影響配息計算方式，配息仍以投信每次公告為準。</p>
 
         <p class="note-box">年化報酬為歷史長期概估（含息），非保證報酬；未計手續費與稅。投資前請詳閱公開說明書。</p>
+
     </div>
 </ToolLayout>

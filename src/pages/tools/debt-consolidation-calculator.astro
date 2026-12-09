@@ -4,6 +4,7 @@ import { toolLastUpdated } from '../../data/toolLastUpdated';
 import DecisionCalculator from '../../components/calculators/DecisionCalculator.vue';
 import LoanPitfallDetector from '../../components/calculators/LoanPitfallDetector.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 const faqs = [
   { q: '債務整合一定能省錢嗎？', a: '不一定。期限拉長可能讓月付下降但總利息增加，必須把新利息、開辦費與提前清償違約金一起比較。' },
   { q: '我不知道原本信貸的年利率怎麼辦？', a: '不用查。填餘額、剩餘期數和目前月付，工具會用本息攤還公式反推年利率給你看。' },
@@ -54,5 +55,21 @@ const faqs = [
     </style>
   </div>
   <IntentPanel slot="after-tool" source="debt" partnerTitle="貸款債務諮詢" />
-  <div slot="article"><h2>整合前後要比什麼</h2><p>填每筆債務的餘額、剩餘期數和目前月付，工具會反推年利率，並用「月付 × 期數 − 本金」算出繼續繳的總利息，再跟整合貸款的本金、利息、費用與違約金比較。實際核貸利率、總費用年百分率與提前清償條款，以金融機構契約為準。新借一筆信貸先抓月付與 APR 量級，可先用<a href="/tools/personal-loan-calculator">信貸試算</a>，再回來逐筆攤開比較。</p><h3>優先看總成本</h3><p>月付金下降可能只是因為還款年限變長。若現金流允許，可測試每月固定多還，觀察省下的利息與時間。申請前可先閱讀<a href="/blog/debt-consolidation-interest-comparison-taiwan">債務整合月付、總利息與信用影響比較</a>。</p><h3>7 年 vs 10 年：月付少 3,563 元，總利息多 37,592 元</h3><p>以本工具本息攤還公式實算：借 100 萬元、年利率 2.35%，只改還款年期：</p><div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><thead><tr class="border-b border-paper-300 text-left text-ink-400"><th class="py-2 pr-3 font-medium whitespace-nowrap">還款年期</th><th class="py-2 pr-3 font-medium whitespace-nowrap">每月月付</th><th class="py-2 font-medium whitespace-nowrap">總利息</th></tr></thead><tbody class="divide-y divide-paper-200 text-ink-600"><tr><td class="py-2 pr-3 whitespace-nowrap">7 年（84 期）</td><td class="py-2 pr-3 whitespace-nowrap">12,922 元</td><td class="py-2 whitespace-nowrap">85,481 元</td></tr><tr><td class="py-2 pr-3 whitespace-nowrap">10 年（120 期）</td><td class="py-2 pr-3 whitespace-nowrap">9,359 元</td><td class="py-2 whitespace-nowrap">123,072 元</td></tr></tbody></table></div><p>拉長到 10 年，每月少付 3,563 元，但總利息多 37,592 元——月付變輕不代表變便宜。銀行主推長年期信貸時，先把總利息攤開來比；利率以實際核貸條件為準，優惠利率不是保證條件。</p></div>
+    <div slot="after-tool">
+<AffiliateSlotSection
+  section="debt_result_next"
+  toolId="debt-consolidation-calculator"
+  heading="下一步：整合前先問清楚條件"
+  intro="算出整合前後的月付與總利息後，下一步是確認自己能不能借到試算裡的條件。以下為合作推廣連結：諮詢免費，試算本身完全免費，點不點都不影響試算結果與數字。"
+  slots={[
+    { partnerId: 'debt-loan-consult', title: '貸款顧問免費諮詢（債務整合評估）', desc: '多筆信貸整合前，先由貸款顧問免費評估可貸額度、利率與總費用，再決定要不要送件。', offerType: 'loan', href: 'https://affckr.site/track/clicks/7701/c627c2bc9b0727d9fc8cec23d62e9e44256645c863b2a0f90067b20471401de3c021e7e5593c99616c' },
+    { partnerId: 'debt-loan-compare', title: '信貸方案比較（信用貸款諮詢）', desc: '信用貸款利率、開辦費與總費用年百分率一次比對，再決定要找哪家談。', offerType: 'loan', href: 'https://affclkr.com/track/clicks/4328/c627c2bc9b0727d9fc8fec23d62e9e44256645c863b2a0f90363b00d71401de3c021e7e5593c99616c' },
+  ]}
+  disclosure="推廣連結說明：本站試算利率為情境假設、非銀行報價；點擊後前往合作平台頁面，本站可能獲得推廣分潤，分潤不影響您的貸款條件。實際利率與核貸以銀行審核為準，本站不保證核貸結果。"
+/>
+    </div>
+
+  <div slot="article"><h2>整合前後要比什麼</h2><p>填每筆債務的餘額、剩餘期數和目前月付，工具會反推年利率，並用「月付 × 期數 − 本金」算出繼續繳的總利息，再跟整合貸款的本金、利息、費用與違約金比較。實際核貸利率、總費用年百分率與提前清償條款，以金融機構契約為準。新借一筆信貸先抓月付與 APR 量級，可先用<a href="/tools/personal-loan-calculator">信貸試算</a>，再回來逐筆攤開比較。</p><h3>優先看總成本</h3><p>月付金下降可能只是因為還款年限變長。若現金流允許，可測試每月固定多還，觀察省下的利息與時間。申請前可先閱讀<a href="/blog/debt-consolidation-interest-comparison-taiwan">債務整合月付、總利息與信用影響比較</a>。</p><h3>7 年 vs 10 年：月付少 3,563 元，總利息多 37,592 元</h3><p>以本工具本息攤還公式實算：借 100 萬元、年利率 2.35%，只改還款年期：</p><div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><thead><tr class="border-b border-paper-300 text-left text-ink-400"><th class="py-2 pr-3 font-medium whitespace-nowrap">還款年期</th><th class="py-2 pr-3 font-medium whitespace-nowrap">每月月付</th><th class="py-2 font-medium whitespace-nowrap">總利息</th></tr></thead><tbody class="divide-y divide-paper-200 text-ink-600"><tr><td class="py-2 pr-3 whitespace-nowrap">7 年（84 期）</td><td class="py-2 pr-3 whitespace-nowrap">12,922 元</td><td class="py-2 whitespace-nowrap">85,481 元</td></tr><tr><td class="py-2 pr-3 whitespace-nowrap">10 年（120 期）</td><td class="py-2 pr-3 whitespace-nowrap">9,359 元</td><td class="py-2 whitespace-nowrap">123,072 元</td></tr></tbody></table></div><p>拉長到 10 年，每月少付 3,563 元，但總利息多 37,592 元——月付變輕不代表變便宜。銀行主推長年期信貸時，先把總利息攤開來比；利率以實際核貸條件為準，優惠利率不是保證條件。</p>
+
+</div>
 </ToolLayout>

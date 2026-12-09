@@ -2,6 +2,7 @@
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import YearEndBonusCalculator from '../../components/calculators/YearEndBonusCalculator.vue';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { calculateNetBonus, calculateSuppFee, calculateWithholdingTax } from '../../utils/calculators/yearEndBonus';
 import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
 
@@ -90,10 +91,25 @@ const faqs = [
 
 <ToolLayout kicker="年終金額和月薪填進去，扣 5% 預扣稅和補充保費後實拿多少。" title={title} description={description} keywords={keywords} category="工作與收入" faqs={faqs} lastUpdated={toolLastUpdated['/tools/year-end-bonus-calculator']}>
     <div slot="tool">
+
+
         <p class="note-box"><strong>年度提醒：</strong>2027 年 1 月後發放的年終屬 116 年所得（2028 年 5 月申報），116 年度免稅額、扣除額與級距經財政部 2025 年 12 月 1 日公告維持不變，薪資扣繳起扣點維持 90,501 元（116 年度扣繳稅額表待發布，參數不變故起扣點不變）；2026 年 12 月發放的年終屬 115 年所得，適用現行起扣點 90,501 元。</p>
         <YearEndBonusCalculator client:load />
     </div>
 
+    <div slot="after-tool">
+        <AffiliateSlotSection
+            section="year_end_result_next"
+            toolId="year-end-bonus-calculator"
+            heading="年終入帳後：把錢留下來"
+            intro="算出實拿之後，下一步是決定這筆錢怎麼分配。以下為合作推廣連結（目前合作洽談中、尚未開放）：試算本身完全免費，點不點都不影響試算結果與數字。"
+            slots={[
+                { partnerId: 'book-finance-start', title: '理財入門書（博客來／Readmoo）', desc: '先分緊急預備金、再談投資的順序，一本把預算與儲蓄習慣講清楚的入門書。', offerType: 'book' },
+                { partnerId: 'book-salary-tax', title: '薪資與報稅權益書（博客來／Readmoo）', desc: '年終課稅、補充保費與薪資扣繳的常見誤區，報稅季前先補齊觀念。', offerType: 'book' },
+            ]}
+            disclosure="推廣連結說明：本站不收取試算費用；未來合作連結上線時，點擊後前往書店頁面，本站可能獲得推廣分潤，分潤不影響您的購書價格。書籍內容為作者觀點，投資與稅務決策請依自身情況判斷。"
+        />
+    </div>
     <div slot="article">
         <h2>年終獎金的兩道關卡：預扣稅與補充保費</h2>
         <p>每年 1、2 月，總有人在社群哀號：「年終 10 萬，入帳怎麼只剩 9 萬 3？」其實年終獎金入帳前要過兩道關卡：第一道是<strong>預扣所得稅 5%</strong>（達 90,501 元門檻），第二道是<strong>二代健保補充保費 2.11%</strong>（全年獎金超過投保金額 4 倍）。兩道都中，一筆 20 萬的年終可能先被扣掉 1 萬多。用上方年終獎金計算機輸入你的金額，3 秒看實拿。</p>
@@ -209,5 +225,6 @@ const faqs = [
         </table></div>
         <p>未滿一年的換算金額多半還沒到 90,501 元起扣點，發放時免預扣，但仍須併入當年度薪資所得申報。</p>
         <p>想看更多：<a href="/blog/2026-year-end-bonus-how-many-months-guide">2026 年終獎金幾個月才正常？</a>對照各行業月數與實拿；<a href="/blog/2026-year-end-bonus-tax-withholding-guide">2026 年終獎金課稅怎麼算？</a>拆解扣繳 5% 門檻與常見誤區。</p>
+
     </div>
 </ToolLayout>

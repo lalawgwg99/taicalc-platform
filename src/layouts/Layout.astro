@@ -335,10 +335,9 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
 
     {!hideAssistant && <FloatingAssistant client:idle />}
 
-    <!-- Affiliates.One 聯盟網頻道驗證（2026-12-07） -->
-    <!-- 聯盟網 Affiliates.One 驗證 script：網站驗證用；Ad Link 自動轉鏈已於後台關閉
-         （2026-12-07 查證，TaiCalc 與 FunGo365 兩頻道皆關），本站只用手動揭露版位。
-         勿在後台開啟 Auto-link，否則無推廣揭露的頁面外連會被自動轉成分潤連結。 -->
+    <!-- Affiliates.One 聯盟網 script（2026-12-07 頻道驗證加入） -->
+    <!-- 同一支 script 兼 Ad Link 自動轉鏈（2026-12-09 站長拍板啟用，讓站上通路連結自動轉分潤；
+         後台開關由站長於聯盟網後台管理）。手動揭露版位仍以各頁 AFFILIATE_LINKS 為準。 -->
     <script is:inline>var ConverlyCustomData = {channelId: null};</script>
     <script is:inline async defer src="https://cdn.adotone.com/production/adlinks/4ea56ffe4bad67dafd901913775122aea1146c6fa54272db72d29a95b0e9190f.js"></script>
 

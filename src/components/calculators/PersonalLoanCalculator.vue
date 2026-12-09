@@ -115,8 +115,8 @@
                 data-affiliate-slot data-partner-id="loan-consult" data-partner-placement="personal_loan_result"
                 data-offer-type="loan" :data-partner-status="AFFILIATE_LINKS.loanConsult ? 'active' : 'pending'"
                 @click="onSlotClick">
-                <span class="block text-sm font-semibold text-ink-700">貸款顧問諮詢</span>
-                <span class="mt-1 block text-xs leading-relaxed text-ink-500">把金額、期數與可接受月付給顧問評估方案；比較時記得看總費用年百分率（APR），不要只看廣告利率。</span>
+                <span class="block text-sm font-semibold text-ink-700">貸款顧問免費諮詢</span>
+                <span class="mt-1 block text-xs leading-relaxed text-ink-500">把金額、期數與可接受月付給顧問免費評估方案；比較時記得看總費用年百分率（APR），不要只看廣告利率。實際利率與核貸以銀行審核為準，本站不保證核貸。</span>
                 <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>{{ badgeText }}</span>
               </component>
             </div>
@@ -249,10 +249,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { calculateConsolidationComparison, calculatePersonalLoan } from '../../utils/calculators/personalLoan';
 
-// 分潤連結集中管理：核准後把真連結填入即上線；空字串 = 合作洽談中（不放假連結）。
-// loanConsult：聯盟網 Affiliates.One 貸款顧問／媒合活動（潮霖資產 1316 審核中，2026-12-07）。
+// 分潤連結集中管理：空字串 = 合作洽談中（不放假連結）。
+// loanConsult：聯盟網 Affiliates.One 潮霖資產信用貸款（CPL NT$800／確認名單，2026-12-09 核准開通）。
 const AFFILIATE_LINKS = {
-  loanConsult: '',
+  loanConsult: 'https://affclkr.com/track/clicks/4328/c627c2bc9b0727d9fc8fec23d62e9e44256645c863b2a0f90363b00d71401de3c021e7e5593c99616c',
 };
 
 const mode = ref<'new' | 'consolidate'>('new');
@@ -344,18 +344,37 @@ const onSlotClick = () => {
 };
 
 onMounted(() => {
-  if (!affiliateSection.value || !('IntersectionObserver' in window)) return;
+  if (!affiliateSection.value) return;
   let seen = false;
-  observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting && !seen) {
-        seen = true;
-        track('affiliate_section_view', { section: 'personal_loan_result', tool_id: 'personal-loan-calculator' });
-        observer?.disconnect();
-      }
-    });
-  }, { threshold: 0.35 });
-  observer.observe(affiliateSection.value);
+  const fireView = () => {
+    if (seen) return;
+    seen = true;
+    track('affiliate_section_view', { section: 'personal_loan_result', tool_id: 'personal-loan-calculator' });
+  };
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          fireView();
+          observer?.disconnect();
+        }
+      });
+    }, { threshold: 0.35 });
+    observer.observe(affiliateSection.value);
+  }
+  // 備援：部分環境 IntersectionObserver 不觸發時，以捲動位置判斷曝光（只送一次）
+  const checkVisible = () => {
+    if (seen || !affiliateSection.value) return;
+    const r = affiliateSection.value.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.85 && r.bottom > 0) fireView();
+  };
+  window.addEventListener('scroll', checkVisible, { passive: true });
+  window.addEventListener('resize', checkVisible);
+  setTimeout(checkVisible, 800);
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', checkVisible);
+    window.removeEventListener('resize', checkVisible);
+  });
 });
 
 onBeforeUnmount(() => {

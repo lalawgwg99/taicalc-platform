@@ -3,6 +3,9 @@
     <div class="calc-two-col">
     <div>
     <section class="calculator-card">
+      <a href="#appliance-replace" class="mb-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">
+        換 1 級家電一年省多少＋補助 3,000，先看 →
+      </a>
       <div class="seg-control mb-6">
         <button
           @click="isSummer = true"
@@ -113,6 +116,10 @@
           貴的級距電費佔了 <span class="font-bold">{{ highTierPercent }}%</span>，最後一級一度 ${{ breakdown[breakdown.length - 1].rate.toFixed(2) }}，是第一級的 {{ highTierMultiple }} 倍。
         </span>
       </div>
+
+      <a href="#appliance-replace" class="mt-5 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">
+        電費太高？換 1 級家電一年省多少＋補助 3,000 →
+      </a>
     </section>
     </div>
     </div>

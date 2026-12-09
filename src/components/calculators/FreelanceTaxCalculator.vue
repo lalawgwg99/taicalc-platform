@@ -290,10 +290,10 @@
             </p>
           </div>
 
-          <!-- 付費版候補 -->
+          <!-- 付費版候補（付費意願登記：30 天判準量測點，事件 freelance_intent_register） -->
           <div class="mt-6 border-t border-paper-300 pt-5">
-            <p class="text-sm font-semibold text-ink-700">付費版開發中</p>
-            <p class="mt-1 text-sm leading-relaxed text-ink-500">存檔、多年度、扣繳憑單對帳、匯出給記帳士的格式。想第一時間知道？留下 email，上線通知你。</p>
+            <p class="text-sm font-semibold text-ink-700">付費版推出時通知我</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-500">付費版開發中：存檔、多年度、扣繳憑單對帳、匯出給記帳士的格式。留下 email，推出時第一時間通知你；登記不收費、不綁約。</p>
             <form v-if="emailState !== 'done'" class="mt-3" @submit.prevent="submitEmail">
               <label for="ft-email" class="calculator-label">Email</label>
               <div class="flex gap-2">
@@ -303,7 +303,7 @@
                 </button>
               </div>
               <p v-if="emailState === 'error'" class="mt-2 text-sm leading-relaxed text-red-700">送出失敗，請確認 email 格式後再試一次，或直接到表單登記。</p>
-              <p class="mt-2 text-xs leading-relaxed text-ink-400">email 只用於付費版上線通知，不做其他用途。<a href="https://docs.google.com/forms/d/e/1FAIpQLScR2QjcExZzLnWnY1HWs5GkMwbHzMSiSOE5KCf6SD_G8s3a_A/viewform" target="_blank" rel="noopener" class="font-semibold text-brand-700 underline-offset-4 hover:underline">直接到表單登記 →</a></p>
+              <p class="mt-2 text-xs leading-relaxed text-ink-400">email 只用於付費版上線通知，不做其他用途。<a href="https://docs.google.com/forms/d/e/1FAIpQLScR2QjcExZzLnWnY1HWs5GkMwbHzMSiSOE5KCf6SD_G8s3a_A/viewform" target="_blank" rel="noopener" class="font-semibold text-brand-700 underline-offset-4 hover:underline" @click="trackIntentRegister('form_link')">直接到表單登記 →</a></p>
             </form>
             <p v-else class="mt-3 text-sm leading-relaxed text-brand-700">已登記，付費版上線會寄到你的信箱。</p>
           </div>
@@ -520,6 +520,15 @@ const onCategoryChange = (tx: BankTransaction, event: Event) => {
   tx.reason = null;
 };
 
+// 付費意願登記事件（30 天判準「付費意願 ≥50」量測點；email 表單送出與表單連結點擊皆送，GA4 以使用者數去重）
+const trackIntentRegister = (method: string) => {
+  track('freelance_intent_register', {
+    page: '/tools/freelance-tax-calculator',
+    tool_path: '/tools/freelance-tax-calculator',
+    method,
+  });
+};
+
 const submitEmail = async () => {
   const value = email.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
@@ -531,6 +540,7 @@ const submitEmail = async () => {
     const body = new URLSearchParams({ [FORM_EMAIL_ENTRY]: value });
     await fetch(FORM_RESPONSE_URL, { method: 'POST', mode: 'no-cors', body });
     emailState.value = 'done';
+    trackIntentRegister('email_form');
     track('freelance_paid_intent', { tool_path: '/tools/freelance-tax-calculator' });
   } catch {
     emailState.value = 'error';

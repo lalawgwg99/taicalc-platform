@@ -184,6 +184,91 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         source="mortgage"
         partnerTitle="房貸購屋服務"
     />
+    <div slot="after-tool">
+        <!-- ── 下一步 affiliate 導流區（2026-11-05，榮德「都做免費」拍板） ──
+             現況：合作洽談中，尚未接任何 affiliate 連結；兩個欄位皆為待接洽狀態，
+             不放假連結、不連到無關頁面。
+             追蹤：沿用 Layout 的 window.taicalcTrackEvent 橋接（GA4）——
+               ① 曝光：區塊進入可視區時發 affiliate_section_view 一次；
+               ② 點擊：待接洽欄位被點時發 partner_click（漏斗第 7 步「合作連結」），
+                  另帶 partner_status: 'pending'，與正式合作點擊區隔。
+             接上正式連結時：把 button[data-affiliate-slot] 整顆換成 a 元素
+               （href 填真正的 affiliate 連結，rel="sponsored nofollow"，
+               target="_blank"，data-partner-id 沿用同名、
+               data-partner-placement="mortgage_result_next"、
+               data-offer-type="mortgage"）；
+               Layout 的全域點擊監聽會自動發同一組 partner_click 事件，
+               本區塊的 inline script 屆時整段移除即可。 -->
+        <h2>下一步：把試算結果拿去比價</h2>
+        <p>算出月付與總利息後，下一步通常是拿這個數字去問銀行。以下為合作推廣連結（貸款顧問諮詢已開放、銀行方案比較洽談中）：諮詢免費，房貸試算本身完全免費，點不點都不影響試算結果與數字。</p>
+        <div class="grid gap-3 sm:grid-cols-2" data-affiliate-section="mortgage_result_next">
+            <button type="button" class="text-left border-t border-[#E3DCCB] pt-4 transition-all" data-affiliate-slot data-partner-id="mortgage-bank-offers" data-partner-placement="mortgage_result_next" data-offer-type="mortgage" data-partner-status="pending">
+                <span class="block text-sm font-semibold text-ink-700">銀行房貸方案比較</span>
+                <span class="mt-1 block text-xs leading-relaxed text-ink-500">各銀行房貸利率與開辦費一次比對，再決定要找哪家談。</span>
+                <span class="mt-3 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>合作洽談中</span>
+            </button>
+            <a href="https://affckr.site/track/clicks/7701/c627c2bc9b0727d9fc8cec23d62e9e44256645c863b2a0f90067b20471401de3c021e7e5593c99616c" rel="sponsored nofollow noopener" target="_blank" class="block text-left border-t border-[#E3DCCB] pt-4 transition-all" data-partner-id="mortgage-loan-consult" data-partner-placement="mortgage_result_next" data-offer-type="loan" data-partner-status="active">
+                <span class="block text-sm font-semibold text-ink-700">貸款顧問免費諮詢（轉貸／增貸評估）</span>
+                <span class="mt-1 block text-xs leading-relaxed text-ink-500">舊房貸轉貸划不划算？先算轉貸後的月付與總利息差，再由貸款顧問免費評估可貸條件。實際利率與核貸以銀行審核為準，本站不保證核貸。</span>
+                <span class="mt-3 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]">前往諮詢</span>
+            </a>
+        </div>
+        <p class="text-xs text-ink-400 mt-2">推廣連結說明：本站不收取試算費用，試算利率為情境假設、非銀行報價；未來合作連結上線時，點擊後前往銀行或合作平台頁面，本站可能獲得推廣分潤，分潤不影響您的貸款條件。是否核貸、實際利率與費用以銀行審核與契約為準，本站不保證核貸結果。</p>
+        <script is:inline>
+            (function () {
+                var section = document.querySelector('[data-affiliate-section="mortgage_result_next"]');
+                if (!section) return;
+                function track(name, params) {
+                    try {
+                        if (typeof window.taicalcTrackEvent === 'function') window.taicalcTrackEvent(name, params);
+                    } catch (e) {}
+                }
+                var seen = false;
+                function fireView() {
+                    if (seen) return;
+                    seen = true;
+                    track('affiliate_section_view', { section: 'mortgage_result_next', tool_id: 'mortgage-calculator' });
+                }
+                if ('IntersectionObserver' in window) {
+                    var observer = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                fireView();
+                                observer.disconnect();
+                            }
+                        });
+                    }, { threshold: 0.3 });
+                    observer.observe(section);
+                }
+                // 備援：部分環境 IntersectionObserver 不觸發時，以捲動位置判斷曝光（只送一次）
+                function checkVisible() {
+                    if (seen) return;
+                    var r = section.getBoundingClientRect();
+                    if (r.top < window.innerHeight * 0.85 && r.bottom > 0) fireView();
+                }
+                window.addEventListener('scroll', checkVisible, { passive: true });
+                window.addEventListener('resize', checkVisible);
+                setTimeout(checkVisible, 800);
+                section.querySelectorAll('[data-affiliate-slot]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        track('partner_click', {
+                            partner_id: btn.getAttribute('data-partner-id'),
+                            partner_placement: btn.getAttribute('data-partner-placement') || 'mortgage_result_next',
+                            offer_type: btn.getAttribute('data-offer-type') || 'mortgage',
+                            partner_status: 'pending'
+                        });
+                        var badge = btn.querySelector('[data-affiliate-badge]');
+                        if (badge && !badge.dataset.clicked) {
+                            badge.dataset.clicked = '1';
+                            badge.textContent = '已記錄您的興趣';
+                            setTimeout(function () { badge.textContent = '合作洽談中'; delete badge.dataset.clicked; }, 2500);
+                        }
+                    });
+                });
+            })();
+        </script>
+    </div>
+
     <div slot="article">
         <h2>2026 房貸試算重點：青安3.0與寬限期策略</h2>
         <p class="note-box"><a href="/tools/mortgage-calculator?tab=qingan" class="font-semibold text-brand-700 hover:underline">想比較「青安3.0 vs 一般房貸」的月付金與總利息差異？</a> 切換上方「青安 vs 一般」分頁即時對照兩方案；「30年 vs 40年」分頁可比較不同年限的月付與總利息。</p>
@@ -394,75 +479,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         </blockquote>
         <p class="note-box">本比較為估算，未計裝潢/仲介/搬家等成本；買房持有成本以每年約房價 1% 估算，房價與租金漲幅假設會大幅影響結果。</p>
 
-        <!-- ── 下一步 affiliate 導流區（2026-11-05，榮德「都做免費」拍板） ──
-             現況：合作洽談中，尚未接任何 affiliate 連結；兩個欄位皆為待接洽狀態，
-             不放假連結、不連到無關頁面。
-             追蹤：沿用 Layout 的 window.taicalcTrackEvent 橋接（GA4）——
-               ① 曝光：區塊進入可視區時發 affiliate_section_view 一次；
-               ② 點擊：待接洽欄位被點時發 partner_click（漏斗第 7 步「合作連結」），
-                  另帶 partner_status: 'pending'，與正式合作點擊區隔。
-             接上正式連結時：把 button[data-affiliate-slot] 整顆換成 a 元素
-               （href 填真正的 affiliate 連結，rel="sponsored nofollow"，
-               target="_blank"，data-partner-id 沿用同名、
-               data-partner-placement="mortgage_result_next"、
-               data-offer-type="mortgage"）；
-               Layout 的全域點擊監聽會自動發同一組 partner_click 事件，
-               本區塊的 inline script 屆時整段移除即可。 -->
-        <h2>下一步：把試算結果拿去比價</h2>
-        <p>算出月付與總利息後，下一步通常是拿這個數字去問銀行。以下為合作推廣連結（目前合作洽談中、尚未開放）：房貸試算本身完全免費，點不點都不影響試算結果與數字。</p>
-        <div class="grid gap-3 sm:grid-cols-2" data-affiliate-section="mortgage_result_next">
-            <button type="button" class="text-left border-t border-[#E3DCCB] pt-4 transition-all" data-affiliate-slot data-partner-id="mortgage-bank-offers" data-partner-placement="mortgage_result_next" data-offer-type="mortgage" data-partner-status="pending">
-                <span class="block text-sm font-semibold text-ink-700">銀行房貸方案比較</span>
-                <span class="mt-1 block text-xs leading-relaxed text-ink-500">各銀行房貸利率與開辦費一次比對，再決定要找哪家談。</span>
-                <span class="mt-3 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>合作洽談中</span>
-            </button>
-            <button type="button" class="text-left border-t border-[#E3DCCB] pt-4 transition-all" data-affiliate-slot data-partner-id="mortgage-refinance" data-partner-placement="mortgage_result_next" data-offer-type="mortgage" data-partner-status="pending">
-                <span class="block text-sm font-semibold text-ink-700">轉貸／增貸評估</span>
-                <span class="mt-1 block text-xs leading-relaxed text-ink-500">舊房貸轉貸划不划算？先算轉貸後的月付與總利息差。</span>
-                <span class="mt-3 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>合作洽談中</span>
-            </button>
-        </div>
-        <p class="text-xs text-ink-400 mt-2">推廣連結說明：本站不收取試算費用；未來合作連結上線時，點擊後前往銀行或合作平台頁面，本站可能獲得推廣分潤，分潤不影響您的貸款條件，實際利率與核貸結果以銀行通知為準。</p>
-        <script is:inline>
-            (function () {
-                var section = document.querySelector('[data-affiliate-section="mortgage_result_next"]');
-                if (!section) return;
-                function track(name, params) {
-                    try {
-                        if (typeof window.taicalcTrackEvent === 'function') window.taicalcTrackEvent(name, params);
-                    } catch (e) {}
-                }
-                if ('IntersectionObserver' in window) {
-                    var seen = false;
-                    var observer = new IntersectionObserver(function (entries) {
-                        entries.forEach(function (entry) {
-                            if (entry.isIntersecting && !seen) {
-                                seen = true;
-                                track('affiliate_section_view', { section: 'mortgage_result_next', tool_id: 'mortgage-calculator' });
-                                observer.disconnect();
-                            }
-                        });
-                    }, { threshold: 0.3 });
-                    observer.observe(section);
-                }
-                section.querySelectorAll('[data-affiliate-slot]').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        track('partner_click', {
-                            partner_id: btn.getAttribute('data-partner-id'),
-                            partner_placement: btn.getAttribute('data-partner-placement') || 'mortgage_result_next',
-                            offer_type: btn.getAttribute('data-offer-type') || 'mortgage',
-                            partner_status: 'pending'
-                        });
-                        var badge = btn.querySelector('[data-affiliate-badge]');
-                        if (badge && !badge.dataset.clicked) {
-                            badge.dataset.clicked = '1';
-                            badge.textContent = '已記錄您的興趣';
-                            setTimeout(function () { badge.textContent = '合作洽談中'; delete badge.dataset.clicked; }, 2500);
-                        }
-                    });
-                });
-            })();
-        </script>
+
 
         <YiwenPromo nofollow />
     </div>

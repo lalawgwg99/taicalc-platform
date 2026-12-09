@@ -2,7 +2,7 @@
 // 輸入舊機與新機的年耗電量（能源效率標示），以站上台電費率函式實算年省電費，
 // 並列節能補助與貨物稅退稅（與電費節省分開列，不混算成保證金額）。
 <template>
-    <div class="space-y-5">
+    <div id="appliance-replace" class="space-y-5 scroll-mt-24">
         <!-- 範例一鍵帶入 -->
         <div>
             <div class="seg-control" role="group" aria-label="範例一鍵帶入">
@@ -184,22 +184,40 @@ const onSlotClick = (key) => {
     }
 };
 
+let viewSeen = false;
+const fireSectionView = () => {
+    if (viewSeen) return;
+    viewSeen = true;
+    track('affiliate_section_view', { section: 'electricity_appliance_replace', tool_id: 'electricity-calculator' });
+};
+const checkSectionVisible = () => {
+    if (viewSeen || !affiliateSection.value) return;
+    const r = affiliateSection.value.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.85 && r.bottom > 0) fireSectionView();
+};
+
 onMounted(() => {
-    if (!affiliateSection.value || !('IntersectionObserver' in window)) return;
-    let seen = false;
-    observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting && !seen) {
-                seen = true;
-                track('affiliate_section_view', { section: 'electricity_appliance_replace', tool_id: 'electricity-calculator' });
-                observer.disconnect();
-            }
-        });
-    }, { threshold: 0.3 });
-    observer.observe(affiliateSection.value);
+    if (!affiliateSection.value) return;
+    if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    fireSectionView();
+                    observer.disconnect();
+                }
+            });
+        }, { threshold: 0.3 });
+        observer.observe(affiliateSection.value);
+    }
+    // 備援：部分環境 IntersectionObserver 不觸發時，以捲動位置判斷曝光（只送一次）
+    window.addEventListener('scroll', checkSectionVisible, { passive: true });
+    window.addEventListener('resize', checkSectionVisible);
+    setTimeout(checkSectionVisible, 800);
 });
 
 onBeforeUnmount(() => {
     if (observer) observer.disconnect();
+    window.removeEventListener('scroll', checkSectionVisible);
+    window.removeEventListener('resize', checkSectionVisible);
 });
 </script>

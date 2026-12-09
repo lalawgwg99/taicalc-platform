@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -108,6 +109,19 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
         <!-- Content (MDX/Markdown) -->
         <div class="article-paper prose prose-light prose-lg max-w-none mx-auto bg-white px-5 py-7 sm:p-8 md:p-12 rounded-none sm:rounded-2xl shadow-none sm:shadow-sm border-x-0 sm:border-x border-y border-paper-100">
             <Content />
+            {post.id === '2027-child-growth-allowance-5000-guide' && (
+                <AffiliateSlotSection
+                    section="blog_child_allowance_next"
+                    toolId="blog-2027-child-growth-allowance-5000-guide"
+                    heading="補助之外：把家庭現金流排好"
+                    intro="津貼算清楚之後，育兒支出與教育基金的規劃值得一次看懂。以下為合作推廣連結（目前合作洽談中、尚未開放）：文章內容完全免費，點不點都不影響閱讀。"
+                    slots={[
+                        { partnerId: 'book-parenting-finance', title: '育兒家庭理財書（博客來／Readmoo）', desc: '從托育、學費到教育基金的預算規劃，給新手爸媽的家庭現金流整理。', offerType: 'book' },
+                        { partnerId: 'book-kids-money', title: '親子財商教育書（博客來／Readmoo）', desc: '零用錢、儲蓄與消費觀念怎麼教，陪孩子把專戶的第一桶金用對地方。', offerType: 'book' },
+                    ]}
+                    disclosure="推廣連結說明：未來合作連結上線時，點擊後前往書店頁面，本站可能獲得推廣分潤，分潤不影響您的購書價格。書籍內容為作者觀點，補助申請請以行政院與各部會正式公告為準。"
+                />
+            )}
             {post.data.faqs?.length > 0 && (
                 <section class="article-faq-section">
                     <h2>常見問題</h2>

@@ -2,9 +2,9 @@
 // 與 sitemap.xml 的 lastmod 共用此表，改版時只改這裡，兩邊自動一致。
 // 日期為該頁內容實際最後更新日（取頁面顯示值與 sitemap 舊值兩者較新者，2026-12-07 統一）。
 export const toolLastUpdated: Record<string, string> = {
-  '/tools/salary-calculator': '2026-12-08',
+  '/tools/salary-calculator': '2026-12-09',
   '/tools/income-tax-calculator': '2026-12-09',
-  '/tools/mortgage-calculator': '2026-12-07',
+  '/tools/mortgage-calculator': '2026-12-09',
   '/tools/electricity-calculator': '2026-12-09',
   '/tools/aircon-sizing-calculator': '2026-12-07',
   '/tools/split-calculator': '2026-12-08',
@@ -13,7 +13,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/severance-calculator': '2026-12-07',
   '/tools/personal-loan-calculator': '2026-12-07',
   '/tools/car-loan-calculator': '2026-12-07',
-  '/tools/debt-consolidation-calculator': '2026-12-03',
+  '/tools/debt-consolidation-calculator': '2026-12-09',
   '/tools/labor-insurance-pension-calculator': '2026-12-07',
   '/tools/retirement-combined-calculator': '2026-12-07',
   '/tools/estate-gift-tax-calculator': '2026-12-04',
