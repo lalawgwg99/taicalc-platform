@@ -30,7 +30,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/house-tax-calculator': '2026-11-08',
   '/tools/rent-deduction-calculator': '2026-12-07',
   '/tools/rent-subsidy-calculator': '2026-12-07',
-  '/tools/etf-dividend-calculator': '2026-12-06',
+  '/tools/etf-dividend-calculator': '2026-12-09',
   '/tools/year-end-bonus-calculator': '2026-12-09',
   '/tools/real-estate-gains-tax-calculator': '2026-11-08',
   '/tools/unemployment-benefit-calculator': '2026-11-08',
