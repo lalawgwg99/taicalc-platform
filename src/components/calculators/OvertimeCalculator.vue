@@ -254,6 +254,7 @@ const exactHourlyRate = computed(() => {
 });
 const baseHourlyRate = computed(() => Math.round(exactHourlyRate.value));
 // 各段時數箝制在法定分段上限內（type=text 的 max 屬性無效，須在計算層箝制）
+const clampHours = (v, cap) => Math.min(Math.max(Number(v) || 0, 0), cap);
 // 休息日最低計薪（勞基法第 24 條第 2 項）：未滿 4 小時以 4 小時計、逾 4 至 8 小時以 8 小時計、逾 8 至 12 小時以 12 小時計。
 // 計薪時數只影響加班費，不影響實際工時（每月 46 小時上限仍以實際工時計）。
 const restdayActualHours = computed(() => rd1.value + rd2.value + rd3.value);
