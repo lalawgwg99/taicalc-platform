@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { platformGovernance } from '../data/regulatoryMetadata';
-import { toolCatalog } from '../data/toolCatalog';
+import { toolCatalog, homeToolGroups } from '../data/toolCatalog';
 import YiwenPromo from '../components/YiwenPromo.astro';
 import CategoryIcon, { type CategoryIconName } from '../components/CategoryIcon.astro';
 import homeNews from '../data/homeNews.json';
@@ -11,15 +11,9 @@ const title = "TaiCalc｜台灣生活計算工具";
 const description = "台灣生活計算機：薪資、房貸、買車、稅務與生活成本試算工具；資料年度與來源清楚標示。";
 const keywords = "台灣計算機,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本";
 
-const toolGroups: Array<{ title: string; desc: string; icon: CategoryIconName; hrefs: string[] }> = [
-    { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
-    { title: '租屋生活', desc: '租屋、電費、分帳日常開銷', icon: 'rent', hrefs: ['/tools/rent-deduction-calculator', '/tools/electricity-calculator', '/tools/split-calculator'] },
-    { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator'] },
-    { title: '工作收入', desc: '外送實拿、債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/debt-consolidation-calculator'] },
-    { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
-    { title: '退休規劃', desc: 'FIRE、勞保勞退', icon: 'retire', hrefs: ['/nestegg', '/tools/retirement-combined-calculator', '/tools/long-term-investing-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator'] },
-    { title: '家庭買車', desc: '育兒津貼、買車總成本', icon: 'family', hrefs: ['/tools/parental-benefit-calculator', '/tools/car-cost-calculator'] },
-];
+// 首頁情境分區直接引用共用資料 src/data/toolCatalog.ts 的 homeToolGroups，
+// 分類歸屬只寫在那裡（2026-12-10 分類大整理），不要在這裡另寫一份清單。
+const toolGroups = homeToolGroups;
 const toolByHref = new Map(toolCatalog.map((tool) => [tool.href, tool]));
 
 const toolCatalogJson = JSON.stringify(toolCatalog);
@@ -232,7 +226,7 @@ const toolListSchema = JSON.stringify({
                 <section class="book-group" aria-label={group.title}>
                     <div class="book-group-head">
                         <span class="book-group-icon">
-                            <CategoryIcon name={group.icon} size={22} />
+                            <CategoryIcon name={group.icon as CategoryIconName} size={22} />
                         </span>
                         <div class="book-group-meta">
                             <span class="book-num">{String(groupIndex + 1).padStart(2, '0')}</span>

@@ -376,6 +376,31 @@ export const getSupportTools = (): ToolCatalogItem[] => {
   return toolCatalog.filter(tool => !tool.isCore);
 };
 
+// 首頁「照情境找工具」7 區（2026-12-10 分類大整理）：
+// 分類歸屬只寫在這裡，首頁直接引用，不再各處手寫 href 清單，
+// 新工具上線不補這裡就會被測試攔下。規則：
+// 每一支 catalog 工具恰好出現在一個區，不可遺漏、不可重複。
+// 更動紀錄：2026-12-10 之前首頁手寫清單漏了 9 支（人生模擬器、國民年金、
+// 股利課稅、信貸、債務雪球、冷氣選購、租屋補助、育嬰留停津貼、接案報稅），
+// 租金扣除額與長期投資各重複出現在兩區；本次一次補齊、去重。
+// 「工作收入」改名「收入與債務」：該區除了外送收入，其餘三支都是借錢還債。
+export interface HomeToolGroup {
+  title: string;
+  desc: string;
+  icon: string;
+  hrefs: string[];
+}
+
+export const homeToolGroups: HomeToolGroup[] = [
+  { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
+  { title: '租屋生活', desc: '租屋、電費、冷氣與日常開銷', icon: 'rent', hrefs: ['/tools/electricity-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
+  { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
+  { title: '收入與債務', desc: '外送實拿、信貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator'] },
+  { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
+  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
+  { title: '家庭買車', desc: '育兒津貼、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
+];
+
 export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
   const currentTool = getToolByHref(currentHref);
   const currentPath = normalizeToolPath(currentHref);
