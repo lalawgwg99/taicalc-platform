@@ -33,6 +33,14 @@
 /tools/rent-cost-calculator /tools/rent-deduction-calculator?tab=burden 301
 /tools/rent-cost-calculator/ /tools/rent-deduction-calculator?tab=burden 301
 
+# Phase A 整併（2026-12-10）：房貸轉貸→房貸頁、車貸→買車頁、新股抽籤→股票頁
+/tools/refinance-calculator /tools/mortgage-calculator?mode=refinance 301
+/tools/refinance-calculator/ /tools/mortgage-calculator?mode=refinance 301
+/tools/car-loan-calculator /tools/car-cost-calculator?mode=loan 301
+/tools/car-loan-calculator/ /tools/car-cost-calculator?mode=loan 301
+/tools/ipo-lottery-calculator /tools/stock-calculator?mode=ipo 301
+/tools/ipo-lottery-calculator/ /tools/stock-calculator?mode=ipo 301
+
 # 工具總覽路徑導向首頁工具目錄
 /tools /#tools 301
 /tools/ /#tools 301
@@ -60,8 +68,8 @@
 /tools/income-tax-calc/ /tools/income-tax-calculator 301
 /tools/insurance-calc /tools/insurance-calculator 301
 /tools/insurance-calc/ /tools/insurance-calculator 301
-/tools/ipo-lottery-calc /tools/ipo-lottery-calculator 301
-/tools/ipo-lottery-calc/ /tools/ipo-lottery-calculator 301
+/tools/ipo-lottery-calc /tools/stock-calculator?mode=ipo 301
+/tools/ipo-lottery-calc/ /tools/stock-calculator?mode=ipo 301
 /tools/labor-insurance-pension-calc /tools/labor-insurance-pension-calculator 301
 /tools/labor-insurance-pension-calc/ /tools/labor-insurance-pension-calculator 301
 /tools/labor-pension-calc /tools/labor-pension-calculator 301
@@ -80,8 +88,8 @@
 /tools/real-estate-gains-tax-calc/ /tools/real-estate-gains-tax-calculator 301
 /tools/real-return-calc /tools/long-term-investing-calculator 301
 /tools/real-return-calc/ /tools/long-term-investing-calculator 301
-/tools/refinance-calc /tools/refinance-calculator 301
-/tools/refinance-calc/ /tools/refinance-calculator 301
+/tools/refinance-calc /tools/mortgage-calculator?mode=refinance 301
+/tools/refinance-calc/ /tools/mortgage-calculator?mode=refinance 301
 /tools/rent-cost-calc /tools/rent-deduction-calculator?tab=burden 301
 /tools/rent-cost-calc/ /tools/rent-deduction-calculator?tab=burden 301
 /tools/rent-deduction-calc /tools/rent-deduction-calculator 301
