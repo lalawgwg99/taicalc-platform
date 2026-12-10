@@ -137,6 +137,15 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['勞保', '老年年金', '退休', '一次領', '月領', '投保薪資'],
   },
   {
+    href: '/tools/national-pension-calculator',
+    label: '國民年金老年年金',
+    desc: '國保年資填進去，65 歲每月領多少、A 式 B 式哪個高',
+    category: '投資與退休',
+    scenario: '沒勞保、只有國保年資，想知道 65 歲能領多少前',
+    cta: '算 65 歲每月領多少',
+    tags: ['國民年金', '國保', '老年年金', '65 歲', 'A 式', 'B 式', '月領', '退休'],
+  },
+  {
     href: '/tools/retirement-combined-calculator',
     label: '退休金合併試算',
     desc: '勞保＋勞退＋國保，退休每月合計與缺口',

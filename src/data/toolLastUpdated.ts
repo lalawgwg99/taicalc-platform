@@ -15,6 +15,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/debt-consolidation-calculator': '2026-12-09',
   '/tools/debt-snowball-avalanche-calculator': '2026-12-10',
   '/tools/labor-insurance-pension-calculator': '2026-12-07',
+  '/tools/national-pension-calculator': '2026-12-10',
   '/tools/retirement-combined-calculator': '2026-12-07',
   '/tools/life-simulator': '2026-12-10',
   '/tools/estate-gift-tax-calculator': '2026-12-04',

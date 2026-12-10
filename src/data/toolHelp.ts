@@ -12,6 +12,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/debt-consolidation-calculator': ['每筆填餘額、剩餘期數與目前月付，利率會自動推算', '新方案填銀行提供的利率與期數', '開辦費和違約金沒有就填 0'],
   '/tools/debt-snowball-avalanche-calculator': ['每筆填餘額、年利率與每月最低應繳，利率看帳單', '每月多還金額沒有就填 0，兩法可能只差在釋出的月付流向', '餘額最小的剛好也是利率最高時，兩法結果一樣'],
   '/tools/labor-insurance-pension-calculator': ['填勞保年資，不是勞退年資', '平均投保薪資可先參考投保紀錄', '請領年齡不同，月領金額也會改變'],
+  '/tools/national-pension-calculator': ['填國保年資，不是勞保年資', '年資可填年＋月，例如 10 年 6 個月', '同時領勞保老年年金時，只能用 B 式'],
   '/tools/estate-gift-tax-calculator': ['先選遺產或贈與情境', '填財產總額，再填符合條件的扣除額', '不知道可扣項目時不要自行猜測'],
   '/tools/rent-deduction-calculator': ['先填每月租金與承租月數', '有領租金補貼要填金額，申報時會先減掉', '稅率不知道，可用全年所得淨額推算'],
   '/tools/rent-subsidy-calculator': ['先選租屋縣市與行政區，金額分區不同', '家庭月總收入填全家合計，會自動換算每人每月', '新婚、育兒、低收等身分逐項勾選，加碼自動擇高'],

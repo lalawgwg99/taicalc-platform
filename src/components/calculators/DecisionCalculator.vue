@@ -157,6 +157,27 @@
       </ResultPanel>
     </section>
 
+    <section v-else-if="type === 'national-pension'" class="calc-grid">
+      <div class="input-panel">
+        <div class="panel-title"><span>01</span><div><h2>國保年資</h2><p>只算國民年金年資，不含勞保或其他社會保險年資</p></div></div>
+        <div class="field-grid">
+          <label>國保年資（年）<input v-model.number="nationalPension.insuredYears" type="text" inputmode="decimal" step="1" class="input-clean"></label>
+          <label>國保年資（月）<input v-model.number="nationalPension.insuredMonths" type="text" inputmode="decimal" step="1" class="input-clean"></label>
+          <label class="check-field"><input v-model="nationalPension.receivesLaborAnnuity" type="checkbox"> 同時領勞保老年年金或公保養老年金（只能用 B 式）</label>
+        </div>
+        <p class="scope-note">月投保金額 21,103 元（自 115 年 1 月起）、A 式加計金額 4,049 元；欠費期間不計入年資。65 歲起按月領到死亡當月。</p>
+        <p v-if="nationalPensionResult.aFormulaBlocked" class="scope-note">你已領勞保老年年金或公保養老年金，依規定不得選 A 式，這裡只算 B 式。</p>
+      </div>
+      <ResultPanel eyebrow="65 歲起每月領" label="65 歲每月大概領" :value="currency(nationalPensionResult.monthly)" :insight="nationalPensionInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: nationalPensionChartItems }" :comparison-items="scenarioComparisonItems">
+        <Metric label="A 式每月" :value="currency(nationalPensionResult.formulaA)" :tone="nationalPensionResult.formula === 'A 式' ? 'good' : undefined" />
+        <Metric label="B 式每月" :value="currency(nationalPensionResult.formulaB)" :tone="nationalPensionResult.formula === 'B 式' ? 'good' : undefined" />
+        <Metric label="用的公式" :value="nationalPensionResult.formula" />
+        <Metric label="年領合計" :value="currency(nationalPensionResult.annual)" />
+        <DecisionChart title="月領累積進度" caption="沒算通膨，單純看長期領多少" kind="columns" :items="nationalPensionChartItems" />
+        <div class="result-callout">年資不到約 29.5 年通常 A 式較高，超過就換 B 式較高</div>
+      </ResultPanel>
+    </section>
+
     <section v-else-if="type === 'estate-tax'" class="calc-grid">
       <div class="input-panel">
         <div class="seg-control">
@@ -289,6 +310,7 @@ import {
   calculateLaborPension, calculateParentalBenefits, calculateSeparation,
   estimateResaleRate,
 } from '../../utils/calculators/decisionTools';
+import { calculateNationalPension } from '../../utils/calculators/nationalPension';
 
 const props = defineProps({
   type: {
@@ -739,6 +761,21 @@ const pensionInsight = computed(() => pensionUnder15.value
   : laborPension.claimAge < 65
     ? '提早領會永久打折；如果錢夠用，可以把延後領之後每個月多領的也一起比比看。'
     : '月領適合拿來規劃長期生活費；能不能一次領、實際領多少，還是要查你勞保局的個人資料。');
+const nationalPension = reactive({ insuredYears: 10, insuredMonths: 0, receivesLaborAnnuity: false });
+const nationalPensionResult = computed(() => calculateNationalPension(nationalPension.insuredYears, nationalPension.insuredMonths, nationalPension.receivesLaborAnnuity));
+const nationalPensionChartItems = computed(() => [
+  { label: '月領 1 年', value: nationalPensionResult.value.annual },
+  { label: '月領 5 年', value: nationalPensionResult.value.annual * 5 },
+  { label: '月領 10 年', value: nationalPensionResult.value.annual * 10 },
+].map((item) => ({ ...item, displayValue: compactCurrency(item.value) })));
+const nationalPensionInsight = computed(() => {
+  const r = nationalPensionResult.value;
+  if (!(r.years > 0)) return '先填國保年資：勞保局 e 化服務系統查得到，不知道就先填大概的年數。';
+  if (r.aFormulaBlocked) return '同時領勞保老年年金或公保養老年金，只能用 B 式計給；這筆和勞保年金分開算、一起領。';
+  return r.formula === 'A 式'
+    ? `年資 ${r.years.toFixed(1)} 年，A 式有 4,049 元加計金額所以較高；年資到約 29.5 年後換 B 式較高。`
+    : `年資 ${r.years.toFixed(1)} 年已超過約 29.5 年分界，B 式較高；A 式加計金額 4,049 元已經追不上。`;
+});
 const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, minorSiblings: 0, minorSiblingYears: 0, dutyDeath: false, year: 115 });
 watch(() => tax.type, (type) => {
   tax.gross = type === 'gift' ? 3_000_000 : 30_000_000;
@@ -802,6 +839,7 @@ const scenarioReportTitle = computed(() => ({
   separation: '離職結算試算',
   debt: '債務整合比較',
   'labor-pension': '勞保老年年金試算',
+  'national-pension': '國民年金老年年金試算',
   'estate-tax': '遺產與贈與稅試算',
   parental: '育兒與育嬰留停收入試算',
   'home-cost': '買房持有成本試算',
@@ -813,6 +851,7 @@ const currentScenarioPayload = () => {
     case 'separation': return { separation: cloneScenario(separation) };
     case 'debt': return { debts: cloneScenario(debts), debtPlan: cloneScenario(debtPlan) };
     case 'labor-pension': return { laborPension: cloneScenario(laborPension) };
+    case 'national-pension': return { nationalPension: cloneScenario(nationalPension) };
     case 'estate-tax': return { tax: cloneScenario(tax) };
     case 'parental': return { parental: cloneScenario(parental) };
     case 'home-cost': return { home: cloneScenario(home) };
@@ -834,6 +873,10 @@ const scenarioPrimaryValue = (payload) => {
     case 'labor-pension': {
       const data = payload.laborPension;
       return calculateLaborPension(data.averageInsuredSalary, data.insuredYears, data.claimAge, data.lumpSumEligible).monthly;
+    }
+    case 'national-pension': {
+      const data = payload.nationalPension;
+      return calculateNationalPension(data.insuredYears, data.insuredMonths, data.receivesLaborAnnuity).monthly;
     }
     case 'estate-tax':
       return calculateEstateTax(payload.tax).tax;
@@ -889,6 +932,9 @@ const applyScenarioPayload = (payload) => {
       break;
     case 'labor-pension':
       assignKnown(laborPension, payload.laborPension);
+      break;
+    case 'national-pension':
+      assignKnown(nationalPension, payload.nationalPension);
       break;
     case 'estate-tax':
       assignKnown(tax, payload.tax);
