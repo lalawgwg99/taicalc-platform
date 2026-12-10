@@ -86,16 +86,56 @@ const toolListSchema = JSON.stringify({
     .book-search-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: .8rem 0; font-size: 1rem; color: #1A1815; }
     .book-search-input::placeholder { color: #9AA39B; }
     .book-kbd { flex-shrink: 0; font-size: .9rem; font-weight: 600; color: #8A948B; background: transparent; border: 0; padding: .2rem .4rem; cursor: pointer; }
+    .book-search-clear { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #6B756C; background: transparent; border: 0; cursor: pointer; font-size: 1rem; }
+    .book-search-clear.hidden { display: none; }
+    .book-search-clear:hover { color: #1C1B1A; }
     @media (max-width: 639px) { .book-kbd { display: none; } }
     .book-search-results { margin-top: .5rem; max-height: 18rem; overflow-y: auto; background: #FDFCF8; border: 1px solid #E3DCCB; padding: .35rem; }
 
-    /* 常用：一行緊湊小字，細點分隔，無箭頭、無按鈕內距 */
-    .book-quick { margin-top: .9rem; font-size: 13.5px; line-height: 2; color: #5C665D; }
-    .book-quick-label { font-weight: 700; letter-spacing: .12em; color: #A58436; margin-right: .55rem; }
-    .book-quick-item { white-space: nowrap; }
-    .book-quick-item a { color: #1C1B1A; font-weight: 500; text-decoration: none; }
+    /* 常用：緊湊行內連結，維持 44px 觸控高度且不加外框 */
+    .book-quick { margin-top: .55rem; display: flex; flex-wrap: wrap; align-items: center; font-size: 14px; line-height: 1.5; color: #5C665D; }
+    .book-quick-label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #A58436; margin-right: .55rem; }
+    .book-quick-item { display: inline-flex; align-items: center; white-space: nowrap; }
+    .book-quick-item a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .15rem; color: #1C1B1A; font-weight: 500; text-decoration: none; }
     .book-quick-item a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .book-dot { color: #C9C2B0; margin: 0 .45rem; }
+    .book-dot { color: #C9C2B0; margin: 0 .35rem; }
+
+    /* 長頁 sticky 分類導覽 chips */
+    .book-cat-nav {
+        position: sticky;
+        top: 4.1rem;
+        z-index: 20;
+        margin: 1.25rem -1rem 0;
+        padding: .35rem 1rem;
+        background: rgba(253, 252, 248, .95);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid #E3DCCB;
+        display: flex;
+        gap: .35rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .book-cat-nav::-webkit-scrollbar { display: none; }
+    .book-cat-chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 .8rem;
+        font-size: 14px;
+        font-weight: 600;
+        color: #5C665D;
+        white-space: nowrap;
+        flex-shrink: 0;
+        border-bottom: 2px solid transparent;
+        text-decoration: none;
+        transition: color .15s ease, border-color .15s ease;
+    }
+    .book-cat-chip:hover { color: #161511; }
+    .book-cat-chip.is-active {
+        color: #1D4B34;
+        border-bottom-color: #1D4B34;
+    }
 
     .book-section { border-top: 1px solid #E3DCCB; padding: 2.75rem 0; }
     .book-h2 {
@@ -113,7 +153,7 @@ const toolListSchema = JSON.stringify({
     .book-more-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     /* 工具：書目錄編號＋雙色線性圖標＋細線列表（控管呼吸感留白） */
-    .book-group { margin-top: 3.25rem; }
+    .book-group { margin-top: 3.25rem; scroll-margin-top: 8.5rem; }
     .book-group:first-of-type { margin-top: 2.25rem; }
     .book-group-head { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
     .book-group-icon {
@@ -207,6 +247,7 @@ const toolListSchema = JSON.stringify({
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                     </svg>
                     <input id="tool-search" type="search" autocomplete="off" aria-label="搜尋所有計算工具" aria-controls="search-results" aria-expanded="false" placeholder="例如：薪資、房貸、退休" class="book-search-input" />
+                    <button type="button" id="search-clear-btn" class="book-search-clear hidden" aria-label="清除搜尋文字">✕</button>
                     <button type="button" id="search-focus-btn" class="book-kbd" aria-label="聚焦搜尋框">/</button>
                     <div id="search-results" role="listbox" aria-label="工具搜尋結果" class="book-search-results hidden absolute left-0 right-0 z-30"></div>
                     <p id="search-status" class="sr-only" aria-live="polite"></p>
@@ -222,8 +263,20 @@ const toolListSchema = JSON.stringify({
         <div class="book-col">
             <h2 class="book-h2">照情境找工具</h2>
 
+            <nav class="book-cat-nav" aria-label="工具分類快速跳轉">
+                {toolGroups.map((group, groupIndex) => (
+                    <a
+                        href={`#cat-${groupIndex + 1}`}
+                        data-cat-chip={`cat-${groupIndex + 1}`}
+                        class={groupIndex === 0 ? 'book-cat-chip is-active' : 'book-cat-chip'}
+                    >
+                        {group.title}
+                    </a>
+                ))}
+            </nav>
+
             {toolGroups.map((group, groupIndex) => (
-                <section class="book-group" aria-label={group.title}>
+                <section id={`cat-${groupIndex + 1}`} class="book-group" aria-label={group.title}>
                     <div class="book-group-head">
                         <span class="book-group-icon">
                             <CategoryIcon name={group.icon as CategoryIconName} size={22} />
@@ -350,6 +403,7 @@ const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>
 }[char] ?? char));
 
 const searchInput = document.getElementById('tool-search') as HTMLInputElement | null;
+const searchClearBtn = document.getElementById('search-clear-btn');
 const searchResults = document.getElementById('search-results');
 const searchStatus = document.getElementById('search-status');
 const toolCatalogData = document.getElementById('tool-discovery')?.dataset.toolCatalog || '[]';
@@ -363,6 +417,7 @@ const searchTools = JSON.parse(toolCatalogData) as Array<{
 }>;
 searchInput?.addEventListener('input', (e) => {
     const q = (e.target as HTMLInputElement).value.trim();
+    searchClearBtn?.classList.toggle('hidden', !q);
     if (!q) {
         searchResults?.classList.add('hidden');
         searchInput?.setAttribute('aria-expanded', 'false');
@@ -412,6 +467,41 @@ searchInput?.addEventListener('keydown', (event) => {
 });
 
 document.getElementById('search-focus-btn')?.addEventListener('click', () => searchInput?.focus());
+searchClearBtn?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    searchClearBtn.classList.add('hidden');
+    searchResults?.classList.add('hidden');
+    searchInput.setAttribute('aria-expanded', 'false');
+    if (searchStatus) searchStatus.textContent = '';
+    searchInput.focus();
+});
+
+// Sticky category chip active highlight via IntersectionObserver
+const catChips = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-cat-chip]'));
+const catSections = catChips
+    .map((chip) => document.getElementById(chip.dataset.catChip || ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+if (catChips.length && catSections.length && 'IntersectionObserver' in window) {
+    const setActiveChip = (id: string) => {
+        catChips.forEach((chip) => {
+            const active = chip.dataset.catChip === id;
+            chip.classList.toggle('is-active', active);
+            if (active) chip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+        });
+    };
+    const catObserver = new IntersectionObserver(
+        (entries) => {
+            const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible[0]?.target?.id) setActiveChip(visible[0].target.id);
+        },
+        { rootMargin: '-120px 0px -65% 0px', threshold: 0 }
+    );
+    catSections.forEach((sec) => catObserver.observe(sec));
+}
 
 document.addEventListener('keydown', (event) => {
     if (event.key !== '/') return;

@@ -47,15 +47,20 @@ body::before {
         padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
-    /* Prevent iOS Safari auto-zooming into inputs with font-size < 16px */
-    input[type="text"],
-    input[type="number"],
+    /* Prevent iOS Safari auto-zooming into inputs with font-size < 16px, while preserving intentional large display inputs */
+    input[type="text"]:not(.receipt-main-value):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.text-5xl),
+    input[type="number"]:not(.receipt-main-value):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.text-5xl),
     input[type="email"],
     input[type="tel"],
     select,
     textarea {
         font-size: 16px !important;
     }
+}
+
+/* Global anchor offset for sticky top navigation (72px) */
+[id] {
+    scroll-margin-top: 5.5rem;
 }
 
 button, a, input, select, textarea {
@@ -1478,8 +1483,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .site-menu-button {
     display: grid;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     place-items: center;
     border: 2px solid var(--ledger-line);
     background: var(--ledger-yellow);
@@ -1762,13 +1767,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .site-footer-copy { max-width: 25rem; margin-top: .8rem; color: #575247; font-size: .78rem; line-height: 1.8; }
-.site-footer-version { margin-top: .6rem; color: var(--ledger-muted); font-size: .65rem; }
+.site-footer-version { margin-top: .6rem; color: var(--ledger-muted); font-size: .75rem; }
 .site-footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .75rem; border-top: 1px solid var(--ledger-line); }
-.site-footer-links a { display: flex; gap: .55rem; border-bottom: 1px solid #D8CFBD; padding: .55rem .25rem; color: #39362F; font-size: .72rem; font-weight: 600; }
+.site-footer-links a { display: flex; align-items: center; min-height: 44px; gap: .55rem; border-bottom: 1px solid #D8CFBD; padding: .55rem .25rem; color: #39362F; font-size: .875rem; font-weight: 600; }
 .site-footer-links a span { color: var(--ledger-green); font-family: "Space Grotesk", sans-serif; }
-.site-footer-bottom { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.5rem; padding-top: .8rem; border-top: 1px solid var(--ledger-line); align-items: center; justify-content: space-between; color: var(--ledger-muted); font-size: .65rem; }
-.site-footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.15rem; }
-.site-footer-bottom a { color: var(--ledger-ink); font-weight: 700; }
+.site-footer-bottom { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.5rem; padding-top: .8rem; border-top: 1px solid var(--ledger-line); align-items: center; justify-content: space-between; color: var(--ledger-muted); font-size: .75rem; }
+.site-footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.15rem; }
+.site-footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ledger-ink); font-weight: 700; }
 
 @media (min-width: 768px) {
     .site-footer-grid { grid-template-columns: .8fr 1.2fr; }
@@ -2547,6 +2552,19 @@ a.v2-card:hover {
     border-radius: 0 !important;
     box-shadow: none !important;
 }
+@media (max-width: 639px) {
+    .book-tool .card-surface,
+    .book-tool .glass-panel,
+    .book-tool .calculator-card,
+    .book-tool .calculator-card-tight,
+    .book-tool .calculator-card-accent,
+    .book-tool .calculator-card-warm,
+    .book-tool .calculator-subcard,
+    .book-tool .calculator-footer-note {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
 
 /* 輸入：底線式 */
 .book-tool .input-clean,
@@ -2561,9 +2579,15 @@ a.v2-card:hover {
     padding-left: 0 !important;
     padding-right: 0 !important;
     color: #1A1815 !important;
-    font-size: 1rem !important;
+    font-size: 1rem;
     min-height: 2.75rem;
 }
+.book-tool .calculator-shell input.text-lg { font-size: 1.125rem !important; }
+.book-tool .calculator-shell input.text-xl { font-size: 1.25rem !important; }
+.book-tool .calculator-shell input.text-2xl { font-size: 1.5rem !important; }
+.book-tool .calculator-shell input.text-3xl { font-size: 1.875rem !important; }
+.book-tool .calculator-shell input.text-4xl { font-size: 2.25rem !important; }
+.book-tool .calculator-shell input.receipt-main-value { font-size: clamp(2.5rem, 11vw, 3rem) !important; }
 .book-tool .input-clean:focus,
 .book-tool .calculator-shell input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
 .book-tool .calculator-shell select:focus,
@@ -2634,6 +2658,8 @@ a.v2-card:hover {
 .book-tool .money-value {
     font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif !important;
     color: #161511 !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 /* 字級階梯（2026-12-07）：主結果 ≥40px 一頁一焦點，次要數字收斂，標籤 ≥14px，輸入 16px 防 iOS 縮放 */
 .book-tool .stat-value-lg,

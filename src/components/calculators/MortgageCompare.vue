@@ -93,7 +93,7 @@
             </button>
             <a href="/tools/mortgage-calculator"
                 class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-brand-700 transition-all hover:underline underline-offset-4">
-                進階試算 →
+                進階試算 
                 <span aria-hidden="true">→</span>
             </a>
         </div>
@@ -101,6 +101,7 @@
 </template>
 
 <script setup>
+import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import ThousandsInput from '../ThousandsInput.vue';
@@ -303,12 +304,12 @@ const buildShareURL = () => {
 }
 
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL())
-        shareCopied.value = true
-        setTimeout(() => { shareCopied.value = false }, 2500)
-    } catch (_) {}
-}
+    const ok = await copyTextWithFallback(buildShareURL());
+    if (ok) {
+        shareCopied.value = true;
+        setTimeout(() => { shareCopied.value = false; }, 2000);
+    }
+};
 
 // ── URL 參數 + localStorage ────────────────────────────────────
 onMounted(() => {

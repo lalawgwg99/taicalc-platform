@@ -21,7 +21,9 @@ export async function copyTextWithFallback(text: string): Promise<boolean> {
     ta.style.top = '0';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
+    ta.focus?.();
     ta.select();
+    ta.setSelectionRange?.(0, text.length);
     const ok = document.execCommand('copy');
     ta.remove();
     return ok;

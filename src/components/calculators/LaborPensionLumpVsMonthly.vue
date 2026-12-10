@@ -61,7 +61,7 @@
             </button>
             <a href="/tools/labor-insurance-pension-calculator"
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
-                進階試算 →
+                進階試算 
                 <span aria-hidden="true">→</span>
             </a>
         </div>
@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import { calculateLaborPension } from '../../utils/calculators/decisionTools';
@@ -108,12 +109,12 @@ const buildShareURL = () => {
     return `${window.location.origin}/tools/labor-pension-calculator?${p.toString()}`
 }
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL())
-        shareCopied.value = true
-        setTimeout(() => { shareCopied.value = false }, 2500)
-    } catch (_) {}
-}
+    const ok = await copyTextWithFallback(buildShareURL());
+    if (ok) {
+        shareCopied.value = true;
+        setTimeout(() => { shareCopied.value = false; }, 2000);
+    }
+};
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const p = new URLSearchParams(window.location.search)

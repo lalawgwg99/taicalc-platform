@@ -171,7 +171,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         </div>
         <div data-modepanel="refinance" role="tabpanel" hidden>
             <RefinanceCalculator client:visible></RefinanceCalculator>
-            <div class="mt-8">
+            <div class="prose prose-gray max-w-none mt-8 text-sm">
                 <h2>轉貸划不划算，只看兩個數字</h2>
                 <p><strong>回本月數</strong>＝一次性成本 ÷ 每月少付金額。<strong>全期淨效益</strong>＝（不轉貸的剩餘總利息 − 轉貸後的總利息）− 一次性成本。回本月數小於你預計持有這間房的月數、且全期淨效益為正，轉貸才成立。若只看月付變低、沒看總利息，很容易被「年期重拉 30 年」的月付假象騙到。</p>
                 <h3>一次性成本：五筆錢</h3>

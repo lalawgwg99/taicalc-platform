@@ -19,6 +19,7 @@ import { defaultInput } from "./defaults";
 import type { PlanningInput, ProjectionResult } from "./domain/types";
 import { validateInput } from "./domain/validation";
 import { projectPlan, projectScenarios } from "./engine/project";
+import { shareOrOpenFile } from "../utils/shareFile";
 
 const STORAGE_KEY = "nestegg-web-v1";
 const QUICK_STORAGE_KEY = "nestegg-quick-v1";
@@ -171,12 +172,7 @@ export default function App() {
         })(),
       };
       const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "nestegg-data.json";
-      a.click();
-      URL.revokeObjectURL(url);
+      void shareOrOpenFile(blob, "nestegg-data.json");
     } catch {
       // 下載失敗時靜默略過，不影響試算
     }
