@@ -21,6 +21,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/house-tax-calculator': ['房屋評定現值看稅單上的數字，不是買賣市價', '自住要三項齊全：沒出租或營業、實際居住並設戶籍、全國 3 戶以內', '非自住是全數累進：戶數跳級距，全部房屋一起按新稅率算'],
   '/tools/overseas-card-calculator': ['先選目的地，日韓泰專屬卡只在對應國家適用', '回饋率是常態可達水準，登錄與新戶加碼沒有計入', '手續費不是每家都 1.5%，雙幣卡或 JCB 卡可改數字對照'],
   '/tools/parental-benefit-calculator': ['先填投保薪資與預計留停月數', '選擇父母各自可能請領期間', '地方補助不同，結果仍需向所在地確認'],
+  '/tools/childcare-benefit-calculator': ['先選 2027 規劃版或現行制，成長津貼只在規劃版才算', '每名子女填現在幾歲，胎次照出生順序自動排', '0–2 歲照顧方式、2–6 歲幼兒園只能各選一種'],
   '/tools/parental-leave-benefit-calculator': ['月薪填稅前金額，投保級距自動換算', '近半年調薪過，改填平均月投保薪資更準', '勾選配偶也會請領，看雙親合計與 2027 新制預估'],
   '/tools/long-term-investing-calculator': ['只要先填目前金額、每月投入與年限', '報酬不知道就選保守、中性或成長估算', '費用比較用「總費用率」，兩檔先用同一個報酬假設'],
   '/tools/stock-calculator': ['填實際買進價、股數與預計賣出價', '一張台股通常是 1,000 股', '股利沒有或不計入時填 0'],

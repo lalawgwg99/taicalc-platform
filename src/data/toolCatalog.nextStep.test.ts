@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { getNextStep, nextSteps, toolCatalog } from './toolCatalog';
 
-// 算完下一步（第一層第 13 項）：37 支人工配對表，全圖無循環。
+// 算完下一步（第一層第 13 項）：38 支人工配對表，全圖無循環。
 // 終點有兩支不顯示下一步：/nestegg 與債務雪球頁（依任務禁碰，不改那兩頁），
-// 它們只當別人的終點；其餘 35 支各配一條。
+// 它們只當別人的終點；其餘 36 支各配一條。
 
 const SINKS = new Set(['/nestegg', '/tools/debt-snowball-avalanche-calculator']);
 // GSC 90 天 0 點擊工具（2026-12-10 盤點）：每支至少要有一個入口
@@ -15,8 +15,8 @@ const ZERO_CLICK_TOOLS = [
 const BANNED_WORDS = ['你應該', '立即', '馬上', '限時', '優惠', '趕快', '不要錯過'];
 
 describe('next steps', () => {
-  it('covers all 37 tools: 35 with a next step, 2 sinks without one', () => {
-    expect(toolCatalog).toHaveLength(37);
+  it('covers all 38 tools: 36 with a next step, 2 sinks without one', () => {
+    expect(toolCatalog).toHaveLength(38);
     for (const tool of toolCatalog) {
       if (SINKS.has(tool.href)) {
         expect(getNextStep(tool.href)).toBeUndefined();
@@ -24,7 +24,7 @@ describe('next steps', () => {
         expect(getNextStep(tool.href)).toBeDefined();
       }
     }
-    expect(Object.keys(nextSteps)).toHaveLength(35);
+    expect(Object.keys(nextSteps)).toHaveLength(36);
   });
 
   it('every next step points at a real catalog tool, never at itself', () => {

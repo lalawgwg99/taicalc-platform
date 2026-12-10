@@ -1,0 +1,146 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import ChildcareBenefitCalculator from '../../components/calculators/ChildcareBenefitCalculator.vue';
+import { coreToolGovernance } from '../../data/regulatoryMetadata';
+
+const title = "育兒補助總額試算｜每月領多少・出生領到 18 歲總共多少｜TaiCalc";
+const description = "第 1 胎 0 歲自己帶，每月領 10,000 元：子女數、年齡、照顧方式填進去，成長津貼、育兒津貼、托育補助、幼兒園月繳一次算清；出生領到 18 歲，成長津貼 108 萬元。";
+const keywords = "育兒補助總額試算,成長津貼,育兒津貼,托育補助,幼兒園月繳,108萬,生育補助,0到18歲,育兒補助試算器";
+const governance = coreToolGovernance.childcareBenefit;
+
+const faqs = [
+    {
+        q: "每月 10,000 元怎麼來的？",
+        a: "第 1 胎 0 歲自己帶、2027 規劃版：成長津貼 5,000 元＋育兒津貼 5,000 元，兩筆可以疊加領，每月合計 10,000 元。送公托是 5,000＋7,000＝12,000 元，送準公托是 5,000＋13,000＝18,000 元。切到現行制 2026，不含成長津貼，自己帶就是每月 5,000 元。"
+    },
+    {
+        q: "成長津貼跟育兒津貼可以一起領嗎？育兒津貼跟托育補助呢？",
+        a: "成長津貼可以跟育兒津貼、托育補助疊加領，不用二選一（行政院院會公布內容、國發會說明）。但育兒津貼跟托育補助不能同時領：同一名幼兒，自己帶領育兒津貼，送公托或準公托領托育補助，只能擇一。2–6 歲也一樣：讀公立、非營利、準公共是繳月費、不能領育兒津貼，讀私幼或在家照顧才領育兒津貼。"
+    },
+    {
+        q: "成長津貼現在領得到嗎？",
+        a: "還沒。成長津貼是行政院 2026/5/28 通過的規劃，目標 2027/1/1 上路，經費已編入 116 年度中央政府總預算、待立法院審議；申請方式與首次撥款日尚未公告。這頁的成長津貼數字是按規劃方案算的，不是已經入帳的錢。收到聲稱「搶先登記成長津貼」的簡訊或連結，不要點、也不要提供帳號密碼。"
+    },
+    {
+        q: "108 萬怎麼算的？成年後真的能領到 108 萬嗎？",
+        a: "只算本金：0 到未滿 6 歲每月 5,000 元全額現金，72 個月＝36 萬元；6 到未滿 18 歲每月 2,500 元現金＋2,500 元存專戶，144 個月＝36 萬＋36 萬元；合計 108 萬元（現金 72 萬＋專戶本金 36 萬）。專戶由政府管理投資、細則未定，投資收益不算在這 108 萬裡，成年後實際領多少要看正式規定，不承諾。立法院三讀的另一個版本（114 萬元）行政院不予副署、總統未公布，沒有生效，不要跟這 108 萬搞混。"
+    },
+    {
+        q: "幼兒園月繳第 2 胎為什麼比較便宜？",
+        a: "月繳上限依胎次遞減（第 1 胎／第 2 胎／第 3 胎以上）：公立 1,000／免費／免費，非營利 2,000／1,000／免費，準公共 3,000／2,000／1,000 元。低收入戶與中低收入戶子女就讀公立、非營利、準公共都免費。上限不含延長照顧、交通費、團保這些另外收的費用。"
+    },
+    {
+        q: "生育補助 10 萬元怎麼領？",
+        a: "2026/1/1 起，中央把生育給付補足到每胎 10 萬元：有勞保、國保、農保、公保、軍保的媽媽，先領原本的生育給付、政府再補差額到 10 萬；完全沒參加社會保險的媽媽，直接領 10 萬元；雙胞胎 20 萬、三胞胎 30 萬。地方政府的生育津貼是另外一筆，各縣市金額與設籍條件不同，要分開算。"
+    },
+];
+---
+
+<ToolLayout kicker="子女數、年齡、照顧方式填進去，每月領多少、出生領到 18 歲總共多少，一次算清。"
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="家庭與育兒"
+    compactHero
+    faqs={faqs}
+    dataVersion={governance.version}
+    dataYear={governance.dataYear}
+    lastUpdated={governance.updatedAt}
+    sources={governance.sources}
+>
+    <div slot="tool">
+        <nav class="sl-chips bg-paper-100" aria-label="本頁導覽">
+            <a href="#calculator">試算</a>
+            <a href="#scenarios">常見情境</a>
+            <a href="#systems">現行跟 2027 規劃差在哪</a>
+        </nav>
+
+        <section class="sl-hero" aria-label="育兒補助每月領多少速答">
+            <p class="sl-hero-kicker">育兒補助每月領多少？</p>
+            <p class="sl-hero-big">10,000 <span class="sl-hero-unit">元 / 月</span></p>
+            <p class="sl-hero-note">第 1 胎 0 歲自己帶、2027 規劃版：成長津貼 5,000 元＋育兒津貼 5,000 元。出生領到 18 歲，成長津貼 108 萬元（現金 72 萬＋專戶本金 36 萬）。</p>
+            <p class="sl-hero-note">成長津貼是規劃中的錢，還沒開始發；切到現行制 2026，就只算現在已經領得到的錢。</p>
+        </section>
+
+        <section class="sl-section" id="calculator" aria-label="育兒補助總額試算">
+            <h2 class="sl-h2">育兒補助總額試算</h2>
+            <ChildcareBenefitCalculator client:load />
+        </section>
+
+        <section class="sl-section" id="scenarios" aria-label="常見情境每月領多少">
+            <h2 class="sl-h2">常見情境：0 歲這個月領多少</h2>
+            <p class="sl-lead">皆以 2027 規劃版、0 歲當月試算，成長津貼 5,000 元＋育兒津貼或托育補助：</p>
+            <div class="sl-tablewrap"><table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">情境</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">成長津貼</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">津貼／補助</th>
+                        <th class="py-2 font-medium whitespace-nowrap">每月合計</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">第 1 胎自己帶</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">育兒津貼 5,000 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">10,000 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">第 1 胎送公托</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">托育補助 7,000 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">12,000 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">第 1 胎送準公托</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">托育補助 13,000 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">18,000 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">第 2 胎自己帶</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">育兒津貼 6,000 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">11,000 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">第 3 胎送準公托</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">托育補助 15,000 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">20,000 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">2 歲第 1 胎讀公立</td><td class="py-2 pr-3 whitespace-nowrap">5,000 元</td><td class="py-2 pr-3 whitespace-nowrap">月繳 1,000 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">淨領 4,000 元</td></tr>
+                </tbody>
+            </table></div>
+            <p class="text-xs text-ink-400 mt-2">托育補助與幼兒園月繳以一般戶計；中低收入戶托育補助每月再加 2,000 元、低收入戶加 4,000 元。2–6 歲讀公立、非營利、準公共的月份不能領育兒津貼。</p>
+        </section>
+
+        <section class="sl-section" id="systems" aria-label="現行制跟 2027 規劃差在哪">
+            <h2 class="sl-h2">現行跟 2027 規劃差在哪</h2>
+            <p class="sl-lead"><strong>現行制（2026，已經在領）：</strong>育兒津貼 0–5 歲每月 5,000–7,000 元（依胎次）、托育補助 0–2 歲每月 7,000–15,000 元（公共化／準公共、依胎次）、幼兒園月繳上限公立 1,000／非營利 2,000／準公共 3,000 元、生育補助補足至每胎 10 萬元（2026/1/1 起）。</p>
+            <p class="sl-lead"><strong>2027 規劃（還沒上路）：</strong>只多一筆成長津貼——0 到未滿 18 歲每人每月 5,000 元，未滿 6 歲全額現金，6 歲起 2,500 元現金＋2,500 元存專戶。目標 2027/1/1 上路，經費已編入 116 年度總預算、待立法院審議；申請方式、首次撥款日、專戶投資與保底細則都尚未公告。本工具預設用 2027 規劃版試算，切到現行制就把成長津貼拿掉，只算現在領得到的錢。</p>
+        </section>
+    </div>
+
+    <style>
+        .sl-chips { position: sticky; top: 78px; z-index: 20; display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #E3DCCB; scrollbar-width: none; }
+        .sl-chips::-webkit-scrollbar { display: none; }
+        .sl-chips a { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: #57534e; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .sl-chips a:active { color: #1D4B34; border-bottom-color: #1D4B34; }
+        .sl-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
+        .sl-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
+        .sl-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .sl-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
+        .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 34rem; }
+        .sl-section { margin-bottom: 2.25rem; scroll-margin-top: 10rem; }
+        .sl-h2 { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.625rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; }
+        .sl-lead { font-size: 0.9rem; color: #57534e; line-height: 1.7; margin: 0 0 1rem; }
+        .sl-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .sl-tablewrap table { min-width: 100%; }
+        .sl-tablewrap th, .sl-tablewrap td { padding-left: 0.75rem; }
+        .sl-tablewrap th:first-child, .sl-tablewrap td:first-child { padding-left: 1rem; }
+        .sl-tablewrap th:last-child, .sl-tablewrap td:last-child { padding-right: 1rem; }
+        @media (min-width: 1024px) {
+            .sl-hero-big { font-size: 3rem; }
+        }
+    </style>
+
+    <div slot="article">
+        <h2>每月領多少：四筆錢怎麼加</h2>
+        <p>每名子女每個月最多四筆：成長津貼（2027 規劃版才有，未滿 6 歲現金 5,000 元、6 歲起現金 2,500 元＋專戶 2,500 元）、育兒津貼或托育補助（二選一，0–2 歲自己帶 5,000–7,000 元、送公托 7,000–9,000 元、送準公托 13,000–15,000 元，依胎次）、幼兒園月繳（2–6 歲讀公立 1,000、非營利 2,000、準公共 3,000 元，第 1 胎；第 2 胎起遞減）。成長津貼可以跟育兒津貼、托育補助疊加，育兒津貼跟托育補助不能疊加，讀公立、非營利、準公共的月份也不能領育兒津貼。</p>
+
+        <h2>出生領到 18 歲：108 萬怎麼來的</h2>
+        <p>成長津貼從出生領到未滿 18 歲：0 到未滿 6 歲每月 5,000 元全額現金，72 個月＝36 萬元；6 到未滿 18 歲每月 2,500 元現金＋2,500 元存專戶，144 個月＝36 萬＋36 萬元；合計 108 萬元，其中現金 72 萬、專戶本金 36 萬。專戶的錢原則上滿 18 歲才能領出來，投資收益還沒定，這 108 萬只算本金。加上育兒津貼或托育補助（0–6 歲累計）與生育補助 10 萬元（2026/1/1 後出生），再扣掉幼兒園月繳（2–6 歲累計），就是「生一胎從出生領到 18 歲」全部加起來的數字：以第 1 胎自己帶、2 歲後讀公立為例，全部領到 130 萬元，扣掉月繳 4.8 萬元、淨領 125.2 萬元。</p>
+
+        <h2>假設與限制</h2>
+        <ul>
+            <li>成長津貼是行政院規劃（目標 2027/1/1 上路），經費已編入 116 年度總預算、待立法院審議，申請方式、首次撥款日、專戶投資與保底細則尚未公告；本工具按規劃方案試算，實際以正式公告為準。</li>
+            <li>托育補助與幼兒園月繳以一般戶計；中低收入戶托育補助每月再加 2,000 元、低收入戶加 4,000 元，幼兒園低收／中低收免費；地方加碼與生育津貼各縣市不同，另計。</li>
+            <li>滿 2 歲續留原公共化或準公共托育者，托育補助可延到未滿 3 歲、補助總額不變；本工具 2 歲起改按幼兒園段估算，續托家庭以實際核定為準。</li>
+            <li>一生總額是「假設從出生就按所選照顧方式一路走到底」的試算，年紀大的孩子已過去的月份也算在內；生育補助只計 0 歲子女（假設 2026/1/1 後出生）。</li>
+            <li>試算結果只是補助估計，不是核定金額；實際資格、金額與撥款日以衛福部、教育部、勞動部與戶籍地縣市公告為準。</li>
+        </ul>
+        <h2>相關工具與延伸閱讀</h2>
+        <ul class="list-disc pl-5 space-y-2">
+            <li><a href="/tools/parental-benefit-calculator" class="text-ink-700 underline underline-offset-4">育兒津貼與育嬰留停</a>：雙親留停怎麼排、津貼補助與收入缺口一次算清。</li>
+            <li><a href="/tools/parental-leave-benefit-calculator" class="text-ink-700 underline underline-offset-4">育嬰留停津貼試算</a>：月薪換級距，留停每月領多少、雙親合計多少。</li>
+            <li><a href="/tools/rent-subsidy-calculator" class="text-ink-700 underline underline-offset-4">租屋補助試算</a>：育兒家庭租金補貼加碼 1.4–1.8 倍，縣市、收入、身分填進去就算。</li>
+        </ul>
+    </div>
+</ToolLayout>

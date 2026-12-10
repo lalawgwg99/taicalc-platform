@@ -204,6 +204,15 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['遺產稅', '贈與稅', '免稅額', '繼承', '傳承'],
   },
   {
+    href: '/tools/childcare-benefit-calculator',
+    label: '育兒補助總額試算',
+    desc: '子女數、年齡填進去，每月領多少、出生領到 18 歲總共多少一次算清',
+    category: '家庭與育兒',
+    scenario: '想知道生一個孩子政府一路補助多少、每月實際入帳多少前',
+    cta: '算每月領多少',
+    tags: ['育兒補助', '成長津貼', '育兒津貼', '托育補助', '幼兒園月繳', '108萬', '生育補助'],
+  },
+  {
     href: '/tools/parental-benefit-calculator',
     label: '育兒津貼與育嬰留停',
     desc: '雙親留停排法，津貼補助與收入缺口',
@@ -418,7 +427,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
   { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
-  { title: '家庭生活', desc: '育兒津貼、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
+  { title: '家庭生活', desc: '育兒補助總額、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
 ];
 
 export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
@@ -591,7 +600,11 @@ export const nextSteps: Record<string, NextStep> = {
     href: '/tools/salary-calculator',
     text: '月付算出來了，畢業後第一份薪水實拿多少，先算一次才知道繳不繳得起。',
   },
-  // 家庭線：育兒津貼 → 留停津貼 → 勞健保 → 薪資實拿
+  // 家庭線：育兒補助總額 → 育兒津貼 → 留停津貼 → 勞健保 → 薪資實拿
+  '/tools/childcare-benefit-calculator': {
+    href: '/tools/parental-benefit-calculator',
+    text: '總額知道了，雙親留停怎麼排、每月實際領多少，再細算一次。',
+  },
   '/tools/parental-benefit-calculator': {
     href: '/tools/parental-leave-benefit-calculator',
     text: '雙親怎麼排知道了，每個月實際能領多少，換成級距再算一次。',

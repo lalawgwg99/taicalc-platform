@@ -23,6 +23,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/life-simulator': '2026-12-10',
   '/tools/estate-gift-tax-calculator': '2026-12-04',
   '/tools/parental-benefit-calculator': '2026-12-09',
+  '/tools/childcare-benefit-calculator': '2026-12-10',
   '/tools/parental-leave-benefit-calculator': '2026-12-09',
   '/tools/long-term-investing-calculator': '2026-12-07',
   '/tools/stock-calculator': '2026-12-10',

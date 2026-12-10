@@ -25,7 +25,7 @@ export const platformGovernance: GovernanceMeta = {
   ],
 };
 
-export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity' | 'water' | 'studentLoan', GovernanceMeta> = {
+export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity' | 'water' | 'studentLoan' | 'childcareBenefit', GovernanceMeta> = {
   salary: {
     version: 'SALARY-2026.07',
     dataYear: '2026 年度',
@@ -99,6 +99,18 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
       { label: '教育部（就學貸款作業要點：寬限期 2 年、緩繳門檻 5 萬元）', href: 'https://edu.law.moe.gov.tw/LawContent.aspx?id=FL008654' },
       { label: '國發會（人口對策新戰略措施 8：利率 0.775%、寬限期 2 年）', href: 'https://newpopstrategy.ndc.gov.tw/Content_List.aspx?n=270294B764A64AB5' },
       { label: '臺灣銀行（就學貸款寬緩措施：只繳息、緩繳、延長）', href: 'https://sloan.bot.com.tw' },
+    ],
+  },
+  childcareBenefit: {
+    version: 'CHILDCARE-BENEFIT-2026.12',
+    dataYear: '2026 現行制＋2027 規劃（成長津貼待預算審議）',
+    updatedAt: toolLastUpdated['/tools/childcare-benefit-calculator'],
+    sources: [
+      { label: '行政院（人口對策新戰略—家庭支持篇：成長津貼、生育補足 10 萬、托育與就學費用）', href: 'https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/be12aa24-b1b9-40dc-8432-1f549a23bf02' },
+      { label: '國發會（人口對策新戰略：育兒津貼與成長津貼可疊加）', href: 'https://www.ndc.gov.tw/nc_14813_40165' },
+      { label: '國發會（未滿 2 歲托育補助：公共化 7,000–11,000、準公共 13,000–17,000、不得同時領育兒津貼）', href: 'https://newpopstrategy.ndc.gov.tw/Content_List.aspx?n=798D6122E3AD4D27' },
+      { label: '衛福部（113 年托育補助再調高：幼兒園月繳公立 1,000、非營利 2,000、準公共 3,000）', href: 'https://www.mohw.gov.tw/cp-18-76253-1.html' },
+      { label: '行政院（0 至 2 歲育兒津貼 5,000–7,000 元）', href: 'https://www.gov.tw/News_Content_2_375315' },
     ],
   },
 };
