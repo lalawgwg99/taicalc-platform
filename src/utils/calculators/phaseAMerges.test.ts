@@ -83,8 +83,8 @@ describe('Phase A catalog 與 301 整併結果', () => {
     expect(toolCatalog.find((t) => t.href === '/tools/stock-calculator')!.isCore).toBe(true);
   });
 
-  it('catalog 共 35 支（34＋股利課稅選擇試算新增）', () => {
-    expect(toolCatalog.length).toBe(35);
+  it('catalog 共 36 支（35＋水費計算機新增）', () => {
+    expect(toolCatalog.length).toBe(36);
     expect(toolCatalog.find((t) => t.href === '/tools/subscription-tracker')).toBeUndefined();
     expect(toolCatalog.find((t) => t.href === '/tools/national-pension-calculator')).toBeDefined();
     expect(toolCatalog.find((t) => t.href === '/tools/dividend-tax-calculator')).toBeDefined();

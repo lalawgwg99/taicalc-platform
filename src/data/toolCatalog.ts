@@ -66,6 +66,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['電費', '電費計算機', '冷氣電費', '冷氣電費計算機', '台電', '夏月電價', '變頻冷氣', '家電耗電', '節能標章', '每年耗電量'],
   },
   {
+    href: '/tools/water-bill-calculator',
+    label: '水費計算機 | 台水北水一期水費試算',
+    desc: '兩個月用水度數填進去，台水北水一期繳多少直接算',
+    category: '居住與房產',
+    scenario: '收到水費帳單、租屋核對水費前',
+    cta: '算一期水費多少',
+    icon: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    tags: ['水費', '水費計算機', '自來水', '台水', '北水', '水費試算', '一度水多少錢'],
+  },
+  {
     href: '/tools/aircon-sizing-calculator',
     label: '冷氣選購試算',
     desc: '坪數換 kW，1 級年電費與補助後淨價',
@@ -393,7 +403,7 @@ export interface HomeToolGroup {
 
 export const homeToolGroups: HomeToolGroup[] = [
   { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
-  { title: '租屋生活', desc: '租屋、電費、冷氣與日常開銷', icon: 'rent', hrefs: ['/tools/electricity-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
+  { title: '租屋生活', desc: '租屋、水電、冷氣與日常開銷', icon: 'rent', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
   { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
   { title: '收入與債務', desc: '外送實拿、信貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
@@ -528,7 +538,11 @@ export const nextSteps: Record<string, NextStep> = {
     href: '/tools/income-tax-calculator',
     text: '租金能省多少稅知道了，回到綜所稅看總帳，五月到底補還是退。',
   },
-  // 生活線：電費 → 冷氣選購 → 人生模擬器；分帳 → 海外刷卡 → 人生模擬器
+  // 生活線：水費 → 電費 → 冷氣選購 → 人生模擬器；分帳 → 海外刷卡 → 人生模擬器
+  '/tools/water-bill-calculator': {
+    href: '/tools/electricity-calculator',
+    text: '水費一期繳多少知道了，電費那張帳單接著對，兩張加起來才是每月水電。',
+  },
   '/tools/electricity-calculator': {
     href: '/tools/aircon-sizing-calculator',
     text: '電費這麼高，冷氣換一級、噸數買對，一年能省多少算給你看。',

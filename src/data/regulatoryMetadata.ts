@@ -25,7 +25,7 @@ export const platformGovernance: GovernanceMeta = {
   ],
 };
 
-export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity', GovernanceMeta> = {
+export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity' | 'water', GovernanceMeta> = {
   salary: {
     version: 'SALARY-2026.07',
     dataYear: '2026 年度',
@@ -75,6 +75,17 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
       { label: '台電（住宅用電電價表）', href: 'https://www.taipower.com.tw/2289/2290/46940/simpleList' },
       { label: '台電（租屋電費查詢）', href: 'https://service.taipower.com.tw/ebpps2/simplebill/tenant/simple-query-bill' },
       { label: '經濟部能源署（住宅家電汰舊換新節能補助）', href: 'https://save3000.moeaea.gov.tw' },
+    ],
+  },
+  water: {
+    version: 'WATER-2026.12',
+    dataYear: '2026 年度',
+    updatedAt: toolLastUpdated['/tools/water-bill-calculator'],
+    sources: [
+      { label: '台水（抄表計費：費率與代徵費公式）', href: 'https://www.water.gov.tw/ch/Subject/Detail/1288?nodeId=813' },
+      { label: '台水（歷次水價調整：基本費與四段單價）', href: 'https://www.water.gov.tw/ch/Subject/Detail/3768?nodeId=4889' },
+      { label: '北水（常見問答：五級單價、基本費、回饋費、污水費）', href: 'https://www.water.gov.taipei/News_Content.aspx?n=30E4EDA27F6D9953&sms=87415A8B9CE81B16&s=451916B5DE7ECE31' },
+      { label: '中央社（水價研議：32 年未調、等最佳時機）', href: 'https://www.cna.com.tw/news/afe/202612090232.aspx' },
     ],
   },
 };

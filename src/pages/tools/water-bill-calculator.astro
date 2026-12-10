@@ -1,0 +1,169 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import WaterBillCalculator from '../../components/calculators/WaterBillCalculator.vue';
+import { coreToolGovernance } from '../../data/regulatoryMetadata';
+
+const title = "水費試算｜一期水費多少・台水北水對照｜TaiCalc";
+const description = "兩個月用水 40 度，一期水費約 623 元：台水一度 7.35～12.08 元、北水 5～20 元。輸入帳單度數，3 秒算出用水費、基本費與代徵費，免註冊免費試算。";
+const keywords = "水費計算機,水費試算,自來水費,台水水費,北水水費,一度水多少錢,水費一度多少錢,水費級距,基本費,污水下水道使用費,清除處理費,水費查詢";
+const governance = coreToolGovernance.water;
+
+const faqs = [
+    {
+        q: "帳單上的「實用度數」怎麼看？要填多少？",
+        a: "看帳單上的「實用度數」或「本期用水量」，直接填進去。台水、北水一般用戶都是兩個月抄表一次，帳單度數就是兩個月的合計，本頁預設就是兩個月抄表；每月抄表的大用水戶再切換成每月。"
+    },
+    {
+        q: "台水水費怎麼算？",
+        a: "四段累進：1–10 度每度 7.35 元、11–30 度 9.45 元、31–50 度 11.55 元、51 度以上 12.075 元；兩個月抄表級距加倍為 20／60／100 度。應繳總額＝用水費＋基本費＋水源保育與回饋費＋代徵費（清除處理費＋污水下水道使用費）。"
+    },
+    {
+        q: "北水（台北市）水費怎麼算？",
+        a: "五級累進：1–20 度每度 5 元、21–60 度 6.7 元、61–200 度 8.5 元、201–1,000 度 14 元、1,001 度以上 20 元；基本費 20mm 每月 68 元；水源保育與回饋費每度 0.5 元；污水下水道使用費每度 5 元。北水官網範例：25 度、20mm、有污水下水道，一期 340 元。"
+    },
+    {
+        q: "基本費是什麼？不用水也要繳嗎？",
+        a: "要繳。基本費是維持供水系統的固定成本，按水表口徑收、與用水量無關：台水 20mm 每月 35.7 元、北水 20mm 每月 68 元；兩個月抄表一次就收兩個月。一般住家水表多為 13 或 20mm，口徑寫在水表與帳單上。"
+    },
+    {
+        q: "水源保育與回饋費是什麼？",
+        a: "水源特定區的回饋費用：台水按用水費（未稅價）×5% 計收；北水按每度 0.5 元計收。這筆錢專款用於水源特定區的地方建設回饋，不是水公司多收的。"
+    },
+    {
+        q: "污水下水道使用費每度 5 元是固定的嗎？",
+        a: "台北市是每度 5 元；其他縣市依各縣市政府公告的單價，本頁預設 5 元、可照帳單改。沒接污水下水道的用戶不用繳，把「有接污水下水道」的勾取消即可。"
+    },
+    {
+        q: "清除處理費為什麼各縣市不同？",
+        a: "清除處理費是代徵項目，由各縣市環保機關公告單價：台北市垃圾費隨袋徵收、帳單上是 0 元；新北市中和、永和、新店、三重、蘆洲、汐止每度 3.7 元。照你家帳單上的單價填，不知道就填 0。"
+    },
+    {
+        q: "水費突然暴增怎麼辦？",
+        a: "先看度數是不是跳段：本頁會提醒你家落在第幾段、再多用幾度跳下一段。再查漏水：關掉所有水龍頭，看水表內的三角針還在轉就是漏水，常見是馬桶水箱止水皮老化。度數異常也可以打台水客服專線或到服務所查詢。"
+    },
+    {
+        q: "水價會漲嗎？",
+        a: "研議中、現行費率未變：台水水價 32 年未調，2025 年檢討報告已交水利署，董事長 2026/12/9 說還在等最佳時機；初步方案第一段不動、二三段微調、第四段增級距，六成用戶不受影響，最終由行政院決定。公告後本頁更新。"
+    },
+    {
+        q: "租屋水費怎麼算？房東一度收 10 元合理嗎？",
+        a: "先問清楚計費方式：按帳單實支實付、均攤，還是房東一度收多少。用本頁算出自來水公司原價再對照：台水第一段一度 7.35 元，但帳單還有基本費、回饋費與代徵費，不能只比單價。一度 10 元包不包基本費與代徵費，差很多。"
+    },
+    {
+        q: "一度水是多少？",
+        a: "1 度水＝1 立方公尺＝1,000 公升＝1 公噸。帳單度數直接看，不用自己估。"
+    },
+];
+---
+
+<ToolLayout kicker="兩個月用水度數填進去，台水、北水一期繳多少直接算。"
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="生活計算"
+    compactHero
+    faqs={faqs}
+    dataVersion={governance.version}
+    dataYear={governance.dataYear}
+    lastUpdated={governance.updatedAt}
+    sources={governance.sources}
+>
+    <div slot="tool">
+        <nav class="wb-chips bg-paper-100" aria-label="本頁導覽">
+            <a href="#calculator">試算</a>
+            <a href="#households">家庭水費</a>
+            <a href="#rate-table">費率表</a>
+            <a href="#price-review">水價研議</a>
+        </nav>
+
+        <section class="wb-hero" aria-label="一度水多少錢速答">
+            <p class="wb-hero-kicker">一度水多少錢？</p>
+            <p class="wb-hero-big">7.35 <span class="wb-hero-tilde">～</span> 12.08 <span class="wb-hero-unit">元 / 度</span></p>
+            <p class="wb-hero-note">台水四段費率。北水（台北市）五級 5～20 元／度。帳單度數直接填，立刻算出一期總額。</p>
+            <p class="wb-hero-note">水價研議中、現行費率未變（中央社 2026/12/9）；試算結果僅供參考，實際以帳單為準。</p>
+        </section>
+
+        <section class="wb-section" id="calculator" aria-label="水費試算">
+            <h2 class="wb-h2">水費試算</h2>
+            <WaterBillCalculator client:load />
+        </section>
+
+        <section class="wb-section" id="households" aria-label="五種家庭實際水費">
+            <h2 class="wb-h2">五種家庭的實際水費</h2>
+            <p class="wb-lead">直接看數字最有感，皆以台水、20mm 水表、兩個月抄表試算：</p>
+            <div class="wb-tablewrap"><table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">家庭型態</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">一期用水</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">一期總額</th>
+                        <th class="py-2 font-medium whitespace-nowrap">平均每月</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">單身租屋族</td><td class="py-2 pr-3 whitespace-nowrap">14 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">249 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 125 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">兩人小家庭</td><td class="py-2 pr-3 whitespace-nowrap">28 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">445 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 223 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">三口之家</td><td class="py-2 pr-3 whitespace-nowrap">40 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">623 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 312 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">四口透天</td><td class="py-2 pr-3 whitespace-nowrap">60 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">921 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 461 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">用水大戶</td><td class="py-2 pr-3 whitespace-nowrap">110 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">1,782 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 891 元</td></tr>
+                </tbody>
+            </table></div>
+            <p class="text-xs text-ink-400 mt-2">以上含污水下水道使用費 5 元／度、清除處理費 0 元；你家縣市代徵單價不同，總額會差一點，用上方計算機填自己的單價最準。110 度那列的用水費 1,107.75 元與台水官網範例完全一致。</p>
+        </section>
+
+        <details class="wb-section wb-collapse" id="price-review" aria-label="水價研議追蹤">
+            <summary class="wb-summary">水價研議追蹤（研議中、現行費率未變）<span class="wb-summary-hint">點開看進展</span></summary>
+            <p class="wb-lead">台水水價 32 年未調，2025 年檢討報告已遞交經濟部水利署，目前靜待處理。台水董事長李嘉榮 2026/12/9 表示，水價與物價、通膨連動，必須考量產業與民生經濟，還在等最佳時機，明確時機點不確定；今年預估虧損 63 至 64 億元、明年預估虧損 76 億元，但累積虧損不大、財務仍穩健。初步方案：第一段不動、二三段微調、第四段增設級距並調高，六成以上用戶不受影響；最終由行政院決定。公告後本頁更新，現行費率維持不變。</p>
+        </details>
+    </div>
+
+    <section slot="after-tool" class="wb-section" aria-label="帳單對不起來">
+        <h2 class="wb-h2">帳單對不起來？先看這三件事</h2>
+        <p class="wb-lead"><strong>一、帳單是兩個月的。</strong>台水、北水一般用戶兩個月抄表一次，帳單一次收兩個月：用水費級距加倍、基本費收兩個月。拿一期總額除以 2 才是平均每月，別拿一期總額跟每月估的數字比。</p>
+        <p class="wb-lead"><strong>二、代徵費佔了不少。</strong>以一期 40 度、台水 20mm 為例：用水費 336 元、基本費 71.4 元、回饋費 16 元、污水下水道 200 元，合計 623 元——代徵的污水費就佔了快三分之一。沒接污水下水道的用戶沒有這筆，總額會少很多。</p>
+        <p class="wb-lead"><strong>三、度數跨段，單價跟著跳。</strong>水費是逐段累進，不是全部度數用最高段單價。以台水每月 51 度為例：前 50 度按第一至三段計價，只有第 51 度用 12.075 元。度數剛好卡在段界（每月 10／30／50 度）時，多 1 度就進下一段，本頁試算結果會直接提醒你。</p>
+    </section>
+
+    <style>
+        .wb-chips { position: sticky; top: 78px; z-index: 20; display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #E3DCCB; scrollbar-width: none; }
+        .wb-chips::-webkit-scrollbar { display: none; }
+        .wb-chips a { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: #57534e; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .wb-chips a:active { color: #1D4B34; border-bottom-color: #1D4B34; }
+        .wb-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
+        .wb-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
+        .wb-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .wb-hero-tilde { color: #A58436; font-weight: 600; }
+        .wb-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
+        .wb-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 34rem; }
+        .wb-section { margin-bottom: 2.25rem; scroll-margin-top: 10rem; }
+        .wb-summary { cursor: pointer; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.625rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; list-style: none; }
+        .wb-summary::-webkit-details-marker { display: none; }
+        .wb-summary::marker { content: ''; }
+        .wb-summary-hint { font-size: 0.8rem; font-weight: 600; color: #78716c; margin-left: 0.5rem; }
+        .wb-h2 { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.625rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; }
+        .wb-lead { font-size: 0.9rem; color: #57534e; line-height: 1.7; margin: 0 0 1rem; }
+        .wb-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .wb-tablewrap table { min-width: 100%; }
+        .wb-tablewrap th, .wb-tablewrap td { padding-left: 0.75rem; }
+        .wb-tablewrap th:first-child, .wb-tablewrap td:first-child { padding-left: 1rem; }
+        .wb-tablewrap th:last-child, .wb-tablewrap td:last-child { padding-right: 1rem; }
+        @media (min-width: 1024px) {
+            .wb-hero-big { font-size: 3rem; }
+        }
+    </style>
+
+    <div slot="article">
+        <h2>自來水費怎麼算？台水四段、北水五段懶人包</h2>
+        <p>水費帳單總是讓人看不懂？真正要先搞懂的，是自來水費不是「總度數 × 單價」，而是分段累進計價：台水 1–10 度一度 7.35 元，51 度以上一度 12.075 元；北水 1–20 度一度 5 元，1,001 度以上一度 20 元。再加上不管用不用水都要繳的基本費，以及回饋費與各縣市代徵費，才是帳單總額。本頁上方的費率速查表可以直接對照，輸入帳單度數則會自動切換台水／北水、每月／隔月抄表，並補上代徵費。</p>
+
+        <p class="text-xs text-ink-400 mt-6">資料版本：本頁台水費率採台灣自來水公司官網公告（現行費率自民國 83 年迄今未變）；北水費率採臺北自來水事業處官網公告（自 105 年 3 月 1 日起實施）；水價研議進度依中央社 2026/12/9 報導。代徵費各縣市公告不同，由使用者自填，實際以帳單為準。</p>
+
+        <h2>相關工具與延伸閱讀</h2>
+        <ul class="list-disc pl-5 space-y-2">
+            <li><a href="/tools/electricity-calculator" class="text-ink-700 underline underline-offset-4">電費計算機</a>：水電帳單一起核對，度數填進去、夏月非夏月各繳多少直接算。</li>
+            <li><a href="/tools/rent-deduction-calculator?tab=burden" class="text-ink-700 underline underline-offset-4">租金負擔試算</a>：房租、水電、管理費一次算清，租屋族比價簽約前必用。</li>
+            <li><a href="/tools/mortgage-calculator?tab=owncost" class="text-ink-700 underline underline-offset-4">買房持有成本試算</a>：買房後的水電、管理費等長期持有成本一起估。</li>
+            <li><a href="/tools/rent-subsidy-calculator" class="text-ink-700 underline underline-offset-4">租屋補助試算</a>：資格級別加碼，租金補貼每月領多少。</li>
+        </ul>
+    </div>
+</ToolLayout>
