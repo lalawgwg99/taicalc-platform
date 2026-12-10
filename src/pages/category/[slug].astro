@@ -1,0 +1,87 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { homeToolGroups, toolCatalog } from '../../data/toolCatalog';
+
+export function getStaticPaths() {
+    return homeToolGroups.map((group) => ({
+        params: { slug: group.slug },
+        props: { group },
+    }));
+}
+
+const { group } = Astro.props;
+const OVERSEAS_HREF = '/tools/overseas-card-calculator';
+const toolByHref = new Map(toolCatalog.map((tool) => [tool.href, tool]));
+const shortLabel = (label: string) => label.split(' | ')[0].split(' (')[0];
+const displayHrefs = group.hrefs.filter((href: string) => href !== OVERSEAS_HREF);
+const title = `${group.title}｜TaiCalc`;
+const description = `${group.title}：${group.desc}`;
+const itemListSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `TaiCalc ${group.title}`,
+    itemListElement: displayHrefs.map((href: string, index: number) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: toolByHref.get(href)?.label ?? href,
+        url: `https://taicalc.com${href}`,
+    })),
+});
+---
+
+<style>
+    .book-cat { background: #FDFCF8; color: #1C1B1A; }
+    .book-col { max-width: 64rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+    @media (min-width: 768px) { .book-col { padding-left: 1.5rem; padding-right: 1.5rem; } }
+    .book-crumb { padding-top: 2.5rem; font-size: .85rem; color: #5C665D; }
+    .book-crumb a { color: #1D4B34; font-weight: 600; }
+    .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #A58436; }
+    .book-h1 {
+        margin-top: .8rem;
+        font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+        font-weight: 700;
+        color: #161511;
+        font-size: clamp(1.9rem, 7vw, 2.6rem);
+        line-height: 1.25;
+    }
+    .book-sub { margin-top: .8rem; color: #5C665D; font-size: .98rem; line-height: 1.85; }
+    .book-list { margin: 1.6rem 0 3.5rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
+    .book-tool { display: block; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
+    .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
+    .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #6B756C; }
+    @media (min-width: 768px) {
+        .book-tool { display: flex; align-items: baseline; gap: 1.5rem; }
+        .book-tool-title { flex-shrink: 0; }
+        .book-tool-desc { margin-top: 0; margin-left: auto; text-align: right; max-width: 55%; }
+    }
+</style>
+
+<style is:global>
+    body.bg-paper-100 { background-color: #FDFCF8; }
+</style>
+
+<Layout title={title} description={description} fullWidth hideAssistant>
+    <script type="application/ld+json" set:html={itemListSchema} slot="head" />
+    <div class="book-cat">
+        <div class="book-col">
+            <p class="book-crumb"><a href="/">首頁</a> → {group.title}</p>
+            <p class="book-kicker" style="margin-top: 1.6rem;">CATEGORY · 分類</p>
+            <h1 class="book-h1">{group.title}</h1>
+            <p class="book-sub">{group.desc}</p>
+            <ul class="book-list">
+                {displayHrefs.map((href: string) => {
+                    const tool = toolByHref.get(href);
+                    return (
+                        <li>
+                            <a href={tool.href} class="book-tool">
+                                <span class="book-tool-title">{shortLabel(tool.label)}</span>
+                                <span class="book-tool-desc">{tool.desc}</span>
+                            </a>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    </div>
+</Layout>

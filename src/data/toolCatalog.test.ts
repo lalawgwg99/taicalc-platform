@@ -21,4 +21,13 @@ describe('首頁情境分類', () => {
     const retire = homeToolGroups.find((group) => group.title === '退休規劃');
     expect(retire?.hrefs).toContain('/tools/life-simulator');
   });
+
+  it('7 個 slug 唯一且與分組一一對應', () => {
+    expect(homeToolGroups.length).toBe(7);
+    const slugs = homeToolGroups.map((group) => group.slug);
+    expect(new Set(slugs).size).toBe(7);
+    expect([...slugs].sort()).toEqual(
+      ['buy-house', 'rent-life', 'salary-tax', 'income-debt', 'invest', 'retire', 'family'].sort(),
+    );
+  });
 });

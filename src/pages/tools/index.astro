@@ -1,0 +1,116 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { homeToolGroups, toolCatalog } from '../../data/toolCatalog';
+import CategoryIcon, { type CategoryIconName } from '../../components/CategoryIcon.astro';
+
+const title = '全部工具';
+const description = 'TaiCalc 全部生活計算工具一覽：薪資、房貸、買車、稅務與生活成本試算，資料年度與來源清楚標示。';
+const keywords = '台灣計算機,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本';
+
+// 展示工具＝toolCatalog 扣掉海外刷卡（已搬 FunGo365）；訂閱管家已不在 catalog。
+const OVERSEAS_HREF = '/tools/overseas-card-calculator';
+const displayTools = toolCatalog.filter((tool) => tool.href !== OVERSEAS_HREF);
+const displayGroups = homeToolGroups.map((group) => ({
+    ...group,
+    hrefs: group.hrefs.filter((href) => href !== OVERSEAS_HREF),
+}));
+const toolByHref = new Map(toolCatalog.map((tool) => [tool.href, tool]));
+const shortLabel = (label: string) => label.split(' | ')[0].split(' (')[0];
+const itemListSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'TaiCalc 台灣生活計算工具',
+    itemListElement: displayTools.map((tool, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: tool.label,
+        url: `https://taicalc.com${tool.href}`,
+    })),
+});
+---
+
+<style>
+    .book-tools { background: #FDFCF8; color: #1C1B1A; }
+    .book-col { max-width: 64rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+    @media (min-width: 768px) { .book-col { padding-left: 1.5rem; padding-right: 1.5rem; } }
+    .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #A58436; }
+    .book-h1 {
+        margin-top: .8rem;
+        font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+        font-weight: 700;
+        color: #161511;
+        font-size: clamp(1.9rem, 7vw, 2.6rem);
+        line-height: 1.25;
+    }
+    .book-sub { margin-top: .8rem; color: #5C665D; font-size: .98rem; line-height: 1.85; }
+    .book-group[id] { margin-top: 3rem; scroll-margin-top: 8.5rem; }
+    .book-group-head { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
+    .book-group-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: .5rem;
+        background: #F6F0E4;
+        border: 1px solid rgba(31, 78, 61, .16);
+        flex-shrink: 0;
+    }
+    .book-group-meta { display: flex; align-items: baseline; gap: .65rem; flex-wrap: wrap; }
+    .book-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #A58436; }
+    .book-group-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #161511; }
+    .book-group-desc { color: #5C665D; font-size: .86rem; }
+    .book-list { margin-top: 1.15rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
+    .book-tool { display: block; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
+    .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
+    .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #6B756C; }
+    @media (min-width: 768px) {
+        .book-tool { display: flex; align-items: baseline; gap: 1.5rem; }
+        .book-tool-title { flex-shrink: 0; }
+        .book-tool-desc { margin-top: 0; margin-left: auto; text-align: right; max-width: 55%; }
+    }
+</style>
+
+<style is:global>
+    body.bg-paper-100 { background-color: #FDFCF8; }
+</style>
+
+<Layout title={title} description={description} keywords={keywords} fullWidth hideAssistant>
+    <script type="application/ld+json" set:html={itemListSchema} slot="head" />
+    <div class="book-tools">
+        <div class="book-col" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+            <p class="book-kicker">INDEX · 全部工具都在這裡</p>
+            <h1 class="book-h1">全部工具</h1>
+            <p class="book-sub">{displayTools.length} 支工具，照情境分 7 組，點進去填幾個數字就知道答案。</p>
+
+            {displayGroups.map((group, groupIndex) => (
+                <section id={`cat-${groupIndex + 1}`} class="book-group" aria-label={group.title}>
+                    <div class="book-group-head">
+                        <span class="book-group-icon">
+                            <CategoryIcon name={group.icon as CategoryIconName} size={22} />
+                        </span>
+                        <div class="book-group-meta">
+                            <span class="book-num">{String(groupIndex + 1).padStart(2, '0')}</span>
+                            <h3 class="book-group-title">{group.title}</h3>
+                            <p class="book-group-desc">{group.desc}</p>
+                        </div>
+                    </div>
+                    <ul class="book-list">
+                        {group.hrefs.map((href) => {
+                            const tool = toolByHref.get(href);
+                            return (
+                                <li>
+                                    <a href={tool.href} class="book-tool">
+                                        <span class="book-tool-title">{shortLabel(tool.label)}</span>
+                                        <span class="book-tool-desc">{tool.desc}</span>
+                                    </a>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+            ))}
+        </div>
+    </div>
+</Layout>

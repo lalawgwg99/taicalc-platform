@@ -417,17 +417,19 @@ export interface HomeToolGroup {
   title: string;
   desc: string;
   icon: string;
+  /** 分類靜態頁 slug（/category/<slug>），與分組一一對應、唯一。 */
+  slug: string;
   hrefs: string[];
 }
 
 export const homeToolGroups: HomeToolGroup[] = [
-  { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
-  { title: '租屋生活', desc: '租屋、水電、冷氣與日常開銷', icon: 'rent', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
-  { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
-  { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
-  { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
-  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
-  { title: '家庭生活', desc: '育兒補助總額、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
+  { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', slug: 'buy-house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
+  { title: '租屋生活', desc: '租屋、水電、冷氣與日常開銷', icon: 'rent', slug: 'rent-life', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
+  { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', slug: 'salary-tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
+  { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', slug: 'income-debt', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
+  { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', slug: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
+  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
+  { title: '家庭生活', desc: '育兒補助總額、留停津貼、買車總成本', icon: 'family', slug: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
 ];
 
 export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
