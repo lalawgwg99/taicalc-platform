@@ -45,6 +45,14 @@ describe('decision calculators', () => {
     expect(calculateLaborPension(45_800, 30, 70, true).annual).toBe(306_672);
   });
 
+  it('caps the insured salary at 45,800 and picks formula A when it is higher', () => {
+    // 勞保老年年金比較器曾以 150,000（勞退上限）箝制並只算 B 式：月薪 10 萬、30 年高估 118%，29,500 元、10 年低估 13.5%
+    expect(calculateLaborPension(100_000, 30, 65, true).monthly).toBe(21_297);
+    const low = calculateLaborPension(29_500, 10, 65, true);
+    expect(low.formula).toBe('A 式');
+    expect(low.monthly).toBe(5_286);
+  });
+
   it('caps the old-age lump sum at 45 months of salary', () => {
     // 45,800 元 × 30 年：前 15 年 15 個月＋後 15 年 30 個月＝45 個月
     const r30 = calculateLaborPension(45_800, 30, 65, true);
@@ -238,7 +246,15 @@ describe('2026-12-07 稽核回歸', () => {
     expect(r.allowanceCapped).toBe(true);
     expect(r.allowanceTotal).toBe(125_000);
     expect(r.total).toBe(564_680);
-    expect(r.incomeGap).toBe(109_920);
+    // 留停期間同時領育兒津貼，收入缺口須扣掉重疊 12 個月的津貼：45,800×20%×12 − 5,000×12＝49,920
+    expect(r.incomeGap).toBe(49_920);
+  });
+
+  it('育兒：收入缺口扣掉留停期間的育兒津貼，公托則不扣', () => {
+    const r = calculateParentalBenefits({ insuredSalary: 40_000, parent1Months: 6, parent2Months: 6, childOrder: 1, allowanceMonths: 24, publicCare: false });
+    expect(r.incomeGap).toBe(36_000);
+    const pub = calculateParentalBenefits({ insuredSalary: 40_000, parent1Months: 6, parent2Months: 6, childOrder: 1, allowanceMonths: 24, publicCare: true });
+    expect(pub.incomeGap).toBe(96_000);
   });
 
   it('勞保年金：投保薪資箝制 45,800、claimAge 非有限值以 65 計', () => {

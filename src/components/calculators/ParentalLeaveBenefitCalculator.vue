@@ -37,7 +37,7 @@
               :class="selfMonths === m ? 'bg-[#1D4B34] text-white' : 'bg-paper-50 text-ink-600 border border-ink-100'"
               class="min-h-[44px] flex-1 rounded-xl px-1 py-2 text-sm font-semibold transition">{{ m }} 月</button>
           </div>
-          <p class="mt-1.5 text-[11px] text-ink-400">未滿 1 個月以 30 日為 1 個月按比例發給；2026 年起另可按日申請（每人最多 30 日）。</p>
+          <p class="mt-1.5 text-[11px] text-ink-400">未滿 1 個月以 30 日為 1 個月按比例發給；2026 年起另可按日申請（每人最多 30 日）。本工具以整月試算，按日請領請按月薪÷30×日數換算。</p>
         </div>
 
         <div>

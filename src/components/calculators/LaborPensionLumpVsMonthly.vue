@@ -1,5 +1,5 @@
 // TaiCalc 比較器：勞保老年年金 一次領 vs 月領
-// 月領 = 平均月投保薪資 × 年資 × 1.55%；一次領 = 平均月投保薪資 × 給付月數。
+// 月領擇優取高（A 式／B 式）；一次領 = 平均月投保薪資 × 給付月數。
 <template>
     <div class="calculator-shell space-y-4">
 
@@ -16,7 +16,7 @@
                 <input id="fld-e4a511a1" type="text" inputmode="decimal" v-model.number="years" min="1" max="50" aria-label="勞保年資"
                 class="input-clean font-semibold">
             </div>
-            <p class="text-[11px] text-ink-400">算法：月領每年資給 1.55%；一次領前 15 年每年給 1 個月，第 16 年起每年 2 個月（最多 45 個月）。</p>
+            <p class="text-[11px] text-ink-400">算法：月領擇優取高（A 式：年資×0.775%＋3,000 元；B 式：年資×1.55%）；一次領前 15 年每年給 1 個月，第 16 年起每年 2 個月（最多 45 個月）。平均月投保薪資上限 45,800 元。</p>
         </div>
 
         </div>
@@ -30,7 +30,7 @@
                 main-tone="brand"
                 :rows="[
                 { label: '年資', value: `${years} 年` },
-                { label: '給付率', value: '1.55% / 年' },
+                { label: '給付率', value: formulaLabel.value === 'A 式' ? '0.775% / 年＋3,000 元（A 式）' : '1.55% / 年（B 式）' },
                 ]"
             />
             <ResultReceipt
@@ -71,14 +71,17 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
+import { calculateLaborPension } from '../../utils/calculators/decisionTools';
 
 const avgWage = ref(45800)
 const years = ref(30)
 
-const monthly = computed(() => Math.round(Math.max(0, avgWage.value || 0) * Math.max(0, years.value || 0) * 0.0155))
+const pensionResult = computed(() => calculateLaborPension(avgWage.value, years.value, 65, true))
+const monthly = computed(() => pensionResult.value.monthly)
+const formulaLabel = computed(() => pensionResult.value.formula)
 const months = computed(() => Math.min(45, Math.min(15, Math.max(0, years.value || 0)) + Math.max(0, (years.value || 0) - 15) * 2))
-const lumpSum = computed(() => Math.round(Math.max(0, avgWage.value || 0) * months.value))
-const breakevenYears = computed(() => monthly.value > 0 ? lumpSum.value / monthly.value / 12 : 0)
+const lumpSum = computed(() => pensionResult.value.lumpSum)
+const breakevenYears = computed(() => pensionResult.value.breakEvenYears)
 const insight = computed(() => {
     const y = breakevenYears.value
     if (y <= 0) return '請輸入投保薪資與年資。'
@@ -91,7 +94,7 @@ const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
 
 const validate = () => {
     if (avgWage.value < 0) avgWage.value = 0
-    if (avgWage.value > 150000) avgWage.value = 150000
+    if (avgWage.value > 45800) avgWage.value = 45800
     if (years.value < 1) years.value = 1
     if (years.value > 50) years.value = 50
 }

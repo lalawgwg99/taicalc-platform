@@ -21,7 +21,7 @@
           <ThousandsInput v-model="costs" id="re-costs" aria-label="必要費用"
             input-class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
           <p v-if="costsError" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ costsError }}</p>
-          <p class="mt-1.5 text-[11px] text-ink-400">仲介費、代書費、裝修費等取得、改良、移轉費用；沒有填 0。</p>
+          <p class="mt-1.5 text-[11px] text-ink-400">仲介費、代書費、裝修費等取得、改良、移轉費用；沒有憑證填 0（無憑證時稽徵機關得按成交價 3% 推計，上限 30 萬元）。</p>
         </div>
         <div>
           <label for="re-land" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">土地漲價總數額 (NT$)</label>

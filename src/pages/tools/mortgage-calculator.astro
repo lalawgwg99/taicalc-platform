@@ -22,7 +22,7 @@ const faqs = [
     },
     {
         q: "寬限期先繳利息划算嗎？只還利息不還本金對嗎？",
-        a: "寬限期月付較低，期滿後跳升（本金不變、年限縮短）。例：1,000萬、2.0%、30年，寬限期約1.67萬，寬限後約3.7萬；收入成長才考慮，否則少用。"
+        a: "寬限期月付較低，期滿後跳升（本金不變、年限縮短）。例：1,000萬、2.0%、30年，寬限期約1.67萬，寬限後約4.0萬（剩 27 年攤還）；收入成長才考慮，否則少用。"
     },
     {
         q: "月薪 5 萬能貸多少房貸？",
@@ -250,7 +250,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
     <style>
         .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none; }
         .tool-tabs [data-tabbtn] { white-space: nowrap; flex-shrink: 0;
-            padding: 0.6rem 1.1rem; font-size: 0.875rem; font-weight: 600;
+            padding: 0.75rem 1.1rem; min-height: 44px; font-size: 0.875rem; font-weight: 600;
             color: #78716c; background: transparent; border: none; cursor: pointer;
             border-bottom: 2px solid transparent; margin-bottom: -2px;
         }
@@ -319,7 +319,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
     <div slot="article">
         <h2>房貸試算重點：青安3.0與寬限期策略</h2>
         <p class="note-box"><a href="/tools/mortgage-calculator?tab=qingan" class="font-semibold text-brand-700 hover:underline">想比較「青安3.0 vs 一般房貸」的月付金與總利息差異？</a> 切換上方「青安 vs 一般」分頁即時對照兩方案；「30年 vs 40年」分頁可比較不同年限的月付與總利息。</p>
-        <p>隨著 2026 年房市政策變化，購屋族最關心的莫過於「青安3.0」的補貼期限與還款壓力測試（舊版新青安已於 2026-07-31 截止受理，現行方案為青安3.0）。本工具協助您精算寬限期後的真實負擔，同時支援<strong>「青安3.0 5 年寬限期試算」</strong>與<strong>「分段利率模擬」</strong>，讓您在補貼退場前做好準備。買房同時要借裝潢或周轉金，可用<a href="/tools/personal-loan-calculator">信貸試算</a>先看無擔保貸款的月付與總費用年百分率。</p>
+        <p>隨著 2026 年房市政策變化，購屋族最關心的莫過於「青安3.0」的補貼期限與還款壓力測試（舊版新青安已於 2026-07-31 截止受理，現行方案為青安3.0）。本工具支援<strong>「青安3.0 5 年寬限期試算」</strong>與<strong>「分段利率模擬」</strong>：寬限期後的月付用分段利率實算，第 6 年起的金額才是長期負擔。買房同時要借裝潢或周轉金，可用<a href="/tools/personal-loan-calculator">信貸試算</a>先看無擔保貸款的月付與總費用年百分率。</p>
 
         <h3>什麼是青安3.0？</h3>
         <p>為減輕年輕人買房壓力，政府推出的青年安心成家購屋優惠貸款（2026-08-01 起實施青安3.0，至 2029-07-31）。特色包括：</p>
@@ -511,13 +511,13 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
 
         <h2>買房持有成本：房貸之外，每個月還要花多少？</h2>
         <p>利息、房屋稅、地價稅、管理費、維修與住宅保險是持有成本；房貸本金會轉為房屋淨值，但仍占用每月現金。因此「持有成本」分頁同時呈現「每月持有成本」和「每年現金流出」，兩個數字分開看才不會誤判負擔。</p>
-        <p>房屋稅實際稅率會依自住要件、全國持有戶數與地方政府差別稅率而不同（房屋稅以房屋評定現值計算，不是成交價）；一般用地地價稅另採累進稅率，試算提供自填稅率以避免錯套。自住資格可先看<a href="/blog/2026-house-tax-self-use-rate-registration">2026 房屋稅 2.0 與戶籍申請整理</a>。以預設情境（評定現值 200 萬、自住 1.2%、申報地價 150 萬、房貸 1,000 萬 2.3% 30 年）試算：每年房屋稅 24,000 元、地價稅 3,000 元、首年利息約 227,541 元，每月持有成本約 28,795 元，每年現金流出約 579,762 元。</p>
+        <p>房屋稅實際稅率會依自住要件、全國持有戶數與地方政府差別稅率而不同（房屋稅以房屋評定現值計算，不是成交價）；一般用地地價稅另採累進稅率，試算提供自填稅率以避免錯套。自住資格可先看<a href="/blog/2026-house-tax-self-use-rate-registration">2026 房屋稅 2.0 與戶籍申請整理</a>。以預設情境（評定現值 200 萬、自住 1.2%、申報地價 150 萬、房貸 1,000 萬 2.3% 30 年）試算：每年房屋稅 24,000 元、地價稅 3,000 元、首年利息約 227,541 元，每月持有成本約 28,795 元，每年現金流出約 579,762 元（另含管理費、維修準備與住宅保險，見工具預設值）。</p>
 
         <h2>買房 vs 租屋：不是二分法，是財務算術</h2>
         <p>「買房好還是租屋好」沒有標準答案，關鍵在三個數字：<strong>房價漲幅、租金水準、頭期款的投資報酬</strong>。用「租 vs 買」分頁輸入自己的條件，看 10 年後的淨資產差異。</p>
         <h3>1,200 萬房、頭期 300 萬、租金 2.5 萬試算情境</h3>
         <ul>
-            <li><strong>買房</strong>：貸款 900 萬、2%、30 年，月付約 33,266 元＋持有成本約 10,000 元，10 年後房產價值約 1,613 萬、剩餘貸款約 362 萬，淨資產約 <strong>1,251 萬</strong>（含房價漲幅 3%）</li>
+            <li><strong>買房</strong>：貸款 900 萬、2%、30 年，月付約 33,266 元＋持有成本約 10,000 元，10 年後房產價值約 1,613 萬、剩餘貸款約 658 萬，淨資產約 <strong>955 萬</strong>（含房價漲幅 3%）</li>
             <li><strong>租屋</strong>：月租 2.5 萬（年漲 2%），頭期 300 萬投資（5%），10 年後淨資產約 <strong>489 萬</strong>，期間共付租金約 328 萬</li>
             <li>房價持續上漲時，買房累積資產的速度通常勝過租屋；房價漲幅低、投資報酬高時結論會反轉</li>
         </ul>

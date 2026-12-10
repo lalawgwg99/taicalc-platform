@@ -125,7 +125,7 @@
                                 <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                                 <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
                             </svg>
-                            {{ copied ? '已複製 ✓' : '分享結果' }}
+                            {{ copyFailed ? '複製失敗' : copied ? '已複製 ✓' : '分享結果' }}
                         </button>
                     </div>
                 </div>
@@ -523,6 +523,7 @@ Chart.register(LineController, DoughnutController, LineElement, PointElement, Ar
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
+import { copyTextWithFallback } from '../../utils/clipboard';
 import {
     EMPLOYER_PENSION_RATE,
     EMPLOYMENT_INSURANCE_RATE,
@@ -560,6 +561,7 @@ for (const r of [salary, bonus, salaryB, bonusB]) {
 
 const relocationCost = ref(0)
 const copied = ref(false)
+const copyFailed = ref(false)
 const monthlyExpense = ref(20000)
 // 每月支出不接受負數：負值會把儲蓄率算到超過 100%（2026-11-16 稽核；與上方薪資／年終 watch 同款做法）
 watch(monthlyExpense, (v) => { if (typeof v === 'number' && v < 0) monthlyExpense.value = 0 })
@@ -748,13 +750,16 @@ const shareResult = async () => {
         } catch (e) { console.log('分享取消或失敗。') }
     }
     
-    // Fallback 到剪貼簿複製
-    try {
-        await navigator.clipboard.writeText(`${title}\n${text}\n${url}`)
+    // Fallback 到剪貼簿複製（含 execCommand 備援）
+    const ok = await copyTextWithFallback(`${title}\n${text}\n${url}`)
+    if (ok) {
         window.taicalcTrackEvent?.('result_copy', { copy_method: 'salary_share_fallback' })
         copied.value = true
         setTimeout(() => copied.value = false, 2500)
-    } catch {}
+    } else {
+        copyFailed.value = true
+        setTimeout(() => copyFailed.value = false, 2500)
+    }
 }
 
 // ── 圖表 ───────────────────────────────────────────────────────

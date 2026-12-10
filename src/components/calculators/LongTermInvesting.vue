@@ -11,7 +11,7 @@
         <label>預計投資幾年<input v-model.number="years" type="text" inputmode="decimal" min="1" max="60" class="input-clean" /><small>例如：退休前剩 20 年（上限 60 年，超過按 60 年計算）</small></label>
       </div>
       <div class="mt-6 border-l-2 border-[#A58436] pl-4 py-1">
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><strong class="text-sm text-ink-700">不知道報酬要填多少？</strong><p class="mt-1 text-xs text-ink-500">先選一個估算情境，之後隨時可以修改。</p></div><div class="grid grid-cols-3 gap-2"><button v-for="preset in plans" :key="preset.id" type="button" @click="applyPlan(preset.id)" :class="selectedPlan === preset.id ? 'text-ink-800 border-[#A58436]' : 'text-ink-400 border-transparent'" class="border-b-2 px-1 py-2 text-xs font-semibold">{{ preset.label }}</button></div></div>
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><strong class="text-sm text-ink-700">不知道報酬要填多少？</strong><p class="mt-1 text-xs text-ink-500">先選一個估算情境，之後隨時可以修改。</p></div><div class="grid grid-cols-3 gap-2"><button v-for="preset in plans" :key="preset.id" type="button" @click="applyPlan(preset.id)" :class="selectedPlan === preset.id ? 'text-ink-800 border-[#A58436]' : 'text-ink-400 border-transparent'" class="border-b-2 px-1 py-2 min-h-[44px] text-xs font-semibold">{{ preset.label }}</button></div></div>
         <p class="mt-3 text-[11px] leading-5 text-ink-500">這些是方便試算的假設，不是對任何 ETF、股票或市場的預測。</p>
       </div>
       <details class="mt-5 border-t border-[#E3DCCB] pt-4">
@@ -30,7 +30,7 @@
           <label>持有股數<input v-model.number="shares" type="text" inputmode="decimal" min="0" step="1" class="input-clean" /></label>
           <label v-if="activeAsset.currency === 'USD'">美元匯率<input v-model.number="exchangeRate" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>
         </div>
-        <button type="button" class="mt-3 px-0 py-2 text-xs font-semibold text-[#1D4B34] hover:underline transition" @click="useHoldingValue">帶入起始資金<br /><span class="whitespace-nowrap">{{ money(holdingValue) }}</span></button>
+        <button type="button" class="mt-3 px-0 py-2 min-h-[44px] text-xs font-semibold text-[#1D4B34] hover:underline transition" @click="useHoldingValue">帶入起始資金<br /><span class="whitespace-nowrap">{{ money(holdingValue) }}</span></button>
         </div>
       </details>
     </div>

@@ -23,7 +23,7 @@
             <span class="text-sm text-ink-400">換算平時時薪</span>
             <span class="text-lg font-bold text-ink-600">${{ baseHourlyRate.toLocaleString() }}</span>
         </div>
-        <p class="mt-1 text-[11px] text-ink-400">時薪先四捨五入至整數元再計算加班費；公司若以未四捨五入的時薪計算，結果可能差數元。</p>
+        <p class="mt-1 text-[11px] text-ink-400">加班費以精確時薪計算、結果四捨五入；公司若先將時薪四捨五入再算，結果可能差 1–2 元。</p>
     </section>
 
     <!-- 加班類型選擇 -->
@@ -34,7 +34,7 @@
         </h2>
         <div class="grid grid-cols-3 gap-3 mb-4">
             <button v-for="t in overtimeTypes" :key="t.id" @click="selectedType = t.id"
-                :class="['py-2 px-0 text-sm font-medium transition-all text-center border-b-2 whitespace-nowrap', 
+                :class="['min-h-[44px] py-2 px-0 text-sm font-medium transition-all text-center border-b-2 whitespace-nowrap', 
                             selectedType === t.id ? t.activeClass : 'text-ink-400 border-transparent hover:text-ink-600']">
                 
                 {{ t.label }}
@@ -69,17 +69,18 @@
             <div class="grid grid-cols-3 gap-3">
                 <div>
                     <label for="rd1" class="block text-xs text-ink-400 mb-2 min-h-8">前 2 小時 <span class="text-[#7A5C1E] font-bold">(4/3x)</span></label>
-                    <input id="rd1" type="text" inputmode="decimal" v-model.number="restdayHours1" min="0" max="2" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
+                    <input id="rd1" type="text" inputmode="decimal" v-model.number="restdayHours1" min="0" max="2" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
                 <div>
                     <label for="rd2" class="block text-xs text-ink-400 mb-2 min-h-8">3~8 小時 <span class="text-[#7A5C1E] font-bold">(5/3x)</span></label>
-                    <input id="rd2" type="text" inputmode="decimal" v-model.number="restdayHours2" min="0" max="6" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
+                    <input id="rd2" type="text" inputmode="decimal" v-model.number="restdayHours2" min="0" max="6" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
                 <div>
                     <label for="rd3" class="block text-xs text-ink-400 mb-2 min-h-8">9~12 小時 <span class="text-[#7A5C1E] font-bold">(8/3x)</span></label>
-                    <input id="rd3" type="text" inputmode="decimal" v-model.number="restdayHours3" min="0" max="4" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
+                    <input id="rd3" type="text" inputmode="decimal" v-model.number="restdayHours3" min="0" max="4" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
             </div>
+            <p v-if="restdayBilledHours > restdayActualHours" class="text-[11px] text-ink-400">休息日未滿 4 小時以 4 小時計、逾 4 至 8 小時以 8 小時計、逾 8 至 12 小時以 12 小時計，本次以 {{ restdayBilledHours }} 小時計薪。</p>
         </div>
 
         <div v-else class="space-y-4">
@@ -151,7 +152,7 @@
             <h2 class="text-sm font-bold text-ink-600 flex items-center gap-2">
                 本月累計清單
             </h2>
-            <button @click="addToWeekly" class="text-xs px-0 py-2 text-[#1D4B34] font-bold hover:underline transition-colors">
+            <button @click="addToWeekly" class="text-xs px-0 py-2 min-h-[44px] text-[#1D4B34] font-bold hover:underline transition-colors">
                 + 加入本月紀錄
             </button>
         </div>
@@ -253,7 +254,20 @@ const exactHourlyRate = computed(() => {
 });
 const baseHourlyRate = computed(() => Math.round(exactHourlyRate.value));
 // 各段時數箝制在法定分段上限內（type=text 的 max 屬性無效，須在計算層箝制）
-const clampHours = (v, max) => Math.min(max, Math.max(0, Number.isFinite(v) ? v : 0));
+// 休息日最低計薪（勞基法第 24 條第 2 項）：未滿 4 小時以 4 小時計、逾 4 至 8 小時以 8 小時計、逾 8 至 12 小時以 12 小時計。
+// 計薪時數只影響加班費，不影響實際工時（每月 46 小時上限仍以實際工時計）。
+const restdayActualHours = computed(() => rd1.value + rd2.value + rd3.value);
+const restdayBilledHours = computed(() => {
+    const h = restdayActualHours.value;
+    if (h <= 0) return 0;
+    if (h <= 4) return 4;
+    if (h <= 8) return 8;
+    return 12;
+});
+const restdayBilled = computed(() => {
+    const b = restdayBilledHours.value;
+    return { s1: Math.min(b, 2), s2: Math.min(Math.max(b - 2, 0), 6), s3: Math.max(b - 8, 0) };
+});
 const wd1 = computed(() => clampHours(weekdayHours1.value, 2));
 const wd2 = computed(() => clampHours(weekdayHours2.value, 2));
 const rd1 = computed(() => clampHours(restdayHours1.value, 2));
@@ -281,7 +295,8 @@ const currentOvertimePay = computed(() => {
     if (selectedType.value === 'weekday') {
         return Math.round(base * (4 / 3) * wd1.value + base * (5 / 3) * wd2.value);
     } else if (selectedType.value === 'restday') {
-        return Math.round(base * (4 / 3) * rd1.value + base * (5 / 3) * rd2.value + base * (8 / 3) * rd3.value);
+        const b = restdayBilled.value;
+        return Math.round(base * (4 / 3) * b.s1 + base * (5 / 3) * b.s2 + base * (8 / 3) * b.s3);
     } else {
         const regularHolidayPay = hol1.value > 0 ? base * 8 : 0;
         const extraHours = hol2.value;

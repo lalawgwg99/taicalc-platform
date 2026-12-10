@@ -176,7 +176,7 @@
             <div v-else>
               <span class="calculator-label">適用費用率</span>
               <p class="flex min-h-[44px] items-center text-lg font-bold text-ink-800 tabular-nums">{{ Math.round(effectiveRate * 100) }}%</p>
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">依財政部 114 年度執行業務者費用標準（115 年 5 月申報適用）。</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">114 年度標準（115.3.27 公告）；本工具以其為 115 年度所得的暫估費率。</p>
             </div>
           </div>
         </section>
@@ -230,7 +230,7 @@
           <h3 class="calculator-section-title">04 你的資料</h3>
           <p class="mt-3 text-sm leading-relaxed text-ink-500">輸入與歸類結果只存在這台裝置的瀏覽器（localStorage），清除瀏覽器資料會遺失，建議匯出備份。</p>
           <div class="mt-3 flex flex-wrap gap-2">
-            <button type="button" class="inline-flex min-h-[44px] items-center rounded-xl border border-paper-300 bg-white px-4 text-sm font-semibold text-ink-600 transition hover:border-brand-400" @click="exportBackup">匯出備份（JSON）</button>
+            <button type="button" class="inline-flex min-h-[44px] items-center rounded-xl border border-paper-300 bg-white px-4 text-sm font-semibold text-ink-600 transition hover:border-brand-400" @click="exportBackup">{{ exportStatus === 'shared' ? '已分享 ✓' : exportStatus === 'opened' ? '已在新分頁開啟' : exportStatus === 'failed' ? '匯出失敗，請再試一次' : '匯出備份（JSON）' }}</button>
             <label class="inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-paper-300 bg-white px-4 text-sm font-semibold text-ink-600 transition hover:border-brand-400">
               匯入備份
               <input type="file" accept=".json,application/json" class="sr-only" @change="onBackupChange" />
@@ -341,6 +341,7 @@ import {
   type TransactionCategory,
 } from '../../utils/calculators/freelanceTax';
 import type { FilingStatus } from '../../data/calculators/taiwanIncomeTax';
+import { shareOrOpenFile } from '../../utils/shareFile';
 
 const FORM_RESPONSE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScR2QjcExZzLnWnY1HWs5GkMwbHzMSiSOE5KCf6SD_G8s3a_A/formResponse';
 const FORM_EMAIL_ENTRY = 'entry.1296590456';
@@ -611,14 +612,13 @@ onMounted(() => {
   }
 });
 
-const exportBackup = () => {
+const exportStatus = ref('');
+const exportBackup = async () => {
   const blob = new Blob([localStorage.getItem(STORAGE_KEY) ?? '{}'], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'taicalc-freelance-tax-backup.json';
-  link.click();
-  URL.revokeObjectURL(url);
+  const result = await shareOrOpenFile(blob, 'taicalc-freelance-tax-backup.json');
+  if (result === 'cancelled') return;
+  exportStatus.value = result;
+  setTimeout(() => { exportStatus.value = ''; }, 3000);
 };
 
 const onBackupChange = async (event: Event) => {

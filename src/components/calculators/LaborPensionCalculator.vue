@@ -14,7 +14,7 @@
                 id="salary"
                 type="text" inputmode="decimal"
                 v-model.number="salary"
-                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-lg font-serif font-semibold focus:outline-none focus:border-[#A58436]"
+                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 text-lg font-serif font-semibold focus:outline-none focus:border-[#A58436]"
               />
               <p class="text-xs text-ink-400 mt-1.5 leading-relaxed">
                 提繳工資 ${{ monthlyWageGrade.toLocaleString() }} 元。
@@ -26,7 +26,7 @@
                 id="currentAge"
                 type="text" inputmode="decimal"
                 v-model.number="currentAge"
-                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 focus:outline-none focus:border-[#A58436]"
+                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 focus:outline-none focus:border-[#A58436]"
               />
             </div>
             <div>
@@ -35,7 +35,7 @@
                 id="retireAge"
                 type="text" inputmode="decimal"
                 v-model.number="retireAge"
-                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 focus:outline-none focus:border-[#A58436]"
+                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 focus:outline-none focus:border-[#A58436]"
               />
             </div>
             <div>
@@ -44,7 +44,7 @@
                 id="pastYears"
                 type="text" inputmode="decimal"
                 v-model.number="pastYears"
-                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 focus:outline-none focus:border-[#A58436]"
+                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 focus:outline-none focus:border-[#A58436]"
               />
               <p class="text-xs text-ink-400 mt-1.5 leading-relaxed">
                 不知道年資？<a href="https://edesk.bli.gov.tw/na/" target="_blank" rel="noopener" class="underline decoration-[#A58436] underline-offset-2">去勞保局查 →</a>
@@ -62,7 +62,7 @@
               <label class="block text-xs font-medium text-ink-400 mb-2">自提比例 (0-6%)</label>
               <div class="flex gap-1">
                 <button v-for="rate in [0, 3, 6]" :key="rate" @click="selfRate = rate"
-                                :class="['flex-1 py-2 border-b-2 text-sm font-medium transition-all',
+                                :class="['flex-1 min-h-[44px] py-2 border-b-2 text-sm font-medium transition-all',
                                          selfRate === rate ? 'text-ink-800 border-[#A58436]' : 'text-ink-400 border-transparent hover:text-ink-600']">
                                 {{ rate }}%
                             </button>
@@ -81,19 +81,19 @@
               <div class="flex gap-1 mb-2">
                 <button
                   @click="roi = 3"
-                  :class="['flex-1 py-1 border-b-2 text-xs transition-colors', roi === 3 ? 'text-ink-800 border-[#A58436] font-semibold' : 'text-ink-400 border-transparent hover:text-ink-600']"
+                  :class="['flex-1 min-h-[44px] py-2 border-b-2 text-xs transition-colors', roi === 3 ? 'text-ink-800 border-[#A58436] font-semibold' : 'text-ink-400 border-transparent hover:text-ink-600']"
                 >
                   保守 3%
                 </button>
                 <button
                   @click="roi = 5"
-                  :class="['flex-1 py-1 border-b-2 text-xs transition-colors', roi === 5 ? 'text-ink-800 border-[#A58436] font-semibold' : 'text-ink-400 border-transparent hover:text-ink-600']"
+                  :class="['flex-1 min-h-[44px] py-2 border-b-2 text-xs transition-colors', roi === 5 ? 'text-ink-800 border-[#A58436] font-semibold' : 'text-ink-400 border-transparent hover:text-ink-600']"
                 >
                   穩健 5%
                 </button>
                 <button
                   @click="roi = 8"
-                  :class="['flex-1 py-1 border-b-2 text-xs transition-colors', roi === 8 ? 'text-ink-800 border-[#A58436] font-semibold' : 'text-ink-400 border-transparent hover:text-ink-600']"
+                  :class="['flex-1 min-h-[44px] py-2 border-b-2 text-xs transition-colors', roi === 8 ? 'text-ink-800 border-[#A58436] font-semibold' : 'text-ink-400 border-transparent hover:text-ink-600']"
                 >
                   積極 8%
                 </button>
@@ -103,7 +103,7 @@
                 type="text" inputmode="decimal"
                 v-model.number="roi"
                 step="0.5"
-                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
+                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
               />
             </div>
             <div>
@@ -111,7 +111,7 @@
               <select
                 id="taxRateSelect"
                 v-model.number="taxRate"
-                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436] appearance-none"
+                class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436] appearance-none"
               >
                 <option :value="5">5% (所得淨額 0-61萬)</option>
                 <option :value="12">12% (61-138萬)</option>
@@ -207,8 +207,8 @@
           <p class="font-bold text-ink-600">ℹ️ 使用技巧：</p>
           <ul class="list-disc pl-4 space-y-1">
             <li>自提省稅：自提的錢當年不用繳稅。</li>
-            <li>報酬 3%→5%，30 年退休金差近一倍。</li>
-            <li>月領用年金法，2% 滾存、20 年領完。</li>
+            <li>報酬 3%→5%，30 年退休金差約四成。</li>
+            <li>月領用年金法，2% 滾存、20 年領完；本頁為簡化年金法估算，依勞保局官方年金現值因子算請用<a href="/tools/retirement-combined-calculator">退休金合併試算</a>。</li>
           </ul>
           <details>
             <summary class="cursor-pointer">算法細節</summary>

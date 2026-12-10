@@ -294,11 +294,14 @@ export function calculateParentalBenefits(input: {
   const childOrder = Math.max(1, Math.floor(input.childOrder || 1));
   const leaveBenefit = insuredSalary * 0.8 * (p1 + p2);
   const allowanceMonthly = input.publicCare ? 0 : childOrder <= 1 ? 5000 : childOrder === 2 ? 6000 : 7000;
+  // 留停期間同時領育兒津貼，收入缺口須扣掉重疊月份的津貼，否則高估（預設例：96,000→36,000）
+  const leaveMonths = p1 + p2;
+  const allowanceDuringLeave = allowanceMonthly * Math.min(leaveMonths, allowanceMonths);
   return {
     leaveBenefit: money(leaveBenefit), allowanceMonthly,
     allowanceTotal: money(allowanceMonthly * allowanceMonths),
     total: money(leaveBenefit + allowanceMonthly * allowanceMonths),
-    incomeGap: money(insuredSalary * 0.2 * (p1 + p2)),
+    incomeGap: money(Math.max(0, insuredSalary * 0.2 * leaveMonths - allowanceDuringLeave)),
     appliedInsuredSalary: insuredSalary, insuredSalaryCapped, allowanceCapped,
     appliedAllowanceMonths: allowanceMonths,
   };

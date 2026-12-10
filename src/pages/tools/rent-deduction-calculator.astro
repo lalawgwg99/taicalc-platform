@@ -15,7 +15,7 @@ const faqs = [
     },
     {
         q: "申報租金扣除需要房東同意嗎？",
-        a: "不需要。申報時檢附租賃契約書影本、租金付款證明（匯款紀錄或房東簽收的收據）與自住切結書即可；房東約定「不得申報租金」依消保法無效，也可能被處罰。"
+        a: "不需要。申報時檢附租賃契約書影本、租金付款證明（匯款紀錄或房東簽收的收據）與自住切結書即可；房東約定「不得申報租金」無效；房東若以此漲租、解約，可向消保官申訴。"
     },
     {
         q: "自己或家人名下有房子，還能申報嗎？",
@@ -53,8 +53,8 @@ const faqs = [
 ---
 
 <ToolLayout title={title} description={description} keywords={keywords} category="薪資與稅務" kicker="月租和稅率填進去，申報租金扣除一年省多少稅。月租 1.5 萬、稅率 12% 省 21,600 元。" faqs={faqs} dataVersion="RENT-DED-2026.10-v1" dataYear="2026 年度" lastUpdated={toolLastUpdated['/tools/rent-deduction-calculator']} sources={[
-    { label: '財政部｜房屋租金支出特別扣除額說明（113.12.3 新聞稿）', href: 'https://www.mof.gov.tw' },
-    { label: '財政部稅務入口網', href: 'https://www.etax.nat.gov.tw' },
+    { label: '財政部稅務入口網｜綜合所得稅申報房屋租金支出特別扣除額之規定', href: 'https://www.etax.nat.gov.tw/etwmain/alien-tax-service/alien-tax-faq/rjzbZYr' },
+    { label: '財政部臺北國稅局｜租屋族申報 114 年度房屋租金支出特別扣除額（2026-05-25）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=68f012b9ab154e7a8c672cd6dca08ffd' },
 ]}>
     <div slot="tool">
         <div class="tool-tabs" role="tablist" aria-label="租金功能切換">
@@ -101,7 +101,7 @@ const faqs = [
     <style>
         .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none; }
         .tool-tabs [data-tabbtn] { white-space: nowrap; flex-shrink: 0;
-            padding: 0.6rem 1.1rem; font-size: 0.875rem; font-weight: 600;
+            padding: 0.75rem 1.1rem; min-height: 44px; font-size: 0.875rem; font-weight: 600;
             color: #78716c; background: transparent; border: none; cursor: pointer;
             border-bottom: 2px solid transparent; margin-bottom: -2px;
         }

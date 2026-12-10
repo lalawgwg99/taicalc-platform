@@ -144,9 +144,9 @@
           <label class="check-field"><input v-model="laborPension.lumpSumEligible" type="checkbox"> 2009/1/1 前已有勞保年資，可比較一次請領</label>
         </div>
         <p v-if="laborPensionResult.insuredSalaryCapped" class="scope-note">平均月投保薪資上限為 45,800 元，已按上限計算；月薪高於上限時年金仍以 45,800 元為基準。</p>
-        <p v-if="pensionUnder15" class="scope-note">勞保老年年金須年資合計滿 15 年才可請領；未滿 15 年者得請領老年一次金（按年資每年 1 個月，2009 年後初次加保者於年滿 65 歲請領）。右邊月領數字為年資達 15 年的估算，一次請領估算才是目前年資可領的金額。</p>
+        <p v-if="pensionUnder15" class="scope-note">勞保老年年金須年資合計滿 15 年才可請領；未滿 15 年者得請領老年一次金（按年資每年 1 個月，2009 年後初次加保者於年滿 65 歲請領）。右邊月領數字是以目前年資試算，須年資滿 15 年才可按月領；一次請領估算才是目前年資可領的金額。</p>
       </div>
-      <ResultPanel eyebrow="退休現金流" :label="pensionUnder15 ? '年資滿 15 年時每月大概領' : '每個月大概領'" :value="currency(laborPensionResult.monthly)" :insight="pensionInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: pensionChartItems }" :comparison-items="scenarioComparisonItems">
+      <ResultPanel eyebrow="退休現金流" :label="pensionUnder15 ? '目前年資每月大概領' : '每個月大概領'" :value="currency(laborPensionResult.monthly)" :insight="pensionInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: pensionChartItems }" :comparison-items="scenarioComparisonItems">
         <Metric label="用的公式" :value="laborPensionResult.formula" />
         <Metric label="年領合計" :value="currency(laborPensionResult.annual)" />
         <Metric label="早領晚領的調整" :value="percent(laborPensionResult.ageAdjustment)" />
@@ -214,8 +214,9 @@
           <label>育兒津貼月數<input v-model.number="parental.allowanceMonths" type="text" inputmode="decimal" min="0" max="25" class="input-clean"></label>
           <label class="check-field"><input v-model="parental.publicCare" type="checkbox"> 使用公共化托育</label>
           <p class="col-span-full text-[11px] text-ink-400 -mt-1">使用公共化托育時，育兒津貼不重複計。</p>
-          <p v-if="parental.parent1Months > 6 || parental.parent2Months > 6 || parental.allowanceMonths > 25" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">2026 年現行制度每人每胎最多請領 6 個月、育兒津貼發放至滿 2 歲當月最多 25 個月，超過的月數已按上限計算；2027 年 1 月 1 日起留停津貼改為雙親各請滿 6 個月後再加 3 個月（每人最長 9 個月，單方請領仍為 6 個月），屆時本工具會同步更新。</p>
+          <p v-if="parental.parent1Months > 6 || parental.parent2Months > 6 || parental.allowanceMonths > 25" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">2026 年現行制度每人每胎最多請領 6 個月、育兒津貼發放至滿 2 歲當月最多 25 個月，超過的月數已按上限計算；2027 年 1 月 1 日起留停津貼預計改為雙親各請滿 6 個月後再加 3 個月（每人最長 9 個月，單方請領仍為 6 個月，施行日由行政院另定），屆時本工具會同步更新。</p>
           <p v-if="parentalResult.insuredSalaryCapped" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">平均月投保薪資上限為 45,800 元，已按上限計算（月薪高於上限時給付仍以 45,800 元為基準）。</p>
+          <p class="col-span-full text-[11px] text-ink-400 -mt-1">合計為留停給付（請領月數）＋育兒津貼（發放月數）的總和，兩筆期間不同；留停期間的收入缺口已扣掉同時領的育兒津貼。</p>
         </div>
       </div>
       <ResultPanel eyebrow="家裡總共能領" label="加起來大概" :value="currency(parentalResult.total)" :insight="parentalInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: parentalChartItems }" :comparison-items="scenarioComparisonItems">
@@ -280,6 +281,8 @@ import { computed, defineComponent, h, onMounted, reactive, ref, watch } from 'v
 import ThousandsInput from '../ThousandsInput.vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
+import { copyTextWithFallback } from '../../utils/clipboard';
+import { shareOrOpenFile } from '../../utils/shareFile';
 import { carPresets, getCarPreset } from '../../data/carPresets';
 import {
   calculateCarCost, calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost,
@@ -366,7 +369,10 @@ const ResultPanel = defineComponent({
   },
   setup(p, { slots }) {
     const copied = reactive({ value: false });
+    const copyFailed = reactive({ value: false });
     const shared = reactive({ value: false });
+    const shareFailed = reactive({ value: false });
+    const imageStatus = reactive({ value: '' });
     // 結果分享四顆按鈕加大為可點尺寸（min-height 44px）：render function 內以
     // inline style 寫死，書式覆寫（.book-tool .result-copy，含 !important）才壓不過。
     // border 用 currentColor，淺底書式與深底面板都看得見邊框。
@@ -378,13 +384,14 @@ const ResultPanel = defineComponent({
     };
     const copySummary = async () => {
       const summary = `${p.label}：${p.value}\n判斷提示：${p.insight ?? ''}\n${window.location.href}`;
-      try {
-        await navigator.clipboard.writeText(summary);
+      const ok = await copyTextWithFallback(summary);
+      if (ok) {
         window.taicalcTrackEvent?.('result_copy', { copy_method: 'decision_summary' });
         copied.value = true;
         window.setTimeout(() => { copied.value = false; }, 1600);
-      } catch {
-        copied.value = false;
+      } else {
+        copyFailed.value = true;
+        window.setTimeout(() => { copyFailed.value = false; }, 2500);
       }
     };
     const shareResult = async () => {
@@ -399,10 +406,15 @@ const ResultPanel = defineComponent({
           await navigator.share(shareData);
           window.taicalcTrackEvent?.('result_share', { share_method: 'native' });
         } else {
-          await navigator.clipboard.writeText(url);
-          window.taicalcTrackEvent?.('result_share', { share_method: 'clipboard' });
-          shared.value = true;
-          window.setTimeout(() => { shared.value = false; }, 1600);
+          const ok = await copyTextWithFallback(url);
+          if (ok) {
+            window.taicalcTrackEvent?.('result_share', { share_method: 'clipboard' });
+            shared.value = true;
+            window.setTimeout(() => { shared.value = false; }, 1600);
+          } else {
+            shareFailed.value = true;
+            window.setTimeout(() => { shareFailed.value = false; }, 2500);
+          }
         }
       } catch (error) {
         if (error?.name !== 'AbortError') {
@@ -469,28 +481,27 @@ const ResultPanel = defineComponent({
       context.font = '700 24px Arial, sans-serif';
       context.fillText('taicalc.com', 932, 554);
 
-      canvas.toBlob((blob) => {
+      canvas.toBlob(async (blob) => {
         if (!blob) {
+          imageStatus.value = 'failed';
+          window.setTimeout(() => { imageStatus.value = ''; }, 2500);
           return;
         }
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = 'taicalc-result.png';
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        window.taicalcTrackEvent?.('result_share', { share_method: 'image_download' });
+        // iOS Safari 不支援 a.download：先走系統分享，不支援時開新分頁長按儲存
+        const result = await shareOrOpenFile(blob, 'taicalc-result.png');
+        if (result === 'cancelled') return;
+        imageStatus.value = result;
+        window.taicalcTrackEvent?.('result_share', { share_method: result === 'shared' ? 'native' : 'image_open_tab' });
+        window.setTimeout(() => { imageStatus.value = ''; }, 3000);
       }, 'image/png');
     };
     return () => h('aside', { class: 'result-panel', id: 'decision-result', 'aria-live': 'polite' }, [
       h('div', { class: 'result-heading' }, [
         h('p', { class: 'result-eyebrow' }, p.eyebrow),
         h('div', { class: 'result-actions' }, [
-          h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: copySummary, title: '複製結果摘要', 'aria-label': '複製結果摘要' }, copied.value ? '已複製' : '複製'),
-          p.shareUrl ? h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: shareResult, title: '分享完整試算結果', 'aria-label': '分享完整試算結果' }, shared.value ? '已複製' : '分享') : null,
-          p.shareImageData ? h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: downloadShareImage, title: '下載分享圖片', 'aria-label': '下載分享圖片' }, '分享圖') : null,
+          h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: copySummary, title: '複製結果摘要', 'aria-label': '複製結果摘要' }, copyFailed.value ? '複製失敗' : copied.value ? '已複製' : '複製'),
+          p.shareUrl ? h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: shareResult, title: '分享完整試算結果', 'aria-label': '分享完整試算結果' }, shareFailed.value ? '複製失敗' : shared.value ? '已複製' : '分享') : null,
+          p.shareImageData ? h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: downloadShareImage, title: imageStatus.value === 'opened' ? '已在新分頁開啟圖片，長按圖片儲存' : '下載分享圖片', 'aria-label': '下載分享圖片' }, imageStatus.value === 'shared' ? '已分享' : imageStatus.value === 'opened' ? '已開啟' : imageStatus.value === 'failed' ? '下載失敗' : '分享圖') : null,
           h('button', { type: 'button', class: 'result-copy', style: touchStyle, onClick: printReport, title: '列印或儲存 PDF', 'aria-label': '列印或儲存 PDF' }, 'PDF'),
         ]),
       ]),
@@ -988,14 +999,14 @@ onMounted(() => {
   .debt-row,.scenario-row{grid-template-columns:4.4rem repeat(3,minmax(0,1fr));border-color:#d6ccba;padding:.65rem 0}
   .debt-row strong,.scenario-row strong{color:#171714}
   .check-field,.preset-panel{border-radius:.35rem;background:#f6f0e4}
-  .scenario-actions button{border-radius:.35rem}
+  .scenario-actions button{border-radius:.35rem;min-height:44px}
   .result-panel{border:2px solid #171714;border-radius:.55rem;background:#171714;box-shadow:5px 6px 0 rgba(23,23,20,.13)}
   .result-panel:before{display:none}
   .result-eyebrow{color:#f2c230}
   .result-copy{border-color:#6f695d;border-radius:.3rem;color:#f3ede1}
   .result-copy:hover{border-color:#f2c230;background:rgba(242,194,48,.1)}
   .result-label{margin-top:.8rem;color:#c9c1b3}
-  .result-total{font-size:clamp(2rem,4vw,3.1rem);margin:.25rem 0 .85rem}
+  .result-total{font-size:clamp(2.5rem,10vw,2.75rem);margin:.25rem 0 .85rem}
   .result-insight{margin-bottom:.8rem;border-left-color:#f2c230;border-radius:0 .35rem .35rem 0;background:rgba(242,194,48,.08);padding:.65rem .75rem}
   .result-insight span{color:#f2c230}
   .result-insight p{color:#eee8dc}

@@ -35,7 +35,7 @@
                 id="kilometers"
                 type="text" inputmode="decimal"
                 v-model.number="kilometers"
-                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-semibold focus:outline-none focus:border-brand-500"
+                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-semibold focus:outline-none focus:border-brand-500"
               />
             </div>
             <div>
@@ -44,7 +44,7 @@
                 id="workHours"
                 type="text" inputmode="decimal"
                 v-model.number="workHours"
-                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 font-semibold focus:outline-none focus:border-brand-500"
+                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-semibold focus:outline-none focus:border-brand-500"
               />
             </div>
           </div>
@@ -61,7 +61,7 @@
                 id="gasPrice"
                 type="text" inputmode="decimal"
                 v-model.number="gasPrice"
-                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
+                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
               />
             </div>
             <div>
@@ -70,7 +70,7 @@
                 id="kmPerLiter"
                 type="text" inputmode="decimal"
                 v-model.number="kmPerLiter"
-                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
+                class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
               />
             </div>
           </div>
@@ -85,7 +85,7 @@
                   type="text" inputmode="decimal"
                   v-model.number="maintenancePerKm"
                   step="0.1"
-                  class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
+                  class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
                 />
               </div>
             </div>
@@ -98,7 +98,7 @@
                   id="insuranceMonthly"
                   type="text" inputmode="decimal"
                   v-model.number="insuranceMonthly"
-                  class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
+                  class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
                 />
               </div>
             </div>

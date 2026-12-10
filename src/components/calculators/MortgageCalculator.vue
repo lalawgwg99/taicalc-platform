@@ -259,14 +259,14 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                 </svg>
-                {{ shareCopied ? '已複製連結 ✓' : '複製分享連結' }}
+                {{ copyFailed ? '複製失敗' : shareCopied ? '已複製連結 ✓' : '複製分享連結' }}
             </button>
             <button @click="downloadCard"
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-brand-600 transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
                 </svg>
-                下載試算圖卡
+                {{ cardStatus === 'shared' ? '已分享 ✓' : cardStatus === 'opened' ? '已開啟，長按圖片儲存' : cardStatus === 'failed' ? '下載失敗，請再試一次' : '下載試算圖卡' }}
             </button>
         </div>
         </div>
@@ -281,6 +281,8 @@ import { calculateMortgageResults } from '../../utils/calculators/mortgage';
 import SnapshotButton from '../SnapshotButton.vue';
 import ThousandsInput from '../ThousandsInput.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
+import { copyTextWithFallback } from '../../utils/clipboard';
+import { shareOrOpenFile } from '../../utils/shareFile';
 import { getSharedLoanAmountWan, setSharedLoanAmountWan, onSharedLoanAmountChange, MORTGAGE_TAB_EVENT } from '../../utils/mortgageSharedAmount';
 
 // ── 狀態 ───────────────────────────────────────────────────────
@@ -571,6 +573,8 @@ watch(results, (v) => {
 
 // ── 分享連結 ───────────────────────────────────────────────────
 const shareCopied = ref(false)
+const copyFailed = ref(false)
+const cardStatus = ref('')
 
 const buildShareURL = () => {
     if (typeof window === 'undefined') return ''
@@ -588,11 +592,14 @@ const buildShareURL = () => {
 }
 
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL())
+    const ok = await copyTextWithFallback(buildShareURL())
+    if (ok) {
         shareCopied.value = true
         setTimeout(() => { shareCopied.value = false }, 2500)
-    } catch (_) {}
+    } else {
+        copyFailed.value = true
+        setTimeout(() => { copyFailed.value = false }, 2500)
+    }
 }
 
 // ── 下載圖卡 ───────────────────────────────────────────────────
@@ -691,11 +698,19 @@ const downloadCard = () => {
     ctx.font = '11px -apple-system, sans-serif'
     ctx.fillText('taicalc.com  ·  本地計算，資料不上傳', 64, H - 44)
 
-    // 下載
-    const a = document.createElement('a')
-    a.download = `TaiCalc-房貸試算-${effectiveAmountWan.value ?? 0}萬.png`
-    a.href = canvas.toDataURL('image/png')
-    a.click()
+    // 下載（iOS Safari 不支援 a.download：先走系統分享，不支援時開新分頁長按儲存）
+    canvas.toBlob(async (blob) => {
+        if (!blob) {
+            cardStatus.value = 'failed'
+            setTimeout(() => { cardStatus.value = '' }, 2500)
+            return
+        }
+        const result = await shareOrOpenFile(blob, `TaiCalc-房貸試算-${effectiveAmountWan.value ?? 0}萬.png`)
+        if (result === 'cancelled') return
+        cardStatus.value = result
+        window.taicalcTrackEvent?.('result_share', { share_method: result === 'shared' ? 'native' : 'image_open_tab' })
+        setTimeout(() => { cardStatus.value = '' }, 3000)
+    }, 'image/png')
 }
 
 function roundRect(ctx, x, y, w, h, r) {

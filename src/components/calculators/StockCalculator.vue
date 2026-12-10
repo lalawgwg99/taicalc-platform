@@ -38,7 +38,7 @@
             v-model.number="settings.discount"
             step="0.1"
             aria-label="券商折扣"
-            class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
+            class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-3 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
           />
           <p class="text-[11px] text-ink-400 mt-1">例：2.8折 輸入 2.8</p>
         </div>
@@ -48,7 +48,7 @@
             type="text" inputmode="decimal"
             v-model.number="settings.minFee"
             aria-label="最低手續費"
-            class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
+            class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-3 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
           />
         </div>
       </div>
@@ -68,12 +68,12 @@
           maxlength="6"
           placeholder="輸入股票代碼，例如 2330"
           aria-label="股票代碼"
-          class="flex-1 bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
+          class="flex-1 bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-3 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
         />
         <button
           @click="fetchStockPrice"
           :disabled="stockLoading || !stockQuery.trim()"
-          class="px-2 py-2 text-sm font-bold transition-all"
+          class="px-2 py-2 min-h-[44px] text-sm font-bold transition-all"
           :class="stockLoading || !stockQuery.trim()
             ? 'text-ink-400 cursor-not-allowed'
             : 'text-[#1D4B34] hover:underline'"
@@ -157,7 +157,7 @@
               v-for="type in stockTypes"
               :key="type.id"
               @click="stockType = type.id"
-              class="flex-1 py-2 text-xs font-bold border-b-2 transition-all"
+              class="flex-1 min-h-[44px] py-2 text-xs font-bold border-b-2 transition-all"
               :class="
                 stockType === type.id
                   ? 'text-ink-800 border-[#A58436]'

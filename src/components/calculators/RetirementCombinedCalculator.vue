@@ -165,7 +165,7 @@
             <div>
               <label for="rc-return" class="calculator-label">預估年報酬率（%）</label>
               <input id="rc-return" v-model.number="annualReturnRate" type="number" min="0" max="20" step="0.5" class="input-clean min-h-[44px]" />
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">預設 4% 為保守情境（勞退長期平均約 4.26% 取整下修），非保證；2026 年勞退保證收益下限 1.7108%。</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">預設 4% 為保守情境（新制勞退近十年多平均 4.26%，102 年至 112 年 1 月，取整下修），非保證；2026 年勞退保證收益下限 1.7108%。</p>
             </div>
           </div>
         </section>

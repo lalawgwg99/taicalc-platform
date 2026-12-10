@@ -210,7 +210,7 @@
             <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
             <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
           </svg>
-          {{ copied ? '已複製 ✓' : '複製結果' }}
+          {{ copyFailed ? '複製失敗' : copied ? '已複製 ✓' : '複製結果' }}
         </button>
       </div>
 
@@ -399,6 +399,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import { TAX_BRACKETS } from '../../data/calculators/taiwanIncomeTax';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
+import { copyTextWithFallback } from '../../utils/clipboard';
 
 const salaryIncome = ref(600000);
 const dividendIncome = ref(0);
@@ -429,6 +430,7 @@ const politicalDeduction = ref(0);
 const withholdingTax = ref(0);
 
 const copied = ref(false);
+const copyFailed = ref(false);
 
 const fmt = (n) => (n ? Math.round(n).toLocaleString('zh-TW') : '0');
 
@@ -516,14 +518,19 @@ const isCurrentBracket = (bracket) => bracket === currentBracket.value && taxabl
 const copyResult = async () => {
   const text = `TaiCalc 綜合所得稅試算結果\n── 2026 年度 ──\n全年所得：$${fmt(totalIncomeForDisplay.value)}\n應納稅額：$${fmt(totalTax.value)}\n有效稅率：${effectiveRate.value}%\n（以上為估算，詳見 taicalc.com）`;
 
-  try {
-    await navigator.clipboard.writeText(text);
+  const ok = await copyTextWithFallback(text);
+  if (ok) {
     window.taicalcTrackEvent?.('result_copy', { copy_method: 'income_tax_result' });
     copied.value = true;
     setTimeout(() => {
       copied.value = false;
     }, 2000);
-  } catch {}
+  } else {
+    copyFailed.value = true;
+    setTimeout(() => {
+      copyFailed.value = false;
+    }, 2500);
+  }
 };
 
 onMounted(() => {

@@ -8,7 +8,7 @@
         v-for="p in presets" 
         :key="p.title"
         @click="applyPreset(p)"
-        class="text-xs font-medium text-[#1D4B34] hover:underline underline-offset-4 px-0 py-1.5 transition-all flex-shrink-0 active:scale-95"
+        class="text-xs font-medium text-[#1D4B34] hover:underline underline-offset-4 px-0 py-1.5 min-h-[44px] transition-all flex-shrink-0 active:scale-95"
       >
         {{ p.title }} (${{ p.total.toLocaleString() }})
       </button>
@@ -114,7 +114,7 @@
           v-for="r in [0, 5, 10]"
           :key="r"
           @click="serviceRate = r"
-          class="text-xs font-medium text-[#1D4B34] hover:underline underline-offset-4 px-1 py-1 transition-all active:scale-95"
+          class="text-xs font-medium text-[#1D4B34] hover:underline underline-offset-4 px-1 py-1 min-h-[44px] transition-all active:scale-95"
         >
           {{ r }}%
         </button>
@@ -142,7 +142,7 @@
             <span class="text-xs text-ink-400 font-medium">轉給</span>
             <span class="font-bold text-brand-600">{{ tx.to }}</span>
           </div>
-          <div class="font-mono font-bold text-base text-ink-900">${{ tx.amount.toLocaleString() }}</div>
+          <div class="font-mono font-bold text-2xl text-ink-900">${{ tx.amount.toLocaleString() }}</div>
         </div>
       </div>
       <!-- 每人應付：不論有無店家欠款都直接列出，不用再從轉帳金額反推 -->
@@ -174,16 +174,18 @@
       <div class="mt-5 pt-4 border-t border-[#E3DCCB] flex flex-wrap items-center justify-center gap-3">
         <button 
           @click="copyResult" 
-          class="text-xs font-semibold text-[#1D4B34] hover:underline underline-offset-4 active:scale-95 py-2.5 px-2 transition-all flex items-center gap-1.5"
+          class="text-xs font-semibold text-[#1D4B34] hover:underline underline-offset-4 active:scale-95 py-2.5 px-2 min-h-[44px] transition-all flex items-center gap-1.5"
         >
           <span v-if="copyStatus === 'idle'">複製分帳文字</span>
+          <span v-else-if="copyStatus === 'failed'">複製失敗，請手動長按複製</span>
           <span v-else>✓ 已複製到剪貼簿</span>
         </button>
         <button 
           @click="copyShareLink" 
-          class="text-xs font-semibold text-ink-600 hover:underline underline-offset-4 active:scale-95 py-2.5 px-2 transition-all flex items-center gap-1.5"
+          class="text-xs font-semibold text-ink-600 hover:underline underline-offset-4 active:scale-95 py-2.5 px-2 min-h-[44px] transition-all flex items-center gap-1.5"
         >
-          <span v-if="!shareCopied">複製分享連結</span>
+          <span v-if="shareFailed">複製失敗，請再試一次</span>
+          <span v-else-if="!shareCopied">複製分享連結</span>
           <span v-else>✓ 連結已複製</span>
         </button>
       </div>
@@ -195,6 +197,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { computeSplitSettlement } from '../../utils/calculators/split';
+import { copyTextWithFallback } from '../../utils/clipboard';
 
 const totalAmount = ref(1200);
 const serviceRate = ref(0); // 服務費率 %，預設 0% 不改變舊行為
@@ -266,16 +269,20 @@ const copyResult = async () => {
     if (transactions.value.length === 0 && settlementInfo.value.unpaid <= 0 && settlementInfo.value.overpaid <= 0) lines.push("沒人欠誰（已結清）");
     // 未付給店家／店家找錢的部分已包含在上方轉帳（「某人 → 店家」「店家 → 某人」），不再另列，避免重複計算。
 
-    try {
-        await navigator.clipboard.writeText(lines.join('\n'));
+    const ok = await copyTextWithFallback(lines.join('\n'));
+    if (ok) {
         window.taicalcTrackEvent?.('result_copy', { copy_method: 'split_result' });
         copyStatus.value = 'copied';
         setTimeout(() => copyStatus.value = 'idle', 2000);
-    } catch(e) {}
+    } else {
+        copyStatus.value = 'failed';
+        setTimeout(() => copyStatus.value = 'idle', 2500);
+    }
 };
 
 // ── 分享連結 ─────────────────────────────────────────────────
 const shareCopied = ref(false);
+const shareFailed = ref(false);
 
 const buildShareURL = () => {
     if (typeof window === 'undefined') return '';
@@ -293,11 +300,14 @@ const buildShareURL = () => {
 };
 
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL());
+    const ok = await copyTextWithFallback(buildShareURL());
+    if (ok) {
         shareCopied.value = true;
         setTimeout(() => { shareCopied.value = false; }, 2500);
-    } catch(_) {}
+    } else {
+        shareFailed.value = true;
+        setTimeout(() => { shareFailed.value = false; }, 2500);
+    }
 };
 
 // Persistence

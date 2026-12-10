@@ -54,7 +54,7 @@ export function calculateRentVsBuy(input: RentVsBuyInputs): RentVsBuyResult {
     const P = loan, r = (input.rate || 0) / 100 / 12, N = input.loanYears * 12, n = input.years * 12;
     if (P <= 0 || r === 0) return Math.max(0, P * (1 - n / N));
     const powerN = Math.pow(1 + r, N);
-    const powerNn = Math.pow(1 + r, N - n);
+    const powerNn = Math.pow(1 + r, n);
     return Math.max(0, P * (powerN - powerNn) / (powerN - 1));
   })();
   const buyNetAsset = Math.max(0, homeValue - remainingLoan);

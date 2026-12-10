@@ -23,12 +23,12 @@ describe('租 vs 買比較（合併自租金解析頁）', () => {
     expect(Math.round(r.carryMonthly)).toBe(10_000);
     expect(Math.round(r.buyTotalMonthly)).toBe(43_266);
     expect(r.homeValue).toBe(16_126_997);
-    expect(Math.round(r.remainingLoan)).toBe(3_615_314);
-    expect(Math.round(r.buyNetAsset)).toBe(12_511_683);
+    expect(Math.round(r.remainingLoan)).toBe(6_575_776);
+    expect(Math.round(r.buyNetAsset)).toBe(9_551_221);
     expect(r.downInvest).toBe(4_886_684);
     expect(r.rentNetAsset).toBe(4_886_684);
     expect(r.totalRentPaid).toBe(3_284_916);
-    expect(Math.round(r.diff)).toBe(7_624_999);
+    expect(Math.round(r.diff)).toBe(4_664_537);
   });
 
   it('利率 0 時月付為本金均攤、剩餘貸款線性遞減', () => {
