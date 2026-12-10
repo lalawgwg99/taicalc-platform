@@ -1,7 +1,7 @@
 ---
 import Layout from './Layout.astro';
 import { platformGovernance, type SourceLink } from '../data/regulatoryMetadata';
-import { getRelatedTools, normalizeToolPath } from '../data/toolCatalog';
+import { getNextStep, getRelatedTools, normalizeToolPath } from '../data/toolCatalog';
 import { defaultToolHelp, toolHelp } from '../data/toolHelp';
 
 interface Props {
@@ -77,7 +77,9 @@ const webAppSchema = JSON.stringify({
 const fallbackTitle = title.replace(/｜TaiCalc$/, '').replace(/\｜.*$/, '');
 const cleanTitle = fallbackTitle;
 const relatedTools = getRelatedTools(currentPath);
-const immediateTools = relatedTools.slice(0, 2);
+const nextStep = getNextStep(currentPath);
+// 下一步的連結不重複出現在相關工具前兩位：同一條連結連貼兩次沒意義
+const immediateTools = relatedTools.filter((tool) => tool.href !== nextStep?.href).slice(0, 2);
 const breadcrumbSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -139,6 +141,14 @@ const relatedToolsSchema = JSON.stringify({
             </details>
             <slot name="tool" />
             <slot name="after-tool" />
+            {nextStep && (
+                <nav aria-label="下一步" class="mt-8 border-t border-[#E3DCCB] pt-5">
+                    <p class="book-kicker">下一步</p>
+                    <p class="mt-2 text-[15px] leading-7 text-ink-700">{nextStep.text}{' '}
+                        <a href={nextStep.href} data-next-step class="inline-flex min-h-[44px] items-center font-semibold text-[#1D4B34] underline decoration-[#1D4B34]/40 underline-offset-4 hover:decoration-[#1D4B34]">{nextStep.label} →</a>
+                    </p>
+                </nav>
+            )}
             <div id="calc-load-error" hidden class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-center">
                 <p class="text-sm font-semibold text-red-700">計算器載入失敗</p>
                 <p class="mt-1 text-xs leading-5 text-red-600/80">可能是網路不穩或載入逾時，請重新載入頁面再試一次。</p>

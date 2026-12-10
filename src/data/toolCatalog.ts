@@ -420,3 +420,173 @@ export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem
   );
   return deduped.slice(0, limit);
 };
+
+// 算完下一步（2026-12-10 第一層第 13 項）：每支工具結果區最下方只放一條，
+// 一句話＋一個連結，人工配對。配對是一條條算出來的旅程，不是演算法推的：
+// 薪資稅務、居住、工作收入、貸款、家庭、退休投資六條線，各自收斂到終點，
+// 全圖無循環（任一條鏈走到底一定停在終點，不會繞回來）。
+// 終點有兩支不顯示下一步：/nestegg 與債務雪球頁（依任務禁碰，不改那兩頁），
+// 它們只當別人的終點。0 點擊工具（GSC 90 天：租屋補助、信貸、冷氣選購）
+// 都至少拿到一個入口：租屋補助←房地合一稅、信貸←買車總成本、冷氣選購←電費。
+export interface NextStep {
+  /** 下一支工具的 href（必為 toolCatalog 內的頁面） */
+  href: string;
+  /** 一句話眉批：只講「為什麼現在要算下一支」，不推銷、不寫「你應該」 */
+  text: string;
+}
+
+export const nextSteps: Record<string, NextStep> = {
+  // 薪資稅務線：薪資 → 綜所稅 → 股利課稅 → ETF 配息 → 股票損益 → 長期投資 → 退休合併 → NestEgg
+  '/tools/salary-calculator': {
+    href: '/tools/income-tax-calculator',
+    text: '實拿算出來了，五月報稅會扣多少，先知道才不會嚇一跳。',
+  },
+  '/tools/income-tax-calculator': {
+    href: '/tools/dividend-tax-calculator',
+    text: '手上有股利的話，報稅方式選錯會多繳，合併跟分離先比一次。',
+  },
+  '/tools/dividend-tax-calculator': {
+    href: '/tools/etf-dividend-calculator',
+    text: '課稅方式選好了，除息那天實際會進帳多少，再對一次。',
+  },
+  '/tools/etf-dividend-calculator': {
+    href: '/tools/stock-calculator',
+    text: '配息實領多少知道了，賣出的那筆扣費扣稅後賺還是賠，接著算。',
+  },
+  '/tools/stock-calculator': {
+    href: '/tools/long-term-investing-calculator',
+    text: '這一筆損益算完了，錢放著長期投入、扣掉通膨還剩多少，再看遠一點。',
+  },
+  // 工作收入線：加班／外送／離職／年終／接案 → 各自回到薪資、保費或下一筆收入
+  '/tools/overtime-calculator': {
+    href: '/tools/salary-calculator',
+    text: '加班費算好了，連同月薪一起看，這個月實拿到底多少。',
+  },
+  '/tools/delivery-income-calculator': {
+    href: '/tools/insurance-calculator',
+    text: '跑單沒有公司幫你保，勞健保每個月要自己繳多少，先算起來。',
+  },
+  '/tools/severance-calculator': {
+    href: '/tools/unemployment-benefit-calculator',
+    text: '離職結算領多少知道了，接下來每個月失業給付能領多少、領多久，接著看。',
+  },
+  '/tools/unemployment-benefit-calculator': {
+    href: '/tools/delivery-income-calculator',
+    text: '失業給付能領多久知道了，空檔跑外送補收入，淨時薪多少先算。',
+  },
+  '/tools/year-end-bonus-calculator': {
+    href: '/tools/income-tax-calculator',
+    text: '年終實拿多少知道了，這筆算進全年收入，五月報稅會差多少。',
+  },
+  '/tools/freelance-tax-calculator': {
+    href: '/tools/income-tax-calculator',
+    text: '接案那筆稅算完了，併進全年收入，五月綜所稅還要補多少。',
+  },
+  // 居住線：房貸 → 房屋稅 → 房地合一稅 → 租屋補助 → 租金扣除額 → 綜所稅
+  '/tools/mortgage-calculator': {
+    href: '/tools/house-tax-calculator',
+    text: '月付算出來了，別忘了每年還有一筆房屋稅要繳。',
+  },
+  '/tools/house-tax-calculator': {
+    href: '/tools/real-estate-gains-tax-calculator',
+    text: '每年房屋稅知道了，哪天要賣房的話，稅跟降稅臨界點先看。',
+  },
+  '/tools/real-estate-gains-tax-calculator': {
+    href: '/tools/rent-subsidy-calculator',
+    text: '賣房稅算完了，賣掉先租房的話，租金補貼每月能領多少。',
+  },
+  '/tools/rent-subsidy-calculator': {
+    href: '/tools/rent-deduction-calculator',
+    text: '補助每月領多少知道了，報稅時租金扣除額還能再省一筆，別只領一邊。',
+  },
+  '/tools/rent-deduction-calculator': {
+    href: '/tools/income-tax-calculator',
+    text: '租金能省多少稅知道了，回到綜所稅看總帳，五月到底補還是退。',
+  },
+  // 生活線：電費 → 冷氣選購 → 人生模擬器；分帳 → 海外刷卡 → 人生模擬器
+  '/tools/electricity-calculator': {
+    href: '/tools/aircon-sizing-calculator',
+    text: '電費這麼高，冷氣換一級、噸數買對，一年能省多少算給你看。',
+  },
+  '/tools/aircon-sizing-calculator': {
+    href: '/tools/life-simulator',
+    text: '冷氣挑好了，家裡更大的帳——幾歲能退休——在這裡一次算清。',
+  },
+  '/tools/split-calculator': {
+    href: '/tools/overseas-card-calculator',
+    text: '出國玩一起分帳，刷哪張卡回饋扣掉手續費還剩多少，先排一次。',
+  },
+  '/tools/overseas-card-calculator': {
+    href: '/tools/life-simulator',
+    text: '哪張卡刷最划算知道了，出國回來，人生那本大帳在這裡一次算清。',
+  },
+  '/tools/life-simulator': {
+    href: '/tools/retirement-combined-calculator',
+    text: '幾歲退休算出來了，勞保、勞退、國保三筆逐筆對一次，看數字兜不兜得起來。',
+  },
+  // 貸款線：買車總成本 → 信貸 → 債務整合 → 債務雪球（終點）
+  '/tools/car-cost-calculator': {
+    href: '/tools/personal-loan-calculator',
+    text: '養車一個月花多少心裡有數了，借錢買車的話，月付跟總利息先比一次。',
+  },
+  '/tools/personal-loan-calculator': {
+    href: '/tools/debt-consolidation-calculator',
+    text: '一筆借下來月付多少知道了，手上還有別筆債的話，整合成一筆差多少。',
+  },
+  '/tools/debt-consolidation-calculator': {
+    href: '/tools/debt-snowball-avalanche-calculator',
+    text: '整合成一筆划不划算知道了，接下來先還哪一筆，兩種還法並排比給你看。',
+  },
+  // 家庭線：育兒津貼 → 留停津貼 → 勞健保 → 薪資實拿
+  '/tools/parental-benefit-calculator': {
+    href: '/tools/parental-leave-benefit-calculator',
+    text: '雙親怎麼排知道了，每個月實際能領多少，換成級距再算一次。',
+  },
+  '/tools/parental-leave-benefit-calculator': {
+    href: '/tools/insurance-calculator',
+    text: '津貼每月領多少知道了，留停期間勞健保還要自己繳多少，別漏算。',
+  },
+  '/tools/insurance-calculator': {
+    href: '/tools/salary-calculator',
+    text: '保費扣多少知道了，回到月薪看一次，實拿剩多少。',
+  },
+  // 退休線：勞退 → 勞保年金 → 國民年金 → 退休合併 → NestEgg（終點）
+  '/tools/labor-pension-calculator': {
+    href: '/tools/labor-insurance-pension-calculator',
+    text: '勞退專戶累積多少知道了，勞保年金那筆接著對，兩邊加起來才完整。',
+  },
+  '/tools/labor-insurance-pension-calculator': {
+    href: '/tools/national-pension-calculator',
+    text: '勞保那筆算好了，國保那筆別漏掉，65 歲每月領多少也在這裡。',
+  },
+  '/tools/national-pension-calculator': {
+    href: '/tools/retirement-combined-calculator',
+    text: '勞保、國保都算過了，再加勞退，三筆合起來每月到底有多少。',
+  },
+  '/tools/retirement-combined-calculator': {
+    href: '/nestegg',
+    text: '三筆加起來夠不夠知道了，資產幾歲會用完、要不要多存一點，這裡接著算。',
+  },
+  '/tools/long-term-investing-calculator': {
+    href: '/tools/retirement-combined-calculator',
+    text: '長期投入的購買力算出來了，退休後三筆加起來每月夠不夠，接著對。',
+  },
+  '/tools/estate-gift-tax-calculator': {
+    href: '/tools/long-term-investing-calculator',
+    text: '稅算完了，留下來的錢放著不動會被通膨吃掉，長期放著會變怎樣先看。',
+  },
+  // 終點（不顯示下一步，依任務禁碰不改頁）：/nestegg、/tools/debt-snowball-avalanche-calculator
+};
+
+export interface ResolvedNextStep extends NextStep {
+  label: string;
+}
+
+export const getNextStep = (currentHref: string): ResolvedNextStep | undefined => {
+  const currentPath = normalizeToolPath(currentHref);
+  const step = nextSteps[currentPath];
+  if (!step) return undefined;
+  const target = getToolByHref(step.href);
+  if (!target) return undefined;
+  return { ...step, label: target.label };
+};
