@@ -1,0 +1,150 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import StudentLoanCalculator from '../../components/calculators/StudentLoanCalculator.vue';
+import { coreToolGovernance } from '../../data/regulatoryMetadata';
+
+const title = "就學貸款試算｜每月還多少・寬限期與救急方案｜TaiCalc";
+const description = "公立 4 年貸 29 萬，每月還 3,116 元：申貸總額、學期數填進去，月付、總利息、畢業後 2 年寬限期起算日一次算清；只繳息、緩繳、拉長 1.5 倍三種救急方案並排比。";
+const keywords = "就學貸款試算,學貸試算,學貸月付,就學貸款利率,學貸寬限期,學貸還款,只繳息不還本,緩繳,拉長還款,學貸試算器";
+const governance = coreToolGovernance.studentLoan;
+
+const faqs = [
+    {
+        q: "學貸月付怎麼算？",
+        a: "本息攤還：每月還款＝貸款金額×月利率×(1＋月利率)^期數÷[(1＋月利率)^期數−1]，月利率＝年利率÷12。以公立 4 年貸 29 萬、年利率 0.775%、96 期為例：月付 3,116 元，8 年總利息 9,136 元。期數越長月付越低，但總利息越高；改學期數前先看總利息那一欄。"
+    },
+    {
+        q: "「一學期還一年」是什麼意思？",
+        a: "貸款一學期，償還期限就以一年計：貸 8 學期＝還 8 年、96 期；貸 6 學期＝還 6 年、72 期。學期數填實際貸款的學期，不是就讀的學期；有學期沒貸款就不算。法源：就學貸款辦法第 11 條。"
+    },
+    {
+        q: "什麼時候開始還？寬限期多久？",
+        a: "現行寬限期 2 年：畢業（休退學、服完義務兵役、教育實習期滿）後滿 2 年之次日起開始還，寬限期內免還本息。例如 2026/6/30 畢業，2028/7/1 開始繳第一期。在職專班沒有寬限期，學業完成日後之次日起就開始還。繼續升學、服役或實習，起算日再往後延，記得先通知承貸銀行。"
+    },
+    {
+        q: "利率現在是多少？0.775% 還是 1.775%？",
+        a: "現行 0.775%。2026/8/1 起政府多補貼 1%，學生負擔利率從 1.775% 降到 0.775%，在學期間利息更是一律由政府負擔、不用自己繳。利率本身會隨中華郵政一年期定期儲蓄存款機動利率調整，實際以承貸銀行通知為準；本頁預設 0.775%，可切回舊制 1.775% 對照。"
+    },
+    {
+        q: "只繳息不還本怎麼申請？",
+        a: "不用任何條件就能向承貸銀行申請，每次至少 1 年、總計最長 12 年，期間只繳利息不還本金。以貸 29 萬、0.775% 為例，只繳息期間每月繳 187 元；結束後恢復原月付 3,116 元，期限順延。期間本金一毛沒少，多付的總利息＝只繳息幾年 × 每年利息。"
+    },
+    {
+        q: "低所得緩繳的門檻是什麼？",
+        a: "開始還款前一年度，平均每月所得未達 5 萬元（每多養育 1 名子女，門檻放寬 1 萬元），或持有低收入戶／中低收入戶證明，就可以申請緩繳本金：每次 1 年、最多 12 次，緩繳期間免還本息、利息由政府負擔，總利息不變、期限順延。申請要向承貸銀行提出，連帶保證人要一起簽名。"
+    },
+    {
+        q: "拉長 1.5 倍要什麼條件？月付差多少？",
+        a: "須先用完 12 次緩繳，再專案向承貸銀行申請：貸款一學期以 1.5 年計（低收入戶／中低收入戶以 2 年計），延長期間利率再減 0.1% 政府補貼。以貸 29 萬為例：96 期拉長到 144 期，月付從 3,116 元降到 2,097 元，但總利息從 9,136 元變成 11,968 元、多付 2,832 元。月付變輕的代價是總利息變多，撐得過去就不要拉到最長。"
+    },
+];
+---
+
+<ToolLayout kicker="總共貸多少、貸了幾學期填進去，畢業後每月要還多少、總共付多少利息、什麼時候開始還，一次算清。"
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="貸款與債務"
+    compactHero
+    faqs={faqs}
+    dataVersion={governance.version}
+    dataYear={governance.dataYear}
+    lastUpdated={governance.updatedAt}
+    sources={governance.sources}
+>
+    <div slot="tool">
+        <nav class="sl-chips bg-paper-100" aria-label="本頁導覽">
+            <a href="#calculator">試算</a>
+            <a href="#scenarios">常見情境</a>
+            <a href="#relief">救急方案</a>
+            <a href="#new-system">新制說明</a>
+        </nav>
+
+        <section class="sl-hero" aria-label="學貸每月還多少速答">
+            <p class="sl-hero-kicker">學貸每月還多少？</p>
+            <p class="sl-hero-big">3,116 <span class="sl-hero-unit">元 / 月</span></p>
+            <p class="sl-hero-note">公立 4 年貸 29 萬、年利率 0.775%、分 96 期。畢業滿 2 年才開始還，寬限期內免還本息。</p>
+            <p class="sl-hero-note">實際月付以承貸銀行通知為準；利率會隨中華郵政一年期定儲機動利率調整。</p>
+        </section>
+
+        <section class="sl-section" id="calculator" aria-label="就學貸款試算">
+            <h2 class="sl-h2">就學貸款試算</h2>
+            <StudentLoanCalculator client:load />
+        </section>
+
+        <section class="sl-section" id="scenarios" aria-label="三種常見申貸情境">
+            <h2 class="sl-h2">三種常見申貸情境</h2>
+            <p class="sl-lead">皆以 8 學期／96 期、年利率 0.775% 試算，括號內是舊制 1.775% 的月付：</p>
+            <div class="sl-tablewrap"><table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-paper-300 text-left text-ink-400">
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">情境</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">申貸總額</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">每月還款</th>
+                        <th class="py-2 font-medium whitespace-nowrap">總利息</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-200 text-ink-600">
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">公立 4 年</td><td class="py-2 pr-3 whitespace-nowrap">29 萬</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">3,116 元（舊制 3,243）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">9,136 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">私立 4 年</td><td class="py-2 pr-3 whitespace-nowrap">40 萬</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">4,299 元（舊制 4,473）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">12,704 元</td></tr>
+                    <tr><td class="py-2 pr-3 whitespace-nowrap">貸 60 萬</td><td class="py-2 pr-3 whitespace-nowrap">60 萬</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">6,448 元（舊制 6,709）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">19,008 元</td></tr>
+                </tbody>
+            </table></div>
+            <p class="text-xs text-ink-400 mt-2">月付四捨五入至元，總利息＝月付×期數−本金。學期數不同、期數跟著變，月付與總利息用上方計算機填自己的數字最準。</p>
+        </section>
+
+        <section class="sl-section" id="new-system" aria-label="新制說明">
+            <h2 class="sl-h2">新制說明（2026/8/1 起已施行）</h2>
+            <p class="sl-lead">行政院 2026/5/27 宣布「學貸利息再調降」，2026/8/1 起實施三件事：<strong>在學期間一律免利息</strong>（政府全額負擔）、<strong>寬限期從 1 年延長為 2 年</strong>、<strong>學生負擔利率從 1.775% 降到 0.775%</strong>（政府多補貼 1%）。2025 年 6 月及 114 學年度第 1、2 學期畢業者適用 2 年寬限期；更早畢業、已經開始還款者維持原來的 1 年寬限期，利率同樣降到 0.775%。法源：就學貸款辦法（115/6/10 修正發布、115/8/1 施行）第 11 條。</p>
+        </section>
+    </div>
+
+    <style>
+        .sl-chips { position: sticky; top: 78px; z-index: 20; display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #E3DCCB; scrollbar-width: none; }
+        .sl-chips::-webkit-scrollbar { display: none; }
+        .sl-chips a { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: #57534e; border-bottom: 2px solid transparent; white-space: nowrap; }
+        .sl-chips a:active { color: #1D4B34; border-bottom-color: #1D4B34; }
+        .sl-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
+        .sl-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
+        .sl-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .sl-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
+        .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 34rem; }
+        .sl-section { margin-bottom: 2.25rem; scroll-margin-top: 10rem; }
+        .sl-h2 { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.625rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; }
+        .sl-lead { font-size: 0.9rem; color: #57534e; line-height: 1.7; margin: 0 0 1rem; }
+        .sl-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .sl-tablewrap table { min-width: 100%; }
+        .sl-tablewrap th, .sl-tablewrap td { padding-left: 0.75rem; }
+        .sl-tablewrap th:first-child, .sl-tablewrap td:first-child { padding-left: 1rem; }
+        .sl-tablewrap th:last-child, .sl-tablewrap td:last-child { padding-right: 1rem; }
+        @media (min-width: 1024px) {
+            .sl-hero-big { font-size: 3rem; }
+        }
+    </style>
+
+    <div slot="article">
+        <h2>月付怎麼算：本息攤還一條公式</h2>
+        <p>就學貸款採年金法按月平均攤還本息，每月還款固定：月付＝貸款金額×月利率×(1＋月利率)^期數÷[(1＋月利率)^期數−1]，月利率＝年利率÷12。貸 29 萬、年利率 0.775%、96 期，月付 3,116 元，8 年總利息 9,136 元。期數是一學期換一年：貸 8 學期還 8 年，貸 6 學期還 6 年；期數拉長月付變輕、總利息變重，改學期數前先看總利息那一欄。</p>
+
+        <h2>寬限期：畢業滿 2 年才開始還</h2>
+        <p>2026/8/1 起，畢業（休退學、服完義務兵役、教育實習期滿）後滿 2 年之次日起開始還，寬限期內免還本息；在學期間的利息也由政府全額負擔。唯一的例外是在職專班：學業完成日後之次日起就開始還，沒有寬限期。繼續升學、服役或實習，起算日再往後延，但要先通知承貸銀行，沒通知、銀行逕行變更起算日，逾期責任算自己的。</p>
+
+        <h2>還不出來：三種救急方案怎麼選</h2>
+        <p>手頭緊先看收入：前一年平均月收入未達 5 萬元（每多 1 名子女放寬 1 萬元）或低收／中低收，選「低所得緩繳」最划算——期間免還本息、利息政府負擔，總利息不變，只是往後延，最長 12 年。收入超過門檻但一時週轉不過來，選「只繳息不還本」——不用任何條件，最長 12 年，期間每月只繳利息（29 萬每月 187 元），本金不動、期限順延。兩種緩繳都用完、還是繳不起，再申請「拉長 1.5 倍」：一學期以 1.5 年計、月付直接打對折左右，但總利息變多，是最後手段。三種都要向承貸銀行申請，緩繳與延長要連帶保證人一起簽名。</p>
+
+        <h2>假設與限制</h2>
+        <ul>
+            <li>假設一段式固定利率、本息攤還、每月準時還款；利率實際隨中華郵政一年期定期儲蓄存款機動利率調整，銀行通知為準。</li>
+            <li>月付四捨五入至元，總利息＝月付×期數−本金；銀行逐月四捨五入，尾差數十元內。</li>
+            <li>寬限期 2 年適用 2026/8/1 起施行的新制；2025 年 6 月前畢業、已開始還款者維持 1 年寬限期，利率同樣降至 0.775%。</li>
+            <li>拉長 1.5 倍須先用完 12 次緩繳、再專案向承貸銀行申請；低收入戶／中低收入戶得以 2 年計。</li>
+            <li>試算結果只是還款估計，不是貸款建議；實際月付、核貸與寬緩申請結果依承貸銀行審核為準。</li>
+        </ul>
+        <h2>相關工具與延伸閱讀</h2>
+        <ul class="list-disc pl-5 space-y-2">
+            <li><a href="/tools/personal-loan-calculator" class="text-ink-700 underline underline-offset-4">信貸試算</a>：除了學貸還借了信貸或卡債，月付、總利息與 APR 一次算清。</li>
+            <li><a href="/tools/debt-consolidation-calculator" class="text-ink-700 underline underline-offset-4">信貸／債務整合</a>：學貸加信貸加卡債好幾筆，整合成一筆差多少。</li>
+            <li><a href="/tools/salary-calculator" class="text-ink-700 underline underline-offset-4">薪資實拿計算</a>：畢業後第一份薪水扣完勞健保實拿多少，月付佔幾成、先算一次。</li>
+        </ul>
+    </div>
+</ToolLayout>

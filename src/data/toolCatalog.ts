@@ -150,6 +150,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['債務雪球', '雪崩還款', '先還哪一筆', '卡債', '信貸', '車貸', '還款順序', '循環利率'],
   },
   {
+    href: '/tools/student-loan-calculator',
+    label: '就學貸款試算',
+    desc: '貸多少、幾學期填進去，畢業後每月還多少、寬限期到哪天一次算清',
+    category: '貸款與債務',
+    scenario: '畢業前想知道每月要還多少、還不出來有什麼辦法前',
+    cta: '算學貸每月還多少',
+    icon: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/>',
+    tags: ['就學貸款', '學貸', '學貸試算', '學貸月付', '學貸利率', '學貸寬限期', '只繳息', '緩繳', '拉長還款', '畢業還款'],
+  },
+  {
     href: '/tools/labor-insurance-pension-calculator',
     label: '勞保老年年金',
     desc: '提早領、延後領、一次領，各差多少',
@@ -405,7 +415,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
   { title: '租屋生活', desc: '租屋、水電、冷氣與日常開銷', icon: 'rent', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
   { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
-  { title: '收入與債務', desc: '外送實拿、信貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator'] },
+  { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
   { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
   { title: '家庭生活', desc: '育兒津貼、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
@@ -575,6 +585,11 @@ export const nextSteps: Record<string, NextStep> = {
   '/tools/debt-consolidation-calculator': {
     href: '/tools/debt-snowball-avalanche-calculator',
     text: '整合成一筆划不划算知道了，接下來先還哪一筆，兩種還法並排比給你看。',
+  },
+  // 學貸線：學貸 → 薪資實拿（畢業後第一份薪水夠不夠繳月付）
+  '/tools/student-loan-calculator': {
+    href: '/tools/salary-calculator',
+    text: '月付算出來了，畢業後第一份薪水實拿多少，先算一次才知道繳不繳得起。',
   },
   // 家庭線：育兒津貼 → 留停津貼 → 勞健保 → 薪資實拿
   '/tools/parental-benefit-calculator': {

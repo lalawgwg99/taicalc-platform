@@ -25,7 +25,7 @@ export const platformGovernance: GovernanceMeta = {
   ],
 };
 
-export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity' | 'water', GovernanceMeta> = {
+export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'insurance' | 'electricity' | 'water' | 'studentLoan', GovernanceMeta> = {
   salary: {
     version: 'SALARY-2026.07',
     dataYear: '2026 年度',
@@ -88,6 +88,17 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
       { label: '台水（歷次水價調整：基本費與四段單價）', href: 'https://www.water.gov.tw/ch/Subject/Detail/3768?nodeId=4889' },
       { label: '北水（常見問答：五級單價、基本費、回饋費、污水費）', href: 'https://www.water.gov.taipei/News_Content.aspx?n=30E4EDA27F6D9953&sms=87415A8B9CE81B16&s=451916B5DE7ECE31' },
       { label: '中央社（水價研議：32 年未調、等最佳時機）', href: 'https://www.cna.com.tw/news/afe/202612090232.aspx' },
+    ],
+  },
+  studentLoan: {
+    version: 'STUDENT-LOAN-2026.12',
+    dataYear: '2026 年度',
+    updatedAt: toolLastUpdated['/tools/student-loan-calculator'],
+    sources: [
+      { label: '教育部（就學貸款辦法 §11：還款期限、寬限期、緩繳、延長）', href: 'https://law.moj.gov.tw/LawClass/LawSingle.aspx?media=print&pcode=H0020008&flno=11' },
+      { label: '教育部（就學貸款作業要點：寬限期 2 年、緩繳門檻 5 萬元）', href: 'https://edu.law.moe.gov.tw/LawContent.aspx?id=FL008654' },
+      { label: '國發會（人口對策新戰略措施 8：利率 0.775%、寬限期 2 年）', href: 'https://newpopstrategy.ndc.gov.tw/Content_List.aspx?n=270294B764A64AB5' },
+      { label: '臺灣銀行（就學貸款寬緩措施：只繳息、緩繳、延長）', href: 'https://sloan.bot.com.tw' },
     ],
   },
 };

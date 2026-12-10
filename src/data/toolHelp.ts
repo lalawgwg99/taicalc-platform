@@ -10,6 +10,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/car-cost-calculator': ['先填車價、頭期款與預計持有年數', '油耗可查原廠資料，不確定先用接近車型', '殘值會依持有年數自動估算，不用填'],
   '/tools/severance-calculator': ['平均工資看離職前 6 個月工資總額', '年資可填小數，例如 3 年 6 個月填 3.5', '不是資遣或有舊制年資，需另外確認'],
   '/tools/personal-loan-calculator': ['利率填銀行報的年利率，不知道先用 6% 假設看量級', '開辦費、帳管費沒有就填 0，APR 會自動把費用算進去', '整合對照填現有負債的餘額、月付與剩餘期數'],
+  '/tools/student-loan-calculator': ['申貸總額填全部學期加起來的金額', '學期數填實際貸款的學期，一學期還一年', '畢業日期填預計畢業那天，寬限期 2 年自動往後算'],
   '/tools/debt-consolidation-calculator': ['每筆填餘額、剩餘期數與目前月付，利率會自動推算', '新方案填銀行提供的利率與期數', '開辦費和違約金沒有就填 0'],
   '/tools/debt-snowball-avalanche-calculator': ['每筆填餘額、年利率與每月最低應繳，利率看帳單', '每月多還金額沒有就填 0，兩法可能只差在釋出的月付流向', '餘額最小的剛好也是利率最高時，兩法結果一樣'],
   '/tools/labor-insurance-pension-calculator': ['填勞保年資，不是勞退年資', '平均投保薪資可先參考投保紀錄', '請領年齡不同，月領金額也會改變'],
