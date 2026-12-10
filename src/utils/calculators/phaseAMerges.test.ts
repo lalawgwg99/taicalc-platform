@@ -83,8 +83,9 @@ describe('Phase A catalog 與 301 整併結果', () => {
     expect(toolCatalog.find((t) => t.href === '/tools/stock-calculator')!.isCore).toBe(true);
   });
 
-  it('catalog 共 34 支（37−3）', () => {
-    expect(toolCatalog.length).toBe(34);
+  it('catalog 共 33 支（37−3−1：訂閱管家獨立出去）', () => {
+    expect(toolCatalog.length).toBe(33);
+    expect(toolCatalog.find((t) => t.href === '/tools/subscription-tracker')).toBeUndefined();
   });
 
   it('public/_redirects 有三組新 301，且短 slug 不再繞舊頁', () => {
@@ -96,5 +97,11 @@ describe('Phase A catalog 與 301 整併結果', () => {
     expect(redirects).toContain('/tools/ipo-lottery-calc /tools/stock-calculator?mode=ipo 301');
     expect(redirects).not.toContain('/tools/refinance-calc /tools/refinance-calculator');
     expect(redirects).not.toContain('/tools/ipo-lottery-calc /tools/ipo-lottery-calculator');
+  });
+
+  it('public/_redirects 有訂閱管家 301 到獨立站', () => {
+    const redirects = readFileSync(join(process.cwd(), 'public/_redirects'), 'utf8');
+    expect(redirects).toContain('/tools/subscription-tracker https://sub-tracker-83g.pages.dev 301');
+    expect(redirects).toContain('/tools/subscription-tracker/ https://sub-tracker-83g.pages.dev 301');
   });
 });

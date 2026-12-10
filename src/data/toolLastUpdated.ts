@@ -25,7 +25,6 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/overtime-calculator': '2026-12-04',
   '/tools/insurance-calculator': '2026-12-04',
   '/tools/labor-pension-calculator': '2026-12-10',
-  '/tools/subscription-tracker': '2026-11-08',
   '/tools/overseas-card-calculator': '2026-11-08',
   '/tools/house-tax-calculator': '2026-11-08',
   '/tools/rent-deduction-calculator': '2026-12-07',
