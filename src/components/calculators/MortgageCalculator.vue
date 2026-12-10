@@ -29,7 +29,7 @@
                 <div>
                     <label for="fld-1dced319" class="block text-xs font-medium text-ink-400 mb-1.5">寬限期（年）</label>
                     <select id="fld-1dced319" v-model.number="graceYears" aria-label="寬限期"
-                        class="input-clean font-medium">
+                        class="input-clean font-medium" style="min-height: 44px !important">
                         <option :value="0">無寬限期</option>
                         <option v-for="y in 5" :key="y" :value="y">{{ y }} 年</option>
                     </select>
@@ -154,6 +154,25 @@
                     <p class="text-xs text-ink-400 mb-0.5">全部總共要繳</p>
                     <p class="text-base font-semibold text-ink-700 tabular-nums whitespace-nowrap">${{ fmt(results.totalPayment) }}</p>
                 </div>
+            </div>
+
+            <!-- 寬限期到期：跳升多少、多付多少利息、到期前先做什麼 -->
+            <div v-if="effectiveGraceYears > 0" class="mt-5 border-t border-[#E3DCCB] pt-4 text-left">
+                <p class="text-sm font-semibold text-ink-700">寬限期到期，會發生什麼事</p>
+                <div class="mt-3 text-center">
+                    <p class="text-xs text-ink-400 mb-1">到期後，每月多付</p>
+                    <p class="stat-value-lg text-[#B3261E]" aria-live="polite">$ {{ fmt(results.graceIncrease) }}</p>
+                    <p class="mt-1 text-xs text-ink-400">約 {{ results.graceIncreaseRatio > 0 ? results.graceIncreaseRatio.toFixed(2) : '—' }} 倍（到期前一個月 $ {{ fmt(results.lastGracePay) }} → 到期後 $ {{ fmt(results.afterGracePay) }}）</p>
+                </div>
+                <p class="mt-3 text-sm leading-6 text-ink-600">整個貸款期間，總利息比不寬限多付 <strong class="text-[#B3261E]">$ {{ fmt(results.graceExtraInterest) }}</strong>。寬限期不是免費，只是把本金往後挪——前期喘口氣、後期月付變重，收入會成長再用才划算。</p>
+                <p class="mt-4 text-xs font-semibold text-ink-400 uppercase tracking-wider">到期前 3～6 個月，先做這 4 件事</p>
+                <ol class="mt-2 space-y-2.5 text-sm leading-6 text-ink-600">
+                    <li><strong class="text-ink-700">1. 先問原銀行能不能延長寬限期</strong>——最快、成本最低；但延長後總利息會再增加，先問清楚再決定。</li>
+                    <li><strong class="text-ink-700">2. 比轉貸／轉增貸</strong>——用<a href="/tools/mortgage-calculator?mode=refinance" class="font-semibold text-brand-700 hover:underline">轉貸試算</a>算回本月數；綁約期內有違約金，青安轉貸會失去補貼，都要先扣掉再比。</li>
+                    <li><strong class="text-ink-700">3. 提前還一點本金</strong>——到期前多還本金，到期後月付直接下降；上方「提前還款試算」可以先算省多少利息。</li>
+                    <li><strong class="text-ink-700">4. 算收入比</strong>——到期後月付佔家庭月收入 30～40% 以內才安心；超過就先調年限或提高自備款，不要等到期才發現繳不起。</li>
+                </ol>
+                <p class="mt-3 text-[11px] leading-5 text-ink-400">提醒：第二戶以上、高價住宅與公司法人房貸，依央行規定不得有寬限期（2026-09-18 起，第二戶最高 7 成仍無寬限期）。實際月付以銀行攤還表為準。</p>
             </div>
 
             <div class="mt-5 flex justify-center">

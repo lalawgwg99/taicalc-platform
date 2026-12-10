@@ -32,7 +32,12 @@ export interface MortgageCalculationInput {
 
 export interface MortgageCalculationResult {
   gracePay: number;
+  lastGracePay: number;
   afterGracePay: number;
+  graceIncrease: number;
+  graceIncreaseRatio: number;
+  noGraceTotalInterest: number;
+  graceExtraInterest: number;
   stage2Pay: number;
   basePay: number;
   totalInterest: number;
@@ -75,7 +80,12 @@ export const calculateMortgageResults = (
   if (totalMonths <= 0) {
     return {
       gracePay: 0,
+      lastGracePay: 0,
       afterGracePay: 0,
+      graceIncrease: 0,
+      graceIncreaseRatio: 0,
+      noGraceTotalInterest: 0,
+      graceExtraInterest: 0,
       stage2Pay: 0,
       basePay: 0,
       totalInterest: 0,
@@ -103,6 +113,7 @@ export const calculateMortgageResults = (
   let standardBalance = loan;
   let totalInterest = new Decimal(0);
   let gracePay = new Decimal(0);
+  let lastGracePay = new Decimal(0);
   let afterGracePay = new Decimal(0);
   let stage2Pay = new Decimal(0);
   let currentPayment = new Decimal(0);
@@ -134,6 +145,7 @@ export const calculateMortgageResults = (
     if (inGrace) {
       payment = interest;
       if (month === 1) gracePay = payment;
+      if (month === graceMonths) lastGracePay = payment;
     } else {
       const rateChanged = month > 1 && annualRateAt(month) !== annualRateAt(month - 1);
       if (month === graceMonths + 1 || rateChanged) {
@@ -202,9 +214,27 @@ export const calculateMortgageResults = (
     }
   }
 
+  // 寬限期到期衝擊：與「同條件、無寬限期」對照（同一利率路徑、提前還款不計）。
+  // 到期跳升以「寬限期最後一個月月付 → 期滿後第一個月月付」計（分段利率下
+  // 寬限期內月付會逐年變動，用首月利率低估跳升幅度，故取末月為基準）。
+  let noGraceTotalInterest = totalInterest.toNumber();
+  let graceIncrease = 0;
+  let graceIncreaseRatio = 0;
+  if (graceMonths > 0) {
+    const baseline = calculateMortgageResults({ ...input, graceYears: 0, prepaymentMode: false });
+    noGraceTotalInterest = baseline.totalInterest;
+    graceIncrease = afterGracePay.minus(lastGracePay).toNumber();
+    graceIncreaseRatio = lastGracePay.gt(0) ? afterGracePay.div(lastGracePay).toNumber() : 0;
+  }
+
   return {
     gracePay: gracePay.toNumber(),
+    lastGracePay: lastGracePay.toNumber(),
     afterGracePay: afterGracePay.toNumber(),
+    graceIncrease,
+    graceIncreaseRatio,
+    noGraceTotalInterest,
+    graceExtraInterest: Math.max(0, totalInterest.toNumber() - noGraceTotalInterest),
     stage2Pay: (stage2Pay.gt(0) ? stage2Pay : afterGracePay).toNumber(),
     basePay: afterGracePay.toNumber(),
     totalInterest: totalInterest.toNumber(),

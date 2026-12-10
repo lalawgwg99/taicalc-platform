@@ -137,4 +137,84 @@ describe('mortgage calculator rules', () => {
     });
     expect(withGrace.segments.map((s) => s.pay)).toEqual([16667, 33980]);
   });
+
+  it('grace period expiry: interest-only months, jump after expiry, extra interest vs no grace', () => {
+    // 任務範例手算對照：1,000 萬、2.5%、30 年、寬限 3 年
+    // 寬限期內月付＝10,000,000 × 2.5% ÷ 12 ＝ 20,833；
+    // 期滿後以剩 27 年重算＝約 42,475；總利息比不寬限多約 287,510。
+    const result = calculateMortgageResults({
+      amountWan: 1000,
+      years: 30,
+      graceYears: 3,
+      rate1: 2.5,
+      rate2: 2.5,
+      twoStageMode: false,
+      stage1Months: 12,
+      prepaymentMode: false,
+      extraMonthly: 0,
+      extraLump: 0,
+      lumpYear: 3
+    });
+
+    expect(result.gracePay).toBe(20833);
+    expect(result.lastGracePay).toBe(20833);
+    expect(result.afterGracePay).toBe(42475);
+    expect(result.graceIncrease).toBe(21642);
+    expect(result.graceIncreaseRatio).toBeCloseTo(2.04, 2);
+    expect(Math.abs(result.noGraceTotalInterest - 4224352)).toBeLessThan(2000);
+    expect(Math.abs(result.graceExtraInterest - 287510)).toBeLessThan(2000);
+  });
+
+  it('youth-loan grace expiry jump uses last grace month, not first', () => {
+    // 青安3.0 分段利率：寬限期內月付逐年上升（14,792 → 15,833 → 16,875），
+    // 到期跳升須以寬限期最後一個月（16,875）為基準，而非首月（14,792）。
+    const result = calculateMortgageResults({
+      amountWan: 1000,
+      years: 40,
+      graceYears: 5,
+      rate1: 1.775,
+      rate2: 2.275,
+      twoStageMode: false,
+      stage1Months: 12,
+      rateSteps: [
+        { fromMonth: 1, rate: 1.775 },
+        { fromMonth: 37, rate: 1.9 },
+        { fromMonth: 49, rate: 2.025 },
+        { fromMonth: 61, rate: 2.15 },
+        { fromMonth: 73, rate: 2.275 }
+      ],
+      prepaymentMode: false,
+      extraMonthly: 0,
+      extraLump: 0,
+      lumpYear: 3
+    });
+
+    expect(result.lastGracePay).toBe(16875);
+    expect(result.afterGracePay).toBe(33901);
+    expect(result.graceIncrease).toBe(17026);
+    expect(result.graceIncreaseRatio).toBeCloseTo(2.01, 2);
+    expect(result.graceExtraInterest).toBeGreaterThan(0);
+    expect(result.noGraceTotalInterest).toBeLessThan(result.totalInterest);
+  });
+
+  it('no grace period reports zero expiry impact', () => {
+    const result = calculateMortgageResults({
+      amountWan: 800,
+      years: 30,
+      graceYears: 0,
+      rate1: 2.5,
+      rate2: 2.5,
+      twoStageMode: false,
+      stage1Months: 12,
+      prepaymentMode: false,
+      extraMonthly: 0,
+      extraLump: 0,
+      lumpYear: 3
+    });
+
+    expect(result.graceIncrease).toBe(0);
+    expect(result.graceIncreaseRatio).toBe(0);
+    expect(result.graceExtraInterest).toBe(0);
+    expect(result.noGraceTotalInterest).toBe(result.totalInterest);
+  });
 });
