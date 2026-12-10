@@ -11,6 +11,7 @@ export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/personal-loan-calculator': ['利率填銀行報的年利率，不知道先用 6% 假設看量級', '開辦費、帳管費沒有就填 0，APR 會自動把費用算進去', '整合對照填現有負債的餘額、月付與剩餘期數'],
   '/tools/car-loan-calculator': ['車價填成交價，頭期款可先用 2 成估算', '利率填銀行或融資報的年利率，不知道先用 4.5% 看量級', '開辦費沒有就填 0，APR 會自動把費用算進去'],
   '/tools/debt-consolidation-calculator': ['每筆填餘額、剩餘期數與目前月付，利率會自動推算', '新方案填銀行提供的利率與期數', '開辦費和違約金沒有就填 0'],
+  '/tools/debt-snowball-avalanche-calculator': ['每筆填餘額、年利率與每月最低應繳，利率看帳單', '每月多還金額沒有就填 0，兩法可能只差在釋出的月付流向', '餘額最小的剛好也是利率最高時，兩法結果一樣'],
   '/tools/labor-insurance-pension-calculator': ['填勞保年資，不是勞退年資', '平均投保薪資可先參考投保紀錄', '請領年齡不同，月領金額也會改變'],
   '/tools/estate-gift-tax-calculator': ['先選遺產或贈與情境', '填財產總額，再填符合條件的扣除額', '不知道可扣項目時不要自行猜測'],
   '/tools/rent-deduction-calculator': ['先填每月租金與承租月數', '有領租金補貼要填金額，申報時會先減掉', '稅率不知道，可用全年所得淨額推算'],

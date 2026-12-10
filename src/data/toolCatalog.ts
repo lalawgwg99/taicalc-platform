@@ -131,6 +131,15 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['信貸', '債務整合', '貸款', '提前清償', '利息'],
   },
   {
+    href: '/tools/debt-snowball-avalanche-calculator',
+    label: '債務雪球 vs 雪崩試算',
+    desc: '多筆債先還哪一筆，雪球與雪崩並排比總利息',
+    category: '貸款與債務',
+    scenario: '同時揹卡費、信貸、車貸，不知道先還哪一筆前',
+    cta: '比兩種還法差多少',
+    tags: ['債務雪球', '雪崩還款', '先還哪一筆', '卡債', '信貸', '車貸', '還款順序', '循環利率'],
+  },
+  {
     href: '/tools/labor-insurance-pension-calculator',
     label: '勞保老年年金',
     desc: '提早領、延後領、一次領，各差多少',
