@@ -169,6 +169,24 @@
                 <p v-if="!(salary > 0)" class="text-[11px] font-medium text-red-700 mt-2">月薪填 0 時保費以 0 顯示；實際投保以最低級距 {{ MINIMUM_WAGE.toLocaleString() }} 元起算，請填實際月薪試算。</p>
                 <p class="text-[11px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
             </div>
+
+            <!-- 同齡薪資中位數對照（一行，不做排行榜） -->
+            <div class="mt-5 pt-4 border-t border-paper-300">
+                <p class="text-sm font-medium text-ink-600 mb-2">想對照同齡薪水嗎？選你的年齡區間</p>
+                <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="年齡區間">
+                    <button v-for="g in SALARY_MEDIAN_AGE_GROUPS" :key="g.id" type="button"
+                        @click="ageGroup = ageGroup === g.id ? null : g.id"
+                        :aria-pressed="ageGroup === g.id"
+                        :class="['min-h-[44px] px-2 py-1 text-sm transition-colors',
+                            ageGroup === g.id
+                                ? 'text-ink-800 font-bold border-b-2 border-[#A58436]'
+                                : 'text-ink-500 hover:text-ink-700']">
+                        {{ g.label }}
+                    </button>
+                </div>
+                <p v-if="medianLine" class="text-sm text-ink-600 leading-relaxed mt-3">{{ medianLine }}</p>
+                <p v-if="medianLine" class="text-[11px] text-ink-400 mt-1.5">資料：主計總處 {{ SALARY_MEDIAN_YEAR }} 年工業及服務業受僱員工全年總薪資中位數，全體受僱員工、不分行業；全年總薪資含年終與獎金，月均＝年薪÷12。中位數是排中間的那一個人，不是平均數。</p>
+            </div>
         </div>
 
         <div v-if="mode === 'single'" class="space-y-4">
@@ -526,6 +544,12 @@ Chart.register(LineController, DoughnutController, LineElement, PointElement, Ar
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
+import {
+    SALARY_MEDIAN_AGE_GROUPS,
+    SALARY_MEDIAN_YEAR,
+    formatSalaryMedianLine,
+    getSalaryMedianAgeGroup,
+} from '../../utils/calculators/salaryMedian';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
@@ -640,6 +664,16 @@ const emergencyFund = computed(() => {
 
 const annualSalaryIncome = computed(() => {
     return estimateAnnualSalaryIncome(salary.value || 0, bonus.value || 0)
+})
+
+// ── 同齡薪資中位數對照（第一層第 17 項） ────────────────────────
+// 年齡區間由使用者自己選，不選就不顯示對照行；只給中位數一個錨，
+// 不給排名、不給百分比、不寫「你低於／高於中位數」判決句。
+const ageGroup = ref(null)
+const medianLine = computed(() => {
+    const group = getSalaryMedianAgeGroup(ageGroup.value)
+    if (!group) return ''
+    return formatSalaryMedianLine(group, annualSalaryIncome.value)
 })
 
 const estimatedIncomeTax = computed(() => calculateIncomeTax({
