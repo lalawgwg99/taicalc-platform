@@ -1,6 +1,7 @@
 export const toolHelp: Record<string, [string, string, string]> = {
   '/tools/salary-calculator': ['月薪填稅前金額，勞健保自動扣除', '年終填月數，例如 2 個月就填 2', '不確定自提比例，可先維持 0%'],
   '/tools/income-tax-calculator': ['先填全年薪資，不是每月薪資', '沒有股利、利息或租金就填 0', '列舉扣除不確定，可先用標準扣除額'],
+  '/tools/dividend-tax-calculator': ['股利填 54C 那一欄，不是整筆配息', '綜合所得淨額不含股利，不知道先算綜所稅', '114／115 年度級距不同，先選對年度'],
   '/tools/mortgage-calculator': ['貸款總額以「萬元」輸入', '先填年限與銀行提供的利率', '不懂寬限期或提前還款可先保持 0'],
   '/tools/electricity-calculator': ['有帳單就直接填本期用電度數', '估冷氣電費時選電器、功率與每日時數', '不知道功率，可先選常見電器預設'],
   '/tools/aircon-sizing-calculator': ['坪數填冷氣要負責的連通空間，不要只抄權狀坪數', '西曬、頂樓逐項勾選，建議噸數會自動加成', '填看中的機型價格，即時算補助與退稅後的淨價'],

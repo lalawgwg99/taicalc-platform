@@ -34,6 +34,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['所得稅', '報稅', '五月', '退稅', '補繳'],
   },
   {
+    href: '/tools/dividend-tax-calculator',
+    label: '股利課稅選擇試算',
+    desc: '股利填進去，合併 8.5% 抵減跟分離 28% 哪個省，一次比給你看',
+    category: '薪資與稅務',
+    scenario: '五月報稅前、股利入帳後',
+    cta: '比合併跟分離哪個省',
+    icon: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+    tags: ['股利', '股利所得稅', '股利課稅', '合併計稅', '分離課稅', '28%', '股利抵減', '54C', 'ETF配息'],
+  },
+  {
     href: '/tools/mortgage-calculator',
     label: '房貸與轉貸試算（含新青安）',
     desc: '月付、總利息與青安 3.0 補貼退場對照；轉貸每月省多少、幾個月回本',

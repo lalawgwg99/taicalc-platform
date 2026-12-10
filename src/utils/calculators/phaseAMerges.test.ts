@@ -83,10 +83,11 @@ describe('Phase A catalog 與 301 整併結果', () => {
     expect(toolCatalog.find((t) => t.href === '/tools/stock-calculator')!.isCore).toBe(true);
   });
 
-  it('catalog 共 34 支（37−3−1＋1：訂閱管家獨立出去、國民年金新增）', () => {
-    expect(toolCatalog.length).toBe(34);
+  it('catalog 共 35 支（34＋股利課稅選擇試算新增）', () => {
+    expect(toolCatalog.length).toBe(35);
     expect(toolCatalog.find((t) => t.href === '/tools/subscription-tracker')).toBeUndefined();
     expect(toolCatalog.find((t) => t.href === '/tools/national-pension-calculator')).toBeDefined();
+    expect(toolCatalog.find((t) => t.href === '/tools/dividend-tax-calculator')).toBeDefined();
   });
 
   it('public/_redirects 有三組新 301，且短 slug 不再繞舊頁', () => {
