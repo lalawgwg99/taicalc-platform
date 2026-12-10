@@ -2,6 +2,8 @@
 // 輸入年終獎金總額，試算預扣所得稅 5%、二代健保補充保費與實拿金額。
 <template>
     <div class="calculator-shell space-y-4">
+        <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
+        <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" :rate-year="PARAM_YEAR" @clear="clearRememberedInputs" />
 
         <div class="calc-two-col">
         <div>
@@ -85,6 +87,7 @@
 
         <!-- 結果分享：連結帶輸入模式＋年終總額／月薪月數＋投保金額＋其他獎金＋在職月數 -->
         <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+        <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
@@ -110,9 +113,11 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import {
   WITHHOLD_THRESHOLD,
@@ -124,6 +129,7 @@ import {
 import {
   HEALTH_INSURANCE_GRADES,
   HEALTH_INSURANCE_MAX,
+  PARAM_YEAR,
   getInsuredSalary
 } from '../../data/calculators/taiwanInsurance';
 
@@ -146,6 +152,14 @@ const grossBonus = computed(() =>
 // 月薪×月數模式：健保投保金額依月薪帶入健保分級表級距（切換模式與改月薪時同步）。
 // 使用者手改投保金額後不再自動覆寫（與轉貸設定規費同款 touched 做法）。
 const insuredTouched = ref(false)
+
+// ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
+// URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。
+// 本工具先前完全沒存 localStorage，這次新增；年終扣點、補充保費是年度費率，
+// 2027 參數切換後舊數字沿用、顯示「2027 年費率已更新」。
+const REMEMBER_KEY = 'yearend';
+const rememberGate = createSaveGate();
+const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 const syncInsuredFromSalary = () => {
     if (inputMode.value !== 'monthly' || insuredTouched.value) return
     insuredAmount.value = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
@@ -227,6 +241,7 @@ const threadsText = computed(() => buildThreadsText('年終還沒入帳，心裡
 // 沒有參數時留預設；ins 從連結來時先標已手動填過，月薪 watch 才不會把它蓋掉。
 onMounted(() => {
   if (typeof window === 'undefined') return;
+  rememberGate.beginProgrammatic();
   const p = readShareParams(window.location.search, {
     mode: { kind: 'enum', allowed: ['total', 'monthly'] },
     bonus: { kind: 'number', min: 0, max: 100000000 },
@@ -236,14 +251,81 @@ onMounted(() => {
     other: { kind: 'number', min: 0, max: 100000000 },
     svc: { kind: 'number', min: 0, max: 12 },
   });
-  if (p.mode !== undefined) inputMode.value = p.mode;
-  if (p.bonus !== undefined) bonus.value = p.bonus;
-  if (p.salary !== undefined) monthlySalary.value = p.salary;
-  if (p.months !== undefined) bonusMonths.value = p.months;
-  if (p.ins !== undefined) { insuredTouched.value = true; insuredAmount.value = p.ins; }
-  if (p.other !== undefined) otherBonus.value = p.other;
-  if (p.svc !== undefined) serviceMonths.value = p.svc;
+  // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
+  const hasParams = p.mode !== undefined || p.bonus !== undefined || p.salary !== undefined
+    || p.months !== undefined || p.ins !== undefined || p.other !== undefined || p.svc !== undefined;
+  if (hasParams) {
+    if (p.mode !== undefined) inputMode.value = p.mode;
+    if (p.bonus !== undefined) bonus.value = p.bonus;
+    if (p.salary !== undefined) monthlySalary.value = p.salary;
+    if (p.months !== undefined) bonusMonths.value = p.months;
+    if (p.ins !== undefined) { insuredTouched.value = true; insuredAmount.value = p.ins; }
+    if (p.other !== undefined) otherBonus.value = p.other;
+    if (p.svc !== undefined) serviceMonths.value = p.svc;
+    nextTick(() => rememberGate.sync());
+    return; // skip localStorage
+  }
+  // 2. 上次輸入（共用模組 rememberInput）
+  const saved = loadRemembered(REMEMBER_KEY, {
+    inputMode: { kind: 'enum', allowed: ['total', 'monthly'] },
+    bonus: { kind: 'number', min: 0, max: 100000000 },
+    monthlySalary: { kind: 'number', min: 0, max: 10000000 },
+    bonusMonths: { kind: 'number', min: 0, max: 24 },
+    insuredAmount: { kind: 'number', min: 0, max: 313000 },
+    otherBonus: { kind: 'number', min: 0, max: 100000000 },
+    serviceMonths: { kind: 'number', min: 0, max: 12 },
+  }, { currentRateYear: PARAM_YEAR });
+  if (saved) {
+    const d = saved.values;
+    if (d.inputMode === 'total' || d.inputMode === 'monthly') inputMode.value = d.inputMode;
+    if (typeof d.bonus === 'number') bonus.value = d.bonus;
+    if (typeof d.monthlySalary === 'number') monthlySalary.value = d.monthlySalary;
+    if (typeof d.bonusMonths === 'number') bonusMonths.value = d.bonusMonths;
+    if (typeof d.insuredAmount === 'number') { insuredTouched.value = true; insuredAmount.value = d.insuredAmount; }
+    if (typeof d.otherBonus === 'number') otherBonus.value = d.otherBonus;
+    if (typeof d.serviceMonths === 'number') serviceMonths.value = d.serviceMonths;
+    const summary = inputMode.value === 'monthly'
+      ? summarizeRemembered([
+          { label: '月薪', value: typeof d.monthlySalary === 'number' && d.monthlySalary > 0 ? d.monthlySalary : null },
+          { label: '月數', value: typeof d.bonusMonths === 'number' && d.bonusMonths > 0 ? d.bonusMonths : null, format: (v) => `${v} 個月` },
+        ])
+      : summarizeRemembered([
+          { label: '年終', value: typeof d.bonus === 'number' && d.bonus > 0 ? d.bonus : null },
+        ]);
+    if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
+  }
+  nextTick(() => rememberGate.sync());
 });
+
+// 親手改了才存（程式寫入不存檔）；本工具先前沒有存檔 watcher，這次新增
+watch([inputMode, bonus, monthlySalary, bonusMonths, insuredAmount, otherBonus, serviceMonths], () => {
+  if (!rememberGate.shouldSave()) return;
+  saveRemembered(REMEMBER_KEY, {
+    inputMode: inputMode.value,
+    bonus: bonus.value,
+    monthlySalary: monthlySalary.value,
+    bonusMonths: bonusMonths.value,
+    insuredAmount: insuredAmount.value,
+    otherBonus: otherBonus.value,
+    serviceMonths: serviceMonths.value,
+  }, PARAM_YEAR);
+});
+
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+  rememberGate.beginProgrammatic();
+  inputMode.value = 'total';
+  bonus.value = 100000;
+  monthlySalary.value = 50000;
+  bonusMonths.value = 2;
+  insuredAmount.value = 50600;
+  insuredTouched.value = false;
+  otherBonus.value = 0;
+  serviceMonths.value = 12;
+  remembered.value = null;
+  clearRemembered(REMEMBER_KEY);
+  nextTick(() => rememberGate.sync());
+}
 
 watch(bonus, (v) => { if (v < 0) bonus.value = 0; if (v > 100000000) bonus.value = 100000000 })
 watch(monthlySalary, (v) => { if (v < 0) monthlySalary.value = 0; if (v > 10000000) monthlySalary.value = 10000000 })

@@ -2,6 +2,8 @@
 // 輸入持有股數與每股配息，試算配息總額、二代健保補充保費與實拿金額。
 <template>
     <div class="calculator-shell space-y-4">
+        <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
+        <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" :rate-year="PARAM_YEAR" @clear="clearRememberedInputs" />
 
         <div class="calc-two-col">
         <div>
@@ -70,6 +72,7 @@
 
         <!-- 結果分享：連結只帶 4 個關鍵欄位（股數、每股配息、次數、股價） -->
         <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+        <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
@@ -92,16 +95,26 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
-import { SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
+import { PARAM_YEAR, SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
 
 const shares = ref(1000)
 const dividendPerShare = ref(1.5)
 const frequency = ref(4)
 const price = ref(0)
+
+// ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
+// URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。
+// 本工具先前完全沒存 localStorage，這次新增；補充保費率是年度費率，
+// 2027 參數切換後舊數字沿用、顯示「2027 年費率已更新」。
+const REMEMBER_KEY = 'etf-dividend';
+const rememberGate = createSaveGate();
+const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 
 const SUPP_THRESHOLD = 20000
 
@@ -157,17 +170,67 @@ const threadsText = computed(() => buildThreadsText('配息入帳的感覺很好
 // URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。
 onMounted(() => {
   if (typeof window === 'undefined') return;
+  rememberGate.beginProgrammatic();
   const p = readShareParams(window.location.search, {
     sh: { kind: 'number', min: 0, max: 100000000 },
     dps: { kind: 'number', min: 0, max: 1000 },
     freq: { kind: 'enum', allowed: ['1', '2', '4', '12'] },
     price: { kind: 'number', min: 0, max: 100000 },
   });
-  if (p.sh !== undefined) shares.value = p.sh;
-  if (p.dps !== undefined) dividendPerShare.value = p.dps;
-  if (p.freq !== undefined) frequency.value = Number(p.freq);
-  if (p.price !== undefined) price.value = p.price;
+  // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
+  const hasParams = p.sh !== undefined || p.dps !== undefined || p.freq !== undefined || p.price !== undefined;
+  if (hasParams) {
+    if (p.sh !== undefined) shares.value = p.sh;
+    if (p.dps !== undefined) dividendPerShare.value = p.dps;
+    if (p.freq !== undefined) frequency.value = Number(p.freq);
+    if (p.price !== undefined) price.value = p.price;
+    nextTick(() => rememberGate.sync());
+    return; // skip localStorage
+  }
+  // 2. 上次輸入（共用模組 rememberInput）
+  const saved = loadRemembered(REMEMBER_KEY, {
+    shares: { kind: 'number', min: 0, max: 100000000 },
+    dividendPerShare: { kind: 'number', min: 0, max: 1000 },
+    frequency: { kind: 'number', min: 1, max: 12 },
+    price: { kind: 'number', min: 0, max: 100000 },
+  }, { currentRateYear: PARAM_YEAR });
+  if (saved) {
+    const d = saved.values;
+    if (typeof d.shares === 'number') shares.value = d.shares;
+    if (typeof d.dividendPerShare === 'number') dividendPerShare.value = d.dividendPerShare;
+    if (typeof d.frequency === 'number' && [1, 2, 4, 12].includes(d.frequency)) frequency.value = d.frequency;
+    if (typeof d.price === 'number') price.value = d.price;
+    const summary = summarizeRemembered([
+      { label: '持有', value: typeof d.shares === 'number' && d.shares > 0 ? d.shares : null, format: (v) => `${Number(v).toLocaleString('en-US')} 股` },
+      { label: '每股配', value: typeof d.dividendPerShare === 'number' && d.dividendPerShare > 0 ? d.dividendPerShare : null, format: (v) => `${v} 元` },
+    ]);
+    if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
+  }
+  nextTick(() => rememberGate.sync());
 });
+
+// 親手改了才存（程式寫入不存檔）；本工具先前沒有存檔 watcher，這次新增
+watch([shares, dividendPerShare, frequency, price], () => {
+  if (!rememberGate.shouldSave()) return;
+  saveRemembered(REMEMBER_KEY, {
+    shares: shares.value,
+    dividendPerShare: dividendPerShare.value,
+    frequency: frequency.value,
+    price: price.value,
+  }, PARAM_YEAR);
+});
+
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+  rememberGate.beginProgrammatic();
+  shares.value = 1000;
+  dividendPerShare.value = 1.5;
+  frequency.value = 4;
+  price.value = 0;
+  remembered.value = null;
+  clearRemembered(REMEMBER_KEY);
+  nextTick(() => rememberGate.sync());
+}
 
 watch(shares, (v) => { if (v < 0) shares.value = 0; if (v > 100000000) shares.value = 100000000 })
 watch(dividendPerShare, (v) => { if (v < 0) dividendPerShare.value = 0; if (v > 1000) dividendPerShare.value = 1000 })

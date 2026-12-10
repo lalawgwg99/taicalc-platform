@@ -3,6 +3,9 @@
 
         <p class="text-sm text-ink-600 mb-3">月薪 5 萬、無勞退自提，每月實拿 <strong class="text-ink-800">48,070 元</strong>（勞保 1,145 元、健保 785 元）。輸入你的月薪，立刻算自己的實拿。</p>
 
+        <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
+        <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" :rate-year="PARAM_YEAR" @clear="clearRememberedInputs" />
+
         <div class="calc-two-col">
         <!-- 輸入卡片 -->
         <div class="card-surface p-5">
@@ -124,6 +127,7 @@
                 <!-- 結果分享（共用元件 ResultShare）：舊「分享結果」鈕只貼不帶參數的連結，
                      改為三顆鈕——複製 LINE 摘要／複製 Threads 版／複製結果連結（含輸入參數） -->
                 <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+                <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
                 <div class="flex justify-center">
                     <SnapshotButton
@@ -470,6 +474,7 @@
 
         <!-- 結果分享（比較模式）：連結帶 A、B 兩邊 4 個關鍵欄位 -->
         <ResultShare v-if="mode === 'compare'" :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+        <p v-if="mode === 'compare'" class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
         <!-- 費率說明 -->
         <div class="note-box space-y-2">
@@ -502,7 +507,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import {
   Chart,
   LineController,
@@ -522,6 +527,8 @@ import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import {
     EMPLOYER_PENSION_RATE,
@@ -564,6 +571,13 @@ const monthlyExpense = ref(20000)
 watch(monthlyExpense, (v) => { if (typeof v === 'number' && v < 0) monthlyExpense.value = 0 })
 const taxFilingStatus = ref('single')
 const taxDependents = ref(0)
+
+// ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
+// URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。
+const REMEMBER_KEY = 'salary'
+const REMEMBER_LEGACY_KEY = 'taicalc_salary_inputs'
+const rememberGate = createSaveGate()
+const remembered = ref(null) // { summary, rateChanged } | null，null＝不顯示提示
 
 const donutChartRef = ref(null)
 const lineChartRef  = ref(null)
@@ -878,6 +892,7 @@ watch([salary, bonus, pension, healthDependents, raiseRate, inflationRate], upda
 watch(mode, () => { if (mode.value === 'single') setTimeout(updateCharts, 100) })
 
 onMounted(() => {
+    rememberGate.beginProgrammatic();
     // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
     if (typeof window !== 'undefined') {
         const p = readShareParams(window.location.search, {
@@ -902,34 +917,60 @@ onMounted(() => {
             if (p.p2 !== undefined) pensionB.value = p.p2;
             if (p.d2 !== undefined) healthDependentsB.value = p.d2;
             setTimeout(updateCharts, 100);
+            nextTick(() => rememberGate.sync());
             return; // skip localStorage
         }
     }
-    try {
-        const saved = localStorage.getItem('taicalc_salary_inputs')
+    // 2. 上次輸入（共用模組 rememberInput；舊 key 自動搬到新 key）
+    const saved = loadRemembered(REMEMBER_KEY, {
+        salary: { kind: 'number', min: 0, max: 10000000 },
+        bonus: { kind: 'number', min: 0, max: 24 },
+        pension: { kind: 'number', min: 0, max: 6 },
+        healthDependents: { kind: 'int', min: 0, max: 3 },
+        relocationCost: { kind: 'number', min: 0, max: 100000000 },
+        monthlyExpense: { kind: 'number', min: 0, max: 100000000 },
+        taxFilingStatus: { kind: 'enum', allowed: ['single', 'married'] },
+        taxDependents: { kind: 'int', min: 0, max: 20 },
+    }, { legacyKey: REMEMBER_LEGACY_KEY, currentRateYear: PARAM_YEAR });
     if (saved) {
-        const data = JSON.parse(saved)
-        // 存檔型別驗證：字串值會讓欄位顯示與計算脫節，一律轉有限數字
-        const savedSalary = Number(data.salary)
-        if (Number.isFinite(savedSalary) && savedSalary > 0) salary.value = savedSalary
-        const savedBonus = Number(data.bonus)
-        if (Number.isFinite(savedBonus)) bonus.value = Math.min(24, Math.max(0, savedBonus))
-        // 還原時驗證範圍：自提法定上限 6%（舊存檔或外部竄改可能寫入 200%）、月支出不接受負數（2026-11-16 稽核）
-        if (data.pension !== undefined) pension.value = Math.min(6, Math.max(0, Number(data.pension) || 0))
-        // 眷屬人數還原時箝制 0–3（健保眷屬 3 人以上以 3 人計）
-        if (data.healthDependents !== undefined) healthDependents.value = Math.min(3, Math.max(0, Math.floor(Number(data.healthDependents) || 0)))
-        if (data.relocationCost !== undefined) relocationCost.value = Math.max(0, Number(data.relocationCost) || 0)
-        if (data.taxFilingStatus === 'single' || data.taxFilingStatus === 'married') taxFilingStatus.value = data.taxFilingStatus
-        if (data.taxDependents !== undefined) taxDependents.value = Math.min(20, Math.max(0, Math.floor(Number(data.taxDependents) || 0)))
-        if (data.monthlyExpense !== undefined) monthlyExpense.value = Math.max(0, Number(data.monthlyExpense) || 0)
+        const d = saved.values;
+        if (typeof d.salary === 'number' && d.salary > 0) salary.value = d.salary;
+        if (typeof d.bonus === 'number') bonus.value = d.bonus;
+        if (typeof d.pension === 'number') pension.value = d.pension;
+        if (typeof d.healthDependents === 'number') healthDependents.value = d.healthDependents;
+        if (typeof d.relocationCost === 'number') relocationCost.value = d.relocationCost;
+        if (typeof d.monthlyExpense === 'number') monthlyExpense.value = d.monthlyExpense;
+        if (typeof d.taxFilingStatus === 'string') taxFilingStatus.value = d.taxFilingStatus;
+        if (typeof d.taxDependents === 'number') taxDependents.value = d.taxDependents;
+        const summary = summarizeRemembered([
+            { label: '月薪', value: typeof d.salary === 'number' && d.salary > 0 ? d.salary : null },
+            { label: '年終', value: typeof d.bonus === 'number' && d.bonus > 0 ? d.bonus : null, format: (v) => `${v} 個月` },
+        ]);
+        if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
     }
-} catch (e) {}
-setTimeout(updateCharts, 100)
+    nextTick(() => rememberGate.sync());
+    setTimeout(updateCharts, 100);
 })
 
 watch([salary, bonus, pension, healthDependents, relocationCost, monthlyExpense, taxFilingStatus, taxDependents], ([s, b, p, hd, r, e, f, d]) => {
-    try {
-        localStorage.setItem('taicalc_salary_inputs', JSON.stringify({ salary: s, bonus: b, pension: p, healthDependents: hd, relocationCost: r, monthlyExpense: e, taxFilingStatus: f, taxDependents: d }))
-    } catch (e) {}
+    // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
+    if (!rememberGate.shouldSave()) return;
+    saveRemembered(REMEMBER_KEY, { salary: s, bonus: b, pension: p, healthDependents: hd, relocationCost: r, monthlyExpense: e, taxFilingStatus: f, taxDependents: d }, PARAM_YEAR);
 })
+
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+    rememberGate.beginProgrammatic();
+    salary.value = 50000;
+    bonus.value = 2;
+    pension.value = 0;
+    healthDependents.value = 0;
+    relocationCost.value = 0;
+    monthlyExpense.value = 20000;
+    taxFilingStatus.value = 'single';
+    taxDependents.value = 0;
+    remembered.value = null;
+    clearRemembered(REMEMBER_KEY, REMEMBER_LEGACY_KEY);
+    nextTick(() => rememberGate.sync());
+}
 </script>

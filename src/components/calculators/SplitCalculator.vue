@@ -1,5 +1,7 @@
 <template>
   <div class="calculator-shell max-w-2xl mx-auto space-y-5">
+    <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
+    <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" @clear="clearRememberedInputs" />
     
     <!-- 快速預設情境 (Apple Chip Selector) -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" style="mask-image: linear-gradient(to right, black 88%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);">
@@ -172,15 +174,18 @@
 
       <!-- 操作按鈕：結果分享（共用元件 ResultShare） -->
       <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+      <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
     </div>
 
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { computeSplitSettlement } from '../../utils/calculators/split';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 
 const totalAmount = ref(1200);
@@ -191,6 +196,33 @@ const members = ref([
     { id: 2, name: '小華', paid: 0, weight: 1 },
     { id: 3, name: '小美', paid: 0, weight: 1 }
 ]);
+
+// ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
+// URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。
+// 分帳沒有年度費率，2027 參數切換的費率提醒不適用本工具，故不傳 rateYear。
+const REMEMBER_KEY = 'split';
+const REMEMBER_LEGACY_KEY = 'taicalc_split_v2';
+const rememberGate = createSaveGate();
+const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
+// 還原時箝制：localStorage 可能殘留舊測試值（如權重 1.5、異常金額），未驗證就寫入會污染預設
+const clampNum = (v, min, max, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+};
+const sanitizeMembers = (raw) => {
+    if (!Array.isArray(raw) || raw.length === 0) return null;
+    return raw.slice(0, 20).map((item, i) => ({
+        id: Date.now() + i,
+        name: String(item.n ?? item.name ?? ''),
+        paid: clampNum(item.p ?? item.paid, 0, 100000000, 0),
+        weight: clampNum(item.w ?? item.weight, 0, 100, 1),
+    }));
+};
+const DEFAULT_MEMBERS = [
+    { id: 1, name: '小明', paid: 1200, weight: 1 },
+    { id: 2, name: '小華', paid: 0, weight: 1 },
+    { id: 3, name: '小美', paid: 0, weight: 1 },
+];
 
 const presets = [
   { title: '雙人約會', total: 1500, members: [{ name: '小明', paid: 1500 }, { name: '小華', paid: 0 }] },
@@ -272,34 +304,32 @@ const shareUrl = computed(() => buildShareUrl('/tools/split-calculator', [
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
 const threadsText = computed(() => buildThreadsText('吃完飯算錢最尷尬，每次都要有人掏手機。', '總額、服務費、每個人該付多少，一次算清楚。', shareUrl.value));
 
-// Persistence
-const STORAGE_KEY = 'taicalc_split_v2';
+// Persistence（共用模組 rememberInput，第一層第 14 項）
 watch([members, totalAmount, mode, serviceRate], () => {
-    try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
+    if (!rememberGate.shouldSave()) return;
+    saveRemembered(REMEMBER_KEY, {
         members: members.value,
         totalAmount: totalAmount.value,
         mode: mode.value,
-        serviceRate: serviceRate.value
-    }));
-    } catch (_) {}
+        serviceRate: serviceRate.value,
+    });
 }, { deep: true });
 
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+    rememberGate.beginProgrammatic();
+    members.value = DEFAULT_MEMBERS.map((m) => ({ ...m }));
+    totalAmount.value = 1200;
+    serviceRate.value = 0;
+    mode.value = 'even';
+    remembered.value = null;
+    clearRemembered(REMEMBER_KEY, REMEMBER_LEGACY_KEY);
+    nextTick(() => rememberGate.sync());
+}
+
 onMounted(() => {
-    // 還原時箝制：localStorage 可能殘留舊測試值（如權重 1.5、異常金額），未驗證就寫入會污染預設
-    const clampNum = (v, min, max, fallback) => {
-        const n = Number(v);
-        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
-    };
-    const sanitizeMembers = (raw) => {
-        if (!Array.isArray(raw) || raw.length === 0) return null;
-        return raw.slice(0, 20).map((item, i) => ({
-            id: Date.now() + i,
-            name: String(item.n ?? item.name ?? ''),
-            paid: clampNum(item.p ?? item.paid, 0, 100000000, 0),
-            weight: clampNum(item.w ?? item.weight, 0, 100, 1),
-        }));
-    };
+    rememberGate.beginProgrammatic();
     // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制）
     if (typeof window !== 'undefined') {
         const p = readShareParams(window.location.search, {
@@ -318,21 +348,30 @@ onMounted(() => {
                     if (membersFromUrl) members.value = membersFromUrl;
                 } catch(_) {}
             }
+            nextTick(() => rememberGate.sync());
             return; // skip localStorage
         }
     }
 
-    // 2. localStorage 備份
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if(saved) {
-        try {
-            const d = JSON.parse(saved);
-            const membersFromStorage = sanitizeMembers(d.members);
-            if (membersFromStorage) members.value = membersFromStorage;
-            if(d.totalAmount) totalAmount.value = clampNum(d.totalAmount, 0, 100000000, totalAmount.value);
-            if(d.serviceRate !== undefined) serviceRate.value = clampNum(d.serviceRate, 0, 100, 0);
-            if(d.mode) mode.value = d.mode === 'weighted' ? 'weighted' : 'even';
-        } catch(e) {}
+    // 2. 上次輸入（共用模組 rememberInput；舊 key 自動搬到新 key）
+    const saved = loadRemembered(REMEMBER_KEY, {
+        members: { kind: 'json', parse: (raw) => sanitizeMembers(raw) ?? undefined },
+        totalAmount: { kind: 'number', min: 0, max: 100000000 },
+        serviceRate: { kind: 'number', min: 0, max: 100 },
+        mode: { kind: 'enum', allowed: ['even', 'weighted'] },
+    }, { legacyKey: REMEMBER_LEGACY_KEY });
+    if (saved) {
+        const d = saved.values;
+        if (Array.isArray(d.members)) members.value = d.members;
+        if (typeof d.totalAmount === 'number' && d.totalAmount) totalAmount.value = d.totalAmount;
+        if (typeof d.serviceRate === 'number') serviceRate.value = d.serviceRate;
+        if (d.mode === 'weighted' || d.mode === 'even') mode.value = d.mode;
+        const summary = summarizeRemembered([
+            { label: '總額', value: typeof d.totalAmount === 'number' && d.totalAmount > 0 ? d.totalAmount : null },
+            { label: '共', value: Array.isArray(d.members) && d.members.length > 0 ? d.members.length : null, format: (v) => `${v} 人` },
+        ]);
+        if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
     }
+    nextTick(() => rememberGate.sync());
 });
 </script>

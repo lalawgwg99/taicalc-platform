@@ -1,5 +1,7 @@
 <template>
   <div class="calculator-shell">
+    <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
+    <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" @clear="clearRememberedInputs" />
     <!-- 輸入區塊 -->
     <div class="grid lg:grid-cols-2 gap-6">
       <section class="calculator-card">
@@ -179,6 +181,7 @@
     <!-- 結果分享：連結只帶 4 個關鍵欄位（跑單收入、獎勵、里程、工時）；
          油價、油耗、保養、保險用預設值，點開連結的人看到同一組入袋金額 -->
     <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+    <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
     <div v-if="netIncomeRaw < 0" class="calculator-footer-note text-center font-semibold" style="color:#be123c">
       注意：目前試算為負數，代表收入 cover 不住油錢、保養與保險成本。請先檢查里程、工時與跑單收入是否與實際相符，或提高單量、獎勵後再試算一次。
@@ -190,8 +193,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import {
   Chart,
@@ -211,6 +216,14 @@ const kmPerLiter = ref(35);
 const workHours = ref(0);
 const maintenancePerKm = ref(0.8);
 const insuranceMonthly = ref(0);
+
+// ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
+// URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。
+// 外送收入沒有年度費率，2027 參數切換的費率提醒不適用本工具，故不傳 rateYear。
+// STORAGE_KEY_NET（taicalc_delivery_net）是算出來的入袋金額，不是輸入，不動它。
+const REMEMBER_KEY = 'delivery';
+const rememberGate = createSaveGate();
+const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 
 const chartCanvas = ref(null);
 let chartInstance = null;
@@ -335,6 +348,7 @@ const STORAGE_KEY_INPUTS = 'taicalc_delivery_inputs';
 const STORAGE_KEY_NET = 'taicalc_delivery_net';
 
 onMounted(() => {
+  rememberGate.beginProgrammatic();
   // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
   if (typeof window !== 'undefined') {
     const p = readShareParams(window.location.search, {
@@ -349,26 +363,40 @@ onMounted(() => {
       if (p.km !== undefined) kilometers.value = p.km;
       if (p.hrs !== undefined) workHours.value = p.hrs;
       setTimeout(updateChart, 100);
+      nextTick(() => rememberGate.sync());
       return; // skip localStorage
     }
   }
-  const saved = localStorage.getItem(STORAGE_KEY_INPUTS);
+  // 2. 上次輸入（共用模組 rememberInput；舊 key 自動搬到新 key）
+  const saved = loadRemembered(REMEMBER_KEY, {
+    baseIncome: { kind: 'number', min: 0, max: 10000000 },
+    incentive: { kind: 'number', min: 0, max: 10000000 },
+    kilometers: { kind: 'number', min: 0, max: 100000 },
+    gasPrice: { kind: 'number', min: 0, max: 1000 },
+    kmPerLiter: { kind: 'number', min: 0, max: 1000 },
+    workHours: { kind: 'number', min: 0, max: 744 },
+    maintenancePerKm: { kind: 'number', min: 0, max: 1000 },
+    insuranceMonthly: { kind: 'number', min: 0, max: 10000000 },
+  }, { legacyKey: STORAGE_KEY_INPUTS });
   if (saved) {
-    try {
-      const data = JSON.parse(saved);
-      // 存檔可能被竄改成字串：一律轉有限數字，字串串接會讓收入變 10 倍
-      const restoreNum = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : null);
-      const apply = (refObj, v) => { const n = restoreNum(v); if (n !== null) refObj.value = n; };
-      apply(baseIncome, data.baseIncome);
-      apply(incentive, data.incentive);
-      apply(kilometers, data.kilometers);
-      apply(gasPrice, data.gasPrice);
-      apply(kmPerLiter, data.kmPerLiter);
-      apply(workHours, data.workHours);
-      apply(maintenancePerKm, data.maintenancePerKm);
-      apply(insuranceMonthly, data.insuranceMonthly);
-    } catch (e) {}
+    const d = saved.values;
+    // 存檔可能被竄改成字串：一律轉有限數字，字串串接會讓收入變 10 倍（共用模組已驗證＋箝制）
+    const apply = (refObj, v) => { if (typeof v === 'number') refObj.value = v; };
+    apply(baseIncome, d.baseIncome);
+    apply(incentive, d.incentive);
+    apply(kilometers, d.kilometers);
+    apply(gasPrice, d.gasPrice);
+    apply(kmPerLiter, d.kmPerLiter);
+    apply(workHours, d.workHours);
+    apply(maintenancePerKm, d.maintenancePerKm);
+    apply(insuranceMonthly, d.insuranceMonthly);
+    const summary = summarizeRemembered([
+      { label: '跑單收入', value: typeof d.baseIncome === 'number' && d.baseIncome > 0 ? d.baseIncome : null },
+      { label: '里程', value: typeof d.kilometers === 'number' && d.kilometers > 0 ? d.kilometers : null, format: (v) => `${Number(v).toLocaleString('en-US')} 公里` },
+    ]);
+    if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
   }
+  nextTick(() => rememberGate.sync());
   setTimeout(updateChart, 100);
 });
 
@@ -376,23 +404,36 @@ watch(
   [baseIncome, incentive, kilometers, gasPrice, kmPerLiter, workHours, maintenancePerKm, insuranceMonthly],
   (vals) => {
     updateChart();
-    try {
-      localStorage.setItem(
-        STORAGE_KEY_INPUTS,
-        JSON.stringify({
-          baseIncome: vals[0],
-          incentive: vals[1],
-          kilometers: vals[2],
-          gasPrice: vals[3],
-          kmPerLiter: vals[4],
-          workHours: vals[5],
-          maintenancePerKm: vals[6],
-          insuranceMonthly: vals[7],
-        })
-      );
-    } catch (e) {}
+    // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
+    if (!rememberGate.shouldSave()) return;
+    saveRemembered(REMEMBER_KEY, {
+      baseIncome: vals[0],
+      incentive: vals[1],
+      kilometers: vals[2],
+      gasPrice: vals[3],
+      kmPerLiter: vals[4],
+      workHours: vals[5],
+      maintenancePerKm: vals[6],
+      insuranceMonthly: vals[7],
+    });
   }
 );
+
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+  rememberGate.beginProgrammatic();
+  baseIncome.value = 0;
+  incentive.value = 0;
+  kilometers.value = 0;
+  gasPrice.value = 30;
+  kmPerLiter.value = 35;
+  workHours.value = 0;
+  maintenancePerKm.value = 0.8;
+  insuranceMonthly.value = 0;
+  remembered.value = null;
+  clearRemembered(REMEMBER_KEY, STORAGE_KEY_INPUTS);
+  nextTick(() => rememberGate.sync());
+}
 
 watch(netIncome, (newVal) => {
   const val = parseInt(String(newVal).replace(/,/g, ''));

@@ -1,5 +1,7 @@
 <template>
   <div class="calculator-shell">
+    <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
+    <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" @clear="clearRememberedInputs" />
     <div class="calc-two-col">
     <div>
     <section class="calculator-card">
@@ -122,6 +124,7 @@
       </a>
       <!-- 結果分享：連結只帶度數＋夏月兩個關鍵欄位 -->
       <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+      <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
     </section>
     </div>
     </div>
@@ -542,6 +545,8 @@ import {
   estimateAcMonthlyKwh
 } from '../../utils/calculators/electricity';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 
 const APPLIANCE_PRESETS = [
@@ -606,6 +611,27 @@ watch(acHours, (v) => {
 });
 
 const userAppliances = ref([]);
+
+// ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
+// URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。
+// 電費沒有年度費率常數，2027 參數切換的費率提醒不適用本工具，故不傳 rateYear。
+const REMEMBER_KEY = 'electricity';
+const REMEMBER_LEGACY_KEY = 'taicalc_electricity_inputs';
+const rememberGate = createSaveGate();
+const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
+// 自訂電器還原驗形狀：非陣列或欄位異形會讓後續 reduce 拋錯整頁凍結
+const sanitizeAppliances = (raw) => {
+  if (!Array.isArray(raw)) return undefined;
+  return raw
+    .filter((a) => a && typeof a === 'object' && Number.isFinite(Number(a.monthlyKwh)))
+    .map((a) => ({
+      name: typeof a.name === 'string' ? a.name : '電器',
+      watts: Math.max(0, Number(a.watts) || 0),
+      hours: Math.max(0, Number(a.hours) || 0),
+      monthlyKwh: Math.max(0, Number(a.monthlyKwh) || 0),
+      monthlyCost: Math.max(0, Number(a.monthlyCost) || 0),
+    }));
+};
 const newAppliance = ref({
   preset: '',
   watts: '',
@@ -862,6 +888,7 @@ watch(totalCost, (newValue) => {
 });
 
 onMounted(() => {
+  rememberGate.beginProgrammatic();
   // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
   if (typeof window !== 'undefined') {
     const p = readShareParams(window.location.search, {
@@ -872,37 +899,42 @@ onMounted(() => {
       if (p.kwh !== undefined) kwh.value = p.kwh;
       if (p.sum !== undefined) isSummer.value = p.sum;
       nextTick(() => { updateChart(); });
+      nextTick(() => rememberGate.sync());
       return; // skip localStorage
     }
   }
-  const saved = localStorage.getItem('taicalc_electricity_inputs');
+  // 2. 上次輸入（共用模組 rememberInput；舊 key 自動搬到新 key）
+  const saved = loadRemembered(REMEMBER_KEY, {
+    kwh: { kind: 'number', min: 0, max: 2000 },
+    isSummer: { kind: 'bool' },
+    acInputMode: { kind: 'enum', allowed: ['kw', 'btu', 'capacity'] },
+    acPower: { kind: 'number', min: 0, max: 100 },
+    acBtu: { kind: 'number', min: 0, max: 100000 },
+    acCapacityKw: { kind: 'number', min: 0, max: 100 },
+    acEfficiencyType: { kind: 'enum', allowed: ['cop', 'cspf'] },
+    acEfficiencyValue: { kind: 'number', min: 0, max: 100 },
+    acHours: { kind: 'number', min: 0, max: 24 },
+    userAppliances: { kind: 'json', parse: sanitizeAppliances },
+  }, { legacyKey: REMEMBER_LEGACY_KEY });
   if (saved) {
-    try {
-      const data = JSON.parse(saved);
-      if (data.kwh) kwh.value = data.kwh;
-      // 還原的夏月狀態只在 6～9 月有效：11 月回訪不應沿用夏天存的夏月狀態（會先顯示夏月電費），其餘月份一律以當下月份為準
-      if (data.isSummer !== undefined && _nowMonth >= 6 && _nowMonth <= 9) isSummer.value = data.isSummer;
-      if (data.acInputMode) acInputMode.value = data.acInputMode;
-      if (data.acPower) acPower.value = data.acPower;
-      if (data.acBtu) acBtu.value = data.acBtu;
-      if (data.acCapacityKw) acCapacityKw.value = data.acCapacityKw;
-      if (data.acEfficiencyType) acEfficiencyType.value = data.acEfficiencyType;
-      if (data.acEfficiencyValue) acEfficiencyValue.value = data.acEfficiencyValue;
-      if (data.acHours) acHours.value = data.acHours;
-      if (Array.isArray(data.userAppliances)) {
-        // 還原驗形狀：非陣列或欄位異形會讓後續 reduce 拋錯整頁凍結
-        userAppliances.value = data.userAppliances
-          .filter((a) => a && typeof a === 'object' && Number.isFinite(Number(a.monthlyKwh)))
-          .map((a) => ({
-            name: typeof a.name === 'string' ? a.name : '電器',
-            watts: Math.max(0, Number(a.watts) || 0),
-            hours: Math.max(0, Number(a.hours) || 0),
-            monthlyKwh: Math.max(0, Number(a.monthlyKwh) || 0),
-            monthlyCost: Math.max(0, Number(a.monthlyCost) || 0),
-          }));
-      }
-    } catch (_) {}
+    const d = saved.values;
+    if (d.kwh) kwh.value = d.kwh;
+    // 還原的夏月狀態只在 6～9 月有效：11 月回訪不應沿用夏天存的夏月狀態（會先顯示夏月電費），其餘月份一律以當下月份為準
+    if (d.isSummer !== undefined && _nowMonth >= 6 && _nowMonth <= 9) isSummer.value = d.isSummer;
+    if (d.acInputMode) acInputMode.value = d.acInputMode;
+    if (d.acPower) acPower.value = d.acPower;
+    if (d.acBtu) acBtu.value = d.acBtu;
+    if (d.acCapacityKw) acCapacityKw.value = d.acCapacityKw;
+    if (d.acEfficiencyType) acEfficiencyType.value = d.acEfficiencyType;
+    if (d.acEfficiencyValue) acEfficiencyValue.value = d.acEfficiencyValue;
+    if (d.acHours) acHours.value = d.acHours;
+    if (Array.isArray(d.userAppliances)) userAppliances.value = d.userAppliances;
+    const summary = summarizeRemembered([
+      { label: '每月', value: typeof d.kwh === 'number' && d.kwh > 0 ? d.kwh : null, format: (v) => `${Number(v).toLocaleString('en-US')} 度` },
+    ]);
+    if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
   }
+  nextTick(() => rememberGate.sync());
 
   nextTick(() => {
     updateChart();
@@ -910,8 +942,9 @@ onMounted(() => {
 });
 
 watch([kwh, isSummer, acInputMode, acPower, acBtu, acCapacityKw, acEfficiencyType, acEfficiencyValue, acHours, userAppliances], () => {
-  try {
-  localStorage.setItem('taicalc_electricity_inputs', JSON.stringify({
+  // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
+  if (!rememberGate.shouldSave()) return;
+  saveRemembered(REMEMBER_KEY, {
     kwh: kwh.value,
     isSummer: isSummer.value,
     acInputMode: acInputMode.value,
@@ -921,8 +954,25 @@ watch([kwh, isSummer, acInputMode, acPower, acBtu, acCapacityKw, acEfficiencyTyp
     acEfficiencyType: acEfficiencyType.value,
     acEfficiencyValue: acEfficiencyValue.value,
     acHours: acHours.value,
-    userAppliances: userAppliances.value
-  }));
-  } catch (_) {}
+    userAppliances: userAppliances.value,
+  });
 }, { deep: true });
+
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+  rememberGate.beginProgrammatic();
+  kwh.value = 400;
+  isSummer.value = _nowMonth >= 6 && _nowMonth <= 9;
+  acInputMode.value = 'kw';
+  acPower.value = 1.2;
+  acBtu.value = 12000;
+  acCapacityKw.value = 3.5;
+  acEfficiencyType.value = 'cop';
+  acEfficiencyValue.value = 3.8;
+  acHours.value = 8;
+  userAppliances.value = [];
+  remembered.value = null;
+  clearRemembered(REMEMBER_KEY, REMEMBER_LEGACY_KEY);
+  nextTick(() => rememberGate.sync());
+}
 </script>
