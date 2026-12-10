@@ -118,17 +118,12 @@
                             <p class="stat-value-md text-ink-500">${{ yearlyNet.toLocaleString() }}</p>
                             <p class="text-xs text-ink-400 mt-0.5">≈ {{ (yearlyNet / 10000).toFixed(1) }} 萬</p>
                         </div>
-                        <button @click="shareResult"
-                            class="btn-ghost text-xs flex items-center gap-1.5 px-2 py-1 -mr-2 text-[#075985] hover:bg-[#075985]/10 transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-                            </svg>
-                            {{ copyFailed ? '複製失敗' : copied ? '已複製 ✓' : '分享結果' }}
-                        </button>
                     </div>
                 </div>
+
+                <!-- 結果分享（共用元件 ResultShare）：舊「分享結果」鈕只貼不帶參數的連結，
+                     改為兩顆鈕——複製結果文字／複製結果連結（含輸入參數） -->
+                <ResultShare :share-url="shareUrl" :result-text="resultText" />
 
                 <div class="flex justify-center">
                     <SnapshotButton
@@ -473,6 +468,9 @@
             </div>
         </div>
 
+        <!-- 結果分享（比較模式）：連結帶 A、B 兩邊 4 個關鍵欄位 -->
+        <ResultShare v-if="mode === 'compare'" :share-url="shareUrl" :result-text="resultText" />
+
         <!-- 費率說明 -->
         <div class="note-box space-y-2">
             <p class="font-medium text-ink-500">{{ PARAM_YEAR }} 費率依據</p>
@@ -523,7 +521,8 @@ Chart.register(LineController, DoughnutController, LineElement, PointElement, Ar
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
-import { copyTextWithFallback } from '../../utils/clipboard';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 import {
     EMPLOYER_PENSION_RATE,
     EMPLOYMENT_INSURANCE_RATE,
@@ -560,8 +559,6 @@ for (const r of [salary, bonus, salaryB, bonusB]) {
 }
 
 const relocationCost = ref(0)
-const copied = ref(false)
-const copyFailed = ref(false)
 const monthlyExpense = ref(20000)
 // 每月支出不接受負數：負值會把儲蓄率算到超過 100%（2026-11-16 稽核；與上方薪資／年終 watch 同款做法）
 watch(monthlyExpense, (v) => { if (typeof v === 'number' && v < 0) monthlyExpense.value = 0 })
@@ -735,32 +732,33 @@ const threeYearsNetGap = computed(() => {
      return (yearlyNetB.value * 3) - (yearlyNet.value * 3) - (relocationCost.value || 0)
 })
 
-// ── 分享卡片 ──────────────────────────────────────────────────
-const shareResult = async () => {
-    const title = 'TaiCalc 薪資試算分析'
-    const text = `名目月薪：$${(salary.value || 0).toLocaleString()}\n每月實拿：$${monthlyNet.value.toLocaleString()}\n年薪估算：$${yearlyNet.value.toLocaleString()}\n\n用 TaiCalc 核對勞健保、勞退自提與每月可存金額。`
-    const url = 'https://taicalc.com/tools/salary-calculator'
-    
-    // 優先使用 Native Share API (手機使用極佳體驗)
-    if (navigator.share) {
-        try {
-            await navigator.share({ title, text, url })
-            window.taicalcTrackEvent?.('result_share', { share_method: 'native' })
-            return
-        } catch (e) { console.log('分享取消或失敗。') }
-    }
-    
-    // Fallback 到剪貼簿複製（含 execCommand 備援）
-    const ok = await copyTextWithFallback(`${title}\n${text}\n${url}`)
-    if (ok) {
-        window.taicalcTrackEvent?.('result_copy', { copy_method: 'salary_share_fallback' })
-        copied.value = true
-        setTimeout(() => copied.value = false, 2500)
-    } else {
-        copyFailed.value = true
-        setTimeout(() => copyFailed.value = false, 2500)
-    }
-}
+// ── 結果分享（共用模組 shareLink）─────────────────────────────────
+// 連結只帶關鍵 4 欄（月薪、年終月數、勞退自提、健保眷屬）；
+// 比較模式再帶 B 邊 4 欄。月支出、報稅身分等不進連結。
+const shareUrl = computed(() => {
+  const entries = [
+    { key: 'salary', value: Math.round(salary.value || 0) },
+    { key: 'bonus', value: bonus.value || 0 },
+    { key: 'pen', value: pension.value || 0 },
+    { key: 'dep', value: healthDependents.value || 0 },
+  ];
+  if (mode.value === 'compare') {
+    entries.push(
+      { key: 'mode', value: 'compare' },
+      { key: 's2', value: Math.round(salaryB.value || 0) },
+      { key: 'b2', value: bonusB.value || 0 },
+      { key: 'p2', value: pensionB.value || 0 },
+      { key: 'd2', value: healthDependentsB.value || 0 },
+    );
+  }
+  return buildShareUrl('/tools/salary-calculator', entries);
+});
+const resultText = computed(() => {
+  if (mode.value === 'compare') {
+    return `【薪資實拿試算】A（現職）月薪 $${(salary.value || 0).toLocaleString()}，每月實拿 $${monthlyNet.value.toLocaleString()}；B（新 Offer）月薪 $${(salaryB.value || 0).toLocaleString()}，每月實拿 $${monthlyNetB.value.toLocaleString()}。B 每月${monthlyNetB.value >= monthlyNet.value ? '多拿' : '少拿'} $${Math.abs(monthlyNetB.value - monthlyNet.value).toLocaleString()}。`;
+  }
+  return `【薪資實拿試算】月薪 $${(salary.value || 0).toLocaleString()}，每月實拿 $${monthlyNet.value.toLocaleString()}、整年總共 $${yearlyNet.value.toLocaleString()}，每月可存約 $${Math.round(monthlyDisposable.value).toLocaleString()}。`;
+});
 
 // ── 圖表 ───────────────────────────────────────────────────────
 const CHART_COLORS = {
@@ -876,6 +874,33 @@ watch([salary, bonus, pension, healthDependents, raiseRate, inflationRate], upda
 watch(mode, () => { if (mode.value === 'single') setTimeout(updateCharts, 100) })
 
 onMounted(() => {
+    // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
+    if (typeof window !== 'undefined') {
+        const p = readShareParams(window.location.search, {
+            salary: { kind: 'number', min: 0, max: 10000000 },
+            bonus: { kind: 'number', min: 0, max: 24 },
+            pen: { kind: 'number', min: 0, max: 6 },
+            dep: { kind: 'int', min: 0, max: 3 },
+            mode: { kind: 'enum', allowed: ['single', 'compare'] },
+            s2: { kind: 'number', min: 0, max: 10000000 },
+            b2: { kind: 'number', min: 0, max: 24 },
+            p2: { kind: 'number', min: 0, max: 6 },
+            d2: { kind: 'int', min: 0, max: 3 },
+        });
+        if (p.salary !== undefined || p.mode !== undefined) {
+            if (p.salary !== undefined && p.salary > 0) salary.value = p.salary;
+            if (p.bonus !== undefined) bonus.value = p.bonus;
+            if (p.pen !== undefined) pension.value = p.pen;
+            if (p.dep !== undefined) healthDependents.value = p.dep;
+            if (p.mode !== undefined) mode.value = p.mode;
+            if (p.s2 !== undefined && p.s2 > 0) salaryB.value = p.s2;
+            if (p.b2 !== undefined) bonusB.value = p.b2;
+            if (p.p2 !== undefined) pensionB.value = p.p2;
+            if (p.d2 !== undefined) healthDependentsB.value = p.d2;
+            setTimeout(updateCharts, 100);
+            return; // skip localStorage
+        }
+    }
     try {
         const saved = localStorage.getItem('taicalc_salary_inputs')
     if (saved) {

@@ -120,6 +120,8 @@
       <a href="#appliance-replace" class="mt-5 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline">
         電費太高？換 1 級家電一年省多少＋補助 3,000 →
       </a>
+      <!-- 結果分享：連結只帶度數＋夏月兩個關鍵欄位 -->
+      <ResultShare :share-url="shareUrl" :result-text="resultText" />
     </section>
     </div>
     </div>
@@ -539,6 +541,8 @@ import {
   estimateAcInputKw,
   estimateAcMonthlyKwh
 } from '../../utils/calculators/electricity';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 
 const APPLIANCE_PRESETS = [
   { name: '冷氣 (小型)', watts: 800, hours: 8, cat: '冷暖空調' },
@@ -626,6 +630,17 @@ const energyCharge = computed(() => costSummary.value.energyCharge);
 const minimumChargeApplied = computed(() => costSummary.value.minimumChargeApplied);
 const totalCost = computed(() => costSummary.value.totalCost);
 const avgRate = computed(() => (kwh.value > 0 ? (totalCost.value / kwh.value).toFixed(2) : '0.00'));
+
+// ── 結果分享（共用模組 shareLink）─────────────────────────────────
+// 連結只帶度數＋夏月兩個關鍵欄位；家電清單、冷氣試算不進連結，
+// 點開連結的人看到同一組度數與電費，不用重填。
+const shareUrl = computed(() => buildShareUrl('/tools/electricity-calculator', [
+  { key: 'kwh', value: Math.round(Number(kwh.value) || 0) },
+  { key: 'sum', value: isSummer.value ? 1 : 0 },
+]));
+const resultText = computed(() =>
+  `【電費試算】每月用電 ${Math.round(Number(kwh.value) || 0)} 度（${isSummer.value ? '夏月' : '非夏月'}），預估電費 $${totalCost.value.toLocaleString()}，平均一度 $${avgRate.value}。一期帳單約 $${(totalCost.value * 2).toLocaleString()}。`
+);
 
 const highTierPercent = computed(() => {
   if (breakdown.value.length < 2 || totalCost.value <= 0) return 0;
@@ -844,6 +859,19 @@ watch(totalCost, (newValue) => {
 });
 
 onMounted(() => {
+  // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
+  if (typeof window !== 'undefined') {
+    const p = readShareParams(window.location.search, {
+      kwh: { kind: 'number', min: 0, max: 2000 },
+      sum: { kind: 'bool' },
+    });
+    if (p.kwh !== undefined || p.sum !== undefined) {
+      if (p.kwh !== undefined) kwh.value = p.kwh;
+      if (p.sum !== undefined) isSummer.value = p.sum;
+      nextTick(() => { updateChart(); });
+      return; // skip localStorage
+    }
+  }
   const saved = localStorage.getItem('taicalc_electricity_inputs');
   if (saved) {
     try {

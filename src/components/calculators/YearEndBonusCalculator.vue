@@ -83,6 +83,9 @@
         </div>
         </div>
 
+        <!-- 結果分享：連結帶輸入模式＋年終總額／月薪月數＋投保金額＋其他獎金＋在職月數 -->
+        <ResultShare :share-url="shareUrl" :result-text="resultText" />
+
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
             <ul class="text-xs leading-relaxed text-ink-500 space-y-1 list-disc pl-4">
@@ -107,8 +110,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 import {
   WITHHOLD_THRESHOLD,
   calculateNetBonus,
@@ -199,6 +204,43 @@ const insight = computed(() => {
 })
 
 const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
+
+// ── 結果分享（共用模組 shareLink）─────────────────────────────────
+// 全部是數字，連結很短，7 個欄位全帶；沒有姓名電話。
+const shareUrl = computed(() => buildShareUrl('/tools/year-end-bonus-calculator', [
+  { key: 'mode', value: inputMode.value },
+  { key: 'bonus', value: Math.round(bonus.value || 0) },
+  { key: 'salary', value: Math.round(monthlySalary.value || 0) },
+  { key: 'months', value: bonusMonths.value || 0 },
+  { key: 'ins', value: Math.round(insuredAmount.value || 0) },
+  { key: 'other', value: Math.round(otherBonus.value || 0) },
+  { key: 'svc', value: serviceMonths.value || 0 },
+]));
+const resultText = computed(() =>
+  `【年終獎金試算】年終總額 $${fmt(grossBonus.value)}${prorated.value ? `（在職 ${serviceMonths.value}/12，換算 $${fmt(effectiveBonus.value)}）` : ''}，預扣稅 $${fmt(withholdingTax.value)}、補充保費 $${fmt(suppFee.value)}，實拿 $${fmt(netBonus.value)}。`
+);
+
+// URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。
+// 沒有參數時留預設；ins 從連結來時先標已手動填過，月薪 watch 才不會把它蓋掉。
+onMounted(() => {
+  if (typeof window === 'undefined') return;
+  const p = readShareParams(window.location.search, {
+    mode: { kind: 'enum', allowed: ['total', 'monthly'] },
+    bonus: { kind: 'number', min: 0, max: 100000000 },
+    salary: { kind: 'number', min: 0, max: 10000000 },
+    months: { kind: 'number', min: 0, max: 24 },
+    ins: { kind: 'number', min: 0, max: 313000 },
+    other: { kind: 'number', min: 0, max: 100000000 },
+    svc: { kind: 'number', min: 0, max: 12 },
+  });
+  if (p.mode !== undefined) inputMode.value = p.mode;
+  if (p.bonus !== undefined) bonus.value = p.bonus;
+  if (p.salary !== undefined) monthlySalary.value = p.salary;
+  if (p.months !== undefined) bonusMonths.value = p.months;
+  if (p.ins !== undefined) { insuredTouched.value = true; insuredAmount.value = p.ins; }
+  if (p.other !== undefined) otherBonus.value = p.other;
+  if (p.svc !== undefined) serviceMonths.value = p.svc;
+});
 
 watch(bonus, (v) => { if (v < 0) bonus.value = 0; if (v > 100000000) bonus.value = 100000000 })
 watch(monthlySalary, (v) => { if (v < 0) monthlySalary.value = 0; if (v > 10000000) monthlySalary.value = 10000000 })

@@ -68,6 +68,9 @@
         </div>
         </div>
 
+        <!-- 結果分享：連結只帶 4 個關鍵欄位（股數、每股配息、次數、股價） -->
+        <ResultShare :share-url="shareUrl" :result-text="resultText" />
+
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
@@ -89,8 +92,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 import { SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
 
 const shares = ref(1000)
@@ -134,6 +139,32 @@ const insight = computed(() => {
 
 const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
 const fmt2 = (n) => (n || 0).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+
+// ── 結果分享（共用模組 shareLink）─────────────────────────────────
+const shareUrl = computed(() => buildShareUrl('/tools/etf-dividend-calculator', [
+  { key: 'sh', value: Math.round(shares.value || 0) },
+  { key: 'dps', value: dividendPerShare.value || 0 },
+  { key: 'freq', value: frequency.value || 1 },
+  { key: 'price', value: price.value || 0 },
+]));
+const resultText = computed(() =>
+  `【ETF 配息試算】持有 ${fmt(shares.value)} 股、每股配息 $${fmt2(dividendPerShare.value)}，本次配息 $${fmt(totalDividend.value)}、實拿 $${fmt(netDividend.value)}，一年實拿約 $${fmt(annualNet.value)}。`
+);
+
+// URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。
+onMounted(() => {
+  if (typeof window === 'undefined') return;
+  const p = readShareParams(window.location.search, {
+    sh: { kind: 'number', min: 0, max: 100000000 },
+    dps: { kind: 'number', min: 0, max: 1000 },
+    freq: { kind: 'enum', allowed: ['1', '2', '4', '12'] },
+    price: { kind: 'number', min: 0, max: 100000 },
+  });
+  if (p.sh !== undefined) shares.value = p.sh;
+  if (p.dps !== undefined) dividendPerShare.value = p.dps;
+  if (p.freq !== undefined) frequency.value = Number(p.freq);
+  if (p.price !== undefined) price.value = p.price;
+});
 
 watch(shares, (v) => { if (v < 0) shares.value = 0; if (v > 100000000) shares.value = 100000000 })
 watch(dividendPerShare, (v) => { if (v < 0) dividendPerShare.value = 0; if (v > 1000) dividendPerShare.value = 1000 })

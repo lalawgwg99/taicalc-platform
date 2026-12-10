@@ -176,6 +176,10 @@
       </section>
     </div>
 
+    <!-- 結果分享：連結只帶 4 個關鍵欄位（跑單收入、獎勵、里程、工時）；
+         油價、油耗、保養、保險用預設值，點開連結的人看到同一組入袋金額 -->
+    <ResultShare :share-url="shareUrl" :result-text="resultText" />
+
     <div v-if="netIncomeRaw < 0" class="calculator-footer-note text-center font-semibold" style="color:#be123c">
       注意：目前試算為負數，代表收入 cover 不住油錢、保養與保險成本。請先檢查里程、工時與跑單收入是否與實際相符，或提高單量、獎勵後再試算一次。
     </div>
@@ -187,6 +191,8 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 import {
   Chart,
   DoughnutController,
@@ -276,6 +282,17 @@ const profitMarginDisplay = computed(() =>
   grossIncome.value <= 0 ? '—' : profitMargin.value < 0 ? `−${Math.abs(profitMargin.value)}%` : `${profitMargin.value}%`
 );
 
+// ── 結果分享（共用模組 shareLink）─────────────────────────────────
+const shareUrl = computed(() => buildShareUrl('/tools/delivery-income-calculator', [
+  { key: 'base', value: Math.round(cBaseIncome.value) },
+  { key: 'inc', value: Math.round(cIncentive.value) },
+  { key: 'km', value: Math.round(cKilometers.value) },
+  { key: 'hrs', value: Math.round(cWorkHours.value) },
+]));
+const resultText = computed(() =>
+  `【外送收入試算】每月實際入袋 ${netIncomeRaw.value < 0 ? '−$' : '$'}${netIncomeDisplay.value}（時薪約 ${hourlyDisplay.value}、每公里 ${perKmDisplay.value}），總收入 $${grossIncomeDisplay.value}、總成本 $${totalCost.value}。`
+);
+
 // Chart
 const updateChart = () => {
   if (!chartCanvas.value) return;
@@ -315,6 +332,23 @@ const STORAGE_KEY_INPUTS = 'taicalc_delivery_inputs';
 const STORAGE_KEY_NET = 'taicalc_delivery_net';
 
 onMounted(() => {
+  // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
+  if (typeof window !== 'undefined') {
+    const p = readShareParams(window.location.search, {
+      base: { kind: 'number', min: 0, max: 10000000 },
+      inc: { kind: 'number', min: 0, max: 10000000 },
+      km: { kind: 'number', min: 0, max: 100000 },
+      hrs: { kind: 'number', min: 0, max: 744 },
+    });
+    if (p.base !== undefined || p.inc !== undefined || p.km !== undefined || p.hrs !== undefined) {
+      if (p.base !== undefined) baseIncome.value = p.base;
+      if (p.inc !== undefined) incentive.value = p.inc;
+      if (p.km !== undefined) kilometers.value = p.km;
+      if (p.hrs !== undefined) workHours.value = p.hrs;
+      setTimeout(updateChart, 100);
+      return; // skip localStorage
+    }
+  }
   const saved = localStorage.getItem(STORAGE_KEY_INPUTS);
   if (saved) {
     try {

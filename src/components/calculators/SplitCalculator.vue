@@ -170,25 +170,8 @@
         沒人欠誰，都結清了
       </div>
 
-      <!-- 操作按鈕 -->
-      <div class="mt-5 pt-4 border-t border-[#E3DCCB] flex flex-wrap items-center justify-center gap-3">
-        <button 
-          @click="copyResult" 
-          class="text-xs font-semibold text-[#1D4B34] hover:underline underline-offset-4 active:scale-95 py-2.5 px-2 min-h-[44px] transition-all flex items-center gap-1.5"
-        >
-          <span v-if="copyStatus === 'idle'">複製分帳文字</span>
-          <span v-else-if="copyStatus === 'failed'">複製失敗，請手動長按複製</span>
-          <span v-else>✓ 已複製到剪貼簿</span>
-        </button>
-        <button 
-          @click="copyShareLink" 
-          class="text-xs font-semibold text-ink-600 hover:underline underline-offset-4 active:scale-95 py-2.5 px-2 min-h-[44px] transition-all flex items-center gap-1.5"
-        >
-          <span v-if="shareFailed">複製失敗，請再試一次</span>
-          <span v-else-if="!shareCopied">複製分享連結</span>
-          <span v-else>✓ 連結已複製</span>
-        </button>
-      </div>
+      <!-- 操作按鈕：結果分享（共用元件 ResultShare） -->
+      <ResultShare :share-url="shareUrl" :result-text="resultText" />
     </div>
 
   </div>
@@ -197,7 +180,8 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { computeSplitSettlement } from '../../utils/calculators/split';
-import { copyTextWithFallback } from '../../utils/clipboard';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 
 const totalAmount = ref(1200);
 const serviceRate = ref(0); // 服務費率 %，預設 0% 不改變舊行為
@@ -225,8 +209,6 @@ const applyPreset = (preset) => {
     weight: 1
   }));
 };
-
-const copyStatus = ref('idle');
 
 const addMember = () => {
     const id = Date.now();
@@ -258,7 +240,7 @@ const settlementInfo = computed(() => {
 
 const transactions = computed(() => settlementInfo.value.transactions);
 
-const copyResult = async () => {
+const resultText = computed(() => {
     let lines = serviceFeeInfo.value.rate > 0
         ? [`【分帳結果】餐費: $${serviceFeeInfo.value.base}（服務費 ${serviceFeeInfo.value.rate}%：$${serviceFeeInfo.value.fee}）總額: $${serviceFeeInfo.value.grandTotal}`]
         : [`【分帳結果】總額: $${totalAmount.value}`];
@@ -268,47 +250,25 @@ const copyResult = async () => {
 
     if (transactions.value.length === 0 && settlementInfo.value.unpaid <= 0 && settlementInfo.value.overpaid <= 0) lines.push("沒人欠誰（已結清）");
     // 未付給店家／店家找錢的部分已包含在上方轉帳（「某人 → 店家」「店家 → 某人」），不再另列，避免重複計算。
+    return lines.join('\n');
+});
 
-    const ok = await copyTextWithFallback(lines.join('\n'));
-    if (ok) {
-        window.taicalcTrackEvent?.('result_copy', { copy_method: 'split_result' });
-        copyStatus.value = 'copied';
-        setTimeout(() => copyStatus.value = 'idle', 2000);
-    } else {
-        copyStatus.value = 'failed';
-        setTimeout(() => copyStatus.value = 'idle', 2500);
-    }
-};
-
-// ── 分享連結 ─────────────────────────────────────────────────
-const shareCopied = ref(false);
-const shareFailed = ref(false);
-
-const buildShareURL = () => {
-    if (typeof window === 'undefined') return '';
-    const p = new URLSearchParams({
-        total: String(totalAmount.value),
-        fee: String(serviceRate.value || 0),
-        mode:  mode.value,
-        m:     JSON.stringify(members.value.map(m => ({
-            n: m.name || '',
-            p: m.paid  || 0,
-            w: Number.isFinite(Number(m.weight)) ? Number(m.weight) : 1,
-        }))),
-    });
-    return `${window.location.origin}/tools/split-calculator?${p.toString()}`;
-};
-
-const copyShareLink = async () => {
-    const ok = await copyTextWithFallback(buildShareURL());
-    if (ok) {
-        shareCopied.value = true;
-        setTimeout(() => { shareCopied.value = false; }, 2500);
-    } else {
-        shareFailed.value = true;
-        setTimeout(() => { shareFailed.value = false; }, 2500);
-    }
-};
+// ── 分享連結（共用模組 shareLink）─────────────────────────────
+// 成員只寫「跟預設不一樣」的欄位（沒名字、沒先付、權重 1 就不寫），
+// 20 人大團的連結才不會爆長；讀回來時缺欄就補預設，相容舊版完整 JSON 連結。
+const shareUrl = computed(() => buildShareUrl('/tools/split-calculator', [
+    { key: 'total', value: totalAmount.value },
+    { key: 'm', value: JSON.stringify(members.value.map(m => {
+        const o = {};
+        if (m.name) o.n = m.name;
+        if (m.paid) o.p = m.paid;
+        const w = Number.isFinite(Number(m.weight)) ? Number(m.weight) : 1;
+        if (w !== 1) o.w = w;
+        return o;
+    })) },
+    { key: 'mode', value: mode.value },
+    { key: 'fee', value: serviceRate.value || 0 },
+]));
 
 // Persistence
 const STORAGE_KEY = 'taicalc_split_v2';
@@ -338,16 +298,21 @@ onMounted(() => {
             weight: clampNum(item.w ?? item.weight, 0, 100, 1),
         }));
     };
-    // 1. URL 參數優先（分享連結）
+    // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制）
     if (typeof window !== 'undefined') {
-        const p = new URLSearchParams(window.location.search);
-        if (p.has('total') || p.has('m')) {
-            if (p.has('total'))  totalAmount.value = clampNum(p.get('total'), 0, 100000000, totalAmount.value);
-            if (p.has('fee'))    serviceRate.value = clampNum(p.get('fee'), 0, 100, 0);
-            if (p.has('mode'))   mode.value        = p.get('mode') === 'weighted' ? 'weighted' : 'even';
-            if (p.has('m')) {
+        const p = readShareParams(window.location.search, {
+            total: { kind: 'number', min: 0, max: 100000000 },
+            fee: { kind: 'number', min: 0, max: 100 },
+            mode: { kind: 'enum', allowed: ['even', 'weighted'] },
+        });
+        if (p.total !== undefined || p.fee !== undefined || p.mode !== undefined || new URLSearchParams(window.location.search).has('m')) {
+            if (p.total !== undefined) totalAmount.value = p.total;
+            if (p.fee !== undefined) serviceRate.value = p.fee;
+            if (p.mode !== undefined) mode.value = p.mode;
+            const mRaw = new URLSearchParams(window.location.search).get('m');
+            if (mRaw) {
                 try {
-                    const membersFromUrl = sanitizeMembers(JSON.parse(p.get('m')));
+                    const membersFromUrl = sanitizeMembers(JSON.parse(mRaw));
                     if (membersFromUrl) members.value = membersFromUrl;
                 } catch(_) {}
             }
