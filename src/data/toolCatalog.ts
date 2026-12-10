@@ -398,7 +398,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '收入與債務', desc: '外送實拿、信貸與債務整合', icon: 'work', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
   { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
-  { title: '家庭買車', desc: '育兒津貼、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
+  { title: '家庭生活', desc: '育兒津貼、留停津貼、買車總成本', icon: 'family', hrefs: ['/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
 ];
 
 export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
