@@ -6,7 +6,6 @@ import {
   EXTENSION_MULTIPLIER,
   LOW_INCOME_MONTHLY_THRESHOLD,
   MAX_RELIEF_YEARS,
-  PREVIOUS_STUDENT_LOAN_RATE_PCT,
   annuityMonthlyPayment,
   calcStudentLoan,
   interestOnlyMonthly,
