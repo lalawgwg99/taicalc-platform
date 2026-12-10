@@ -178,7 +178,7 @@
 
     <!-- 結果分享：連結只帶 4 個關鍵欄位（跑單收入、獎勵、里程、工時）；
          油價、油耗、保養、保險用預設值，點開連結的人看到同一組入袋金額 -->
-    <ResultShare :share-url="shareUrl" :result-text="resultText" />
+    <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
 
     <div v-if="netIncomeRaw < 0" class="calculator-footer-note text-center font-semibold" style="color:#be123c">
       注意：目前試算為負數，代表收入 cover 不住油錢、保養與保險成本。請先檢查里程、工時與跑單收入是否與實際相符，或提高單量、獎勵後再試算一次。
@@ -191,7 +191,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
-import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
 import {
   Chart,
@@ -292,6 +292,9 @@ const shareUrl = computed(() => buildShareUrl('/tools/delivery-income-calculator
 const resultText = computed(() =>
   `【外送收入試算】每月實際入袋 ${netIncomeRaw.value < 0 ? '−$' : '$'}${netIncomeDisplay.value}（時薪約 ${hourlyDisplay.value}、每公里 ${perKmDisplay.value}），總收入 $${grossIncomeDisplay.value}、總成本 $${totalCost.value}。`
 );
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('跑一整天外送，到底賺多少要扣完成本才知道。', '油錢、耗損、勞健保扣一扣，時薪才是真的時薪。', shareUrl.value));
+
 
 // Chart
 const updateChart = () => {

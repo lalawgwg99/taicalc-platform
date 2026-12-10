@@ -69,7 +69,7 @@
         </div>
 
         <!-- 結果分享：連結只帶 4 個關鍵欄位（股數、每股配息、次數、股價） -->
-        <ResultShare :share-url="shareUrl" :result-text="resultText" />
+        <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
@@ -94,7 +94,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
-import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
 import { SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
 
@@ -150,6 +150,9 @@ const shareUrl = computed(() => buildShareUrl('/tools/etf-dividend-calculator', 
 const resultText = computed(() =>
   `【ETF 配息試算】持有 ${fmt(shares.value)} 股、每股配息 $${fmt2(dividendPerShare.value)}，本次配息 $${fmt(totalDividend.value)}、實拿 $${fmt(netDividend.value)}，一年實拿約 $${fmt(annualNet.value)}。`
 );
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('配息入帳的感覺很好，但要先扣稅。', '配多少、實拿多少、一年下來有多少，算過才踏實。', shareUrl.value));
+
 
 // URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。
 onMounted(() => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildShareUrl, hasShareParams, MAX_SHARE_URL_LENGTH, readShareParams } from './shareLink';
+import { buildShareUrl, buildThreadsText, hasShareParams, MAX_SHARE_URL_LENGTH, readShareParams, THREADS_CTA } from './shareLink';
 
 describe('buildShareUrl', () => {
   it('把輸入寫進參數，別人點開能重現', () => {
@@ -97,5 +97,22 @@ describe('hasShareParams', () => {
     expect(hasShareParams('?salary=45000', ['salary', 'dep'])).toBe(true);
     expect(hasShareParams('?foo=1', ['salary', 'dep'])).toBe(false);
     expect(hasShareParams('', ['salary'])).toBe(false);
+  });
+});
+
+describe('buildThreadsText', () => {
+  it('三行：體感句／結論句／固定句＋連結', () => {
+    const url = 'https://taicalc.com/tools/electricity-calculator?kwh=400&sum=1';
+    const text = buildThreadsText('夏天電費總是比想像中貴。', '一度電不是固定價，用越多、單價越高。', url);
+    const lines = text.split('\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toBe('夏天電費總是比想像中貴。');
+    expect(lines[1]).toBe('一度電不是固定價，用越多、單價越高。');
+    expect(lines[2]).toBe(`${THREADS_CTA}：${url}`);
+  });
+
+  it('第三行固定句不含建議字眼', () => {
+    expect(THREADS_CTA).toBe('我在 TaiCalc 算的，換你的數字試試');
+    expect(THREADS_CTA).not.toContain('應該');
   });
 });

@@ -106,3 +106,20 @@ export function hasShareParams(search: string, keys: string[]): boolean {
   const p = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
   return keys.some((k) => p.has(k));
 }
+
+/**
+ * Threads 三行版文案（TaiCalc 第一層第 8 項）。
+ *
+ * 第一行體感句、第二行結論句由各工具人工寫（不用模板套數字、不寫建議、
+ * 不寫「你應該」）；第三行固定是這句＋連結，連結裡有輸入的數字。
+ * LINE 版維持一行結論＋連結（ResultShare 那邊組裝），不在這裡。
+ */
+export const THREADS_CTA = '我在 TaiCalc 算的，換你的數字試試';
+
+export function buildThreadsText(
+  feelLine: string,
+  resultLine: string,
+  url: string,
+): string {
+  return `${feelLine}\n${resultLine}\n${THREADS_CTA}：${url}`;
+}

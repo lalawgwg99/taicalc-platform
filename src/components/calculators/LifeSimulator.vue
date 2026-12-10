@@ -156,6 +156,8 @@
       <p class="mt-2 text-xs leading-relaxed text-ink-400">
         每月可花用每年提領 4% 估算（資產 × 4% ÷ 12），保守一點可打八折看；目標是每月想花 × 12 × 25 倍（4% 法則）。
       </p>
+      <!-- 結果分享（共用元件 ResultShare）：連結帶參數，點開重現同一組輸入與結果 -->
+      <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
     </div>
 
     <!-- 資產走勢：墨水筆觸曲線＋金色目標線＋年齡刻度 -->
@@ -281,6 +283,8 @@ import {
   resolveLifeParams,
   type LifeRolePreset,
 } from '../../utils/calculators/lifeRoles';
+import { buildShareUrl, buildThreadsText } from '../../utils/shareLink';
+import ResultShare from '../ResultShare.vue';
 
 const age = ref(35);
 const retireAge = ref(65);
@@ -342,6 +346,31 @@ const headlineInput = computed(() => ({
 }));
 
 const result = computed(() => computeHeadline(headlineInput.value));
+
+// ── 結果分享（共用元件 ResultShare，第 7 項補漏）─────────────────
+// 連結帶關鍵輸入：年齡、退休年齡、月薪、月存、報酬、通膨，
+// 其餘影響結果的欄位（薪資成長、目標花費、現有資產、法定退休金）也一起帶，
+// 點開連結重現同一組輸入與結果。鍵名沿用既有 resolveLifeParams（age/retire/
+// income/save/ret/infl/growth/spend/assets/pension），不另開一套；
+// 不帶 role，避免職業範例預設覆蓋使用者改過的數字。不含識別資訊。
+const shareUrl = computed(() => buildShareUrl('/tools/life-simulator', [
+  { key: 'age', value: headlineInput.value.age },
+  { key: 'retire', value: headlineInput.value.retireAge },
+  { key: 'income', value: headlineInput.value.monthlyIncome },
+  { key: 'save', value: headlineInput.value.monthlySave },
+  { key: 'ret', value: headlineInput.value.annualReturn },
+  { key: 'infl', value: headlineInput.value.inflation },
+  { key: 'growth', value: headlineInput.value.incomeGrowth },
+  { key: 'spend', value: headlineInput.value.targetSpend },
+  { key: 'assets', value: headlineInput.value.currentAssets },
+  { key: 'pension', value: headlineInput.value.pensionMonthly },
+]));
+const resultText = computed(() =>
+  `【人生模擬器】${headlineInput.value.age} 歲、月薪 $${fmt(headlineInput.value.monthlyIncome)}、每月存 $${fmt(headlineInput.value.monthlySave)}，到 ${headlineInput.value.retireAge} 歲約存 ${fmtWan(result.value.assetsReal)}（今天的物價），退休後每月約可花 $${fmt(result.value.monthlySpendable)} 元。`,
+);
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('退休要存多少，每次想都覺得是個天文數字。', '把年齡、月薪、每月存多少放進去，幾歲存夠一目了然。', shareUrl.value));
+
 const scenarioResult = computed(() =>
   scenario.value === 'none'
     ? null

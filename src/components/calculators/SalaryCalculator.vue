@@ -122,8 +122,8 @@
                 </div>
 
                 <!-- 結果分享（共用元件 ResultShare）：舊「分享結果」鈕只貼不帶參數的連結，
-                     改為兩顆鈕——複製結果文字／複製結果連結（含輸入參數） -->
-                <ResultShare :share-url="shareUrl" :result-text="resultText" />
+                     改為三顆鈕——複製 LINE 摘要／複製 Threads 版／複製結果連結（含輸入參數） -->
+                <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
 
                 <div class="flex justify-center">
                     <SnapshotButton
@@ -469,7 +469,7 @@
         </div>
 
         <!-- 結果分享（比較模式）：連結帶 A、B 兩邊 4 個關鍵欄位 -->
-        <ResultShare v-if="mode === 'compare'" :share-url="shareUrl" :result-text="resultText" />
+        <ResultShare v-if="mode === 'compare'" :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
 
         <!-- 費率說明 -->
         <div class="note-box space-y-2">
@@ -521,7 +521,7 @@ Chart.register(LineController, DoughnutController, LineElement, PointElement, Ar
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
-import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
 import {
     EMPLOYER_PENSION_RATE,
@@ -759,6 +759,10 @@ const resultText = computed(() => {
   }
   return `【薪資實拿試算】月薪 $${(salary.value || 0).toLocaleString()}，每月實拿 $${monthlyNet.value.toLocaleString()}、整年總共 $${yearlyNet.value.toLocaleString()}，每月可存約 $${Math.round(monthlyDisposable.value).toLocaleString()}。`;
 });
+
+
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('薪資單上的數字，和真正入帳的總是差一截。', '勞健保、勞退扣完，每月實拿多少，一算就清楚。', shareUrl.value));
 
 // ── 圖表 ───────────────────────────────────────────────────────
 const CHART_COLORS = {

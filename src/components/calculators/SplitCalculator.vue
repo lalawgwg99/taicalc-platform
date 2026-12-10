@@ -171,7 +171,7 @@
       </div>
 
       <!-- 操作按鈕：結果分享（共用元件 ResultShare） -->
-      <ResultShare :share-url="shareUrl" :result-text="resultText" />
+      <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
     </div>
 
   </div>
@@ -180,7 +180,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { computeSplitSettlement } from '../../utils/calculators/split';
-import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
 
 const totalAmount = ref(1200);
@@ -269,6 +269,8 @@ const shareUrl = computed(() => buildShareUrl('/tools/split-calculator', [
     { key: 'mode', value: mode.value },
     { key: 'fee', value: serviceRate.value || 0 },
 ]));
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('吃完飯算錢最尷尬，每次都要有人掏手機。', '總額、服務費、每個人該付多少，一次算清楚。', shareUrl.value));
 
 // Persistence
 const STORAGE_KEY = 'taicalc_split_v2';

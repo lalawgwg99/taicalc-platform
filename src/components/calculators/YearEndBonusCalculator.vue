@@ -84,7 +84,7 @@
         </div>
 
         <!-- 結果分享：連結帶輸入模式＋年終總額／月薪月數＋投保金額＋其他獎金＋在職月數 -->
-        <ResultShare :share-url="shareUrl" :result-text="resultText" />
+        <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
@@ -112,7 +112,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
-import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
 import {
   WITHHOLD_THRESHOLD,
@@ -219,6 +219,9 @@ const shareUrl = computed(() => buildShareUrl('/tools/year-end-bonus-calculator'
 const resultText = computed(() =>
   `【年終獎金試算】年終總額 $${fmt(grossBonus.value)}${prorated.value ? `（在職 ${serviceMonths.value}/12，換算 $${fmt(effectiveBonus.value)}）` : ''}，預扣稅 $${fmt(withholdingTax.value)}、補充保費 $${fmt(suppFee.value)}，實拿 $${fmt(netBonus.value)}。`
 );
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('年終還沒入帳，心裡已經先花掉一半了。', '預扣的稅和補充保費先扣掉，實拿多少先有個底。', shareUrl.value));
+
 
 // URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。
 // 沒有參數時留預設；ins 從連結來時先標已手動填過，月薪 watch 才不會把它蓋掉。

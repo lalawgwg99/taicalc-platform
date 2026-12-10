@@ -121,7 +121,7 @@
         電費太高？換 1 級家電一年省多少＋補助 3,000 →
       </a>
       <!-- 結果分享：連結只帶度數＋夏月兩個關鍵欄位 -->
-      <ResultShare :share-url="shareUrl" :result-text="resultText" />
+      <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
     </section>
     </div>
     </div>
@@ -541,7 +541,7 @@ import {
   estimateAcInputKw,
   estimateAcMonthlyKwh
 } from '../../utils/calculators/electricity';
-import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
 
 const APPLIANCE_PRESETS = [
@@ -641,6 +641,9 @@ const shareUrl = computed(() => buildShareUrl('/tools/electricity-calculator', [
 const resultText = computed(() =>
   `【電費試算】每月用電 ${Math.round(Number(kwh.value) || 0)} 度（${isSummer.value ? '夏月' : '非夏月'}），預估電費 $${totalCost.value.toLocaleString()}，平均一度 $${avgRate.value}。一期帳單約 $${(totalCost.value * 2).toLocaleString()}。`
 );
+// ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('夏天電費總是比想像中貴。', '一度電不是固定價，用越多、單價越高，級距一跳差很多。', shareUrl.value));
+
 
 const highTierPercent = computed(() => {
   if (breakdown.value.length < 2 || totalCost.value <= 0) return 0;
