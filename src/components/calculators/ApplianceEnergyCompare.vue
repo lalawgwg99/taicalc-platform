@@ -1,5 +1,3 @@
-// TaiCalc：家電耗電比一比
-// 輸入能源效率標示的「每年耗電量」（或功率＋時數換算），比較最多 3 台家電的年電費與 10 年總持有成本。
 <template>
     <div class="calculator-shell space-y-4">
 
@@ -10,18 +8,18 @@
                 <div class="p-4">
                     <p class="text-[11px] font-bold text-ink-400 mb-2">能源效率標示長這樣（重點只有 2 個）</p>
                     <div class="p-3 space-y-2 text-sm">
-                        <div class="rounded-lg bg-amber-100 border-2 border-amber-400 p-2.5 relative">
+                        <div class="border-l-2 border-[#A58436] bg-[#F6F0E4] p-3 relative">
                             <p class="text-xs text-ink-400">每年耗電量</p>
                             <p class="text-xl font-black text-ink-700">約 <span class="text-brand-700">XXX</span> 度</p>
-                            <span class="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                            <span class="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-[#1D4B34] text-white text-xs font-bold flex items-center justify-center">1</span>
                         </div>
-                        <p class="text-[11px] text-ink-500"><strong>① 這個數字填進來</strong>，就是比電費用的年耗電量</p>
-                        <div class="rounded-lg bg-paper-100 p-2.5 relative">
+                        <p class="text-xs text-ink-500"><strong>① 這個數字填進來</strong>，就是比電費用的年耗電量</p>
+                        <div class="border-l-2 border-[#E3DCCB] bg-[#F6F0E4]/60 p-3 relative">
                             <p class="text-xs text-ink-400">能源效率等級</p>
                             <p class="text-lg font-black text-ink-700">第 <span class="text-brand-700">1</span> 級 <span class="text-xs font-normal text-ink-400">（1 最省 → 5 最耗電）</span></p>
-                            <span class="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+                            <span class="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-ink-600 text-white text-xs font-bold flex items-center justify-center">2</span>
                         </div>
-                        <p class="text-[11px] text-ink-500"><strong>② 等級只看排名</strong>，同級之間還是要比 ① 的數字才準</p>
+                        <p class="text-xs text-ink-500"><strong>② 等級只看排名</strong>，同級之間還是要比 ① 的數字才準</p>
                     </div>
                 </div>
                 <div class="text-sm space-y-2.5">
@@ -41,7 +39,7 @@
             <label for="fld-price" class="block text-xs font-medium text-ink-400 mb-1.5">平均每度電價（元/度）</label>
             <input id="fld-price" type="text" inputmode="decimal" v-model.number="pricePerKwh" aria-label="平均每度電價"
                 class="input-clean text-xl font-semibold tabular-nums" placeholder="4.0">
-            <p class="mt-2 text-[11px] text-ink-400">不知道填多少？看自家電費帳單「總金額 ÷ 總度數」，一般家庭約 3～5 元。</p>
+            <p class="mt-2 text-sm text-ink-500">不知道填多少？看自家電費帳單「總金額 ÷ 總度數」，一般家庭約 3～5 元。</p>
         </div>
 
         <!-- 三台輸入 -->
@@ -162,7 +160,7 @@
             <div class="border-l-2 border-[#A58436] pl-3 py-1 space-y-1.5">
                 <p v-for="(line, i) in insights" :key="i" class="text-sm leading-relaxed text-ink-600">{{ line }}</p>
             </div>
-            <p class="text-[11px] text-ink-400">估算說明：年耗電量來自標示值或功率換算；電費＝年耗電 × 平均每度電價，未計入台電累進級距與夏月加價，實際以帳單為準。</p>
+            <p class="text-sm text-ink-400">估算說明：年耗電量來自標示值或功率換算；電費＝年耗電 × 平均每度電價，未計入台電累進級距與夏月加價，實際以帳單為準。</p>
         </div>
         <div v-else class="border-t border-[#E3DCCB] pt-6 text-center">
             <p class="text-sm text-ink-400">在上方輸入至少一台家電的年耗電量（或功率＋時數），就會自動開始比較。</p>

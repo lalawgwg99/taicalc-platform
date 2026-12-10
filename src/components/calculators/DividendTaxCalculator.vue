@@ -1,6 +1,3 @@
-// TaiCalc：股利所得課稅選擇試算器
-// 輸入全年股利所得（54C）＋股利以外的綜合所得淨額，合併計稅（8.5% 抵減、
-// 上限 8 萬元）vs 分離課稅（28%）兩路並排，直接給選哪個、省多少。
 <template>
     <div class="calculator-shell space-y-4">
 
@@ -22,9 +19,9 @@
                 <input id="fld-other-net" type="text" inputmode="decimal" v-model.number="otherNetIncome" aria-label="股利以外的綜合所得淨額" placeholder="輸入綜合所得淨額"
                     class="input-clean text-lg font-semibold tabular-nums">
             </div>
-            <p class="text-[11px] text-ink-400">股利填扣繳憑單 54C 那一欄（國內股利或盈餘所得）。ETF 配息只填 54C 那一塊：通知書上的 76（已實現資本利得）個人停徵所得稅、71（海外所得）不併入綜所稅，兩塊都不要算進來。</p>
-            <p class="text-[11px] text-ink-400">綜合所得淨額＝全年所得扣掉免稅額與各項扣除額之後的數字，不含股利。不知道數字多少，先用<a href="/tools/income-tax-calculator" class="underline underline-offset-2">綜合所得稅試算</a>算不含股利的淨額，再回來填。</p>
-            <p class="text-[11px] text-ink-400">{{ taxYear === '115' ? '115 年度（2026 年所得，2027 年 5 月申報）級距：61 萬以下 5%、138 萬以下 12%、277 萬以下 20%、519 萬以下 30%、超過 519 萬 40%。' : '114 年度（2025 年所得，2026 年 5 月申報）級距：59 萬以下 5%、133 萬以下 12%、266 萬以下 20%、498 萬以下 30%、超過 498 萬 40%。' }}</p>
+            <p class="text-sm leading-relaxed text-ink-500">股利填扣繳憑單 54C 那一欄（國內股利或盈餘所得）。ETF 配息只填 54C 那一塊：通知書上的 76（已實現資本利得）個人停徵所得稅、71（海外所得）不併入綜所稅，兩塊都不要算進來。</p>
+            <p class="text-sm leading-relaxed text-ink-500">綜合所得淨額＝全年所得扣掉免稅額與各項扣除額之後的數字，不含股利。不知道數字多少，先用<a href="/tools/income-tax-calculator" class="font-medium text-[#1D4B34] underline underline-offset-2">綜合所得稅試算</a>算不含股利的淨額，再回來填。</p>
+            <p class="text-sm leading-relaxed text-ink-400">{{ taxYear === '115' ? '115 年度（2026 年所得，2027 年 5 月申報）級距：61 萬以下 5%、138 萬以下 12%、277 萬以下 20%、519 萬以下 30%、超過 519 萬 40%。' : '114 年度（2025 年所得，2026 年 5 月申報）級距：59 萬以下 5%、133 萬以下 12%、266 萬以下 20%、498 萬以下 30%、超過 498 萬 40%。' }}</p>
         </div>
 
         </div>
@@ -78,18 +75,13 @@
             <ul class="text-xs leading-relaxed text-ink-500 space-y-1 list-disc pl-4">
                 <li v-for="(line, i) in insight" :key="i">{{ line }}</li>
             </ul>
-            <p class="text-[11px] text-ink-400">試算結果不是申報金額，實際應納稅額以國稅局核定為準。選分離課稅會影響長照特別扣除與房屋租金特別扣除：股利按 28% 分開計稅者，那兩項直接不適用，報稅前一併算進去再決定。</p>
+            <p class="text-sm text-ink-400">試算結果不是申報金額，實際應納稅額以國稅局核定為準。選分離課稅會影響長照特別扣除與房屋租金特別扣除：股利按 28% 分開計稅者，那兩項直接不適用，報稅前一併算進去再決定。</p>
         </div>
 
         <div class="flex gap-2">
             <a href="/tools/income-tax-calculator"
-                class="flex-1 flex items-center justify-center gap-2 px-0 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
+                class="flex-1 flex min-h-[44px] items-center justify-center gap-2 px-0 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
                 算綜合所得淨額
-                <span aria-hidden="true">→</span>
-            </a>
-            <a href="/tools/etf-dividend-calculator"
-                class="flex-1 flex items-center justify-center gap-2 px-0 py-2.5 text-sm text-ink-600 hover:text-[#1D4B34] hover:underline transition-all">
-                算 ETF 配息實領
                 <span aria-hidden="true">→</span>
             </a>
         </div>

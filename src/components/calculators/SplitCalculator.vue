@@ -144,7 +144,7 @@
             <span class="text-xs text-ink-400 font-medium">轉給</span>
             <span class="font-bold text-brand-600">{{ tx.to }}</span>
           </div>
-          <div class="font-mono font-bold text-2xl text-ink-900">${{ tx.amount.toLocaleString() }}</div>
+          <div class="receipt-main-value font-bold text-ink-900 whitespace-nowrap tabular-nums overflow-hidden text-ellipsis">${{ tx.amount.toLocaleString() }}</div>
         </div>
       </div>
       <!-- 每人應付：不論有無店家欠款都直接列出，不用再從轉帳金額反推 -->

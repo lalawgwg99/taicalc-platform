@@ -19,6 +19,7 @@ import { defaultInput } from "./defaults";
 import type { PlanningInput, ProjectionResult } from "./domain/types";
 import { validateInput } from "./domain/validation";
 import { projectPlan, projectScenarios } from "./engine/project";
+import { shareOrOpenFile } from "../utils/shareFile";
 
 const STORAGE_KEY = "nestegg-web-v1";
 const QUICK_STORAGE_KEY = "nestegg-quick-v1";
@@ -171,12 +172,25 @@ export default function App() {
         })(),
       };
       const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "nestegg-data.json";
-      a.click();
-      URL.revokeObjectURL(url);
+      const file = new File([blob], "nestegg-data.json", { type: "application/json" });
+      if (
+        typeof navigator !== "undefined" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [file] })
+      ) {
+        // 可分享（iOS Safari 等）：走分享 sheet，避開 a.download 失效
+        void shareOrOpenFile(blob, "nestegg-data.json");
+      } else {
+        // 桌機：維持原本 a.download 直接下載
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nestegg-data.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     } catch {
       // 下載失敗時靜默略過，不影響試算
     }

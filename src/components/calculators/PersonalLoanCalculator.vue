@@ -124,9 +124,9 @@
 
           <div class="mt-5 flex flex-wrap gap-x-4 gap-y-1">
             <a href="/tools/debt-consolidation-calculator" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">多筆債務逐筆比較 →</a>
-            <a href="/tools/car-loan-calculator" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">車貸試算 →</a>
+            <a href="/tools/car-cost-calculator?tab=loan" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">車貸試算 →</a>
             <a href="/tools/mortgage-calculator" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">房貸試算 →</a>
-            <a href="/tools/refinance-calculator" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">房貸轉貸損益 →</a>
+            <a href="/tools/mortgage-calculator?tab=refinance" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">房貸轉貸損益 →</a>
           </div>
 
           <div class="mt-3">

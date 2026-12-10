@@ -5,7 +5,7 @@
 
         <div class="card-surface p-5">
             <p class="text-sm font-bold text-ink-700 mb-1">把銀行開給你的條件輸進來，我幫你檢查有沒有地雷</p>
-            <p class="text-[11px] text-ink-400">銀行不會自己說自己的壞話。以下檢查基準來自市場常見行情與金管會揭露規範，實際以契約為準。</p>
+            <p class="text-sm text-ink-400">銀行不會自己說自己的壞話。以下檢查基準來自市場常見行情與金管會揭露規範，實際以契約為準。</p>
         </div>
 
         <!-- 輸入 -->
@@ -54,40 +54,40 @@
         </div>
 
         <!-- 檢測結果 -->
-        <div v-if="hasInput" aria-live="polite" class="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-sm space-y-3">
+        <div v-if="hasInput" aria-live="polite" class="border-t border-[#E3DCCB] pt-5 space-y-4">
             <div class="flex items-center gap-3">
                 <span class="text-3xl">{{ verdict.emoji }}</span>
                 <div>
                     <p class="text-base font-bold text-ink-700">{{ verdict.title }}</p>
-                    <p class="text-xs text-ink-400">{{ verdict.desc }}</p>
+                    <p class="text-sm text-ink-500">{{ verdict.desc }}</p>
                 </div>
             </div>
 
-            <div v-if="estimatedApr" class="rounded-xl bg-brand-50 border border-brand-200 p-3.5">
+            <div v-if="estimatedApr" class="border-l-2 border-[#1D4B34] bg-[#F6F0E4]/70 pl-4 pr-3 py-3">
                 <p class="text-xs font-bold text-brand-700 mb-1">你沒填總費用年百分率，我幫你估算</p>
-                <p class="text-sm text-ink-600">貸款 {{ amount }} 萬、開辦費 {{ fmt(fee) }} 元、廣告利率 {{ adRate }}%，<strong>實質年利率約 {{ estimatedApr }}%</strong>（已把開辦費攤入）。</p>
+                <p class="text-sm text-ink-600">貸款 {{ amount }} 萬、開辦費 {{ fmt(fee) }} 元、廣告利率 {{ adRate }}%，<strong class="whitespace-nowrap tabular-nums">實質年利率約 {{ estimatedApr }}%</strong>（已把開辦費攤入）。</p>
             </div>
 
-            <div class="space-y-2.5">
-                <div v-for="(c, i) in checks" :key="i" class="flex gap-3 rounded-xl border p-3.5"
-                    :class="c.level === 'red' ? 'border-red-200 bg-red-50' : c.level === 'yellow' ? 'border-amber-200 bg-amber-50' : 'border-green-200 bg-green-50'">
+            <div class="divide-y divide-[#E3DCCB] border-t border-[#E3DCCB]">
+                <div v-for="(c, i) in checks" :key="i" class="flex gap-3 border-l-2 pl-3.5 py-3.5"
+                    :class="c.level === 'red' ? 'border-red-500 bg-red-50/40' : c.level === 'yellow' ? 'border-amber-500 bg-amber-50/40' : 'border-[#1D4B34] bg-transparent'">
                     <span class="text-xl shrink-0">{{ c.level === 'red' ? '🔴' : c.level === 'yellow' ? '🟡' : '🟢' }}</span>
                     <div>
                         <p class="text-sm font-bold text-ink-700">{{ c.title }}</p>
-                        <p class="text-[13px] leading-relaxed text-ink-600 mt-0.5">{{ c.desc }}</p>
+                        <p class="text-sm leading-relaxed text-ink-600 mt-0.5">{{ c.desc }}</p>
                     </div>
                 </div>
             </div>
 
-            <details v-if="talkPoints.length" class="rounded-xl bg-paper-100 p-4">
-                <summary class="cursor-pointer text-xs font-bold text-ink-400">拿去跟銀行談的話術</summary>
-                <ul class="mt-2 space-y-1.5">
-                    <li v-for="(t, i) in talkPoints" :key="i" class="text-[13px] leading-relaxed text-ink-600">{{ t }}</li>
+            <details v-if="talkPoints.length" class="border-t border-[#E3DCCB] pt-3">
+                <summary class="flex min-h-[44px] cursor-pointer items-center text-sm font-bold text-ink-600">拿去跟銀行談的話術</summary>
+                <ul class="mt-2 space-y-1.5 pb-2">
+                    <li v-for="(t, i) in talkPoints" :key="i" class="text-sm leading-relaxed text-ink-600">{{ t }}</li>
                 </ul>
             </details>
-            <p class="text-[11px] text-ink-400">基準：廣告利率 2.1%～3%、開辦費 0～3,000 元、綁約 12 個月、違約金 1%～3%、聯徵 3 個月內 ≤2 次；實際以契約為準。</p>
+            <p class="text-xs text-ink-400">基準：廣告利率 2.1%～3%、開辦費 0～3,000 元、綁約 12 個月、違約金 1%～3%、聯徵 3 個月內 ≤2 次；實際以契約為準。</p>
         </div>
-        <div v-else class="rounded-2xl border border-dashed border-paper-300 p-6 text-center">
+        <div v-else class="border-t border-[#E3DCCB] py-6 text-center">
             <p class="text-sm text-ink-400">輸入銀行開的條件，就會開始逐項檢測。</p>
         </div>
     </div>
@@ -96,14 +96,14 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 
-const amount = ref(null);       // 萬元
+const amount = ref(50);         // 萬元（預設常見信貸範例，掛載即出結果）
 const termMonths = ref(84);
-const adRate = ref(null);       // 廣告年利率 %
+const adRate = ref(2.68);       // 廣告年利率 %
 const apr = ref(null);          // 總費用年百分率 %
-const fee = ref(null);          // 開辦費 元
-const lockMonths = ref(null);   // 綁約期 月
-const penalty = ref(null);      // 違約金 %
-const inquiries = ref(null);    // 聯徵查詢次數
+const fee = ref(3000);          // 開辦費 元
+const lockMonths = ref(12);     // 綁約期 月
+const penalty = ref(1);         // 違約金 %
+const inquiries = ref(1);       // 聯徵查詢次數
 const bundled = ref(false);     // 搭售
 
 const hasInput = computed(() => (amount.value || 0) > 0 || (adRate.value || 0) > 0 || (fee.value || 0) > 0);

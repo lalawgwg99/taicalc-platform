@@ -62,6 +62,7 @@
 </template>
 
 <script setup>
+import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import cities from '../../data/cities.json';
@@ -99,12 +100,12 @@ const buildShareURL = () => {
     return `${window.location.origin}/cost-of-living/compare?${p.toString()}`
 }
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL())
-        shareCopied.value = true
-        setTimeout(() => { shareCopied.value = false }, 2500)
-    } catch (_) {}
-}
+    const ok = await copyTextWithFallback(buildShareURL());
+    if (ok) {
+        shareCopied.value = true;
+        setTimeout(() => { shareCopied.value = false; }, 2000);
+    }
+};
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const p = new URLSearchParams(window.location.search)

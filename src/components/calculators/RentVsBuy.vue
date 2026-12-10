@@ -86,19 +86,19 @@
             />
         </div>
 
-        <div class="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm space-y-2">
+        <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
             <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">哪個划算</p>
-            <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
-            <p class="text-[11px] text-ink-400">本比較未計裝潢、仲介、搬家與心理因素；房價與租金漲幅假設會大幅影響結果。</p>
+            <p class="text-sm leading-relaxed text-ink-600">{{ insight }}</p>
+            <p class="text-xs text-ink-400">本比較未計裝潢、仲介、搬家與心理因素；房價與租金漲幅假設會大幅影響結果。</p>
         </div>
 
         <div class="flex gap-2">
             <button @click="copyShareLink"
-                class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-paper-300 bg-white text-sm text-ink-600 hover:border-brand-200 hover:text-brand-600 transition-all">
+                class="flex-1 flex min-h-[44px] items-center justify-center gap-2 py-2.5 border-b border-paper-300 text-sm text-ink-600 hover:border-brand-400 hover:text-brand-700 transition-all">
                 {{ shareCopied ? '已複製連結 ✓' : '複製比較結果連結' }}
             </button>
             <a href="/tools/mortgage-calculator?tab=owncost"
-                class="flex-1 flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700 transition-all hover:border-brand-400 hover:bg-brand-100">
+                class="flex-1 flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
                 進階：買房持有成本試算
                 <span aria-hidden="true">→</span>
             </a>
@@ -107,6 +107,7 @@
 </template>
 
 <script setup>
+import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import { calculateRentVsBuy } from '../../utils/calculators/rentVsBuy';
@@ -173,12 +174,12 @@ const buildShareURL = () => {
     return `${window.location.origin}/tools/mortgage-calculator?tab=rentbuy&${p.toString()}`
 }
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL())
-        shareCopied.value = true
-        setTimeout(() => { shareCopied.value = false }, 2500)
-    } catch (_) {}
-}
+    const ok = await copyTextWithFallback(buildShareURL());
+    if (ok) {
+        shareCopied.value = true;
+        setTimeout(() => { shareCopied.value = false; }, 2000);
+    }
+};
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const p = new URLSearchParams(window.location.search)

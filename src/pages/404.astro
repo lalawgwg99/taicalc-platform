@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { toolCatalog } from '../data/toolCatalog';
 
 const title = "找不到頁面｜TaiCalc";
-const description = "您要找的頁面不存在或已被移除。回到 TaiCalc 首頁，繼續使用 27 支免費生活計算工具。";
+const description = `您要找的頁面不存在或已被移除。回到 TaiCalc 首頁，繼續使用 ${toolCatalog.length} 支免費生活計算工具。`;
 const keywords = "404,找不到頁面,TaiCalc";
 ---
 

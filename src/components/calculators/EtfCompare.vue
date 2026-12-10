@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 
@@ -98,12 +99,12 @@ const buildShareURL = () => {
     return `${window.location.origin}/tools/etf-dividend-calculator?${p.toString()}`
 }
 const copyShareLink = async () => {
-    try {
-        await navigator.clipboard.writeText(buildShareURL())
-        shareCopied.value = true
-        setTimeout(() => { shareCopied.value = false }, 2500)
-    } catch (_) {}
-}
+    const ok = await copyTextWithFallback(buildShareURL());
+    if (ok) {
+        shareCopied.value = true;
+        setTimeout(() => { shareCopied.value = false; }, 2000);
+    }
+};
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const p = new URLSearchParams(window.location.search)
