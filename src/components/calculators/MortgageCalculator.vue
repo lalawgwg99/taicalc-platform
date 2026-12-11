@@ -1,7 +1,5 @@
 <template>
     <div class="calculator-shell">
-        <!-- 上次輸入（共用元件 LastInputNote）：只有還原到上次輸入時顯示 -->
-        <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" @clear="clearRememberedInputs" />
 
         <div class="calc-two-col">
         <div>
@@ -217,9 +215,6 @@
                     </div>
                 </div>
             </div>
-            <!-- 結果分享（共用元件 ResultShare）：連結帶貸款總額、年限、寬限期、利率、青安階梯 -->
-            <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
-            <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
             </div>
         </div>
         </div>
@@ -276,8 +271,15 @@
             <p>月付金佔稅前月薪比例建議不超過 <strong>30~40%</strong>。</p>
         </div>
 
-        <!-- 分享列：結果連結已移到結果區的 ResultShare，這裡只留下載圖卡 -->
+        <!-- 分享列 -->
         <div class="flex gap-2">
+            <button @click="copyShareLink"
+                class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-brand-600 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                {{ copyFailed ? '複製失敗' : shareCopied ? '已複製連結 ✓' : '複製分享連結' }}
+            </button>
             <button @click="downloadCard"
                 class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-brand-600 transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -292,18 +294,15 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import Decimal from 'decimal.js';
 import { calculateMortgageResults } from '../../utils/calculators/mortgage';
 import SnapshotButton from '../SnapshotButton.vue';
 import ThousandsInput from '../ThousandsInput.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
+import { copyTextWithFallback } from '../../utils/clipboard';
 import { shareOrOpenFile } from '../../utils/shareFile';
 import { getSharedLoanAmountWan, setSharedLoanAmountWan, onSharedLoanAmountChange, MORTGAGE_TAB_EVENT } from '../../utils/mortgageSharedAmount';
-import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
-import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
-import LastInputNote from '../LastInputNote.vue';
-import ResultShare from '../ResultShare.vue';
 
 // ── 狀態 ───────────────────────────────────────────────────────
 const amountWan    = ref(1000)
@@ -318,15 +317,6 @@ const preset       = ref('newYouth')
 // 只有按「一般房貸」預設才關閉。
 const youthStepMode = ref(true)
 const monthlyIncomeRef = ref(0)
-
-// ── 記住上次輸入（共用模組 rememberInput）────────────────────────────
-// URL 分享參數優先於 localStorage；帶參數開啟時不讀、不顯示提示。
-// 只接「新辦房貸」主分頁；轉貸與其他比較分頁維持各自既有邏輯。
-// 房貸沒有年度費率常數，不傳 rateYear。
-const REMEMBER_KEY = 'mortgage'
-const REMEMBER_LEGACY_KEY = 'taicalc_mortgage_inputs'
-const rememberGate = createSaveGate()
-const remembered = ref(null) // { summary, rateChanged } | null，null＝不顯示提示
 
 // ── 驗證（取代靜默 clamp：錯誤顯示紅字、結果區不顯示數字）──────────
 // 超上限（總額 > 10,000 萬、年限 > 50 年）不擋結果，按上限計算並提示；
@@ -600,26 +590,36 @@ watch(results, (v) => {
     } catch (e) {}
 }, { deep: true, immediate: true })
 
-// ── 結果分享（共用模組 shareLink）─────────────────────────────────
-// 參數名沿用舊分享連結（amount/years/grace/r1/ys），舊連結照樣能開；
-// 不帶 mode/tab，不會跟轉貸模式（?mode=refinance）打架，點開就是新辦房貸主分頁。
-// 已取消的二段式參數（r2/ts/sm）不再寫進新連結。
+// ── 分享連結 ───────────────────────────────────────────────────
+const shareCopied = ref(false)
+const copyFailed = ref(false)
 const cardStatus = ref('')
-const shareUrl = computed(() => buildShareUrl('/tools/mortgage-calculator', [
-    { key: 'amount', value: effectiveAmountWan.value ?? 0 },
-    { key: 'years', value: effectiveYears.value ?? 0 },
-    { key: 'grace', value: effectiveGraceYears.value },
-    { key: 'r1', value: typeof rate1.value === 'number' && Number.isFinite(rate1.value) ? rate1.value : 0 },
-    { key: 'ys', value: youthStepMode.value ? 1 : 0 },
-]))
-const resultText = computed(() => {
-    const monthly = effectiveGraceYears.value > 0
-        ? `寬限期內每月 $${fmt(results.value.gracePay)}、寬限期後每月 $${fmt(results.value.afterGracePay)}`
-        : `每月 $${fmt(results.value.basePay)}`
-    return `【房貸試算】貸 ${effectiveAmountWan.value ?? 0} 萬、${effectiveYears.value ?? 0} 年期、利率 ${fmtRate(effectiveRate1.value)}%${effectiveGraceYears.value > 0 ? `、寬限期 ${effectiveGraceYears.value} 年` : ''}，${monthly}，總利息 $${fmt(results.value.totalInterest)}。`
-})
-// ── Threads 三行版：兩句人工寫，不套數字、不寫建議 ──
-const threadsText = computed(() => buildThreadsText('買房最怕的不是頭期款，是每個月那一筆。', '月付壓低的代價是總利息變多，兩個數字要一起看。', shareUrl.value))
+
+const buildShareURL = () => {
+    if (typeof window === 'undefined') return ''
+    const p = new URLSearchParams({
+        amount: String(effectiveAmountWan.value ?? 0),
+        years:  String(effectiveYears.value ?? 0),
+        grace:  String(effectiveGraceYears.value),
+        r1:     String(typeof rate1.value === 'number' && Number.isFinite(rate1.value) ? rate1.value : 0),
+        r2:     String(rate2.value),
+        ts:     twoStageMode.value ? '1' : '0',
+        sm:     String(stage1Months.value),
+        ys:     youthStepMode.value ? '1' : '0',
+    })
+    return `${window.location.origin}/tools/mortgage-calculator?${p.toString()}`
+}
+
+const copyShareLink = async () => {
+    const ok = await copyTextWithFallback(buildShareURL())
+    if (ok) {
+        shareCopied.value = true
+        setTimeout(() => { shareCopied.value = false }, 2500)
+    } else {
+        copyFailed.value = true
+        setTimeout(() => { copyFailed.value = false }, 2500)
+    }
+}
 
 // ── 下載圖卡 ───────────────────────────────────────────────────
 const downloadCard = () => {
@@ -749,7 +749,6 @@ function roundRect(ctx, x, y, w, h, r) {
 // ── 持久化 + URL 參數 ─────────────────────────────────────────
 onMounted(() => {
     fetchLiveRate()
-    rememberGate.beginProgrammatic()
 
     // 三分頁共用貸款總額：先掛監聽（要在 URL 早退分支之前，否則早退會漏掛）
     offSharedLoanAmount = onSharedLoanAmountChange((v) => {
@@ -757,86 +756,59 @@ onMounted(() => {
     })
     if (typeof window !== 'undefined') window.addEventListener(MORTGAGE_TAB_EVENT, handleMortgageTab)
 
-    // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
-    //    舊連結的二段式參數（r2/ts/sm）不再讀取，強制單一利率。
+    // 1. URL 參數優先（分享連結）
     if (typeof window !== 'undefined') {
-        const p = readShareParams(window.location.search, {
-            amount: { kind: 'number', min: 0, max: 10000 },
-            years: { kind: 'number', min: 0, max: 50 },
-            grace: { kind: 'int', min: 0, max: 5 },
-            r1: { kind: 'number', min: 0, max: 30 },
-            ys: { kind: 'bool' },
-        })
-        if (p.amount !== undefined || p.r1 !== undefined) {
-            if (typeof p.amount === 'number' && p.amount > 0) amountWan.value = p.amount
-            if (typeof p.years === 'number' && p.years > 0) years.value = p.years
-            if (typeof p.grace === 'number') graceYears.value = p.grace
-            if (typeof p.r1 === 'number' && p.r1 > 0) rate1.value = p.r1
-            twoStageMode.value = false
-            // 青安退場階梯：ys 參數優先；舊連結無 ys 時，利率恰為 1.775 視為青安階梯
-            youthStepMode.value = p.ys !== undefined ? p.ys : rate1.value === 1.775
+        const p = new URLSearchParams(window.location.search)
+        if (p.has('amount'))  amountWan.value    = parseFloat(p.get('amount')) || amountWan.value
+        if (p.has('years'))   years.value        = parseInt(p.get('years'))    || years.value
+        if (p.has('grace'))   graceYears.value   = parseInt(p.get('grace'))    ?? graceYears.value
+        if (p.has('r1'))      rate1.value        = parseFloat(p.get('r1'))     || rate1.value
+        // 二段式已於青安3.0取消：舊分享連結的 r2/ts/sm 參數不再讀取，強制單一利率
+        twoStageMode.value = false
+        // 青安退場階梯：ys 參數優先；舊連結無 ys 時，利率恰為 1.775 視為青安階梯
+        youthStepMode.value = p.has('ys') ? p.get('ys') === '1' : rate1.value === 1.775
+        // 有 URL 參數時不再讀 localStorage，直接返回
+        if (p.has('amount') || p.has('r1')) {
             syncPresetFromFields()
             if (typeof amountWan.value === 'number' && amountWan.value > 0) setSharedLoanAmountWan(amountWan.value)
-            nextTick(() => rememberGate.sync())
-            return // skip localStorage
+            return
         }
     }
 
-    // 2. 上次輸入（共用模組 rememberInput；舊 key 自動搬到新 key）
-    const saved = loadRemembered(REMEMBER_KEY, {
-        amountWan: { kind: 'number', min: 0, max: 10000 },
-        years: { kind: 'number', min: 0, max: 50 },
-        graceYears: { kind: 'int', min: 0, max: 5 },
-        rate1: { kind: 'number', min: 0, max: 30 },
-        youthStepMode: { kind: 'bool' },
-    }, { legacyKey: REMEMBER_LEGACY_KEY })
-    if (saved) {
-        const d = saved.values
-        if (typeof d.amountWan === 'number' && d.amountWan > 0) amountWan.value = d.amountWan
-        if (typeof d.years === 'number' && d.years > 0) years.value = d.years
-        if (typeof d.graceYears === 'number') graceYears.value = d.graceYears
-        if (typeof d.rate1 === 'number' && d.rate1 > 0) rate1.value = d.rate1
-        // 舊存檔無 youthStepMode 時，利率恰為 1.775 視為青安階梯
-        youthStepMode.value = typeof d.youthStepMode === 'boolean' ? d.youthStepMode : rate1.value === 1.775
-        twoStageMode.value = false
+    // 2. localStorage 備份
+    if (typeof localStorage !== 'undefined') {
+        try {
+            const saved = localStorage.getItem('taicalc_mortgage_inputs')
+            if (saved) {
+                const d = JSON.parse(saved)
+                if (d.amountWan)               amountWan.value    = d.amountWan
+                if (d.years)                   years.value        = d.years
+                if (d.graceYears !== undefined) graceYears.value  = d.graceYears
+                if (d.rate1)                   rate1.value        = d.rate1
+                // 舊版 localStorage 的二段式欄位不再還原，強制單一利率
+                twoStageMode.value = false
+                // 青安退場階梯：舊存檔無此欄位時，利率恰為 1.775 視為青安階梯
+                youthStepMode.value = d.youthStepMode ?? (rate1.value === 1.775)
+            }
+        } catch (e) {}
     }
-    // 3. 共用貸款總額：有共用值就採用（覆蓋上次輸入還原值，維持三分頁一致），
+    // 3. 共用貸款總額：有共用值就採用（覆蓋 localStorage 還原值），
     //    沒有就把主分頁目前的值寫進共用值，讓另兩個分頁跟進
     const shared = getSharedLoanAmountWan()
     if (shared !== null) amountWan.value = shared
     else if (typeof amountWan.value === 'number' && amountWan.value > 0) setSharedLoanAmountWan(amountWan.value)
     syncPresetFromFields()
-    if (saved) {
-        // 摘要用還原後的實際欄位值（共用總額可能覆蓋貸款總額）
-        const summary = summarizeRemembered([
-            { label: '貸款', value: typeof amountWan.value === 'number' && amountWan.value > 0 ? amountWan.value : null, format: (v) => `${Number(v).toLocaleString('en-US')} 萬` },
-            { label: '年限', value: typeof years.value === 'number' && years.value > 0 ? years.value : null, format: (v) => `${v} 年` },
-            { label: '利率', value: typeof rate1.value === 'number' && rate1.value > 0 ? rate1.value : null, format: (v) => `${fmtRate(Number(v))}%` },
-        ])
-        if (summary) remembered.value = { summary, rateChanged: saved.rateChanged }
-    }
-    nextTick(() => rememberGate.sync())
 })
 
-watch([amountWan, years, graceYears, rate1, youthStepMode], ([a, y, g, r, ys]) => {
+watch([amountWan, years, graceYears, rate1, rate2, twoStageMode, stage1Months, youthStepMode], (vals) => {
     syncPresetFromFields()
-    // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
-    if (!rememberGate.shouldSave()) return
-    saveRemembered(REMEMBER_KEY, { amountWan: a, years: y, graceYears: g, rate1: r, youthStepMode: ys })
+    if (typeof localStorage === 'undefined') return
+    try {
+        localStorage.setItem('taicalc_mortgage_inputs', JSON.stringify({
+            amountWan: vals[0], years: vals[1], graceYears: vals[2],
+            rate1: vals[3], rate2: vals[4], twoStageMode: vals[5], stage1Months: vals[6],
+            youthStepMode: vals[7]
+        }))
+    } catch (e) {}
 })
-
-// 清除鈕：一按全刪、回到預設值（青安3.0 預設）、提示消失；清完不立刻把預設值存回去。
-// amountWan 的共用總額 watcher 會把共用值同步成預設 1,000 萬，重新整理不會跳回舊金額。
-function clearRememberedInputs() {
-    rememberGate.beginProgrammatic()
-    amountWan.value = 1000
-    years.value = 40
-    graceYears.value = 5
-    rate1.value = 1.775
-    twoStageMode.value = false
-    youthStepMode.value = true
-    remembered.value = null
-    clearRemembered(REMEMBER_KEY, REMEMBER_LEGACY_KEY)
-    nextTick(() => rememberGate.sync())
-}
 </script>

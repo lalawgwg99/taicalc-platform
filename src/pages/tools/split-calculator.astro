@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import SplitCalculator from '../../components/calculators/SplitCalculator.vue';
 
@@ -57,6 +58,19 @@ const faqs = [
 
 <ToolLayout kicker="誰先付了多少填進去，誰要轉給誰、轉多少，算好還能複製貼到 LINE。" title={title} description={description} keywords={keywords} category="實用工具" faqs={faqs} sources={[]} lastUpdated={toolLastUpdated['/tools/split-calculator']}>
     <SplitCalculator client:load slot="tool" />
+
+    <div slot="after-tool">
+        <AffiliateSlotSection
+            section="split_result_next"
+            toolId="split-calculator"
+            heading="出遊分帳之外，行李也先分好"
+            intro="團體旅遊最怕行李亂、帳也亂。以下為合作推廣連結：試算本身完全免費，點不點都不影響試算結果與數字。"
+            slots={[
+                { partnerId: 'coupang-travel-organizer', title: '酷澎：旅行收納袋', desc: '點進去後在酷澎搜尋「旅行收納袋」比價，衣物、盥洗用品分袋裝，找東西不用整箱翻；規格與價格以賣場頁面為準。', offerType: 'travel', href: 'https://affone.site/track/clicks/9197/c627c2bc9b0727d9fc82ec23d62e9e44256645c863b2a0f90e61bb0271401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.tw.coupang.com%252Fsearch%253Fq%253D%25E6%2597%2585%25E8%25A1%258C%25E6%2594%25B6%25E7%25B4%258D%25E8%25A2%258B' },
+            ]}
+            disclosure="推廣連結說明：本站不收取試算費用；點擊連結前往酷澎購物，本站可能獲得推廣分潤，分潤不影響您的購買價格。商品規格與價格以賣場頁面為準。"
+        />
+    </div>
 
     <div slot="article">
         <h2>分帳怎麼分：三種情境，三種算法</h2>

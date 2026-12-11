@@ -1,7 +1,5 @@
 <template>
   <div class="calculator-shell">
-    <!-- 上次輸入（共用元件 LastInputNote）：只有還原到上次輸入時顯示 -->
-    <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" @clear="clearRememberedInputs" />
     <!-- Global Settings -->
     <div
       class="calculator-card-tight transition-all"
@@ -303,9 +301,6 @@
                 <span class="font-bold text-ink-700">+{{ fmt(result.totalDividend) }}</span>
               </div>
             </div>
-            <!-- 結果分享（共用元件 ResultShare）：只接損益模式，連結帶買賣價、股數、類型、股利與手續費設定 -->
-            <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
-            <p class="text-[11px] text-ink-400 mt-2 text-left">你填的數字只存在這台裝置上，不會上傳。</p>
           </div>
         </div>
 
@@ -420,11 +415,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
-import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
-import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
-import LastInputNote from '../LastInputNote.vue';
-import ResultShare from '../ResultShare.vue';
+import { ref, computed, watch, onMounted } from 'vue';
 
 const mode = ref('profit');
 const showSettings = ref(false);
@@ -476,14 +467,6 @@ const dcaRecords = ref([
   { price: 100, qty: 1000 },
   { price: 95, qty: 1000 },
 ]);
-
-// ── 記住上次輸入（共用模組 rememberInput）────────────────────────────
-// URL 分享參數優先於 localStorage；帶參數開啟時不讀、不顯示提示。
-// 只接損益模式（買賣價、股數、類型、股利、手續費設定）；均價紀錄與新股抽籤
-// 維持既有邏輯、不進分享連結。股票沒有年度費率常數，不傳 rateYear。
-const REMEMBER_KEY = 'stock';
-const rememberGate = createSaveGate();
-const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 
 const addRecord = () => dcaRecords.value.push({ price: '', qty: '' });
 const removeRecord = (i) => dcaRecords.value.splice(i, 1);
@@ -578,108 +561,28 @@ const dcaResult = computed(() => {
   };
 });
 
-// ── 結果分享（共用模組 shareLink）─────────────────────────────────
-// 不帶 mode，不會跟新股抽籤（?mode=ipo）打架，點開就是股票損益模式。
-// 手續費折扣與最低手續費一起帶，別人點開算出的損益才跟你一樣；
-// 預設值（一般、股利 0、6 折、最低 20 元）不寫進連結，點開時用預設還原。
-const shareUrl = computed(() => {
-  const entries = [
-    { key: 'buy', value: buyPrice.value || 0 },
-    { key: 'sell', value: sellPrice.value || 0 },
-    { key: 'qty', value: qty.value || 0 },
-  ];
-  if (stockType.value !== 'common') entries.push({ key: 'type', value: stockType.value });
-  if (cashDividend.value) entries.push({ key: 'cashdiv', value: cashDividend.value });
-  if (stockDividend.value) entries.push({ key: 'stockdiv', value: stockDividend.value });
-  if (Number(settings.value.discount) !== 6) entries.push({ key: 'disc', value: settings.value.discount });
-  if (Number(settings.value.minFee) !== 20) entries.push({ key: 'minfee', value: settings.value.minFee });
-  return buildShareUrl('/tools/stock-calculator', entries);
-});
-const resultText = computed(() =>
-  `【股票損益試算】買進 $${fmt(buyPrice.value || 0)}、賣出 $${fmt(sellPrice.value || 0)}、${fmt(qty.value || 0)} 股，扣手續費與證交稅後淨損益 ${result.value.profit >= 0 ? '+' : ''}$${fmt(result.value.profit)}（報酬率 ${result.value.roi}%）。`
-);
-// ── Threads 三行版：兩句人工寫，不套數字、不寫建議 ──
-const threadsText = computed(() => buildThreadsText('漲了 5%，不代表真的賺 5%。', '手續費買賣各收一次，賣出再加證交稅，損益平衡價先算清楚。', shareUrl.value));
-
 onMounted(() => {
-  rememberGate.beginProgrammatic();
-  // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
-  if (typeof window !== 'undefined') {
-    const p = readShareParams(window.location.search, {
-      buy: { kind: 'number', min: 0, max: 100000 },
-      sell: { kind: 'number', min: 0, max: 100000 },
-      qty: { kind: 'int', min: 0, max: 10000000 },
-      type: { kind: 'enum', allowed: ['common', 'daytrade', 'etf'] },
-      cashdiv: { kind: 'number', min: 0, max: 1000 },
-      stockdiv: { kind: 'number', min: 0, max: 1000 },
-      disc: { kind: 'number', min: 0, max: 10 },
-      minfee: { kind: 'number', min: 0, max: 10000 },
-    });
-    if (Object.keys(p).length > 0) {
-      if (p.buy !== undefined) buyPrice.value = p.buy;
-      if (p.sell !== undefined) sellPrice.value = p.sell;
-      if (p.qty !== undefined) qty.value = p.qty;
-      if (p.type !== undefined) stockType.value = p.type;
-      if (p.cashdiv !== undefined) cashDividend.value = p.cashdiv;
-      if (p.stockdiv !== undefined) stockDividend.value = p.stockdiv;
-      if (p.cashdiv !== undefined || p.stockdiv !== undefined) showDividends.value = true;
-      if (p.disc !== undefined) settings.value.discount = p.disc;
-      if (p.minfee !== undefined) settings.value.minFee = p.minfee;
-      loadDcaRecords();
-      nextTick(() => rememberGate.sync());
-      return; // skip localStorage
-    }
+  const savedSettings = localStorage.getItem('taicalc_stock_settings');
+  if (savedSettings) {
+    try {
+      settings.value = JSON.parse(savedSettings);
+    } catch (e) {}
   }
-  // 2. 上次輸入（共用模組 rememberInput）
-  const saved = loadRemembered(REMEMBER_KEY, {
-    stockType: { kind: 'enum', allowed: ['common', 'daytrade', 'etf'] },
-    buyPrice: { kind: 'number', min: 0, max: 100000 },
-    sellPrice: { kind: 'number', min: 0, max: 100000 },
-    qty: { kind: 'int', min: 0, max: 10000000 },
-    cashDividend: { kind: 'number', min: 0, max: 1000 },
-    stockDividend: { kind: 'number', min: 0, max: 1000 },
-    discount: { kind: 'number', min: 0, max: 10 },
-    minFee: { kind: 'number', min: 0, max: 10000 },
-  });
-  if (saved) {
-    const d = saved.values;
-    if (typeof d.stockType === 'string') stockType.value = d.stockType;
-    if (typeof d.buyPrice === 'number') buyPrice.value = d.buyPrice;
-    if (typeof d.sellPrice === 'number') sellPrice.value = d.sellPrice;
-    if (typeof d.qty === 'number') qty.value = d.qty;
-    if (typeof d.cashDividend === 'number') cashDividend.value = d.cashDividend;
-    if (typeof d.stockDividend === 'number') stockDividend.value = d.stockDividend;
-    if (cashDividend.value > 0 || stockDividend.value > 0) showDividends.value = true;
-    if (typeof d.discount === 'number') settings.value.discount = d.discount;
-    if (typeof d.minFee === 'number') settings.value.minFee = d.minFee;
-    const summary = summarizeRemembered([
-      { label: '買進', value: typeof d.buyPrice === 'number' && d.buyPrice > 0 ? d.buyPrice : null, format: (v) => `$${fmt(Number(v))}` },
-      { label: '賣出', value: typeof d.sellPrice === 'number' && d.sellPrice > 0 ? d.sellPrice : null, format: (v) => `$${fmt(Number(v))}` },
-      { label: '股數', value: typeof d.qty === 'number' && d.qty > 0 ? d.qty : null, format: (v) => `${Number(v).toLocaleString('en-US')} 股` },
-    ]);
-    if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
-  } else {
-    // 還沒存過損益輸入的舊使用者：手續費設定沿用舊 key 還原
-    const savedSettings = localStorage.getItem('taicalc_stock_settings');
-    if (savedSettings) {
-      try {
-        settings.value = JSON.parse(savedSettings);
-      } catch (e) {}
-    }
-  }
-  loadDcaRecords();
-  nextTick(() => rememberGate.sync());
-});
-
-function loadDcaRecords() {
-  // 均價紀錄維持既有 localStorage 邏輯（不進分享連結、不隨清除鈕刪除）
   const savedRecords = localStorage.getItem('taicalc_stock_dca_records');
   if (savedRecords) {
     try {
       dcaRecords.value = JSON.parse(savedRecords);
     } catch (e) {}
   }
-}
+});
+
+watch(
+  settings,
+  (newVal) => {
+    try { localStorage.setItem('taicalc_stock_settings', JSON.stringify(newVal)); } catch (_) {}
+  },
+  { deep: true }
+);
 
 watch(
   dcaRecords,
@@ -688,44 +591,6 @@ watch(
   },
   { deep: true }
 );
-
-watch(
-  [stockType, buyPrice, sellPrice, qty, cashDividend, stockDividend, () => settings.value.discount, () => settings.value.minFee],
-  () => {
-    // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
-    if (!rememberGate.shouldSave()) return;
-    // 舊版手續費設定 key 一併寫（舊使用者相容），同受 saveGate 守門
-    try { localStorage.setItem('taicalc_stock_settings', JSON.stringify(settings.value)); } catch (_) {}
-    saveRemembered(REMEMBER_KEY, {
-      stockType: stockType.value,
-      buyPrice: buyPrice.value,
-      sellPrice: sellPrice.value,
-      qty: qty.value,
-      cashDividend: cashDividend.value,
-      stockDividend: stockDividend.value,
-      discount: settings.value.discount,
-      minFee: settings.value.minFee,
-    });
-  }
-);
-
-// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去。
-// 均價紀錄是另一模式的資料，不在清除範圍（維持既有行為）。
-function clearRememberedInputs() {
-  rememberGate.beginProgrammatic();
-  stockType.value = 'common';
-  buyPrice.value = 100;
-  sellPrice.value = 105;
-  qty.value = 1000;
-  cashDividend.value = 0;
-  stockDividend.value = 0;
-  showDividends.value = false;
-  settings.value = { discount: 6, minFee: 20 };
-  remembered.value = null;
-  clearRemembered(REMEMBER_KEY);
-  try { localStorage.removeItem('taicalc_stock_settings'); } catch (_) {}
-  nextTick(() => rememberGate.sync());
-}
 </script>
 
 <style scoped>
