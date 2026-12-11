@@ -29,6 +29,32 @@ const thresholdRows = [90000, 90500, 90501, 91000, 95000, 100000].map((bonus) =>
     return { bonus, withholding, net: bonus - withholding };
 });
 
+// 3.09 萬至 10 萬元實領表＋分次發放比較：同一組假設、站上公式逐格實算。
+// 假設：健保投保金額 45,800 元（補充保費門檻 45,800 × 4 = 183,200 元）、今年已領其他獎金 0 元。
+const TABLE_INSURED = 45800;
+const bonusRangeRows = [30900, 40000, 50000, 60000, 70000, 80000, 90000, 90500, 90501, 95000, 100000].map((bonus) => ({
+    bonus,
+    withholding: calculateWithholdingTax(bonus),
+    supp: calculateSuppFee(bonus, TABLE_INSURED, 0),
+    net: calculateNetBonus(bonus, TABLE_INSURED, 0),
+}));
+// 分次發放比較：年終 180,000 元一次發 vs 拆 90,000 + 90,000 兩次（同年度、假設同上）
+const splitOnce = {
+    withholding: calculateWithholdingTax(180000),
+    supp: calculateSuppFee(180000, TABLE_INSURED, 0),
+    net: calculateNetBonus(180000, TABLE_INSURED, 0),
+};
+const splitTwiceParts = [0, 90000].map((otherBonus) => ({
+    withholding: calculateWithholdingTax(90000),
+    supp: calculateSuppFee(90000, TABLE_INSURED, otherBonus),
+    net: calculateNetBonus(90000, TABLE_INSURED, otherBonus),
+}));
+const splitTwice = {
+    withholding: splitTwiceParts.reduce((s, p) => s + p.withholding, 0),
+    supp: splitTwiceParts.reduce((s, p) => s + p.supp, 0),
+    net: splitTwiceParts.reduce((s, p) => s + p.net, 0),
+};
+
 const title = "2026 年終獎金試算｜90,501 扣稅門檻、二代健保與實拿｜TaiCalc";
 const description = "年終獎金計算機：輸入年終總額，算出 5% 預扣稅額、二代健保補充保費與實際入帳金額。2026 年起扣點 90,501 元。";
 const keywords = "年終獎金計算,年終扣稅,年終獎金稅,年終實拿,年終獎金二代健保,年終扣繳,90501,年終獎金試算,年終幾個月";
@@ -145,6 +171,34 @@ const faqs = [
         <p><strong>範例二：月薪 8 萬、年終領 40 萬。</strong>投保金額 80,200 元，門檻 320,800 元。第一步預扣稅：40 萬×5%＝20,000 元。第二步補充保費：超過門檻的部分 400,000−320,800＝79,200 元，扣 2.11%＝1,671 元。實拿＝400,000−20,000−1,671＝<strong>378,329 元</strong>。若今年已領過其他獎金，用上方計算機的「今年已領其他獎金」欄位填入，補充保費會按全年累計重新算：例如已領 30 萬、這次再領 10 萬，累計 40 萬超過門檻 79,200 元，這次要扣的補充保費同樣是 1,671 元。</p>
         <p><strong>範例三：年終分兩次發，年中領 20 萬、年終再領 20 萬。</strong>投保金額同樣 80,200 元、門檻 320,800 元。第一次領 20 萬：未達門檻，補充保費 0 元；單次達 90,501 元，預扣 5%＝10,000 元，實拿 190,000 元。第二次領 20 萬：全年累計 40 萬，超過門檻 79,200 元，這次扣補充保費 1,671 元；預扣同樣 10,000 元，實拿 188,329 元。兩次合計實拿 378,329 元，和一次領 40 萬完全相同——分次發放不影響補充保費總額，因為門檻看的是全年累計；只有把單次金額拆到 90,501 元以下，才能避開 5% 預扣（申報時多退少補，總稅額不變）。</p>
 
+        <h3>分兩次發 vs 一次發：預扣差多少</h3>
+        <p>範例三的拆法（20 萬＋20 萬）每次都過 90,501 元，預扣一毛不少。拆分真正省到的是把「單次金額」壓到起扣點以下。以年終 180,000 元、健保投保金額 45,800 元、今年沒領過其他獎金為例，兩種發法用站上公式實算如下（補充保費門檻 45,800×4＝183,200 元，全年累計 180,000 元未超過，兩種發法補充保費都是 0 元）：</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+            <thead>
+                <tr class="border-b border-paper-300 text-left text-ink-400">
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">發法</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">預扣 5% 合計</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">補充保費</th>
+                    <th class="py-2 font-medium whitespace-nowrap">入帳合計</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-paper-200 text-ink-600">
+                <tr>
+                    <td class="py-2 pr-3 whitespace-nowrap">一次發 180,000 元</td>
+                    <td class="py-2 pr-3 whitespace-nowrap">{fmt(splitOnce.withholding)} 元</td>
+                    <td class="py-2 pr-3 whitespace-nowrap">{fmt(splitOnce.supp)} 元</td>
+                    <td class="py-2 font-semibold text-ink-700 whitespace-nowrap">{fmt(splitOnce.net)} 元</td>
+                </tr>
+                <tr>
+                    <td class="py-2 pr-3 whitespace-nowrap">拆兩次，各 90,000 元</td>
+                    <td class="py-2 pr-3 whitespace-nowrap">{splitTwice.withholding === 0 ? '免預扣' : `${fmt(splitTwice.withholding)} 元`}</td>
+                    <td class="py-2 pr-3 whitespace-nowrap">{fmt(splitTwice.supp)} 元</td>
+                    <td class="py-2 font-semibold text-ink-700 whitespace-nowrap">{fmt(splitTwice.net)} 元</td>
+                </tr>
+            </tbody>
+        </table></div>
+        <p>差的 {fmt(splitTwice.net - splitOnce.net)} 元是「先拿後還」的時間差，不是少繳稅：一次發先被暫扣 {fmt(splitOnce.withholding)} 元，隔年 5 月申報綜所稅時全數抵減、多退少補；拆兩次每次 90,000 元未達 90,501 元起扣點、免預扣，當下就多拿這筆。兩筆在同一年度發放，全年薪資所得總額相同、最終稅額不變；若拆到跨年度，所得年度跟著發放日走，稅額就可能不同。能不能拆、怎麼拆看公司規定，不是員工自己決定；補充保費看全年累計，拆分也省不到（見範例三）。</p>
+
         <h3>三個實戰提醒</h3>
         <ul class="list-disc pl-5 space-y-2">
             <li><strong>預扣≠實繳：</strong> 被扣的 5% 隔年報稅可抵，多退少補。適用稅率 5% 的人，這筆幾乎會全退。報稅時實際要繳多少，可用 <a href="/tools/income-tax-calculator">所得稅試算</a>先估。</li>
@@ -202,6 +256,30 @@ const faqs = [
             </tbody>
         </table></div>
         <p>看得出 90,501 元門檻的威力：月薪 3 萬領 3 個月（90,000 元）剛好沒被預扣，月薪 5 萬領 2 個月（100,000 元）一過門檻先扣 5,000 元。表中情境的年終都未超過投保金額 4 倍，補充保費皆為 0；年終更高、或今年已領其他獎金累計超標的，用上方計算機試算。實際金額以公司核算為準。</p>
+
+        <h3>年終 3.09 萬至 10 萬元實領表</h3>
+        <p>只知道年終總額、想直接對實拿的看這張。30,900 元是 2027 年最低工資月薪，領 1 個月年終就是第一格。本表假設健保投保金額 45,800 元、今年沒領過其他獎金，用站上年終公式逐格實算：補充保費只扣全年累計獎金超過投保金額 4 倍（45,800×4＝183,200 元）的部分×2.11%，本表最高 100,000 元未達門檻，所以補充保費全是 0 元。今年已領過其他獎金、累計超過 4 倍門檻的，超過部分另扣 2.11%，用上方計算機填自己的投保金額與已領獎金算。</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+            <thead>
+                <tr class="border-b border-paper-300 text-left text-ink-400">
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">年終總額</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">預扣 5%</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">補充保費</th>
+                    <th class="py-2 font-medium whitespace-nowrap">實拿</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-paper-200 text-ink-600">
+                {bonusRangeRows.map((r) => (
+                    <tr>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(r.bonus)} 元</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{r.withholding === 0 ? '免預扣' : `${fmt(r.withholding)} 元`}</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(r.supp)} 元</td>
+                        <td class="py-2 font-semibold text-ink-700 whitespace-nowrap">{fmt(r.net)} 元</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table></div>
+        <p>90,500 元以下全拿；一跨到 90,501 元，先預扣 4,525 元、實拿 85,976 元，比領 90,500 元還少。領 100,000 元實拿 95,000 元。預扣的 5% 不是多繳的稅，隔年 5 月申報時抵減應納稅額、多退少補。</p>
 
         <h3>未滿一年怎麼算？在職月數範例</h3>
         <p>年中到職、年終按在職比例發放的，用上方計算機的「在職月數」欄位：年終總額填全年額，工具先按月數 ÷ 12 換算，再扣預扣稅與補充保費。公司已按比例發放的，在職月數填 12、總額填實際發放額，不要重複折算。以月薪 50,000 元、保障年終 2 個月（全額 100,000 元）、健保投保金額 50,600 元試算：</p>
