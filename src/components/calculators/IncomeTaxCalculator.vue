@@ -1,5 +1,7 @@
 <template>
   <div class="calculator-shell">
+    <!-- 上次輸入（共用元件 LastInputNote）：只有還原到上次輸入時顯示 -->
+    <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" :rate-year="TAX_YEAR" @clear="clearRememberedInputs" />
 
     <!-- 標題說明 -->
     <p class="text-[11px] text-ink-400">依 2026 年度稅率表估算，實際以報稅結果為準。</p>
@@ -318,6 +320,9 @@
           <p class="text-base font-bold text-ink-700">{{ afterTaxRateDisplay }}</p>
         </div>
       </div>
+      <!-- 結果分享（共用元件 ResultShare）：連結帶全部試算輸入，預設值不寫 -->
+      <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+      <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
     </div>
 
     </div>
@@ -395,11 +400,15 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { TAX_BRACKETS } from '../../data/calculators/taiwanIncomeTax';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { copyTextWithFallback } from '../../utils/clipboard';
+import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
+import LastInputNote from '../LastInputNote.vue';
+import ResultShare from '../ResultShare.vue';
 
 const salaryIncome = ref(600000);
 const dividendIncome = ref(0);
@@ -428,6 +437,15 @@ const mortgageDeduction = ref(0);
 const rentDeduction = ref(0);
 const politicalDeduction = ref(0);
 const withholdingTax = ref(0);
+
+// ── 記住上次輸入（共用模組 rememberInput）────────────────────────────
+// URL 分享參數優先於 localStorage；帶參數開啟時不讀、不顯示提示。
+// TAX_YEAR 是目前稅率表年度（115 年度所得）；換年度參數時同步改這裡，
+// 回訪使用者會看到「費率已更新」提示、數字沿用。
+const TAX_YEAR = 2026;
+const REMEMBER_KEY = 'income-tax';
+const rememberGate = createSaveGate();
+const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 
 const copied = ref(false);
 const copyFailed = ref(false);
@@ -533,20 +551,224 @@ const copyResult = async () => {
   }
 };
 
-onMounted(() => {
-  try {
-    const saved = localStorage.getItem('taicalc_salary_inputs');
-    if (!saved) {
-      return;
-    }
+// ── 結果分享（共用模組 shareLink）─────────────────────────────────
+// 薪資所得一定帶（0 也帶，點開才不會跳回預設 60 萬）；
+// 其他欄位是預設值就不寫進連結，點開時用預設還原，結果一致。
+const shareUrl = computed(() => buildShareUrl('/tools/income-tax-calculator', [
+    { key: 'salary', value: salaryIncome.value || 0 },
+    ...(dividendIncome.value !== 0 ? [{ key: 'dividend', value: dividendIncome.value }] : []),
+    ...(interestIncome.value !== 0 ? [{ key: 'interest', value: interestIncome.value }] : []),
+    ...(rentalIncome.value !== 0 ? [{ key: 'rental', value: rentalIncome.value }] : []),
+    ...(otherIncome.value !== 0 ? [{ key: 'other', value: otherIncome.value }] : []),
+    ...(spouseSalary.value !== 0 ? [{ key: 'spouse', value: spouseSalary.value }] : []),
+    ...(filingStatus.value !== 'single' ? [{ key: 'filing', value: filingStatus.value }] : []),
+    ...(dependents.value !== 0 ? [{ key: 'dep', value: dependents.value }] : []),
+    ...(minorChildren.value !== 0 ? [{ key: 'minor', value: minorChildren.value }] : []),
+    ...(elderlyDependents.value !== 0 ? [{ key: 'elderly', value: elderlyDependents.value }] : []),
+    ...(selfAge70.value !== false ? [{ key: 'self70', value: selfAge70.value }] : []),
+    ...(spouseAge70.value !== false ? [{ key: 'spouse70', value: spouseAge70.value }] : []),
+    ...(longTermCareEligibleCount.value !== 0 ? [{ key: 'care', value: longTermCareEligibleCount.value }] : []),
+    ...(disabilityCount.value !== 0 ? [{ key: 'disability', value: disabilityCount.value }] : []),
+    ...(preschoolCount.value !== 0 ? [{ key: 'preschool', value: preschoolCount.value }] : []),
+    ...(educationCount.value !== 0 ? [{ key: 'education', value: educationCount.value }] : []),
+    ...(deductionType.value !== 'standard' ? [{ key: 'deduction', value: deductionType.value }] : []),
+    ...(dividendTaxMode.value !== 'combined' ? [{ key: 'divmode', value: dividendTaxMode.value }] : []),
+    ...(donationDeduction.value !== 0 ? [{ key: 'donation', value: donationDeduction.value }] : []),
+    ...(insuranceDeduction.value !== 0 ? [{ key: 'insurance', value: insuranceDeduction.value }] : []),
+    ...(socialInsuranceDeduction.value !== 0 ? [{ key: 'social', value: socialInsuranceDeduction.value }] : []),
+    ...(medicalDeduction.value !== 0 ? [{ key: 'medical', value: medicalDeduction.value }] : []),
+    ...(mortgageDeduction.value !== 0 ? [{ key: 'mortgage', value: mortgageDeduction.value }] : []),
+    ...(rentDeduction.value !== 0 ? [{ key: 'rent', value: rentDeduction.value }] : []),
+    ...(politicalDeduction.value !== 0 ? [{ key: 'political', value: politicalDeduction.value }] : []),
+    ...(withholdingTax.value !== 0 ? [{ key: 'withholding', value: withholdingTax.value }] : []),
+]));
+const resultText = computed(() =>
+  `【綜合所得稅試算】全年所得 $${fmt(totalIncomeForDisplay.value)}，預估要繳 $${fmt(totalTax.value)}（實際稅率 ${effectiveRate.value}%）。`
+);
+// ── Threads 三行版：兩句人工寫，不套數字、不寫建議 ──
+const threadsText = computed(() => buildThreadsText('年薪一百萬，稅不是想像中那個數字。', '免稅額、扣除額先扣完，真正課稅的所得比年薪低很多。', shareUrl.value));
 
-    const data = JSON.parse(saved);
-    const savedSalary = Number(data.salary);
-    const savedBonus = Number(data.bonus);
-    if (Number.isFinite(savedSalary) && savedSalary > 0) {
-      const bonus = Number.isFinite(savedBonus) && savedBonus >= 0 && savedBonus <= 24 ? savedBonus : 0;
-      salaryIncome.value = savedSalary * (12 + bonus);
+onMounted(() => {
+  rememberGate.beginProgrammatic();
+  // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
+  if (typeof window !== 'undefined') {
+    const p = readShareParams(window.location.search, {
+      salary: { kind: 'number', min: 0, max: 100000000 },
+      dividend: { kind: 'number', min: 0, max: 100000000 },
+      interest: { kind: 'number', min: 0, max: 100000000 },
+      rental: { kind: 'number', min: 0, max: 100000000 },
+      other: { kind: 'number', min: 0, max: 100000000 },
+      spouse: { kind: 'number', min: 0, max: 100000000 },
+      filing: { kind: 'enum', allowed: ['single', 'married'] },
+      dep: { kind: 'int', min: 0, max: 20 },
+      minor: { kind: 'int', min: 0, max: 20 },
+      elderly: { kind: 'int', min: 0, max: 20 },
+      self70: { kind: 'bool' },
+      spouse70: { kind: 'bool' },
+      care: { kind: 'int', min: 0, max: 20 },
+      disability: { kind: 'int', min: 0, max: 20 },
+      preschool: { kind: 'int', min: 0, max: 20 },
+      education: { kind: 'int', min: 0, max: 20 },
+      deduction: { kind: 'enum', allowed: ['standard', 'itemized'] },
+      divmode: { kind: 'enum', allowed: ['combined', 'separate'] },
+      donation: { kind: 'number', min: 0, max: 100000000 },
+      insurance: { kind: 'number', min: 0, max: 100000000 },
+      social: { kind: 'number', min: 0, max: 100000000 },
+      medical: { kind: 'number', min: 0, max: 100000000 },
+      mortgage: { kind: 'number', min: 0, max: 100000000 },
+      rent: { kind: 'number', min: 0, max: 100000000 },
+      political: { kind: 'number', min: 0, max: 100000000 },
+      withholding: { kind: 'number', min: 0, max: 100000000 },
+    });
+    if (Object.keys(p).length > 0) {
+      if (p.salary !== undefined) salaryIncome.value = p.salary;
+      if (p.dividend !== undefined) dividendIncome.value = p.dividend;
+      if (p.interest !== undefined) interestIncome.value = p.interest;
+      if (p.rental !== undefined) rentalIncome.value = p.rental;
+      if (p.other !== undefined) otherIncome.value = p.other;
+      if (p.spouse !== undefined) spouseSalary.value = p.spouse;
+      if (p.filing !== undefined) filingStatus.value = p.filing;
+      if (p.dep !== undefined) dependents.value = p.dep;
+      if (p.minor !== undefined) minorChildren.value = p.minor;
+      if (p.elderly !== undefined) elderlyDependents.value = p.elderly;
+      if (p.self70 !== undefined) selfAge70.value = p.self70;
+      if (p.spouse70 !== undefined) spouseAge70.value = p.spouse70;
+      if (p.care !== undefined) longTermCareEligibleCount.value = p.care;
+      if (p.disability !== undefined) disabilityCount.value = p.disability;
+      if (p.preschool !== undefined) preschoolCount.value = p.preschool;
+      if (p.education !== undefined) educationCount.value = p.education;
+      if (p.deduction !== undefined) deductionType.value = p.deduction;
+      if (p.divmode !== undefined) dividendTaxMode.value = p.divmode;
+      if (p.donation !== undefined) donationDeduction.value = p.donation;
+      if (p.insurance !== undefined) insuranceDeduction.value = p.insurance;
+      if (p.social !== undefined) socialInsuranceDeduction.value = p.social;
+      if (p.medical !== undefined) medicalDeduction.value = p.medical;
+      if (p.mortgage !== undefined) mortgageDeduction.value = p.mortgage;
+      if (p.rent !== undefined) rentDeduction.value = p.rent;
+      if (p.political !== undefined) politicalDeduction.value = p.political;
+      if (p.withholding !== undefined) withholdingTax.value = p.withholding;
+      nextTick(() => rememberGate.sync());
+      return; // skip localStorage
+    }
+  }
+  // 2. 上次輸入（共用模組 rememberInput）
+  const saved = loadRemembered(REMEMBER_KEY, {
+    salaryIncome: { kind: 'number', min: 0, max: 100000000 },
+    dividendIncome: { kind: 'number', min: 0, max: 100000000 },
+    interestIncome: { kind: 'number', min: 0, max: 100000000 },
+    rentalIncome: { kind: 'number', min: 0, max: 100000000 },
+    otherIncome: { kind: 'number', min: 0, max: 100000000 },
+    spouseSalary: { kind: 'number', min: 0, max: 100000000 },
+    filingStatus: { kind: 'enum', allowed: ['single', 'married'] },
+    dependents: { kind: 'int', min: 0, max: 20 },
+    minorChildren: { kind: 'int', min: 0, max: 20 },
+    elderlyDependents: { kind: 'int', min: 0, max: 20 },
+    selfAge70: { kind: 'bool' },
+    spouseAge70: { kind: 'bool' },
+    longTermCareEligibleCount: { kind: 'int', min: 0, max: 20 },
+    disabilityCount: { kind: 'int', min: 0, max: 20 },
+    preschoolCount: { kind: 'int', min: 0, max: 20 },
+    educationCount: { kind: 'int', min: 0, max: 20 },
+    deductionType: { kind: 'enum', allowed: ['standard', 'itemized'] },
+    dividendTaxMode: { kind: 'enum', allowed: ['combined', 'separate'] },
+    donationDeduction: { kind: 'number', min: 0, max: 100000000 },
+    insuranceDeduction: { kind: 'number', min: 0, max: 100000000 },
+    socialInsuranceDeduction: { kind: 'number', min: 0, max: 100000000 },
+    medicalDeduction: { kind: 'number', min: 0, max: 100000000 },
+    mortgageDeduction: { kind: 'number', min: 0, max: 100000000 },
+    rentDeduction: { kind: 'number', min: 0, max: 100000000 },
+    politicalDeduction: { kind: 'number', min: 0, max: 100000000 },
+    withholdingTax: { kind: 'number', min: 0, max: 100000000 },
+  }, { currentRateYear: TAX_YEAR });
+  if (saved) {
+    const d = saved.values;
+    if (typeof d.salaryIncome === 'number') salaryIncome.value = d.salaryIncome;
+    if (typeof d.dividendIncome === 'number') dividendIncome.value = d.dividendIncome;
+    if (typeof d.interestIncome === 'number') interestIncome.value = d.interestIncome;
+    if (typeof d.rentalIncome === 'number') rentalIncome.value = d.rentalIncome;
+    if (typeof d.otherIncome === 'number') otherIncome.value = d.otherIncome;
+    if (typeof d.spouseSalary === 'number') spouseSalary.value = d.spouseSalary;
+    if (typeof d.filingStatus === 'string') filingStatus.value = d.filingStatus;
+    if (typeof d.dependents === 'number') dependents.value = d.dependents;
+    if (typeof d.minorChildren === 'number') minorChildren.value = d.minorChildren;
+    if (typeof d.elderlyDependents === 'number') elderlyDependents.value = d.elderlyDependents;
+    if (typeof d.selfAge70 === 'boolean') selfAge70.value = d.selfAge70;
+    if (typeof d.spouseAge70 === 'boolean') spouseAge70.value = d.spouseAge70;
+    if (typeof d.longTermCareEligibleCount === 'number') longTermCareEligibleCount.value = d.longTermCareEligibleCount;
+    if (typeof d.disabilityCount === 'number') disabilityCount.value = d.disabilityCount;
+    if (typeof d.preschoolCount === 'number') preschoolCount.value = d.preschoolCount;
+    if (typeof d.educationCount === 'number') educationCount.value = d.educationCount;
+    if (typeof d.deductionType === 'string') deductionType.value = d.deductionType;
+    if (typeof d.dividendTaxMode === 'string') dividendTaxMode.value = d.dividendTaxMode;
+    if (typeof d.donationDeduction === 'number') donationDeduction.value = d.donationDeduction;
+    if (typeof d.insuranceDeduction === 'number') insuranceDeduction.value = d.insuranceDeduction;
+    if (typeof d.socialInsuranceDeduction === 'number') socialInsuranceDeduction.value = d.socialInsuranceDeduction;
+    if (typeof d.medicalDeduction === 'number') medicalDeduction.value = d.medicalDeduction;
+    if (typeof d.mortgageDeduction === 'number') mortgageDeduction.value = d.mortgageDeduction;
+    if (typeof d.rentDeduction === 'number') rentDeduction.value = d.rentDeduction;
+    if (typeof d.politicalDeduction === 'number') politicalDeduction.value = d.politicalDeduction;
+    if (typeof d.withholdingTax === 'number') withholdingTax.value = d.withholdingTax;
+    const summary = summarizeRemembered([
+      { label: '薪資所得', value: typeof d.salaryIncome === 'number' && d.salaryIncome > 0 ? d.salaryIncome : null },
+      { label: '扶養親屬', value: typeof d.dependents === 'number' && d.dependents > 0 ? d.dependents : null, format: (v) => `${v} 人` },
+    ]);
+    if (summary) remembered.value = { summary, rateChanged: saved.rateChanged };
+    nextTick(() => rememberGate.sync());
+    return;
+  }
+  // 3. 沒有上次輸入時，沿用既有行為：用薪資頁存的月薪＋年終預填年薪
+  try {
+    const salarySaved = localStorage.getItem('taicalc_salary_inputs');
+    if (salarySaved) {
+      const data = JSON.parse(salarySaved);
+      const savedSalary = Number(data.salary);
+      const savedBonus = Number(data.bonus);
+      if (Number.isFinite(savedSalary) && savedSalary > 0) {
+        const bonus = Number.isFinite(savedBonus) && savedBonus >= 0 && savedBonus <= 24 ? savedBonus : 0;
+        salaryIncome.value = savedSalary * (12 + bonus);
+      }
     }
   } catch {}
+  nextTick(() => rememberGate.sync());
 });
+
+watch([salaryIncome, dividendIncome, interestIncome, rentalIncome, otherIncome, spouseSalary, filingStatus, dependents, minorChildren, elderlyDependents, selfAge70, spouseAge70, longTermCareEligibleCount, disabilityCount, preschoolCount, educationCount, deductionType, dividendTaxMode, donationDeduction, insuranceDeduction, socialInsuranceDeduction, medicalDeduction, mortgageDeduction, rentDeduction, politicalDeduction, withholdingTax], () => {
+  // 程式寫入（還原／帶參數開啟／按清除）不存檔，只有親手改的才存
+  if (!rememberGate.shouldSave()) return;
+  saveRemembered(REMEMBER_KEY, { salaryIncome: salaryIncome.value, dividendIncome: dividendIncome.value, interestIncome: interestIncome.value, rentalIncome: rentalIncome.value, otherIncome: otherIncome.value, spouseSalary: spouseSalary.value, filingStatus: filingStatus.value, dependents: dependents.value, minorChildren: minorChildren.value, elderlyDependents: elderlyDependents.value, selfAge70: selfAge70.value, spouseAge70: spouseAge70.value, longTermCareEligibleCount: longTermCareEligibleCount.value, disabilityCount: disabilityCount.value, preschoolCount: preschoolCount.value, educationCount: educationCount.value, deductionType: deductionType.value, dividendTaxMode: dividendTaxMode.value, donationDeduction: donationDeduction.value, insuranceDeduction: insuranceDeduction.value, socialInsuranceDeduction: socialInsuranceDeduction.value, medicalDeduction: medicalDeduction.value, mortgageDeduction: mortgageDeduction.value, rentDeduction: rentDeduction.value, politicalDeduction: politicalDeduction.value, withholdingTax: withholdingTax.value }, TAX_YEAR);
+});
+
+// 清除鈕：一按全刪、回到預設值、提示消失；清完不立刻把預設值存回去
+function clearRememberedInputs() {
+  rememberGate.beginProgrammatic();
+  salaryIncome.value = 600000;
+  dividendIncome.value = 0;
+  interestIncome.value = 0;
+  rentalIncome.value = 0;
+  otherIncome.value = 0;
+  spouseSalary.value = 0;
+  filingStatus.value = 'single';
+  dependents.value = 0;
+  minorChildren.value = 0;
+  elderlyDependents.value = 0;
+  selfAge70.value = false;
+  spouseAge70.value = false;
+  longTermCareEligibleCount.value = 0;
+  disabilityCount.value = 0;
+  preschoolCount.value = 0;
+  educationCount.value = 0;
+  deductionType.value = 'standard';
+  dividendTaxMode.value = 'combined';
+  donationDeduction.value = 0;
+  insuranceDeduction.value = 0;
+  socialInsuranceDeduction.value = 0;
+  medicalDeduction.value = 0;
+  mortgageDeduction.value = 0;
+  rentDeduction.value = 0;
+  politicalDeduction.value = 0;
+  withholdingTax.value = 0;
+  remembered.value = null;
+  clearRemembered(REMEMBER_KEY);
+  nextTick(() => rememberGate.sync());
+}
 </script>
