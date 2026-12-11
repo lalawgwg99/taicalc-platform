@@ -13,16 +13,6 @@
           </pattern>
         </defs>
         <rect width="360" height="340" fill="url(#journey-dots)" />
-        <line
-          v-for="st in stages"
-          :key="'spoke' + st.idx"
-          class="spoke"
-          :class="{ on: st.idx === currentIdx }"
-          :x1="st.pos[0]"
-          :y1="st.pos[1]"
-          :x2="CX"
-          :y2="CY"
-        />
         <template v-for="seg in segments" :key="'seg' + seg.fromIdx">
           <path :d="seg.d" fill="none" stroke="#D8D0BC" stroke-width="3" stroke-linecap="round" />
           <path
@@ -41,27 +31,15 @@
             :fill="seg.fromIdx < currentIdx ? '#1F4E3D' : '#D8D0BC'"
           />
         </template>
-        <g
-          v-for="seg in segments"
-          :key="'edge' + seg.fromIdx"
-          class="edge-label"
-          :opacity="seg.fromIdx === currentIdx ? 1 : 0"
-        >
-          <rect :x="seg.labelPos[0] - 32" :y="seg.labelPos[1] - 11" width="64" height="20" rx="10" fill="#FFFDF7" stroke="#E3DCCB" />
-          <text :x="seg.labelPos[0]" :y="seg.labelPos[1] + 3" text-anchor="middle" font-size="11" fill="#171714">{{ seg.label }}</text>
-        </g>
-
-        <circle class="pulse" :cx="CX" :cy="CY" r="30" fill="none" stroke="#1F4E3D" stroke-width="2" />
+        <circle class="pulse" :cx="CX" :cy="CY" r="32" fill="none" stroke="#1F4E3D" stroke-width="2" />
         <g>
-          <circle :cx="CX" :cy="CY" r="30" fill="#FAF7F0" stroke="#1F4E3D" stroke-width="2.5" />
+          <circle :cx="CX" :cy="CY" r="32" fill="#FAF7F0" stroke="#1F4E3D" stroke-width="2.5" />
           <g class="spin">
             <polygon :points="starPoints" fill="#1F4E3D" />
           </g>
-          <text :x="CX" :y="CY + 10" text-anchor="middle" font-size="17" font-weight="700" fill="#1F4E3D">{{ centerAge }}歲</text>
-          <text :x="CX" :y="CY + 24" text-anchor="middle" font-size="10" fill="#5F594C">你 · 人生總管</text>
+          <text :x="CX" :y="CY + 16" text-anchor="middle" font-size="19" font-weight="700" fill="#1F4E3D">{{ centerAge }}歲</text>
         </g>
-        <text :x="CX + 27" :y="CY - 24" text-anchor="middle" font-size="18" font-weight="700" fill="#C84B31" :opacity="bangVisible ? 1 : 0">!</text>
-        <text :x="CX" :y="CY + 48" text-anchor="middle" font-size="11" font-weight="700" fill="#171714">{{ centerSub }}</text>
+        <text :x="CX + 30" :y="CY - 26" text-anchor="middle" font-size="18" font-weight="700" fill="#C84B31" :opacity="bangVisible ? 1 : 0">!</text>
 
         <g
           v-for="st in stages"
@@ -84,8 +62,8 @@
             <circle cx="27" cy="-27" r="9" fill="#1F4E3D" />
             <text x="27" y="-23" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">✓</text>
           </g>
-          <text class="nm" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#171714">{{ st.anchor }}歲 {{ st.name }}</text>
-          <text class="tag" y="59" text-anchor="middle" font-size="11" font-weight="700" :fill="st.color">{{ st.tag }}</text>
+          <text class="nm" :x="LABEL_DX[st.idx]" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#171714">{{ st.anchor }}歲 {{ st.name }}</text>
+          <text class="tag" :x="LABEL_DX[st.idx]" y="63" text-anchor="middle" font-size="12.5" font-weight="700" :fill="TAG_DARK[st.idx]">{{ st.tag }}</text>
         </g>
 
         <rect ref="trail2" width="3" height="3" fill="#1F4E3D" opacity="0" />
@@ -93,6 +71,7 @@
         <circle ref="baton" r="5.5" fill="#1F4E3D" stroke="#fff" stroke-width="2" opacity="0" />
       </svg>
     </div>
+    <p class="board-status">{{ centerSub }}</p>
 
     <div class="controls">
       <button type="button" class="play-btn" @click="onPlayToggle">{{ playLabel }}</button>
@@ -214,12 +193,18 @@ const props = defineProps<{
 const CX = 180;
 const CY = 160;
 const POS: [number, number][] = [[64, 52], [296, 52], [304, 168], [248, 272], [88, 272]];
-const EDGE_LABELS: { pos: [number, number]; t: string }[] = [
-  { pos: [180, 36], t: '開始存錢' },
-  { pos: [322, 128], t: '成家立業' },
-  { pos: [286, 238], t: '收入高峰' },
-  { pos: [168, 254], t: '準備退休' },
-];
+// 路徑控制點手調：右側兩段往外繞，線不壓站名標籤（標籤同步左移 LABEL_DX）
+const SEG_CTRL: Record<string, [number, number]> = {
+  '0-1': [180, 28],
+  '1-2': [352, 104],
+  '2-3': [368, 232],
+  '3-4': [168, 294],
+  '1-4': [368, 215],
+  '2-4': [370, 260],
+};
+const LABEL_DX = [0, -16, -16, 0, 0];
+// #標籤深色版（原站色太淡、對比不足）
+const TAG_DARK = ['#96600A', '#A63D44', '#4A4378', '#1F5C46', '#A64E1D'];
 const STAGE_MS = 3600;
 const BATON_MS = 700;
 
@@ -574,25 +559,32 @@ const endChips = computed(() =>
 // ---- 板面幾何 ----
 const starPoints = computed(() => {
   const pts: [number, number][] = [
-    [0, -24], [2.2, -18], [7.5, -18], [3.5, -14.5], [5, -9],
-    [0, -12], [-5, -9], [-3.5, -14.5], [-7.5, -18], [-2.2, -18],
+    [0, -25], [2.2, -19], [7.5, -19], [3.5, -15.5], [5, -10],
+    [0, -13], [-5, -10], [-3.5, -15.5], [-7.5, -19], [-2.2, -19],
   ];
   return pts.map(([x, y]) => `${CX + x},${CY + y}`).join(' ');
 });
-interface Segment { fromIdx: number; toIdx: number; d: string; arrow: string; label: string; labelPos: [number, number] }
+interface Segment { fromIdx: number; toIdx: number; d: string; arrow: string }
 const segments = computed<Segment[]>(() => {
   const list: Segment[] = [];
   const sts = stages.value;
   for (let i = 0; i < sts.length - 1; i += 1) {
     const a = sts[i].pos;
     const b = sts[i + 1].pos;
-    const mx = (a[0] + b[0]) / 2;
-    const my = (a[1] + b[1]) / 2;
-    const dx = mx - CX;
-    const dy = my - CY;
-    const len = Math.sqrt(dx * dx + dy * dy) || 1;
-    const cxp = mx + (dx / len) * 20;
-    const cyp = my + (dy / len) * 20;
+    const override = SEG_CTRL[`${sts[i].idx}-${sts[i + 1].idx}`];
+    let cxp: number;
+    let cyp: number;
+    if (override) {
+      [cxp, cyp] = override;
+    } else {
+      const mx = (a[0] + b[0]) / 2;
+      const my = (a[1] + b[1]) / 2;
+      const dx = mx - CX;
+      const dy = my - CY;
+      const len = Math.sqrt(dx * dx + dy * dy) || 1;
+      cxp = mx + (dx / len) * 20;
+      cyp = my + (dy / len) * 20;
+    }
     const d = `M${a[0]},${a[1]} Q${cxp.toFixed(1)},${cyp.toFixed(1)} ${b[0]},${b[1]}`;
     const adx = b[0] - cxp;
     const ady = b[1] - cyp;
@@ -606,14 +598,11 @@ const segments = computed<Segment[]>(() => {
     const px = -uy * 5;
     const py = ux * 5;
     const arrow = `${tipX.toFixed(1)},${tipY.toFixed(1)} ${(baseX + px).toFixed(1)},${(baseY + py).toFixed(1)} ${(baseX - px).toFixed(1)},${(baseY - py).toFixed(1)}`;
-    const edge = EDGE_LABELS[Math.min(sts[i].idx, 3)];
     list.push({
       fromIdx: sts[i].idx,
       toIdx: sts[i + 1].idx,
       d,
       arrow,
-      label: sts[i + 1].idx === 4 ? '準備退休' : edge.t,
-      labelPos: edge.pos,
     });
   }
   return list;
@@ -1011,7 +1000,7 @@ clampStage();
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 6px 2px 2px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 14px rgba(28, 25, 23, 0.05);
 }
 .board svg {
@@ -1024,7 +1013,6 @@ clampStage();
   transition: opacity 0.4s;
 }
 .stage-node.dim {
-  opacity: 0.3;
   cursor: default;
 }
 .stage-node .ring {
@@ -1071,7 +1059,7 @@ clampStage();
 .fig {
   animation: bob 2.8s steps(2, end) infinite;
   shape-rendering: crispEdges;
-  filter: grayscale(0.75) opacity(0.55);
+  filter: grayscale(0.45) opacity(0.75);
   transition: filter 0.4s;
 }
 .stage-node.active .fig {
@@ -1100,37 +1088,11 @@ clampStage();
   0%, 100% { transform: scaleX(1); opacity: 0.1; }
   50% { transform: scaleX(0.85); opacity: 0.07; }
 }
-.stage-node .tag,
-.stage-node .nm {
-  transition: opacity 0.4s;
-}
-.stage-node:not(.active) .tag {
-  opacity: 0.55;
-}
-.spoke {
-  stroke: #ccc6b8;
-  stroke-width: 1;
-  stroke-dasharray: 2 4;
-  opacity: 0.55;
-}
-.spoke.on {
-  stroke: var(--acc);
-  stroke-width: 1.6;
-  stroke-dasharray: 3 3;
-  opacity: 1;
-  animation: flow 1s linear infinite;
-}
-@keyframes flow {
-  to { stroke-dashoffset: -6; }
-}
 .seg-on {
   transition: opacity 0.5s;
 }
 .seg-arrow {
   transition: fill 0.5s;
-}
-.edge-label {
-  transition: opacity 0.4s;
 }
 .pulse {
   animation: pulse 2.2s ease-out infinite;
@@ -1148,6 +1110,12 @@ clampStage();
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+.board-status {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
 }
 .controls {
   display: flex;
@@ -1499,8 +1467,7 @@ clampStage();
   .spin,
   .swap,
   .ev-list li,
-  .figscale.land,
-  .spoke.on {
+  .figscale.land {
     animation: none;
   }
 }
