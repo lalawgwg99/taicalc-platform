@@ -112,6 +112,7 @@
         <div><b>{{ progressText }}</b><span>目標達成率</span></div>
         <div><b>{{ fmt(monthlySaveShown) }} 元</b><span>{{ boost > 0 ? '每月存（含加碼）' : '每月存' }}</span></div>
       </div>
+      <p class="nums-note">目標達成率＝這一站結束時模擬到的資產 ÷ 要存夠的目標（每月想花扣掉法定退休金後 × 12 × 25）。不是現在資產占目標的比例，也不是成功機率；剛起步時低是正常的，越接近退休通常越高。</p>
 
       <p class="log-head">這一站發生的事 · <b>{{ bandLabel }}{{ bandEvents.length ? ' · ' + bandEvents.length + ' 件' : '' }}</b></p>
       <ul class="ev-list">
@@ -163,7 +164,7 @@
       金額都換算成今天的物價（報酬 {{ headlineInput.annualReturn }}%、通膨 {{ headlineInput.inflation }}%，用你填的假設）。事件是固定的一組，每次看都一樣。這是試算，不是預測。<span v-if="pensionMonthly > 0">另有法定退休金每月約 {{ fmt(pensionMonthly) }} 元，不含在上面的每月可花裡。</span>
     </p>
     <p class="anchor-hint">
-      換成你的數字：<a href="#life-inputs">往下改年齡、月薪、每月存</a>，這裡馬上跟著變。
+      換成你的數字：<a href="#life-inputs">往上改年齡、月薪、每月存</a>，這裡馬上跟著變。
     </p>
   </section>
 </template>
@@ -1305,6 +1306,12 @@ clampStage();
   display: block;
   margin-top: 2px;
   font-size: 12px;
+  color: var(--muted);
+}
+.nums-note {
+  margin: -8px 0 20px;
+  font-size: 12px;
+  line-height: 1.7;
   color: var(--muted);
 }
 .log-head {

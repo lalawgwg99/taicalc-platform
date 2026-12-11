@@ -21,31 +21,6 @@
       <p class="mt-2 text-xs leading-relaxed text-ink-400">下面的數字改了，結論馬上跟著變。所有金額都是試算假設，不是保證。</p>
     </div>
 
-    <!-- 人生接力板：五個角色輪流接棒，每站一個選擇，數字接同一套引擎 -->
-    <LifeJourneyBoard :headline-input="headlineInput" :result="result" />
-
-    <!-- 職業範例：6 組，數字來源等級寫在說明裡 -->
-    <div>
-      <h2 class="text-sm font-medium text-ink-600">先選一個接近你的範例（數字可改）</h2>
-      <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="職業範例">
-        <button
-          v-for="p in presets"
-          :key="p.id"
-          type="button"
-          role="tab"
-          :aria-selected="activePreset === p.id"
-          @click="applyPreset(p)"
-          :class="['min-h-[44px] shrink-0 px-2.5 py-1.5 text-[13px] border-b-2 transition-colors cursor-pointer',
-                   activePreset === p.id
-                     ? 'border-[#A58436] text-ink-800 font-bold'
-                     : 'border-transparent text-ink-600 hover:text-[#1D4B34]']"
-        >
-          {{ p.label }}
-        </button>
-      </div>
-      <p class="mt-2 text-xs leading-relaxed text-ink-400">{{ activeNote }}</p>
-    </div>
-
     <!-- 核心輸入：常駐 4 個 -->
     <div id="life-inputs" class="scroll-mt-24">
       <h2 class="text-sm font-medium text-ink-600">你的數字</h2>
@@ -130,6 +105,32 @@
         </div>
       </div>
     </div>
+
+    <!-- 職業範例：6 組，數字來源等級寫在說明裡 -->
+    <div>
+      <h2 class="text-sm font-medium text-ink-600">或選一個接近你的範例（數字可改）</h2>
+      <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="職業範例">
+        <button
+          v-for="p in presets"
+          :key="p.id"
+          type="button"
+          role="tab"
+          :aria-selected="activePreset === p.id"
+          @click="applyPreset(p)"
+          :class="['min-h-[44px] shrink-0 px-2.5 py-1.5 text-[13px] border-b-2 transition-colors cursor-pointer',
+                   activePreset === p.id
+                     ? 'border-[#A58436] text-ink-800 font-bold'
+                     : 'border-transparent text-ink-600 hover:text-[#1D4B34]']"
+        >
+          {{ p.label }}
+        </button>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-ink-400">{{ activeNote }}</p>
+    </div>
+
+    <!-- 人生接力板：五個角色輪流接棒，每站一個選擇，數字接同一套引擎。
+         放在輸入之後：首屏先看到結論與輸入欄，接力板不擋路（2026-12-12 止跌）。 -->
+    <LifeJourneyBoard :headline-input="headlineInput" :result="result" />
 
     <!-- 結果明細：行排列，不用卡片 -->
     <div>
