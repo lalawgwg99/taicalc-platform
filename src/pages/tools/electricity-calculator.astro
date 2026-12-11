@@ -140,15 +140,6 @@ const faqs = [
     sources={governance.sources}
 >
     <div slot="tool">
-        <nav class="ec-chips bg-[#FDFCF8]" aria-label="本頁導覽">
-            <a href="#calculator">試算</a>
-            <a href="#replacement">換機省多少</a>
-            <a href="#households">家庭電費</a>
-            <a href="#summer-compare">夏月對照</a>
-            <a href="#tier-breakdown">級距拆解</a>
-            <a href="#appliance-compare">比家電</a>
-        </nav>
-
         <section class="ec-hero" aria-label="一度電多少錢速答">
             <p class="ec-hero-kicker">一度電多少錢？</p>
             <p class="ec-hero-big">1.78 <span class="ec-hero-tilde">～</span> 8.86 <span class="ec-hero-unit">元 / 度</span></p>
@@ -182,7 +173,7 @@ const faqs = [
             </div>
         </section>
 
-        <section class="ec-section" id="replacement" aria-label="換機省多少">
+        <section class="ec-section" aria-label="換機省多少">
             <h2 class="ec-h2">換機省多少？老家電換 1 級能效</h2>
             <p class="ec-lead">舊冰箱、舊冷氣換成 1 級能效新機，一年省多少電費？輸入兩台能源效率標示的年耗電量，立刻算出年省金額，節能補助與貨物稅退稅另外列給你看。還沒決定買幾噸，先到<a href="/tools/aircon-sizing-calculator">冷氣選購試算</a>用坪數定級距與補助後淨價。</p>
             <ApplianceReplacementSavings client:visible />
@@ -212,7 +203,7 @@ const faqs = [
             </table></div>
         </details>
 
-        <section class="ec-section" id="households" aria-label="五種家庭實際案例">
+        <section class="ec-section" aria-label="五種家庭實際案例">
             <h2 class="ec-h2">五種家庭的實際電費</h2>
             <p class="ec-lead">直接看數字最有感，皆以台電 2025-10-01 住宅費率試算：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
@@ -259,7 +250,7 @@ const faqs = [
             <ElectricityCompare client:visible />
         </section>
 
-        <section class="ec-section" id="tier-breakdown" aria-label="級距拆解與租屋對照">
+        <section class="ec-section" aria-label="級距拆解與租屋對照">
             <h2 class="ec-h2">300／500／800 度怎麼算出來的？級距拆解</h2>
             <p class="ec-lead">台電累進費率是「逐段計價」：前 120 度用最便宜的單價，超過的度數才用下一段單價，不是全部度數用最高段單價。以非夏月 500 度為例：120 度 × 1.78 元＋210 度 × 2.26 元＋170 度 × 3.13 元＝1,220 元（各級距金額計至角、總額四捨五入至元）。三種常見度數的完整拆解：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
@@ -312,7 +303,7 @@ const faqs = [
             <p class="ec-lead"><strong>三、每月超過 500 度，不在凍漲範圍。</strong>立院主決議的凍漲範圍是住宅每月 500 度以下；每月 600 度非夏月 1,644 元、夏月 1,909 元，超過 500 度的部分按現行累進費率計價，12 月電價審議若有調整，將先受影響。用電量大的家庭先看上方「比家電」找出吃電怪獸。</p>
         </section>
 
-        <section class="ec-section" id="appliance-compare" aria-label="比家電">
+        <section class="ec-section" aria-label="比家電">
             <h2 class="ec-h2">比家電：誰是吃電怪獸？</h2>
             <p class="ec-lead">看不懂能源效率標示？選家電類型，照著黃色指引找到標示上的數字，3 台家電直接比年電費：</p>
             <ApplianceEnergyCompare client:visible />
@@ -327,17 +318,13 @@ const faqs = [
     </section>
 
     <style>
-        .ec-chips { position: sticky; top: 78px; z-index: 20; display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #E3DCCB; scrollbar-width: none; }
-        .ec-chips::-webkit-scrollbar { display: none; }
-        .ec-chips a { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: #57534e; border-bottom: 2px solid transparent; white-space: nowrap; }
-        .ec-chips a:active { color: #1D4B34; border-bottom-color: #1D4B34; }
         .ec-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
         .ec-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
         .ec-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .ec-hero-tilde { color: #A58436; font-weight: 600; }
         .ec-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
         .ec-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 34rem; }
-        .ec-section { margin-bottom: 2.25rem; scroll-margin-top: 10rem; }
+        .ec-section { margin-bottom: 2.25rem; }
         .ec-summary { cursor: pointer; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.2rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; list-style: none; }
         .ec-summary::-webkit-details-marker { display: none; }
         .ec-summary::marker { content: ''; }

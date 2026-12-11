@@ -13,6 +13,20 @@
                 <button type="button" :aria-pressed="inputMode === 'total'" @click="inputMode = 'total'" :class="['seg-btn', inputMode === 'total' ? 'seg-btn-active' : '']">填年終總額</button>
                 <button type="button" :aria-pressed="inputMode === 'monthly'" @click="inputMode = 'monthly'" :class="['seg-btn', inputMode === 'monthly' ? 'seg-btn-active' : '']">月薪 × 月數</button>
             </div>
+            <!-- 產業別月數預設（104 調查已公布數字）：一點切到月薪×月數並帶入月數 -->
+            <div>
+                <p class="text-sm font-semibold text-ink-600">你的產業平均幾個月？點一下帶入</p>
+                <div class="flex flex-wrap gap-2 mt-2" role="group" aria-label="產業別年終月數預設">
+                    <button v-for="preset in industryPresets" :key="preset.label" type="button"
+                        @click="applyIndustryMonths(preset.months)"
+                        :aria-pressed="inputMode === 'monthly' && bonusMonths === preset.months"
+                        :class="['yb-chip', inputMode === 'monthly' && bonusMonths === preset.months ? 'yb-chip-active' : '']">
+                        {{ preset.label }}&nbsp;<span class="tabular-nums whitespace-nowrap">{{ preset.months.toFixed(2) }} 個月</span>
+                    </button>
+                </div>
+                <p class="mt-2 text-sm leading-relaxed text-ink-500">104 調查平均，僅供參考（78.5% 企業發放年終，整體平均 <span class="whitespace-nowrap">1.61 個月</span>）。點了會切到「月薪 × 月數」，再改月薪就是你的數字。</p>
+                <p class="mt-2 text-sm leading-relaxed text-ink-600"><strong>扣稅門檻：</strong>單次年終達 <span class="whitespace-nowrap">90,501 元</span>起預扣 5% 所得稅；領 <span class="whitespace-nowrap">90,501 元</span>預扣後實拿 <span class="whitespace-nowrap">85,976 元</span>，領 <span class="whitespace-nowrap">100,000 元</span>實拿 <span class="whitespace-nowrap">95,000 元</span>。</p>
+            </div>
             <div v-if="inputMode === 'total'">
                 <label for="fld-452f2a5a" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金總額（元）</label>
                 <input id="fld-452f2a5a" type="text" inputmode="decimal" v-model.number="bonus" aria-label="年終獎金總額" placeholder="輸入獎金總額"
@@ -140,6 +154,20 @@ const bonusMonths = ref(2)
 const insuredAmount = ref(50600)
 const otherBonus = ref(0)
 const serviceMonths = ref(12)
+
+// 產業別年終月數預設：只用 104 調查已公布的數字（前 5 名產業＋整體平均），不補其他產業。
+const industryPresets = [
+    { label: '金融', months: 2.85 },
+    { label: '半導體', months: 2.09 },
+    { label: '批發', months: 1.81 },
+    { label: '金屬製造', months: 1.71 },
+    { label: '建築土木', months: 1.58 },
+    { label: '平均', months: 1.61 },
+]
+const applyIndustryMonths = (months) => {
+    inputMode.value = 'monthly'
+    bonusMonths.value = months
+}
 
 // 輸入方式：填總額直接用 bonus；月薪×月數先換算總額，之後流程（在職比例、預扣、補充保費）完全相同。
 // 預設填總額，結果與加模式前完全一致。
@@ -334,3 +362,25 @@ watch(insuredAmount, (v) => { if (v < 0) insuredAmount.value = 0; if (v > 313000
 watch(otherBonus, (v) => { if (v < 0) otherBonus.value = 0; if (v > 100000000) otherBonus.value = 100000000 })
 watch(serviceMonths, (v) => { if (v < 0) serviceMonths.value = 0; if (v > 12) serviceMonths.value = 12 })
 </script>
+
+<style scoped>
+.yb-chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #57534e;
+  background: #fff;
+  border: 1px solid #E3DCCB;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.yb-chip-active {
+  color: #1D4B34;
+  border-color: #1D4B34;
+  background: #F0F7F2;
+}
+</style>
