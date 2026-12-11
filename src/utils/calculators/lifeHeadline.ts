@@ -90,6 +90,39 @@ export function computeHeadline(input: HeadlineInput): HeadlineResult {
   };
 }
 
+export interface DepletionInput {
+  /** 退休時實質資產（今天的物價）。 */
+  assetsReal: number;
+  retireAge: number;
+  /** 每月自付想花（已扣法定退休金，即 effectiveTargetSpend）。 */
+  monthlySpend: number;
+  annualReturn?: number;
+  inflation?: number;
+}
+
+/**
+ * 退休資產撐到幾歲（實質口徑）：退休後每年提領 monthlySpend×12，
+ * 資產以實質報酬成長。回傳資產能完整付滿的最後年齡；
+ * 不耗盡（想花為 0，或年提領 ≤ 資產×實質報酬）回 null，迭代上限 120 歲。
+ */
+export function depletionAge(input: DepletionInput): number | null {
+  const spend = Math.max(0, finite(input.monthlySpend));
+  if (spend <= 0) return null;
+  const r = (input.annualReturn ?? 5) / 100;
+  const i = (input.inflation ?? 2) / 100;
+  const realReturn = (1 + r) / (1 + i) - 1;
+  let assets = Math.max(0, finite(input.assetsReal));
+  const yearlySpend = spend * 12;
+  if (realReturn > 0 && yearlySpend <= assets * realReturn) return null;
+  let age = Math.round(input.retireAge || 65);
+  while (age < 120) {
+    assets = assets * (1 + realReturn) - yearlySpend;
+    if (assets < 0) return age;
+    age += 1;
+  }
+  return null;
+}
+
 /** 名目金額換算成實質金額（今天的物價）。years 為經過年數。 */
 export function toRealValue(
   nominal: number,

@@ -133,7 +133,7 @@
 
     <!-- 結果明細：行排列，不用卡片 -->
     <div>
-      <h2 class="text-sm font-medium text-ink-600">算出來的四個數字</h2>
+      <h2 class="text-sm font-medium text-ink-600">算出來的數字</h2>
       <dl class="mt-3">
         <div class="flex items-baseline justify-between gap-4 border-t border-[#E3DCCB] py-3">
           <dt class="text-sm text-ink-500">{{ retireAge }} 歲時的資產（今天的物價）</dt>
@@ -151,16 +151,43 @@
           <dt class="text-sm text-ink-500">要存夠的目標</dt>
           <dd class="text-xl font-bold tabular-nums whitespace-nowrap text-ink-800">{{ fmtWan(result.target) }}</dd>
         </div>
-        <div class="flex items-baseline justify-between gap-4 border-t border-b border-[#E3DCCB] py-3">
+        <div class="flex items-baseline justify-between gap-4 border-t border-[#E3DCCB] py-3">
           <dt class="text-sm text-ink-500">幾歲存夠</dt>
           <dd class="text-xl font-bold tabular-nums whitespace-nowrap text-ink-800">{{ result.enoughAge ? result.enoughAge + ' 歲' : '退休前存不到' }}</dd>
         </div>
+        <div class="flex items-baseline justify-between gap-4 border-t border-b border-[#E3DCCB] py-3">
+          <dt class="text-sm text-ink-500">{{ depletionLabel }}</dt>
+          <dd class="text-xl font-bold tabular-nums whitespace-nowrap text-ink-800">{{ depletionText }}</dd>
+        </div>
       </dl>
       <p class="mt-2 text-xs leading-relaxed text-ink-400">
-        每月可花用每年提領 4% 估算（資產 × 4% ÷ 12），保守一點可打八折看；目標是每月想花 × 12 × 25 倍（4% 法則）。
+        每月可花用每年提領 4% 估算（資產 × 4% ÷ 12），保守一點可打八折看；目標是每月想花 × 12 × 25 倍（4% 法則）。{{ depletionNote }}
       </p>
       <!-- 結果分享（共用元件 ResultShare）：連結帶參數，點開重現同一組輸入與結果 -->
       <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+    </div>
+
+    <!-- 報酬低中高情境：同組輸入只換報酬率，中間列與首屏結論一致 -->
+    <div>
+      <h2 class="text-sm font-medium text-ink-600">報酬不一樣，結果差多少</h2>
+      <dl class="mt-3">
+        <div
+          v-for="row in returnScenarios"
+          :key="row.rate"
+          class="flex items-baseline justify-between gap-4 border-t border-[#E3DCCB] py-3 last:border-b"
+        >
+          <dt class="text-sm" :class="row.isCurrent ? 'font-bold text-ink-800' : 'text-ink-500'">
+            {{ row.label }}・報酬 <span class="tabular-nums whitespace-nowrap">{{ row.rate }}%</span>
+          </dt>
+          <dd class="text-right">
+            <span class="block text-lg font-bold tabular-nums whitespace-nowrap" :class="row.isCurrent ? 'text-[#1F4E3D]' : 'text-ink-800'">{{ fmtWan(row.assetsReal) }}</span>
+            <span class="block text-xs tabular-nums whitespace-nowrap text-ink-500">每月可花 {{ fmt(row.monthlySpendable) }} 元</span>
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-2 text-xs leading-relaxed text-ink-400">
+        報酬率是假設，不是保證。先看保守那列，心裡有底，再往上看。
+      </p>
     </div>
 
     <!-- 資產走勢：墨水筆觸曲線＋金色目標線＋年齡刻度 -->
@@ -242,6 +269,55 @@
       </p>
     </div>
 
+    <!-- 職涯路線 A/B 對照：同退休年齡、同報酬假設，只差起步與存錢速度 -->
+    <div>
+      <h2 class="text-sm font-medium text-ink-600">兩條路，差多少</h2>
+      <p class="mt-2 text-sm leading-relaxed text-ink-500">
+        選兩條職涯路線比一比。同樣 {{ clampedRetireAge }} 歲退休、同樣報酬假設，差別只在幾歲起步、每月存多少。
+      </p>
+      <div class="mt-4 grid grid-cols-2 gap-4">
+        <div>
+          <label for="ls-route-a" class="block text-xs font-medium text-ink-400 mb-1.5">路線 A</label>
+          <select id="ls-route-a" v-model="routeA" class="input-clean min-h-[44px] w-full cursor-pointer">
+            <option v-for="opt in routeOptions" :key="opt.id" :value="opt.id">{{ opt.label }}</option>
+          </select>
+        </div>
+        <div>
+          <label for="ls-route-b" class="block text-xs font-medium text-ink-400 mb-1.5">路線 B</label>
+          <select id="ls-route-b" v-model="routeB" class="input-clean min-h-[44px] w-full cursor-pointer">
+            <option v-for="opt in routeOptions" :key="opt.id" :value="opt.id">{{ opt.label }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-4">
+        <div v-for="route in [routeAData, routeBData]" :key="route.key">
+          <p class="text-base font-bold text-ink-800">{{ route.label }}</p>
+          <p class="mt-1 text-xs leading-relaxed text-ink-400">{{ route.startLine }}</p>
+          <dl v-if="route.result" class="mt-3">
+            <div
+              v-for="point in route.points"
+              :key="point.label"
+              class="border-t border-[#E3DCCB] py-2.5"
+            >
+              <dt class="text-xs text-ink-500">{{ point.label }}</dt>
+              <dd class="mt-0.5 text-lg font-bold tabular-nums whitespace-nowrap text-ink-800">{{ point.value }}</dd>
+            </div>
+            <div class="border-t border-b border-[#E3DCCB] py-2.5">
+              <dt class="text-xs text-ink-500">退休後每月可花</dt>
+              <dd class="mt-0.5 text-lg font-bold tabular-nums whitespace-nowrap text-[#1F4E3D]">{{ fmt(route.result.monthlySpendable) }} 元</dd>
+            </div>
+          </dl>
+          <p v-else class="mt-3 text-sm leading-relaxed text-ink-500">
+            這條路線起步年齡已超過退休年齡，換個退休年齡再比。
+          </p>
+        </div>
+      </div>
+      <p v-if="routeDiffText" class="mt-4 text-sm leading-relaxed text-ink-700">{{ routeDiffText }}</p>
+      <p class="mt-2 text-xs leading-relaxed text-ink-400">
+        範例路線的月薪與存錢速度是假設，數字來源等級見下方「職業範例的數字從哪來」。資產都是今天的物價。
+      </p>
+    </div>
+
     <!-- 下一步 -->
     <div>
       <h2 class="text-sm font-medium text-ink-600">算完之後，接著看這三個</h2>
@@ -279,6 +355,7 @@ import {
   buildLifeSearch,
   computeHeadline,
   computeScenario,
+  depletionAge,
   type ScenarioVariant,
 } from '../../utils/calculators/lifeHeadline';
 import {
@@ -394,6 +471,141 @@ const scenarioText = computed(() => {
     return `每月多存 3,000 元，到 ${clampedRetireAge.value} 歲多存 ${fmtWan(extra)}，每月可花變成 ${fmt(scenarioResult.value.monthlySpendable)} 元。`;
   }
   return `延退到 ${clampedRetireAge.value + 3} 歲，多存 ${fmtWan(extra)}，每月可花變成 ${fmt(scenarioResult.value.monthlySpendable)} 元。`;
+});
+
+// ---- 退休資產撐到幾歲 ----
+const depletion = computed(() =>
+  depletionAge({
+    assetsReal: result.value.assetsReal,
+    retireAge: clampedRetireAge.value,
+    monthlySpend: result.value.effectiveTargetSpend,
+    annualReturn: headlineInput.value.annualReturn,
+    inflation: headlineInput.value.inflation,
+  }),
+);
+const depletionLabel = computed(() =>
+  headlineInput.value.pensionMonthly > 0
+    ? '照每月想花這樣花（扣掉法定退休金後自付的部分），資產能撐多久'
+    : '照每月想花這樣花，資產能撐多久',
+);
+const depletionText = computed(() => {
+  if (result.value.effectiveTargetSpend <= 0) return '法定退休金已夠付';
+  if (depletion.value === null) return '不會花完';
+  if (depletion.value <= clampedRetireAge.value) return '退休當下就不夠';
+  if (depletion.value > 100) return '到 100 歲以上';
+  return `約到 ${depletion.value} 歲`;
+});
+const depletionNote = computed(() => {
+  if (result.value.effectiveTargetSpend <= 0) {
+    return '法定退休金已夠付你想花的金額，自己存的錢不用動。';
+  }
+  if (depletion.value === null) {
+    return '照這樣花，每年收益就夠付，資產不會花完（報酬假設不變的話）。';
+  }
+  return '撐到幾歲是照每月想花的金額逐年提領估算，報酬與通膨用上面的假設。';
+});
+
+// ---- 報酬低中高情境 ----
+const returnScenarios = computed(() => {
+  const current = headlineInput.value.annualReturn;
+  const rates = [
+    Math.max(0, current - 2),
+    current,
+    Math.min(12, current + 2),
+  ].filter((rate, idx, arr) => arr.indexOf(rate) === idx);
+  return rates.map((rate) => {
+    const isCurrent = rate === current;
+    const r = isCurrent
+      ? result.value
+      : computeHeadline({ ...headlineInput.value, annualReturn: rate });
+    return {
+      rate,
+      label: isCurrent ? '照目前假設' : rate < current ? '保守' : '樂觀',
+      isCurrent,
+      assetsReal: r.assetsReal,
+      monthlySpendable: r.monthlySpendable,
+    };
+  });
+});
+
+// ---- 職涯路線 A/B 對照 ----
+const routeA = ref('accounting-firm');
+const routeB = ref('accounting-corp');
+const routeOptions = [
+  { id: 'mine', label: '我現在的數字' },
+  ...presets.map((p) => ({ id: p.id, label: p.label })),
+];
+
+function pointValue(r: { path: { age: number; assets: number }[] }, a: number) {
+  const assets = r.path.find((p) => p.age === a)?.assets;
+  return assets === undefined ? '—' : fmtWan(assets);
+}
+
+function buildRoute(key: string, id: string) {
+  const checkpoints = [40, 50].filter((a) => a < clampedRetireAge.value);
+  if (id === 'mine') {
+    const r = result.value;
+    return {
+      key,
+      label: '我現在的數字',
+      startLine: `${clampedAge.value} 歲・月薪 ${fmt(headlineInput.value.monthlyIncome)} 元・每月存 ${fmt(headlineInput.value.monthlySave)} 元`,
+      result: r,
+      points: [
+        ...checkpoints.map((a) => ({
+          label: `${a} 歲時資產`,
+          value: pointValue(r, a),
+        })),
+        { label: `${clampedRetireAge.value} 歲退休時資產`, value: fmtWan(r.assetsReal) },
+      ],
+    };
+  }
+  const preset = presets.find((p) => p.id === id) ?? presets[0];
+  const startLine = `${preset.age} 歲起步・月薪 ${fmt(preset.income)} 元・每月存 ${fmt(preset.save)} 元`;
+  if (preset.age >= clampedRetireAge.value) {
+    return { key, label: preset.label, startLine, result: null, points: [] };
+  }
+  const r = computeHeadline({
+    age: preset.age,
+    retireAge: clampedRetireAge.value,
+    monthlyIncome: preset.income,
+    monthlySave: preset.save,
+    currentAssets: 0,
+    targetSpend: preset.spend,
+    annualReturn: headlineInput.value.annualReturn,
+    incomeGrowth: preset.growth,
+    inflation: headlineInput.value.inflation,
+    pensionMonthly: 0,
+  });
+  return {
+    key,
+    label: preset.label,
+    startLine,
+    result: r,
+    points: [
+      ...checkpoints.map((a) => ({
+        label: `${a} 歲時資產`,
+        value: pointValue(r, a),
+      })),
+      { label: `${clampedRetireAge.value} 歲退休時資產`, value: fmtWan(r.assetsReal) },
+    ],
+  };
+}
+
+const routeAData = computed(() => buildRoute('a', routeA.value));
+const routeBData = computed(() => buildRoute('b', routeB.value));
+
+const routeDiffText = computed(() => {
+  const a = routeAData.value;
+  const b = routeBData.value;
+  if (!a.result || !b.result) return '';
+  const diff = b.result.assetsReal - a.result.assetsReal;
+  const spendDiff = b.result.monthlySpendable - a.result.monthlySpendable;
+  if (Math.abs(diff) < 100000) {
+    return `到 ${clampedRetireAge.value} 歲，兩條路存到的錢很接近（差不到 10 萬元），退休後每月可花只差 ${fmt(Math.abs(spendDiff))} 元。差別在過程，不在終點。`;
+  }
+  const winner = diff > 0 ? b : a;
+  const loser = diff > 0 ? a : b;
+  return `到 ${clampedRetireAge.value} 歲，${winner.label}比${loser.label}多存約 ${fmtWan(Math.abs(diff))}，退休後每月可花多 ${fmt(Math.abs(spendDiff))} 元。`;
 });
 
 // ---- 圖表 ----

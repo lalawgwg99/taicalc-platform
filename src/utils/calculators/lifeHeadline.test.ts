@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   computeHeadline,
   computeScenario,
+  depletionAge,
   toRealValue,
 } from './lifeHeadline';
 
@@ -58,6 +59,53 @@ describe('life headline', () => {
     expect(toRealValue(15060000, 30, 2)).toBeGreaterThan(8200000);
     expect(toRealValue(15060000, 30, 2)).toBeLessThan(8600000);
     expect(toRealValue(100000, 0, 2)).toBe(100000);
+  });
+
+  it('depletion age: default plan lasts to about 90', () => {
+    // 資產 848 萬、年提領 48 萬、實質報酬約 2.941% → 付滿 25 年，約到 90 歲
+    expect(
+      depletionAge({
+        assetsReal: 8482434,
+        retireAge: 65,
+        monthlySpend: 40000,
+        annualReturn: 5,
+        inflation: 2,
+      }),
+    ).toBe(90);
+  });
+
+  it('depletion age: zero self-paid spend never depletes', () => {
+    expect(
+      depletionAge({ assetsReal: 8482434, retireAge: 65, monthlySpend: 0 }),
+    ).toBeNull();
+  });
+
+  it('depletion age: withdrawal below real return never depletes', () => {
+    // 資產 2,000 萬實質收益約 58.8 萬/年 > 年提領 48 萬
+    expect(
+      depletionAge({
+        assetsReal: 20000000,
+        retireAge: 65,
+        monthlySpend: 40000,
+        annualReturn: 5,
+        inflation: 2,
+      }),
+    ).toBeNull();
+  });
+
+  it('depletion age: no assets means it does not cover the first year', () => {
+    expect(
+      depletionAge({ assetsReal: 0, retireAge: 65, monthlySpend: 40000 }),
+    ).toBe(65);
+  });
+
+  it('return scenarios: low and high bracket the headline', () => {
+    const low = computeHeadline({ ...base, annualReturn: 3 });
+    const high = computeHeadline({ ...base, annualReturn: 7 });
+    expect(low.assetsReal).toBeLessThan(8482434);
+    expect(high.assetsReal).toBeGreaterThan(8482434);
+    expect(low.monthlySpendable).toBeLessThan(28275);
+    expect(high.monthlySpendable).toBeGreaterThan(28275);
   });
 
   it('scenario variants improve the outcome', () => {
