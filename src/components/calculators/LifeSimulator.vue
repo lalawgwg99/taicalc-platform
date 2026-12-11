@@ -21,6 +21,9 @@
       <p class="mt-2 text-xs leading-relaxed text-ink-400">下面的數字改了，結論馬上跟著變。所有金額都是試算假設，不是保證。</p>
     </div>
 
+    <!-- 人生接力板：五個角色輪流接棒，每站一個選擇，數字接同一套引擎 -->
+    <LifeJourneyBoard :headline-input="headlineInput" :result="result" />
+
     <!-- 職業範例：6 組，數字來源等級寫在說明裡 -->
     <div>
       <h2 class="text-sm font-medium text-ink-600">先選一個接近你的範例（數字可改）</h2>
@@ -44,7 +47,7 @@
     </div>
 
     <!-- 核心輸入：常駐 4 個 -->
-    <div>
+    <div id="life-inputs" class="scroll-mt-24">
       <h2 class="text-sm font-medium text-ink-600">你的數字</h2>
       <div class="mt-4 grid grid-cols-2 gap-4">
         <div>
@@ -285,6 +288,7 @@ import {
 } from '../../utils/calculators/lifeRoles';
 import { buildShareUrl, buildThreadsText } from '../../utils/shareLink';
 import ResultShare from '../ResultShare.vue';
+import LifeJourneyBoard from './LifeJourneyBoard.vue';
 
 const age = ref(35);
 const retireAge = ref(65);
