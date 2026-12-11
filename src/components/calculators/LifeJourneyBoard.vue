@@ -2,7 +2,7 @@
   <section class="journey" aria-label="人生接力板">
     <h2 class="journey-title">你現在走到哪一步</h2>
     <p class="journey-sub">
-      {{ stages.length }} 個角色輪流接棒，走到每一站換你做一個選擇，看它怎麼改變 {{ retireAge }} 歲的數字。按播放開始，點角色可以直接跳站。
+      {{ stages.length }} 站各做一個選擇，看每個選擇讓 {{ retireAge }} 歲的資產差多少。按播放開始，點角色可以直接跳站。
     </p>
 
     <div class="board">
@@ -50,8 +50,6 @@
           @click="onNodeClick(st)"
         >
           <circle r="42" fill="transparent" />
-          <circle class="halo" r="40" :fill="st.color" />
-          <circle class="ring" r="38" fill="none" :stroke="st.color" stroke-width="2.5" />
           <ellipse class="shadow" cx="0" cy="30" rx="17" ry="3.5" fill="#000" opacity="0.1" :style="{ animationDelay: st.idx * 0.35 + 's' }" />
           <g transform="translate(-17,-28)">
             <g class="figscale" :ref="(el) => setFigRef(st.idx, el)">
@@ -62,6 +60,7 @@
             <circle cx="27" cy="-27" r="9" fill="#1F4E3D" />
             <text x="27" y="-23" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">✓</text>
           </g>
+          <polygon class="here" points="-6,-44 6,-44 0,-36" :fill="st.color" />
           <text class="nm" :x="LABEL_DX[st.idx]" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#171714">{{ st.anchor }}歲 {{ st.name }}</text>
           <text class="tag" :x="LABEL_DX[st.idx]" y="63" text-anchor="middle" font-size="12.5" font-weight="700" :fill="TAG_DARK[st.idx]">{{ st.tag }}</text>
         </g>
@@ -114,7 +113,7 @@
         <div><b>{{ fmt(monthlySaveShown) }} 元</b><span>{{ boost > 0 ? '每月存（含加碼）' : '每月存' }}</span></div>
       </div>
 
-      <p class="log-head">EVENT LOG · <b>{{ bandLabel }}{{ bandEvents.length ? ' · ' + bandEvents.length + ' 件' : '' }}</b></p>
+      <p class="log-head">這一站發生的事 · <b>{{ bandLabel }}{{ bandEvents.length ? ' · ' + bandEvents.length + ' 件' : '' }}</b></p>
       <ul class="ev-list">
         <li v-if="pickedChoice !== null" style="--i:0">
           <span class="dot" style="background:#1F4E3D"></span>
@@ -129,7 +128,7 @@
           <span class="amt" :class="ev.realImpact > 0 ? 'pos' : ev.realImpact < 0 ? 'neg' : ''">{{ evAmtText(ev.realImpact) }}</span>
         </li>
         <li v-if="!bandEvents.length && pickedChoice === null" class="empty-row">
-          <span class="empty">這一站沒有事件，一切照計畫走。</span>
+          <span class="empty">這一站沒有抽到事件。</span>
         </li>
       </ul>
       <p v-if="bandEvents.length" class="ev-net">這一站淨{{ bandNet > 0 ? ' +' : bandNet < 0 ? ' −' : ' ' }}{{ (Math.abs(bandNet) / 10000).toFixed(1) }} 萬</p>
@@ -156,15 +155,15 @@
           {{ chip.label }} ⇄
         </button>
       </div>
-      <p v-if="endChips.length" class="fine">點膠囊切換另一邊，數字即時變——這是平行宇宙，不是考試。</p>
+      <p v-if="endChips.length" class="fine">點上面的按鈕可以換另一邊的選擇，數字馬上變。</p>
       <p>兩版差很多，代表計畫對波折比較敏感，緊急預備金要留厚一點。</p>
     </div>
 
     <p class="fine">
-      口徑：全部換算成今天的物價（報酬 {{ headlineInput.annualReturn }}%、通膨 {{ headlineInput.inflation }}%，用你的假設）。逐年事件用站上的逐年引擎、固定種子，每次看都一樣。遊戲化呈現，不是人生預測。<span v-if="pensionMonthly > 0">另有法定退休金每月約 {{ fmt(pensionMonthly) }} 元，不含在上面的每月可花裡。</span>
+      金額都換算成今天的物價（報酬 {{ headlineInput.annualReturn }}%、通膨 {{ headlineInput.inflation }}%，用你填的假設）。事件是固定的一組，每次看都一樣。這是試算，不是預測。<span v-if="pensionMonthly > 0">另有法定退休金每月約 {{ fmt(pensionMonthly) }} 元，不含在上面的每月可花裡。</span>
     </p>
     <p class="anchor-hint">
-      想換成你的數字？<a href="#life-inputs">往下改年齡、月薪、每月存</a>，板子即時跟著變。
+      換成你的數字：<a href="#life-inputs">往下改年齡、月薪、每月存</a>，這裡馬上跟著變。
     </p>
   </section>
 </template>
@@ -221,11 +220,11 @@ interface StageBase {
   bandHi: number;
 }
 const STAGE_BASE: StageBase[] = [
-  { idx: 0, anchor: 28, name: '起步', tag: '#存錢', color: '#C88A1E', hair: '#333333', acc: 'cap', line: '第一份薪水，決定了四十年的複利斜率', bandLo: 0, bandHi: 34 },
-  { idx: 1, anchor: 35, name: '累積', tag: '#成家', color: '#C95D63', hair: '#6B4226', acc: 'case', line: '結婚、育兒與居住成本同步攀升，別中斷投入', bandLo: 35, bandHi: 44 },
-  { idx: 2, anchor: 45, name: '高峰', tag: '#衝刺', color: '#625A96', hair: '#2B2D5C', acc: 'tie', line: '職涯最成熟的高薪期，資產雪球開始滾', bandLo: 45, bandHi: 54 },
-  { idx: 3, anchor: 55, name: '退休前夕', tag: '#守成', color: '#2D7A5E', hair: '#B9BDC4', acc: 'shield', line: '不再追報酬，守住退休金最重要', bandLo: 55, bandHi: 64 },
-  { idx: 4, anchor: 65, name: '退休生活', tag: '#退休', color: '#D46A2E', hair: '#EDEDED', acc: 'sun', line: '不再為薪水工作，讓資產為你支付日常', bandLo: 65, bandHi: 65 },
+  { idx: 0, anchor: 28, name: '起步', tag: '#存錢', color: '#C88A1E', hair: '#333333', acc: 'cap', line: '28 歲開始存，時間最長', bandLo: 0, bandHi: 34 },
+  { idx: 1, anchor: 35, name: '累積', tag: '#成家', color: '#C95D63', hair: '#6B4226', acc: 'case', line: '成家後開銷變多，別停掉每月投入', bandLo: 35, bandHi: 44 },
+  { idx: 2, anchor: 45, name: '高峰', tag: '#衝刺', color: '#625A96', hair: '#2B2D5C', acc: 'tie', line: '收入最高的時候，離退休剩 20 年', bandLo: 45, bandHi: 54 },
+  { idx: 3, anchor: 55, name: '退休前夕', tag: '#守成', color: '#2D7A5E', hair: '#B9BDC4', acc: 'shield', line: '離退休剩 10 年，先確認夠不夠', bandLo: 55, bandHi: 64 },
+  { idx: 4, anchor: 65, name: '退休生活', tag: '#退休', color: '#D46A2E', hair: '#EDEDED', acc: 'sun', line: '退休後每月能花多少，看三筆錢', bandLo: 65, bandHi: 65 },
 ];
 
 interface Stage extends StageBase {
@@ -371,43 +370,43 @@ const choicesDef = computed<Record<number, ChoiceDef>>(() => {
     0: {
       q: '同樣每月存，錢放哪裡？',
       opts: [
-        { t: '定期定額大盤 ETF', d: `報酬約 ${inp.annualReturn ?? 5}%，途中會遇到股災`, kind: 'returnRate', rate: null, gain: '換得：跟著大盤一起長大' },
-        { t: '存定存／儲蓄險', d: '報酬約 1.6%，不用看盤', kind: 'returnRate', rate: 1.016 / (1 + (inp.inflation ?? 2) / 100) - 1, gain: '換得：睡得安穩' },
+        { t: '定期定額大盤 ETF', d: `報酬約 ${inp.annualReturn ?? 5}%，途中會遇到股災`, kind: 'returnRate', rate: null, gain: '報酬跟著大盤走' },
+        { t: '存定存／儲蓄險', d: '報酬約 1.6%，不用看盤', kind: 'returnRate', rate: 1.016 / (1 + (inp.inflation ?? 2) / 100) - 1, gain: '報酬低，但穩定' },
       ],
     },
     1: {
       q: '成家這一步，房子怎麼解決？',
       opts: [
-        { t: '租房＋投資', d: '每月多存 5,000 投入', kind: 'monthly', amt: 5000, gain: '換得：隨時能搬、不用背房貸' },
-        { t: '買房自住', d: `${buyAge} 歲付頭期款 80 萬（不計房價漲跌）`, kind: 'once', amt: -800000, atAge: buyAge, gain: '換得：一間自己的房，老後免房租' },
+        { t: '租房＋投資', d: '每月多存 5,000 投入', kind: 'monthly', amt: 5000, gain: '隨時能搬、不用背房貸' },
+        { t: '買房自住', d: `${buyAge} 歲付頭期款 80 萬（不計房價漲跌）`, kind: 'once', amt: -800000, atAge: buyAge, gain: '一間自己的房，老後免房租' },
       ],
     },
     2: {
-      q: '收入高峰，時間給誰？',
+      q: '45 歲收入最高，時間怎麼分？',
       opts: [
-        { t: '衝刺升遷', d: '接主管職，每月多存 8,000，健康要顧', kind: 'monthly', amt: 8000, gain: '換得：職涯天花板打開' },
-        { t: '陪家人', d: '準時下班，每月少存 5,000', kind: 'monthly', amt: -5000, gain: '換得：孩子的童年、少加班' },
+        { t: '衝刺升遷', d: '接主管職，每月多存 8,000，健康要顧', kind: 'monthly', amt: 8000, gain: '之後升遷機會變多' },
+        { t: '陪家人', d: '準時下班，每月少存 5,000', kind: 'monthly', amt: -5000, gain: '多陪家人，少加班' },
       ],
     },
     3: {
       q: '退休前最後十年，怎麼走？',
       opts: [
-        { t: '存好存滿', d: `做到 ${retire}，每月再多存 5,000`, kind: 'monthly', amt: 5000, gain: '換得：退休後每月多花一點' },
+        { t: '存好存滿', d: `做到 ${retire}，每月再多存 5,000`, kind: 'monthly', amt: 5000, gain: '退休後每月多花一點' },
         {
           t: earlyAge === retire - 5 ? `${earlyAge} 歲提早退休` : `${earlyAge} 歲就退休`,
           d: `少存 ${earlyYears} 年`,
           kind: 'monthly',
           amtFromSave: true,
           startAge: earlyAge,
-          gain: `換得：+${earlyYears} 年自由人生`,
+          gain: `早 ${earlyYears} 年退休`,
         },
       ],
     },
     4: {
       q: '退休金，怎麼花？',
       opts: [
-        { t: '花好花滿', d: '每月多花兩成', kind: 'spend', mult: 1.2, gain: '換得：趁能走多走走' },
-        { t: '留給家人', d: '每月少花兩成', kind: 'spend', mult: 0.8, gain: '換得：給孩子一筆底氣' },
+        { t: '多花一點', d: '每月多花兩成', kind: 'spend', mult: 1.2, gain: '趁身體還好多花一點' },
+        { t: '留給家人', d: '每月少花兩成', kind: 'spend', mult: 0.8, gain: '留一筆錢給孩子' },
       ],
     },
   };
@@ -522,8 +521,8 @@ const endYearly = computed(() => yearlyRealAt(retireAge.value) + endTot.value);
 const endGap = computed(() => endSmooth.value - endYearly.value);
 const endGapText = computed(() =>
   endGap.value > 0
-    ? `一路上 ${yearly.value.events.length} 件波折，讓你少存 ${fmtWan(endGap.value)}，退休後每月少花 ${fmt(endGap.value / 300)} 元。`
-    : '一路順風，幾乎照計畫走完。',
+    ? `逐年版抽到 ${yearly.value.events.length} 件事件，結果比平順版少存 ${fmtWan(endGap.value)}，退休後每月少花 ${fmt(endGap.value / 300)} 元。`
+    : '逐年版和平順版差不多，事件影響不大。',
 );
 const endChoicesText = computed(() => {
   const pickedStages = stages.value.filter(
@@ -702,11 +701,11 @@ const hint = computed(() =>
 );
 const centerSub = computed(() => {
   const mood =
-    currentIdx.value === 4 ? '抵達退休'
-    : bandNet.value <= -150000 ? '遇到亂流'
-    : bandNet.value >= 50000 ? '順風順水'
-    : currentIdx.value === 3 ? '守住成果'
-    : '穩步累積';
+    currentIdx.value === 4 ? '退休'
+    : bandNet.value <= -150000 ? '事件讓資產減少'
+    : bandNet.value >= 50000 ? '事件讓資產增加'
+    : currentIdx.value === 3 ? '快退休了'
+    : '照計畫走';
   return `${currentStage.value.name}站 · ${mood}`;
 });
 
@@ -1015,22 +1014,12 @@ clampStage();
 .stage-node.dim {
   cursor: default;
 }
-.stage-node .ring {
+.stage-node .here {
   opacity: 0;
   transition: opacity 0.3s;
 }
-.stage-node.active .ring {
+.stage-node.active .here {
   opacity: 1;
-}
-.stage-node.passed .ring {
-  opacity: 0.4;
-}
-.stage-node .halo {
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.stage-node.active .halo {
-  opacity: 0.16;
 }
 .stage-node .check {
   opacity: 0;

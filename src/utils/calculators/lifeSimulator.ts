@@ -176,16 +176,16 @@ const yearlyEvent = (state: LifeState): { seed: number; event: LifeEvent | null 
   const draw = nextRandom(occurrence.seed);
   const monthlyBase = Math.max(20_000, state.monthlyLivingCost);
   const events: LifeEvent[] = [
-    { label: '工作獎金', detail: '專案告一段落，多了一筆獎金。', cashImpact: rounded(state.monthlyIncome * 1.2), happinessDelta: 3, stressDelta: -2, icon: 'workspace_premium' },
-    { label: '轉職機會', detail: '換到新的工作環境，收入與壓力都改變了。', cashImpact: -rounded(monthlyBase * 0.5), incomeRateDelta: 12, happinessDelta: 5, stressDelta: 5, icon: 'work_history' },
-    { label: '短暫待業', detail: '工作出現空窗，靠準備金度過這段時間。', cashImpact: -rounded(state.monthlyIncome * 2.5), incomeRateDelta: -4, happinessDelta: -5, stressDelta: 12, icon: 'work_off' },
+    { label: '工作獎金', detail: '多了一筆獎金。', cashImpact: rounded(state.monthlyIncome * 1.2), happinessDelta: 3, stressDelta: -2, icon: 'workspace_premium' },
+    { label: '轉職機會', detail: '換工作，收入變高，壓力也變大。', cashImpact: -rounded(monthlyBase * 0.5), incomeRateDelta: 12, happinessDelta: 5, stressDelta: 5, icon: 'work_history' },
+    { label: '短暫待業', detail: '沒工作的空窗期，靠準備金過。', cashImpact: -rounded(state.monthlyIncome * 2.5), incomeRateDelta: -4, happinessDelta: -5, stressDelta: 12, icon: 'work_off' },
     { label: '家中需要你', detail: '家人需要照顧，時間與支出一起增加。', cashImpact: -rounded(monthlyBase * 1.5), monthlyCostDelta: 3_000, happinessDelta: 2, stressDelta: 9, icon: 'family_restroom' },
-    { label: '健康休養', detail: '暫時放慢腳步，支付檢查與休養費用。', cashImpact: -rounded(monthlyBase * 1.8), happinessDelta: -2, stressDelta: -4, icon: 'health_and_safety' },
-    { label: '住處變動', detail: '搬家或租約變動，生活成本重新調整。', cashImpact: -rounded(monthlyBase), monthlyCostDelta: draw.value > 0.5 ? 2_500 : -2_000, happinessDelta: 3, stressDelta: 4, icon: 'moving' },
-    { label: '斜槓開始有收入', detail: '長期累積的能力，帶來新的收入來源。', cashImpact: rounded(state.monthlyIncome), incomeRateDelta: 6, happinessDelta: 5, stressDelta: 4, icon: 'add_business' },
-    { label: '市場回檔', detail: '投資價格波動，帳面資產暫時下降。', cashImpact: 0, happinessDelta: -3, stressDelta: 8, icon: 'trending_down' },
-    { label: '生活設備更新', detail: '必要設備故障，臨時支出增加。', cashImpact: -rounded(monthlyBase * 0.9), stressDelta: 4, icon: 'build' },
-    { label: '意外的小確幸', detail: '生活出現一件沒有財務代價的好事。', cashImpact: 0, happinessDelta: 8, stressDelta: -5, icon: 'celebration' },
+    { label: '健康休養', detail: '檢查與休養花了一筆錢。', cashImpact: -rounded(monthlyBase * 1.8), happinessDelta: -2, stressDelta: -4, icon: 'health_and_safety' },
+    { label: '住處變動', detail: '搬家，生活成本變了。', cashImpact: -rounded(monthlyBase), monthlyCostDelta: draw.value > 0.5 ? 2_500 : -2_000, happinessDelta: 3, stressDelta: 4, icon: 'moving' },
+    { label: '斜槓開始有收入', detail: '副業開始有收入。', cashImpact: rounded(state.monthlyIncome), incomeRateDelta: 6, happinessDelta: 5, stressDelta: 4, icon: 'add_business' },
+    { label: '市場回檔', detail: '市場下跌，資產帳面減少。', cashImpact: 0, happinessDelta: -3, stressDelta: 8, icon: 'trending_down' },
+    { label: '生活設備更新', detail: '設備壞了，臨時花一筆。', cashImpact: -rounded(monthlyBase * 0.9), stressDelta: 4, icon: 'build' },
+    { label: '意外好事', detail: '發生一件好事，沒花錢。', cashImpact: 0, happinessDelta: 8, stressDelta: -5, icon: 'celebration' },
   ];
   const index = Math.min(events.length - 1, Math.floor(draw.value * events.length));
   return { seed: draw.seed, event: events[index] };
@@ -229,6 +229,6 @@ export function getLifeResult(state: LifeState) {
   const financeScore = clamp(retirementProgress, 0, 100) * 0.5;
   const wellbeingScore = state.happiness * 0.3 + (100 - state.stress) * 0.2;
   const score = rounded(financeScore + wellbeingScore);
-  const rank = score >= 85 ? '人生設計師' : score >= 70 ? '穩健實踐家' : score >= 50 ? '彈性生存者' : '重新規劃中';
+  const rank = score >= 85 ? '分數高' : score >= 70 ? '分數中上' : score >= 50 ? '分數中等' : '分數偏低';
   return { netWorth, annualExpenses: rounded(annualExpenses), retirementTarget, retirementProgress, score, rank };
 }

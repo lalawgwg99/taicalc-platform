@@ -2,8 +2,8 @@
   <div>
     <h2 class="text-sm font-medium text-ink-600">逐年跑一次人生（含隨機事件）</h2>
     <p class="mt-2 text-xs leading-relaxed text-ink-400">
-      上面的試算是平順版：每年穩定存錢、穩定報酬。真實人生有獎金、待業、市場回檔。
-      按下去會逐年推進，隨機抽事件，看看波折之下結果差多少。這是遊戲化呈現，不是預測。
+      上面的試算是平順版：每年存一樣多、報酬固定。這裡逐年算，隨機抽獎金、待業、市場回檔等事件。
+      按下去看結果差多少。這是試算，不是預測。
     </p>
 
     <!-- 生活開關：職業與家庭狀態拆開（P6），金額皆為範例假設 -->
@@ -58,7 +58,7 @@
         這一跑：{{ lifeRun.endAge }} 歲資產
         <strong class="tabular-nums whitespace-nowrap">{{ fmtWan(lifeRun.realNetWorth) }}</strong>（今天的物價，名目約 {{ fmtWan(lifeRun.netWorth) }}），
         評分 {{ lifeRun.result.score }} 分（{{ lifeRun.result.rank }}）。
-        財務進度占一半，幸福與壓力占一半——分數只是好玩，錢的數字才是重點。
+        分數一半看財務進度，一半看幸福與壓力，只是參考。
       </p>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-[13px] tabular-nums">
@@ -82,7 +82,7 @@
         </table>
       </div>
       <p class="text-[11px] leading-relaxed text-ink-400">
-        逐年版先以名目金額算、再換算成今天的物價，和上方平順版同一口徑。再按一次會換一組隨機事件。平順版與逐年版差很多時，代表你的計畫對波折比較敏感，準備金要留厚一點。
+        逐年版先用名目金額算，再換算成今天的物價，和平順版同一種算法。再按一次會換一組事件。兩版差很多，代表計畫受事件影響大，準備金留多一點。
       </p>
     </div>
   </div>

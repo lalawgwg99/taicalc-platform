@@ -65,7 +65,7 @@
         <div>
           <label for="ls-save" class="block text-xs font-medium text-ink-400 mb-1.5">每月存多少（元）</label>
           <input id="ls-save" type="text" inputmode="decimal" v-model.number="monthlySave" class="input-clean min-h-[44px] tabular-nums" placeholder="15,000" />
-          <p class="text-[11px] text-ink-400 mt-1">存錢速度比報酬率更重要，先抓你真的存得下的</p>
+          <p class="text-[11px] text-ink-400 mt-1">先填你每個月真的存得下的金額</p>
         </div>
       </div>
 
@@ -186,7 +186,7 @@
         </div>
       </dl>
       <p class="mt-2 text-xs leading-relaxed text-ink-400">
-        報酬率是假設，不是保證。先看保守那列，心裡有底，再往上看。
+        報酬率是假設，不是保證。保守那列先看。
       </p>
     </div>
 
@@ -339,8 +339,8 @@
 
     <!-- 第三層：長卷敘事＋逐年遊戲（在 ToolLayout「規則說明」摺疊區內，按了才展開跳過去） -->
     <div class="mt-8 border-t border-[#E3DCCB] pt-6">
-      <h2 class="text-sm font-medium text-ink-600">想看完整的人生版本？</h2>
-      <p class="mt-2 text-sm leading-relaxed text-ink-500">從 28 歲第一份薪水到 65 歲退休，五個階段各有一個數字；也可以逐年跑一次人生，看獎金、轉職、待業這些波折會把計畫帶去哪裡。</p>
+      <h2 class="text-sm font-medium text-ink-600">五階段長卷與逐年版</h2>
+      <p class="mt-2 text-sm leading-relaxed text-ink-500">下面還有兩個版本：28 歲到 65 歲五個階段各一個數字；逐年版會隨機加獎金、轉職、待業，逐年算到退休。</p>
       <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
         <button type="button" @click="openGuide('life-scroll')" class="min-h-[44px] cursor-pointer text-sm text-[#1F4E3D] underline underline-offset-4">五階段人生長卷 →</button>
         <button type="button" @click="openGuide('yearly-sim')" class="min-h-[44px] cursor-pointer text-sm text-[#1F4E3D] underline underline-offset-4">逐年跑一次人生 →</button>
@@ -450,7 +450,7 @@ const resultText = computed(() =>
   `【人生模擬器】${headlineInput.value.age} 歲、月薪 $${fmt(headlineInput.value.monthlyIncome)}、每月存 $${fmt(headlineInput.value.monthlySave)}，到 ${headlineInput.value.retireAge} 歲約存 ${fmtWan(result.value.assetsReal)}（今天的物價），退休後每月約可花 $${fmt(result.value.monthlySpendable)} 元。`,
 );
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
-const threadsText = computed(() => buildThreadsText('退休要存多少，每次想都覺得是個天文數字。', '把年齡、月薪、每月存多少放進去，幾歲存夠一目了然。', shareUrl.value));
+const threadsText = computed(() => buildThreadsText('退休要存多少？我用年齡、月薪、每月存多少算了一次。', '算出來幾歲存夠、退休後每月可花多少，連結在這裡。', shareUrl.value));
 
 const scenarioResult = computed(() =>
   scenario.value === 'none'
@@ -601,7 +601,7 @@ const routeDiffText = computed(() => {
   const diff = b.result.assetsReal - a.result.assetsReal;
   const spendDiff = b.result.monthlySpendable - a.result.monthlySpendable;
   if (Math.abs(diff) < 100000) {
-    return `到 ${clampedRetireAge.value} 歲，兩條路存到的錢很接近（差不到 10 萬元），退休後每月可花只差 ${fmt(Math.abs(spendDiff))} 元。差別在過程，不在終點。`;
+    return `到 ${clampedRetireAge.value} 歲，兩條路存到的錢很接近（差不到 10 萬元），退休後每月可花只差 ${fmt(Math.abs(spendDiff))} 元。`;
   }
   const winner = diff > 0 ? b : a;
   const loser = diff > 0 ? a : b;
