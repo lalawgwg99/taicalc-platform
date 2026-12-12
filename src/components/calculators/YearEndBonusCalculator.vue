@@ -160,14 +160,18 @@ const insuredTouched = ref(false)
 const REMEMBER_KEY = 'yearend';
 const rememberGate = createSaveGate();
 const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
+// 記住程式自動帶入的值：watcher 非同步執行，快速輸入月薪時月薪已變、
+// 用當下月薪反推會誤判使用者手改而停掉同步（2026-12-13 實測月薪 5 萬停在 50,000）。
+const lastAutoInsured = ref(null)
 const syncInsuredFromSalary = () => {
     if (inputMode.value !== 'monthly' || insuredTouched.value) return
-    insuredAmount.value = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
+    const synced = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
+    lastAutoInsured.value = synced
+    insuredAmount.value = synced
 }
 watch(insuredAmount, (v, oldV) => {
-    if (inputMode.value === 'monthly' && v !== oldV) {
-        const synced = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
-        if (v !== synced) insuredTouched.value = true
+    if (inputMode.value === 'monthly' && v !== oldV && v !== lastAutoInsured.value) {
+        insuredTouched.value = true
     }
 })
 watch(inputMode, syncInsuredFromSalary)
@@ -320,6 +324,7 @@ function clearRememberedInputs() {
   bonusMonths.value = 2;
   insuredAmount.value = 50600;
   insuredTouched.value = false;
+  lastAutoInsured.value = null;
   otherBonus.value = 0;
   serviceMonths.value = 12;
   remembered.value = null;
