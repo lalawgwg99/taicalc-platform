@@ -149,11 +149,6 @@ const relatedToolsSchema = JSON.stringify({
                     </p>
                 </nav>
             )}
-            <div id="calc-load-error" hidden class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-center">
-                <p class="text-sm font-semibold text-red-700">計算器載入失敗</p>
-                <p class="mt-1 text-xs leading-5 text-red-600/80">可能是網路不穩或載入逾時，請重新載入頁面再試一次。</p>
-                <button type="button" id="calc-reload-btn" class="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1D4B34] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#163B29]">重新載入</button>
-            </div>
             <nav aria-label="相關工具" class="after-tool-content mt-8 border-t border-[#E3DCCB] pt-5">
                 <p class="book-kicker">相關工具</p>
                 <div class="mt-2">
@@ -220,6 +215,7 @@ const relatedToolsSchema = JSON.stringify({
     </div>
 </Layout>
 
+<script is:inline defer src="/tool-watchdog.js"></script>
 <script>
 const track = (window as any).taicalcTrackEvent as ((eventName: string, params?: Record<string, string | number | boolean>) => void) | undefined;
 const calculatorPanel = document.getElementById('calculator-panel');
@@ -291,18 +287,6 @@ if (calculatorPanel) {
         });
         observer.observe(calculatorPanel, { subtree: true, childList: true, characterData: true });
 
-        // 掛載看門狗：2026-11-22 起計算器改 SSR（client:load），輸入欄位由伺服端直出、
-        // 首屏即存在；10 秒後島區域仍無任何輸入欄位，代表整頁渲染失敗，顯示錯誤與重新載入按鈕。
-        // 注意：JS 載入失敗時輸入欄位看得見但點了沒反應，此檢查抓不到那種情況（需重整）。
-        // （本站是純 MPA、沒有 client router，所謂「站內切換空白」實為冷載入水合慢）。
-        window.setTimeout(() => {
-            if (calculatorPanel.querySelector('input, select, textarea')) return;
-            const err = document.getElementById('calc-load-error');
-            if (err) err.hidden = false;
-        }, 10000);
-        document.getElementById('calc-reload-btn')?.addEventListener('click', () => {
-            window.location.reload();
-        });
 }
 </script>
 

@@ -420,10 +420,12 @@ export interface HomeToolGroup {
   /** 分類靜態頁 slug（/category/<slug>），與分組一一對應、唯一。 */
   slug: string;
   hrefs: string[];
+  /** 工具頁內的分頁入口（如房貸頁「買房持有成本」tab），不是獨立工具、不計入工具總數。 */
+  extraLinks?: { href: string; label: string; desc: string }[];
 }
 
 export const homeToolGroups: HomeToolGroup[] = [
-  { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', slug: 'buy-house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
+  { title: '買房置產', desc: '買房、房貸、持有成本一次搞定', icon: 'house', slug: 'buy-house', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'], extraLinks: [{ href: '/tools/mortgage-calculator?tab=owncost', label: '買房持有成本', desc: '房貸加房屋稅、地價稅、管理費，每月養房多少' }] },
   { title: '租屋生活', desc: '租屋、水電、冷氣與日常開銷', icon: 'rent', slug: 'rent-life', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator', '/tools/aircon-sizing-calculator'] },
   { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', slug: 'salary-tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
   { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', slug: 'income-debt', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },

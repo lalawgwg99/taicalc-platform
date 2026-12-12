@@ -81,6 +81,14 @@ const itemListSchema = JSON.stringify({
                         </li>
                     );
                 })}
+                {(group.extraLinks ?? []).map((link) => (
+                    <li>
+                        <a href={link.href} class="book-tool">
+                            <span class="book-tool-title">{link.label}</span>
+                            <span class="book-tool-desc">{link.desc}</span>
+                        </a>
+                    </li>
+                ))}
             </ul>
         </div>
     </div>

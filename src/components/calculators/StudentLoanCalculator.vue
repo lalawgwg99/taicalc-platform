@@ -233,7 +233,7 @@ const reliefOptions = computed(() => {
       name: r.interestOnly.name,
       monthlyDuring: r.interestOnly.monthlyDuring,
       monthlyAfter: r.interestOnly.monthlyAfter,
-      maxYearsLabel: `最長 ${r.interestOnly.maxYears} 年`,
+      maxYearsLabel: `${r.interestOnly.maxYears} 年`,
       totalInterestLabel:
         r.interestOnly.totalInterestAfter === null
           ? '多付＝只繳息年數 × 每年利息'
@@ -244,7 +244,7 @@ const reliefOptions = computed(() => {
       name: r.lowIncomeDeferral.name,
       monthlyDuring: r.lowIncomeDeferral.monthlyDuring,
       monthlyAfter: r.lowIncomeDeferral.monthlyAfter,
-      maxYearsLabel: `最長 ${r.lowIncomeDeferral.maxYears} 年`,
+      maxYearsLabel: `${r.lowIncomeDeferral.maxYears} 年`,
       totalInterestLabel:
         r.lowIncomeDeferral.totalInterestAfter === null
           ? '—'
@@ -255,7 +255,7 @@ const reliefOptions = computed(() => {
       name: r.extended.name,
       monthlyDuring: r.extended.monthlyDuring,
       monthlyAfter: r.extended.monthlyAfter,
-      maxYearsLabel: `拉長後共 ${r.extended.maxYears} 年`,
+      maxYearsLabel: `共 ${r.extended.maxYears} 年`,
       totalInterestLabel:
         r.extended.totalInterestAfter === null
           ? '—'

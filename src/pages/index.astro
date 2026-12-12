@@ -510,6 +510,14 @@ const toolListSchema = JSON.stringify({
                                 </li>
                             );
                         })}
+                        {(group.extraLinks ?? []).map((link) => (
+                            <li>
+                                <a href={link.href} class="book-tool" data-sfx="tap">
+                                    <span class="book-tool-title">{link.label}</span>
+                                    <span class="book-tool-desc">{link.desc}</span>
+                                </a>
+                            </li>
+                        ))}
                     </ul>
                 </section>
             ))}
@@ -609,7 +617,7 @@ const toolListSchema = JSON.stringify({
                 TaiCalc 是給台灣人算生活帳的工具站：薪水、電費、房貸、退休，每一支工具的公式都對過官方公告，數字算出來是多少就寫多少，不湊整數、不寫沒查過的數字。你的輸入只留在自己的瀏覽器，不上傳。
             </p>
             <p class="book-proofread">
-                公式最後核對 2026-12-10 · 依據財政部／勞動部公告 · <a href="mailto:mumu9988@muse.ai">算出問題請回報 →</a>
+                公式最後核對 {platformGovernance.updatedAt} · 依據財政部／勞動部公告 · <a href="mailto:mumu9988@muse.ai">算出問題請回報 →</a>
             </p>
             <nav class="book-cat-links" aria-label="分類靜態頁">
                 {homeToolGroups.map((group, i) => (
