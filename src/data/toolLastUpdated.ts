@@ -2,7 +2,7 @@
 // 與 sitemap.xml 的 lastmod 共用此表，改版時只改這裡，兩邊自動一致。
 // 日期為該頁內容實際最後更新日（取頁面顯示值與 sitemap 舊值兩者較新者，2026-12-07 統一）。
 export const toolLastUpdated: Record<string, string> = {
-  '/tools/salary-calculator': '2026-12-11',
+  '/tools/salary-calculator': '2026-12-14',
   '/tools/income-tax-calculator': '2026-12-09',
   '/tools/dividend-tax-calculator': '2026-12-10',
   '/tools/mortgage-calculator': '2026-12-10',
@@ -28,14 +28,14 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/long-term-investing-calculator': '2026-12-07',
   '/tools/stock-calculator': '2026-12-10',
   '/tools/overtime-calculator': '2026-12-04',
-  '/tools/insurance-calculator': '2026-12-04',
+  '/tools/insurance-calculator': '2026-12-14',
   '/tools/labor-pension-calculator': '2026-12-10',
   '/tools/overseas-card-calculator': '2026-11-08',
   '/tools/house-tax-calculator': '2026-11-08',
   '/tools/rent-deduction-calculator': '2026-12-07',
   '/tools/rent-subsidy-calculator': '2026-12-07',
   '/tools/etf-dividend-calculator': '2026-12-10',
-  '/tools/year-end-bonus-calculator': '2026-12-09',
+  '/tools/year-end-bonus-calculator': '2026-12-14',
   '/tools/real-estate-gains-tax-calculator': '2026-11-08',
   '/tools/unemployment-benefit-calculator': '2026-11-08',
   '/tools/freelance-tax-calculator': '2026-12-09',

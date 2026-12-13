@@ -175,7 +175,16 @@ watch(insuredAmount, (v, oldV) => {
     }
 })
 watch(inputMode, syncInsuredFromSalary)
-watch(monthlySalary, syncInsuredFromSalary)
+// 月薪改變時：投保金額若等於舊月薪本身或舊月薪的級距，代表它是自動帶入（或舊版 bug 留下的月薪原值，
+// 如月薪 5 萬停在 50,000 而非級距 50,600，2026-12-14 實測），不是手改值，解除 touched 重新同步；
+// 真正手改成其他金額（例如公司只用本薪投保）則保留不覆寫。
+watch(monthlySalary, (v, oldV) => {
+    if (insuredTouched.value && oldV) {
+        const oldGrade = getInsuredSalary(oldV, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX)
+        if (insuredAmount.value === oldV || insuredAmount.value === oldGrade) insuredTouched.value = false
+    }
+    syncInsuredFromSalary()
+})
 
 // 在職月數比例：年終先按 月數/12 換算實際給付額，預扣稅與補充保費套用到比例後金額。
 // 預設 12 個月時比例為 1，所有結果與加欄位前完全一致。
@@ -285,7 +294,12 @@ onMounted(() => {
     if (typeof d.bonus === 'number') bonus.value = d.bonus;
     if (typeof d.monthlySalary === 'number') monthlySalary.value = d.monthlySalary;
     if (typeof d.bonusMonths === 'number') bonusMonths.value = d.bonusMonths;
-    if (typeof d.insuredAmount === 'number') { insuredTouched.value = true; insuredAmount.value = d.insuredAmount; }
+    if (typeof d.insuredAmount === 'number') {
+      insuredAmount.value = d.insuredAmount;
+      const salaryGrade = getInsuredSalary(monthlySalary.value || 0, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX);
+      insuredTouched.value = !(d.insuredAmount === monthlySalary.value || d.insuredAmount === salaryGrade);
+      if (!insuredTouched.value) syncInsuredFromSalary();
+    }
     if (typeof d.otherBonus === 'number') otherBonus.value = d.otherBonus;
     if (typeof d.serviceMonths === 'number') serviceMonths.value = d.serviceMonths;
     const summary = inputMode.value === 'monthly'
