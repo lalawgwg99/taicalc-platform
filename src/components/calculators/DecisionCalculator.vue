@@ -1074,6 +1074,8 @@ onMounted(() => {
 /* ── 書式覆寫：DecisionCalculator（home-cost／car／debt／estate／pension／parental／severance 共 7 支）── */
 .book-tool .input-panel,.book-tool .result-panel{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important}
 .book-tool .result-panel{color:#1C1B1A !important;position:relative;top:auto}
+/* 桌機雙欄結果欄固定跟隨捲動（2026-12-14 巡檢第1組：書式覆寫把 sticky 洗掉，資遣等 7 支結果欄捲走） */
+@media screen and (min-width:900px){.book-tool .result-panel{position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow-y:auto}}
 .book-tool .result-panel:before{display:none !important}
 .book-tool .panel-title>span{background:#A58436 !important;color:#FDFCF8 !important;border-radius:0 !important}
 .book-tool .panel-title h2{color:#161511 !important;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif !important}

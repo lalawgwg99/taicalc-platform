@@ -312,6 +312,15 @@ describe('calculateRetirementCombined', () => {
     expect(cleared.laborInsurance.startAge).toBe(at65.laborInsurance.startAge);
   });
 
+  it('caps yearsToRetirement at 50 when currentAge is cleared or negative', () => {
+    // 2026-12-14 巡檢第2組：currentAge 清空／負數被歸 0，累積期曾灌水成 65 年
+    for (const badAge of [0, -5, NaN]) {
+      const result = calculateRetirementCombined({ ...baseInput, currentAge: badAge });
+      expect(result.yearsToRetirement).toBe(50);
+      expect(Number.isFinite(result.totalMonthly)).toBe(true);
+    }
+  });
+
   it('clamps a retirementAge earlier than currentAge in general', () => {
     const earlier = calculateRetirementCombined({ ...baseInput, currentAge: 50, retirementAge: 45 });
     const same = calculateRetirementCombined({ ...baseInput, currentAge: 50, retirementAge: 50 });

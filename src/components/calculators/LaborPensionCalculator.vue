@@ -256,7 +256,8 @@ const taxRate = ref(12); // Tax Rate
 const growthChart = ref(null);
 let chartInstance = null;
 
-const years = computed(() => Math.max(1, retireAge.value - currentAge.value));
+// 累積年數上限 50 年：年齡填怪異值時避免天文數字與爆版（2026-12-14 巡檢第2組）
+const years = computed(() => Math.min(50, Math.max(1, (Number(retireAge.value)||0) - (Number(currentAge.value)||0))));
 // 已提繳年資（防呆：負數或空值視為 0）
 const pastYearsClamped = computed(() => Math.max(0, pastYears.value || 0));
 // 計算過去提繳累積的本金估算（以目前提繳水準估算，未計過去報酬，偏保守）
@@ -404,6 +405,12 @@ const updateChart = () => {
 watch(selfRate, (val) => {
     if (val < 0) selfRate.value = 0
     if (val > 6) selfRate.value = 6
+})
+
+// 報酬率箝制 0–20%（比照退休合併試算）：填 999% 曾算出 10^103 並橫向溢出爆版
+watch(roi, (val) => {
+    if (val < 0) roi.value = 0
+    if (val > 20) roi.value = 20
 })
 
 watch(pastYears, (val) => {

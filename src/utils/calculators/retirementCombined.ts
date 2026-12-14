@@ -138,7 +138,9 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
   // 退休年齡小於目前年齡（或清空變 0）時，一律以目前年齡為有效退休年齡，
   // 否則 fundingYears 會以 0 歲餘命灌水、請領起始年齡與警語互相矛盾。
   const effectiveRetirementAge = Math.max(currentAge, retirementAge);
-  const yearsToRetirement = Math.max(0, effectiveRetirementAge - currentAge);
+  // 目前年齡填負數／清空會被 fin() 歸 0，累積期灌水成 65 年、數字荒謬誤導；
+  // 累積期上限 50 年（2026-12-14 巡檢第2組）
+  const yearsToRetirement = Math.min(50, Math.max(0, effectiveRetirementAge - currentAge));
   const monthsToRetirement = Math.round(yearsToRetirement * 12);
   const annualReturnRate = Math.min(20, fin(input.annualReturnRate));
   const monthlyReturnRate = annualReturnRate / 100 / 12;
