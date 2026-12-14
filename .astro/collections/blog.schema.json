@@ -33,6 +33,9 @@
     "noindex": {
       "type": "boolean"
     },
+    "unlisted": {
+      "type": "boolean"
+    },
     "faqs": {
       "type": "array",
       "items": {

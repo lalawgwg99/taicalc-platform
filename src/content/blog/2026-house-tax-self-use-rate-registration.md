@@ -50,7 +50,7 @@ author: "TaiCalc 編輯部"
 
 假設每年房屋稅與地價稅合計 30,000 元、管理費每月 3,000 元、平均維修準備每月 2,500 元，光這三項每月已接近 8,000 元，還沒算房貸利息與保險。
 
-先用 [房貸試算](/tools/mortgage-calculator) 確認本息月付，再用持有成本工具加入稅費。若還在租買選擇階段，可用房貸頁的 [租 vs 買分頁](/tools/mortgage-calculator?tab=rentbuy) 比較兩邊的期末淨資產，不要只比較「租金」和「房貸本金加利息」。政策性房貸條件則可延伸閱讀 [2026 新青安房貸完整解析](/blog/2026-new-youth-mortgage)。
+先用 [房貸試算](/tools/mortgage-calculator) 確認本息月付，再用持有成本工具加入稅費。若還在租買選擇階段，可用房貸頁的 [租 vs 買分頁](/tools/mortgage-calculator?tab=rentbuy) 比較兩邊的期末淨資產，不要只比較「租金」和「房貸本金加利息」。政策性房貸條件則可延伸閱讀 [2026 新青安房貸完整解析](/blog/2026-qingan-3-loan-limit-monthly-payment-guide)。
 
 ## 常見問題 FAQ
 

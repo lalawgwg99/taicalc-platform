@@ -6,6 +6,7 @@ const title = "TaiCalc 專欄｜財務 · 稅務 · 退休規劃";
 const description = "TaiCalc 財經專欄，提供薪資稅務、買房規劃、FIRE 退休等實用攻略。";
 
 const posts = (await getCollection('blog'))
+    .filter((post) => !post.data.unlisted)
     .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 
 const categoryColor: Record<string, string> = {

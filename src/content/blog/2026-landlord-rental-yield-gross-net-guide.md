@@ -119,10 +119,10 @@ author: "TaiCalc 編輯部"
 
 毛報酬率是廣告，淨報酬率是真相，自備款報酬率是槓桿後的你的數字。買房收租之前，先把這三層算清楚，再問自己兩個問題：每月現金流貼不貼得起？空租 3 個月的缺口補不補得上？兩個答案都是肯定的，這間房才值得談價格。
 
-👉 先用本文公式算出毛報酬、淨報酬與回本年限，持有成本那一側可用 [持有成本分頁](/tools/mortgage-calculator?tab=owncost) 逐項估。還在猶豫買房自住還是出租的，延伸閱讀我們之前整理的 [買房每月成本不只是房貸](/blog/buying-home-monthly-cost-not-just-mortgage)；純租屋族想算房租佔收入比例的，可以用 [租金負擔試算](/tools/rent-deduction-calculator?tab=burden) 對照自己的租金水位。數字先算清楚，簽約才不會後悔。
+👉 先用本文公式算出毛報酬、淨報酬與回本年限，持有成本那一側可用 [持有成本分頁](/tools/mortgage-calculator?tab=owncost) 逐項估。還在猶豫買房自住還是出租的，延伸閱讀我們之前整理的 [買房每月成本不只是房貸](/blog/2026-home-down-payment-how-much-cash-guide)；純租屋族想算房租佔收入比例的，可以用 [租金負擔試算](/tools/rent-deduction-calculator?tab=burden) 對照自己的租金水位。數字先算清楚，簽約才不會後悔。
 
 ---
 
 *免責聲明：本文試算為假設情境（管理費、稅費、維修、保險與空租月數皆為估計值），實際金額依物件條件、縣市稅率與個人所得稅率而異，不構成投資建議。租金所得稅務規定以財政部最新公告為準，出租前建議諮詢專業人士。*
 
-**延伸閱讀**：[買房每月成本不只是房貸](/blog/buying-home-monthly-cost-not-just-mortgage) ｜ [房貸計算機](/tools/mortgage-calculator) ｜ [租金負擔試算](/tools/rent-deduction-calculator?tab=burden)
+**延伸閱讀**：[買房每月成本不只是房貸](/blog/2026-home-down-payment-how-much-cash-guide) ｜ [房貸計算機](/tools/mortgage-calculator) ｜ [租金負擔試算](/tools/rent-deduction-calculator?tab=burden)

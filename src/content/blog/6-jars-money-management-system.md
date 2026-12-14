@@ -16,6 +16,7 @@ tags: [
 ]
 author: "TaiCalc 編輯部"
 noindex: true
+unlisted: true
 ---
 
 你是不是常覺得：「每個月薪水付完房租、卡費就沒了，哪有錢理財？」

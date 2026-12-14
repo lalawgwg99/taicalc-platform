@@ -97,7 +97,7 @@ author: "TaiCalc 編輯部"
 
 回本試算：以年資 15 年為例，自己繳的保費總計約 1,329 × 12 × 15＝239,220 元，65 歲後每月領 6,107 元，約 <strong>39 個月（3 年 3 個月）</strong>就把自付保費領回來。這是簡化比較，未計入政府補助的 40% 保費與未來物價調整；重點是年資越完整、回本越快，欠費斷年資是最虧的繳法。
 
-勞保和國保的年資是分開算的，兩種年金可以併領：有勞保年資的人領 [勞保老年年金試算](/tools/labor-insurance-pension-calculator)，國保年資另外領國保老年年金。勞保老年年金提前領、延後領的損益算法，寫在 [2026 勞保老年年金提前領、延後領差多少？60 歲減給、70 歲增給對照表](/blog/2026-labor-insurance-old-age-pension-early-delayed)。而勞退專戶那一筆要一次領還是月領划算，見 [2026 勞退一次領 vs 月領打平點實算](/blog/2026-labor-pension-lump-sum-vs-monthly-breakeven-guide)，三筆錢加起來才是你真正的退休月收入；勞退那一筆可以用 [勞退試算機](/tools/labor-pension-calculator) 先算出一次領與月領的金額再對照。
+勞保和國保的年資是分開算的，兩種年金可以併領：有勞保年資的人領 [勞保老年年金試算](/tools/labor-insurance-pension-calculator)，國保年資另外領國保老年年金。勞保老年年金提前領、延後領的損益算法，寫在 [2026 勞保老年年金提前領、延後領差多少？60 歲減給、70 歲增給對照表](/blog/2026-labor-insurance-old-age-pension-retirement-date-guide)。而勞退專戶那一筆要一次領還是月領划算，見 [2026 勞退一次領 vs 月領打平點實算](/blog/2026-labor-pension-lump-sum-vs-monthly-breakeven-guide)，三筆錢加起來才是你真正的退休月收入；勞退那一筆可以用 [勞退試算機](/tools/labor-pension-calculator) 先算出一次領與月領的金額再對照。
 
 ## 六、2027 年會變什麼：費率確定要漲，給付還在等三讀
 
