@@ -443,13 +443,15 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
   font-size: 0.6875rem;
   color: #8a8474;
   font-variant-numeric: tabular-nums;
+  min-height: 2.4em;
 }
 .slider-mark {
   position: absolute;
+  top: 1.35em;
   transform: translateX(-50%);
   white-space: nowrap;
 }
-@media (max-width: 480px) {
+@media (max-width: 720px) {
   .slider-mark { display: none; }
 }
 .bars { margin: 0 0 1.75rem; }
