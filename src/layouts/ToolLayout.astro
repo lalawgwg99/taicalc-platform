@@ -224,6 +224,15 @@ if (calculatorPanel) {
         let started = false;
         let lastCompletionAt = 0;
         let lastResultSignature = '';
+        // calculation_complete 只計「同工具同工作階段完成過一次」，
+        // 之後的結果變更改送 calculation_recalc，兩個指標分開才有意義。
+        const completionKey = `taicalc_calc_complete:${toolPath}`;
+        let completedThisSession = false;
+        try {
+            completedThisSession = window.sessionStorage.getItem(completionKey) === '1';
+        } catch {
+            // Analytics must never block the calculator.
+        }
 
         const markStarted = () => {
             if (started) return;
@@ -252,9 +261,21 @@ if (calculatorPanel) {
             if (!signature || signature === lastResultSignature) return;
             lastResultSignature = signature;
             lastCompletionAt = now;
-            track?.('calculation_complete', {
-                tool_path: toolPath,
-            });
+            if (!completedThisSession) {
+                completedThisSession = true;
+                try {
+                    window.sessionStorage.setItem(completionKey, '1');
+                } catch {
+                    // Analytics must never block the calculator.
+                }
+                track?.('calculation_complete', {
+                    tool_path: toolPath,
+                });
+            } else {
+                track?.('calculation_recalc', {
+                    tool_path: toolPath,
+                });
+            }
         };
 
         calculatorPanel.addEventListener('input', (event) => {
