@@ -83,8 +83,8 @@ describe('Phase A catalog 與 301 整併結果', () => {
     expect(toolCatalog.find((t) => t.href === '/tools/stock-calculator')!.isCore).toBe(true);
   });
 
-  it('catalog 共 38 支（37＋育兒補助總額試算器新增）', () => {
-    expect(toolCatalog.length).toBe(38);
+  it('catalog 共 41 支（38＋2026-12-14 長照專區 3 支搬入）', () => {
+    expect(toolCatalog.length).toBe(41);
     expect(toolCatalog.find((t) => t.href === '/tools/subscription-tracker')).toBeUndefined();
     expect(toolCatalog.find((t) => t.href === '/tools/national-pension-calculator')).toBeDefined();
     expect(toolCatalog.find((t) => t.href === '/tools/dividend-tax-calculator')).toBeDefined();

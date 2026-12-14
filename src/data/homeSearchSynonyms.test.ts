@@ -34,10 +34,10 @@ describe('首頁搜尋同義詞字典', () => {
 });
 
 describe('首頁展示工具數', () => {
-  it('扣掉海外刷卡後共 37 支', () => {
+  it('扣掉海外刷卡後共 40 支（2026-12-14 長照專區 3 支搬入）', () => {
     const display = toolCatalog.filter((tool) => tool.href !== OVERSEAS);
-    expect(display.length).toBe(37);
-    expect(toolCatalog.length).toBe(38);
+    expect(display.length).toBe(40);
+    expect(toolCatalog.length).toBe(41);
   });
 });
 

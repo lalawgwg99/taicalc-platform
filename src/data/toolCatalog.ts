@@ -380,6 +380,36 @@ export const toolCatalog: ToolCatalogItem[] = [
     cta: '算每月失業給付',
     tags: ['失業給付', '失業補助', '就業保險', '非自願離職', '失業給付試算'],
   },
+  {
+    href: '/care/foreign-caregiver',
+    label: '外籍看護費用試算',
+    desc: '月薪、加班費、就業安定費、健保逐項加上去，雇主每月實付多少',
+    category: '長照專區',
+    scenario: '家裡長輩需要全日照顧、考慮請外籍看護前',
+    cta: '算每月雇主實付',
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    tags: ['外籍看護', '外籍看護費用', '就業安定費', '巴氏量表', '80歲免評', '長照'],
+  },
+  {
+    href: '/care/institution-subsidy',
+    label: '住宿式機構補助試算',
+    desc: '每月最高 15,000、一年最高 18 萬，不看所得，資格與每月缺口一次算清',
+    category: '長照專區',
+    scenario: '長輩要住護理之家或長照機構、簽約前',
+    cta: '算機構補助多少',
+    icon: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M12 8v6"/><path d="M9 11h6"/>',
+    tags: ['機構補助', '住宿補助', '護理之家', '長照機構', '18萬補助', '長照'],
+  },
+  {
+    href: '/care/home-vs-institution',
+    label: '在宅 vs 機構總自付比較',
+    desc: '長照補助、耗材、家人請假成本全算進去，兩邊每月差多少',
+    category: '長照專區',
+    scenario: '在住家裡跟住機構之間猶豫、家人意見不一時',
+    cta: '比兩邊每月總自付',
+    icon: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+    tags: ['在宅照顧', '機構照顧', '長照費用比較', 'CMS等級', '四包錢', '長照'],
+  },
 ];
 
 export const toolCatalogMap = Object.fromEntries(
@@ -431,7 +461,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', slug: 'income-debt', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', slug: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
   { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
-  { title: '家庭生活', desc: '育兒補助總額、留停津貼、買車總成本', icon: 'family', slug: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/car-cost-calculator'] },
+  { title: '家庭生活', desc: '育兒補助總額、留停津貼、長照費用、買車總成本', icon: 'family', slug: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/care/foreign-caregiver', '/care/institution-subsidy', '/care/home-vs-institution', '/tools/car-cost-calculator'] },
 ];
 
 export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
@@ -645,6 +675,19 @@ export const nextSteps: Record<string, NextStep> = {
   '/tools/estate-gift-tax-calculator': {
     href: '/tools/long-term-investing-calculator',
     text: '稅算完了，留下來的錢放著不動會被通膨吃掉，長期放著會變怎樣先看。',
+  },
+  // 長照線（2026-12-14 CarePilot 核心搬入）：外看 → 在宅vs機構 → 機構補助 → 保險
+  '/care/foreign-caregiver': {
+    href: '/care/home-vs-institution',
+    text: '外籍看護每月要付多少知道了，跟住機構比起來哪邊省，接著比。',
+  },
+  '/care/home-vs-institution': {
+    href: '/care/institution-subsidy',
+    text: '兩邊差多少算出來了，機構補助每年實際能領多少，再對一次。',
+  },
+  '/care/institution-subsidy': {
+    href: '/tools/insurance-calculator',
+    text: '補助缺口算出來了，家裡的保險夠不夠補這一塊，接著檢查。',
   },
   // 終點（不顯示下一步，依任務禁碰不改頁）：/nestegg、/tools/debt-snowball-avalanche-calculator
 };

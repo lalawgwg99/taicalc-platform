@@ -1,0 +1,72 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import HomeVsInstitutionCalculator from '../../components/calculators/HomeVsInstitutionCalculator.vue';
+
+const title = "在宅 vs 機構每月總自付比較｜長照補助扣進去，兩邊差多少一次算清｜TaiCalc";
+const description = "CMS 等級、身分別、耗材與家人請假成本填進去：在宅用長照四包錢、機構扣住宿補助 15,000 元，兩邊每月實際要付多少、差額多少，直接比給你看。";
+const keywords = "在宅vs機構,長照費用比較,機構月費,居家照顧費用,CMS等級補助,長照四包錢";
+
+const faqs = [
+    {
+        q: "在家照顧一定比住機構便宜嗎？",
+        a: "不一定。失能等級低、家人時間充裕時，在宅的現金支出明顯較低；但等級高、服務用量大，再加上家人請假的薪資損失，在宅的總成本可能接近甚至超過機構。本頁把請假成本列為可編輯欄位，就是要讓這筆隱形成本現形。"
+    },
+    {
+        q: "住宿式機構補助每月 15,000 元的資格是什麼？",
+        a: "入住依法設立的住宿式機構（不含安養床），且經評估達 CMS 第 4 級以上，或領有中度以上身心障礙證明，每月最高補助 15,000 元、全年最高 180,000 元，無排富條款。2023 年 1 月 1 日前已入住、未達 4 級的既有住民每月 5,000 元。新制採按月認列：當月實際入住達當月日曆天數二分之一以上，即認列 1 個月。"
+    },
+    {
+        q: "在宅的「長照服務部分負擔」是怎麼算出來的？",
+        a: "以長照四包錢計算：照顧及專業服務、交通接送、喘息服務三包，依你的 CMS 等級、收入身分與交通分區，以額度用滿時的部分負擔計算。第三類（一般戶）的照顧與喘息部分負擔為 16%，交通依分區為 21%–30%；第二類 5%、第一類（列冊低收、中低收）0%。實際使用量低於額度時，自付會比試算低。以 CMS 4 級第三類、交通第一區為例：政府補助每月 19,048 元、自付 3,907 元。"
+    },
+    {
+        q: "比較表沒有算進去的費用有哪些？",
+        a: "輔具及居家無障礙額度是每 3 年一次（第一組 40,000 元、第二組 60,000 元），不是每月支出，所以只在在宅欄下方註記，沒有併入月費。機構端常見的保證金、管路照護費、耗材費各家不同，已列「機構另計自費」欄位供你依契約填寫。"
+    },
+];
+---
+
+<ToolLayout kicker="等級、身分、耗材、請假成本填進去，在宅與機構每月總自付直接對照。"
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="長照專區"
+    compactHero
+    faqs={faqs}
+    dataVersion="CARE-2026.12"
+    dataYear="2026 年度"
+    lastUpdated="2026-12-14"
+    sources={[
+        { label: '衛生福利部長照專區 1966', href: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
+        { label: '衛生福利部（長照給付辦法修正）', href: 'https://www.mohw.gov.tw/cp-16-82811-1.html' },
+    ]}
+>
+    <div slot="tool">
+        <section class="sl-hero" aria-label="在宅與機構費用速答">
+            <p class="sl-hero-kicker">住家裡還是住機構，每月差多少？</p>
+            <p class="sl-hero-big">19,048 <span class="sl-hero-unit">元 / 月政府補助（CMS 4 級範例）</span></p>
+            <p class="sl-hero-note">CMS 4 級、第三類（一般戶）、交通第一區，在宅用滿額度：照顧補助 15,608＋交通 1,176＋喘息 2,264，政府每月出 19,048 元，你自付 3,907 元。住機構則是月費扣住宿補助 15,000 元。</p>
+            <p class="sl-hero-note">下面的試算把耗材、家人請假成本、機構另計自費都算進去，才是兩邊真正的每月總自付。</p>
+        </section>
+
+        <HomeVsInstitutionCalculator client:load />
+    </div>
+
+    <style>
+        .sl-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
+        .sl-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
+        .sl-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        .sl-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
+        .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 40rem; }
+        @media (min-width: 1024px) { .sl-hero-big { font-size: 3rem; } }
+    </style>
+
+    <div slot="article">
+        <h2>怎麼比才公平</h2>
+        <p>只比「機構月費 vs 居服自付」一定是在宅贏，因為在宅最大的成本不在帳單上：家人請假陪就醫、夜間起床處理、照顧空窗找人代班。把請假天數和一天的薪資損失填進去，差距會立刻縮小。等級越高、服務用量越大，在宅的隱形成本越明顯。</p>
+        <p>另一邊也別只看機構月費：住宿補助每月 15,000 元是事後分兩期撥付，先墊後領；耗材、管路照護、保證金另計。簽約前要求書面明細，把另計自費填進試算再比。</p>
+        <h2>數字怎麼算</h2>
+        <p>在宅部分負擔依《長期照顧服務申請及給付辦法》附表：照顧與喘息第三類 16%、第二類 5%、第一類 0%；交通接送依居住地分四區，第三類 21%–30%。部分負擔小數點後無條件捨去，補助＝額度−自付。以 CMS 4 級第三類、交通第一區為例：照顧額度 18,580 元，自付 2,972 元、補助 15,608 元；加上交通與喘息，政府每月補助 19,048 元、自付 3,907 元。</p>
+        <p>延伸閱讀：<a href="/blog/institution-vs-home-care-comparison">住機構 vs 在家照顧怎麼選</a>、<a href="/blog/cms-benefit-chart-2026">CMS 等級給付額度表</a>、<a href="/care">長照專區</a>。</p>
+    </div>
+</ToolLayout>

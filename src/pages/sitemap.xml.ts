@@ -70,6 +70,7 @@ export const GET: APIRoute = async () => {
     { path: '/housing-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/car-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/parenting-toolbox', priority: '0.8', changefreq: 'monthly' },
+    { path: '/care', priority: '0.8', changefreq: 'monthly' },
     { path: '/retirement-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/career-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/partnerships', priority: '0.5', changefreq: 'monthly' },

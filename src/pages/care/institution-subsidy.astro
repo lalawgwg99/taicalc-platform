@@ -1,0 +1,82 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import InstitutionSubsidyCalculator from '../../components/calculators/InstitutionSubsidyCalculator.vue';
+
+const title = "住宿式機構補助試算｜每月 15,000、一年最高 18 萬，資格與缺口一次算清｜TaiCalc";
+const description = "機構類型、資格、月費、認列月數填進去：115 年度住宿式機構補助每月最高 15,000 元、每年最高 18 萬元，不看所得。算出每年補助多少、每月還要付多少。";
+const keywords = "住宿式機構補助,機構補助18萬,護理之家補助,長照機構補助,住宿補助申請,CMS4級補助";
+
+const faqs = [
+    {
+        q: "住宿式機構補助每月 15,000 元的資格是什麼？",
+        a: "入住依法設立的住宿式機構（不含安養床），且經評估達 CMS 第 4 級以上，或領有中度以上身心障礙證明，每月最高補助 15,000 元、全年最高 180,000 元，無排富條款。2023 年 1 月 1 日前已入住、未達 4 級的既有住民每月 5,000 元。新制採按月認列：當月實際入住達當月日曆天數二分之一以上，即認列 1 個月。"
+    },
+    {
+        q: "這筆補助看所得嗎？中低收入戶領比較多嗎？",
+        a: "不看。112 年起取消排富，一般戶、中低收入戶、低收入戶金額相同。中低、低收入戶另有縣市「失能老人機構公費安置費補助」，金額依各縣市規定，同一月份只能擇一領，請洽戶籍地區公所。"
+    },
+    {
+        q: "補助什麼時候入帳？",
+        a: "分兩期事後撥付，不是每月進帳：縣市政府按實際入住月數認列、檢核後撥付，實際入帳依審核進度。先墊機構月費、之後領補助，現金流要先安排好。"
+    },
+    {
+        q: "領住宿補助，還能同時用長照四包錢嗎？",
+        a: "不行。領取住宿補助的月份，不得同時使用長照四包錢服務（含喘息）。申請前先想清楚哪一邊對家裡比較划算。"
+    },
+    {
+        q: "115 年度申請期限到什麼時候？",
+        a: "受理期間各縣市不同（例如臺中市 115 年度為 9 月 14 日至 12 月 16 日），以機構所在地縣市政府公告為準，逾期不受理。有疑問打 1966（前 5 分鐘免費）或問各縣市服務窗口。"
+    },
+];
+---
+
+<ToolLayout kicker="機構類型、資格、月費、月數填進去，每年補助與每月缺口一次算清。"
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="長照專區"
+    compactHero
+    faqs={faqs}
+    dataVersion="CARE-2026.12"
+    dataYear="115 年度（2026）"
+    lastUpdated="2026-12-14"
+    sources={[
+        { label: '衛生福利部長照專區（住宿式服務使用者補助方案）', href: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
+        { label: '衛生福利部（長照給付辦法修正）', href: 'https://www.mohw.gov.tw/cp-16-82811-1.html' },
+    ]}
+>
+    <div slot="tool">
+        <section class="sl-hero" aria-label="住宿式機構補助速答">
+            <p class="sl-hero-kicker">住機構，政府每月補助多少？</p>
+            <p class="sl-hero-big">15,000 <span class="sl-hero-unit">元 / 月</span></p>
+            <p class="sl-hero-note">CMS 4 級以上或中度以上身障證明：每月最高 15,000 元、每年最高 18 萬元，不看所得。既有住民（2023 年 1 月 1 日前入住、未達 4 級）每月 5,000 元。</p>
+            <p class="sl-hero-note">補助以實際自付住宿費為上限，按月認列、分兩期事後撥付。</p>
+        </section>
+
+        <InstitutionSubsidyCalculator client:load />
+    </div>
+
+    <style>
+        .sl-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
+        .sl-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
+        .sl-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .sl-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
+        .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 40rem; }
+        @media (min-width: 1024px) { .sl-hero-big { font-size: 3rem; } }
+    </style>
+
+    <div slot="article">
+        <h2>申請步驟（115 年度）</h2>
+        <h3>第 1 步：確認資格</h3>
+        <p>住民要符合三類資格之一：CMS 第 4 級以上、持有中度以上身心障礙證明，或 112 年 1 月 1 日前已入住的既有住民。還沒評估過，先打 1966 申請評估（前 5 分鐘免費）。</p>
+        <h3>第 2 步：備妥文件</h3>
+        <p>住民和申請人的身分證、入住契約（只要看得到機構、住民、簽約人、入住期間和簽約日期的部分）、申請人或住民本人存摺、長照等級核定函或身心障礙證明（二擇一）。住民已逝世，另附死亡證明或除戶證明。</p>
+        <h3>第 3 步：向機構所在地縣市政府申請</h3>
+        <p>向最近一次入住機構所在地的縣市政府申請。受理期間各縣市不同（例如臺中市 115 年度為 9 月 14 日至 12 月 16 日），以當地公告為準，逾期不受理。</p>
+        <h3>第 4 步：審核、按月認列、分期撥付</h3>
+        <p>縣市政府按實際入住月數認列（當月住滿該月天數一半，算 1 個月；住院達當月半數以上，該月不認列，機構保留床位也一樣），115 年起分 2 期檢核撥付，實際入帳依審核進度。補助最多補到實際自付額。注意：領取住宿補助的月份，不得同時使用長照四包錢服務（含喘息）。</p>
+        <h2>內容依據</h2>
+        <p>衛生福利部長照專區「住宿式服務使用者補助方案」：自 115 年起每月最高 15,000 元、每年最高 18 萬元，按月認列、分 2 期撥付；自 112 年起取消排富規定。臺中市政府衛生局「115 年度住宿式服務機構使用者補助方案」申請作業須知（衛部顧字第 1151962241 號函）：機構類型、資格、月數認列規則與金額。本站不推薦特定機構，試算金額供參考，最終補助以縣市政府核定為準。</p>
+        <p>延伸閱讀：<a href="/blog/institution-subsidy-18k-2026-new">住宿機構補助 18 萬新制</a>、<a href="/care/home-vs-institution">在宅 vs 機構總成本比較</a>、<a href="/care">長照專區</a>。</p>
+    </div>
+</ToolLayout>

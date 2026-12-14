@@ -1,0 +1,81 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = "長照專區｜外籍看護、機構補助、在宅 vs 機構費用試算｜TaiCalc";
+const description = "家裡有人需要照顧，先算錢：外籍看護每月雇主實付、住宿機構補助每月 15,000 元、在宅與機構每月總自付比較。數字依法規核實，1966 前 5 分鐘免費。";
+
+const tools = [
+    {
+        href: "/care/foreign-caregiver",
+        label: "外籍看護費用試算",
+        desc: "每月約 26,352 元怎麼來的，逐項算給你看；80 歲免評資格先自測",
+        big: "26,352 元/月",
+    },
+    {
+        href: "/care/institution-subsidy",
+        label: "住宿式機構補助試算",
+        desc: "每月最高 15,000 元、一年最高 18 萬，不看所得；資格與每月缺口一次算清",
+        big: "15,000 元/月",
+    },
+    {
+        href: "/care/home-vs-institution",
+        label: "在宅 vs 機構總自付比較",
+        desc: "長照補助、耗材、家人請假成本全算進去，兩邊每月差多少",
+        big: "19,048 元/月補助範例",
+    },
+];
+
+const articles = [
+    { href: "/blog/foreign-caregiver-cost-2026", label: "外籍看護每月要花多少（2026）" },
+    { href: "/blog/institution-subsidy-18k-2026-new", label: "住宿機構補助 18 萬新制怎麼申請" },
+    { href: "/blog/ltc-4-packages-explained", label: "長照四包錢一次看懂" },
+    { href: "/blog/cms-benefit-chart-2026", label: "CMS 等級給付額度表（2026）" },
+    { href: "/blog/institution-vs-home-care-comparison", label: "住機構 vs 在家照顧怎麼選" },
+];
+---
+
+<Layout title={title} description={description} fullWidth>
+    <div class="mx-auto max-w-[80rem] px-4 md:px-6 pb-24">
+        <header class="pt-10 md:pt-16 pb-8 border-b border-[#E3DCCB]">
+            <p class="text-[0.8rem] font-bold tracking-[0.22em] text-[#A58436] mb-3">長照專區</p>
+            <h1 class="font-serif text-[2rem] md:text-[2.75rem] font-bold leading-tight text-[#161511]">
+                家裡有人需要照顧，<br />先把錢算清楚
+            </h1>
+            <p class="mt-4 text-[0.95rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+                請外籍看護、住機構、還是用政府長照服務在家照顧——三條路的每月實際支出，
+                用法規核實過的數字算給你看。還沒評估過失能等級，先打 1966（前 5 分鐘免費）申請評估，
+                等級出來再回來算。
+            </p>
+        </header>
+
+        <section class="py-10" aria-label="長照試算工具">
+            {tools.map((tool) => (
+                <a href={tool.href} class="group grid md:grid-cols-[1fr_auto] items-baseline gap-1 md:gap-8 py-6 border-b border-[#E3DCCB]">
+                    <span>
+                        <span class="block font-serif text-[1.375rem] md:text-[1.625rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">{tool.label}</span>
+                        <span class="block mt-1.5 text-[0.9rem] leading-relaxed text-[#5C665D]">{tool.desc}</span>
+                    </span>
+                    <span class="font-serif text-[1.5rem] md:text-[2rem] font-bold tabular-nums text-[#1D4B34] whitespace-nowrap">{tool.big}</span>
+                </a>
+            ))}
+        </section>
+
+        <section class="py-4" aria-label="長照文章">
+            <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-4">先看懂，再決定</h2>
+            <ul>
+                {articles.map((article) => (
+                    <li class="border-b border-[#E3DCCB]">
+                        <a href={article.href} class="flex min-h-[44px] items-center justify-between gap-4 py-3 text-[0.95rem] font-medium text-[#1C1B1A] hover:text-[#1D4B34] transition-colors">
+                            {article.label}
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+            <p class="mt-8 text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+                本專區數字核對日 2026-12-09，依據《長期照顧服務申請及給付辦法》與衛生福利部公告；
+                部分負擔小數點後無條件捨去。實際補助以照管中心核定為準。
+            </p>
+        </section>
+    </div>
+</Layout>

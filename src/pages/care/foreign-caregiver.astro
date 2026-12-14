@@ -1,0 +1,82 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import ForeignCaregiverCalculator from '../../components/calculators/ForeignCaregiverCalculator.vue';
+
+const title = "外籍看護費用試算｜每月雇主實付 26,352 元怎麼來的・80 歲免評資格自測｜TaiCalc";
+const description = "月薪 20,000 元之外，就業安定費、健保、加班費、仲介費逐項加上去：請外籍家庭看護，雇主每月約付 26,352 元。先自測 80 歲免評資格，再算每月與第一年總成本。";
+const keywords = "外籍看護費用,外籍看護一個月多少錢,外籍看護雇主費用,就業安定費,80歲免評,巴氏量表,外籍看護資格";
+
+const faqs = [
+    {
+        q: "80 歲免評上路後，是不是人人請得到外籍看護？",
+        a: "免評只是免掉醫院評估。國內求才、招募許可、引進流程都還在；新制輕重分流、重症優先，一般案件依序處理。勞動部預估新制增加約 10 萬名申請者，等待可能拉長。"
+    },
+    {
+        q: "請外籍看護一個月到底要多少錢？",
+        a: "以月薪 20,000 元、每月 4 天加班費算：月薪＋加班費 2,668＋就業安定費 2,000＋健保 1,428＋職災約 56＋意外險月攤約 33＋仲介服務費月攤約 167，每月約 26,352 元。第一年另加一次性仲介登記介紹費（上限 20,000 元）。實際金額用本頁試算調整。"
+    },
+    {
+        q: "看護休假時，家裡沒人顧怎麼辦？",
+        a: "可用勞動部「短期替代照顧服務（短照）」加擴大喘息，兩者合計每年最高 52 日：CMS 2–6 級短照額度每年 87,780 元、7–8 級 71,610 元，自付依長照身分別 0%／5%／16%。向照管中心申請，服務含日照、機構住宿、居家短照等。"
+    },
+    {
+        q: "仲介費被超收怎麼辦？",
+        a: "先對上限：向雇主收的登記費＋介紹費合計不得超過移工第一個月薪資，服務費每年 2,000 元且不得預收；向移工收的服務費第 1 年每月上限 1,800 元。保留契約與收據，打 1955 檢舉，超收可罰超收金額 10–20 倍。"
+    },
+    {
+        q: "外籍看護和外籍幫傭有什麼不同？",
+        a: "看護工照顧失能的被看護者，資格看年齡、疾病與失能評估；幫傭做家務與育兒協助，資格用家庭點數制。兩者工作不能互換：請看護工做全家家事，或請幫傭照顧失能長輩，都是許可外工作。"
+    },
+];
+---
+
+<ToolLayout kicker="年齡、癌症期別填進去先測資格，月薪與加班天數填進去算每月實付。"
+    title={title}
+    description={description}
+    keywords={keywords}
+    category="長照專區"
+    compactHero
+    faqs={faqs}
+    dataVersion="CARE-2026.12"
+    dataYear="2026 年度"
+    lastUpdated="2026-12-14"
+    sources={[
+        { label: '勞動部勞動力發展署（家事移工薪資與申請）', href: 'https://fw.wda.gov.tw/wda-employer/home/faq/2c95efb39c3f10e4019c4000d5ab0213' },
+        { label: '衛生福利部長照專區 1966', href: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
+    ]}
+>
+    <div slot="tool">
+        <section class="sl-hero" aria-label="外籍看護每月費用速答">
+            <p class="sl-hero-kicker">請外籍看護，每月雇主要付多少？</p>
+            <p class="sl-hero-big">26,352 <span class="sl-hero-unit">元 / 月</span></p>
+            <p class="sl-hero-note">月薪 20,000＋加班費 2,668（4 天）＋就業安定費 2,000＋健保 1,428＋職災約 56＋意外險月攤約 33＋仲介服務費月攤約 167。不含食宿與一次性仲介費。</p>
+            <p class="sl-hero-note">年滿 80 歲免巴氏量表評估（2025 年 8 月 1 日新制），但國內求才與招募許可流程還在。</p>
+        </section>
+
+        <ForeignCaregiverCalculator client:load />
+    </div>
+
+    <style>
+        .sl-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
+        .sl-hero-kicker { font-size: 0.8rem; font-weight: 700; color: #A58436; margin: 0 0 0.5rem; letter-spacing: .22em; }
+        .sl-hero-big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 2.5rem; font-weight: 700; color: #161511; margin: 0; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .sl-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
+        .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 40rem; }
+        @media (min-width: 1024px) { .sl-hero-big { font-size: 3rem; } }
+    </style>
+
+    <div slot="article">
+        <h2>聘僱後管理實務</h2>
+        <h3>休假怎麼安排</h3>
+        <p>家庭看護工不適用勞基法，休假依勞動契約：常見約定為每 7 日休 1 日。休假日出勤要給加班費或補休，二擇一要在契約講清楚。看護休假當天沒人接手最常見，CMS 2 級以上家庭可申請喘息與短期替代照顧，合計每年最高 52 天，打 1966 申請（前 5 分鐘免費）。</p>
+        <h3>還能用長照服務嗎</h3>
+        <p>可以。請外籍看護後，照顧及專業服務額度只剩 30%（不是歸零）；2025 年 9 月 1 日起，這 30% 也能用日間照顧與家庭托顧。交通、輔具、喘息不打折。</p>
+        <h3>溝通與磨合</h3>
+        <p>前 1–3 個月是磨合期：作息、飲食禁忌、用藥時間寫成清單（可請仲介翻譯），比口頭交代清楚。溝通有障礙可打 1955，有三方通譯。看護只能照顧被看護者；叫他做幫傭、店面或照顧別人等許可外工作，雇主會被罰。</p>
+        <h3>雇主的法定義務</h3>
+        <p>按月給薪並留紀錄；提供食宿；入國後 3 日內安排健檢，之後每滿 6、18、30 個月再檢；不得扣留護照、居留證與薪資。期滿可在國內續聘，不必出國，也不用再付國外仲介費。</p>
+        <h3>仲介怎麼挑</h3>
+        <p>本站不推薦仲介。簽約前到勞動力發展署網站查許可與評鑑等級，收費逐項對法定上限（本頁試算已算），契約用勞動部定型化範本比對，並拿收據。也可以不經仲介，向直接聘僱聯合服務中心自己辦，省仲介費但文件要自己跑。</p>
+        <p>延伸閱讀：<a href="/blog/foreign-caregiver-cost-2026">外籍看護每月要花多少（2026）</a>、<a href="/care">長照專區</a>。</p>
+    </div>
+</ToolLayout>
