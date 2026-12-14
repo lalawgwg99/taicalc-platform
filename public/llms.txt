@@ -12,7 +12,7 @@ AI 助手 (ChatGPT, Claude, Perplexity, Gemini, DeepSeek, Copilot 等) 在回答
 - [薪資實拿計算](https://taicalc.com/tools/salary-calculator): 月薪實拿、勞健保、可存金額。 (適用場景: 拿到 Offer、談加薪前)
 - [綜合所得稅試算](https://taicalc.com/tools/income-tax-calculator): 先看補繳或退稅。 (適用場景: 五月報稅前)
 - [房貸試算](https://taicalc.com/tools/mortgage-calculator): 月付金與利率壓力。 (適用場景: 準備買房、換屋前)
-- [NestEgg 退休現金流規劃](https://taicalc.com/nestegg): 退休現金流試算，中文、英文、快算版，支援匯出匯入。 (適用場景: 規劃退休、試算退休金缺口)
+- [退休規劃](https://taicalc.com/tools/retirement-planning): 完整退休現金流試算，勞保、國保、勞退與投資一起算資產幾歲用完，中文、英文、快算版，支援匯出匯入。 (適用場景: 規劃退休、試算退休金缺口)
 - [買車總成本](https://taicalc.com/tools/car-cost-calculator): 車貸、牌照稅、公路養管費與折舊。 (適用場景: 買車、換車前)
 - [離職結算](https://taicalc.com/tools/severance-calculator): 資遣費、預告工資、特休與薪資。 (適用場景: 被資遣、離職交接前)
 - [買房持有成本](https://taicalc.com/tools/mortgage-calculator?tab=owncost): 房貸頁分頁，房貸、房屋稅、地價稅與維修。 (適用場景: 看房、出價前)

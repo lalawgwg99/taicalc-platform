@@ -159,7 +159,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
       </section>
 
       <div className="metric-grid">
-        <article className="metric-card primary"><span>{r.metricAssets}</span><strong>{formatMoney(projectedTotalToday)}</strong><small>{(() => {
+        <article className="metric-card primary"><span>{r.metricAssets}</span><strong className="result-value">{formatMoney(projectedTotalToday)}</strong><small>{(() => {
           const lumpToday = toToday(result.lumpPensionAmountAtRetirement, retirementMonth);
           const base = r.metricAssetsOwn(formatMoney(projectedToday));
           if (lumpToday > 0) return `${base} ${r.metricAssetsLump(formatMoney(lumpToday))}`;

@@ -637,3 +637,38 @@
 .scenario-compare-fixed dt { color: var(--muted); }
 .scenario-compare-fixed dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .scenario-compare-error { margin: 0; color: #b3261e; font-size: 12px; line-height: 1.5; }
+
+/* ---- 2026-12-15 整合進 TaiCalc 工具頁（ToolLayout 內嵌）最小調整 ---- */
+/* 紙感背景由 ToolLayout 控制，app 不再自帶整頁底色與最小寬 */
+.nestegg-app { min-width: 0; background: transparent; }
+.app-shell { min-height: 0; }
+/* 工具列（語言/匯出/匯入/列印）不再 sticky 整頁頂欄 */
+.app-header { position: static; height: auto; padding: 0 0 12px; background: transparent; border-bottom: 1px solid var(--line); backdrop-filter: none; }
+.tool-navigation { justify-content: flex-start; padding: 10px 0; background: transparent; }
+.workspace { min-height: 0; }
+.workspace > aside { background: transparent; }
+.results-column { background: transparent; }
+.results-panel { padding: 32px 0 48px; }
+.empty-state { min-height: 320px; }
+/* 重點數字 ≥40px（首要指標） */
+.metric-card.primary strong { font-size: clamp(32px, 3.4vw, 42px); }
+.quick-headline { font-size: clamp(22px, 6vw, 28px); }
+@media (max-width: 820px) {
+  /* ToolLayout 已留 16px 邊距，app 內不再疊第二層，390px 內容寬 = 358px */
+  .app-header { height: auto; padding: 0 0 10px; }
+  .mobile-tabs { padding: 8px 0; background: transparent; }
+  .workspace { min-height: 0; }
+  .input-panel { padding: 5px 0 48px; }
+  .quick-calc { padding: 20px 0 48px; }
+  .mode-toggle { margin: 14px 0 0; }
+  .results-panel { padding: 24px 0 48px; }
+  .empty-state { min-height: 280px; }
+  .metric-card.primary strong { font-size: 40px; }
+}
+@media (max-width: 820px) {
+  /* 手機：品牌字由 ToolLayout 標題承擔，工具列只留圖示與操作鈕，避免擠壓換行 */
+  .brand div { display: none; }
+  .app-header nav { gap: 2px; }
+  .tool-navigation { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .tool-navigation::-webkit-scrollbar { display: none; }
+}

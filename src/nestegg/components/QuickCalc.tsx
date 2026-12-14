@@ -4,7 +4,7 @@ import { realValue } from "../domain/rates";
 import type { PlanningInput, ProjectionResult } from "../domain/types";
 import { summarizeResult } from "../engine/result-summary";
 import { formatMoney } from "../lib/format";
-import { isQuickInputComplete, type QuickInput } from "../domain/quick-calc";
+import { isQuickInputComplete, quickWarnings, validateQuickInput, type QuickInput } from "../domain/quick-calc";
 import { Field } from "./Field";
 import { useLocale } from "../i18n";
 
@@ -23,6 +23,9 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
   const u = t.common.units;
   const set = (patch: Partial<QuickInput>) => onChange({ ...quick, ...patch });
   const complete = isQuickInputComplete(quick);
+  // 填錯要明確報錯，不默默改值（2026-12-07 稽核 P1，同步自 0050life）
+  const issues = validateQuickInput(quick);
+  const warnings = quickWarnings(quick);
 
   let answer: { ok: boolean; title: string; sub: string } | null = null;
   if (result) {
@@ -36,13 +39,13 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
       const depletedAge = ageAtMonth(birth, result.depletedMonth);
       answer = {
         ok: false,
-        title: q.depleted(depletedAge.toFixed(0)),
+        title: q.depletedParts(depletedAge.toFixed(0)).join(""),
         sub: q.depletedSub(formatMoney(toToday(result.projectedRetirementAssetsAtRetirement, retirementMonth)))
       };
     } else {
       answer = {
         ok: true,
-        title: q.ok(input.profile.longevityAge.toFixed(0)),
+        title: q.okParts(input.profile.longevityAge.toFixed(0)).join(""),
         sub: q.okSub(formatMoney(summary.surplus))
       };
     }
@@ -65,12 +68,20 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
         <Field label={q.returnRate} value={quick.returnRatePercent} onChange={(v) => set({ returnRatePercent: v })} suffix={u.percent} min={-20} max={30} step={0.5} />
       </div>
 
-      {complete && Number.isFinite(quick.retirementAge) && Number.isFinite(quick.currentAge) && quick.retirementAge <= quick.currentAge && (
-        <p className="quick-hint">{q.retirementAdjusted(String(quick.currentAge + 1))}</p>
+      {issues.length > 0 && (
+        <div className="quick-hint" role="alert">
+          <p>{q.fixErrors}</p>
+          {issues.map((issue, i) => (
+            <p key={i}>{q.errors[issue.code]}</p>
+          ))}
+        </div>
       )}
+      {issues.length === 0 && warnings.map((w) => (
+        <p key={w} className="quick-hint">{q.warnings[w]}</p>
+      ))}
 
       <div className="quick-answer" aria-live="polite">
-        {!complete ? (
+        {issues.length > 0 ? null : !complete ? (
           <p className="quick-hint">{q.needAll}</p>
         ) : calcError ? (
           <p className="quick-hint" role="alert">{calcError}</p>

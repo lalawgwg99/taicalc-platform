@@ -1,4 +1,4 @@
-import { effectiveMonthlyRate, growthFactor } from "../domain/rates";
+import { growthFactor } from "../domain/rates";
 import { birthSerial, fromSerial, monthAtAge, toSerial } from "../domain/time";
 import type { LaborInsuranceProjection, PlanningInput } from "../domain/types";
 import { laborInsuranceFutureYears } from "../domain/coverage";
@@ -8,7 +8,7 @@ export function projectLaborInsurance(input: PlanningInput, endMonth: number): L
   const rules = TAIWAN_RULES_2026.laborInsurance;
   const birth = birthSerial(input.profile.birthYearROC, input.profile.birthMonth);
   const asOf = toSerial(input.asOf.year, input.asOf.month);
-  const claimMonth = monthAtAge(birth, input.laborInsurance.claimAge);
+  const claimMonth = Math.max(monthAtAge(birth, input.laborInsurance.claimAge), asOf);
   const normalAge = laborInsuranceNormalAge(input.profile.birthYearROC);
   if (input.laborInsurance.enabled === false) {
     return {
@@ -63,8 +63,6 @@ export function projectLaborInsurance(input: PlanningInput, endMonth: number): L
       events.set(month, currentBenefit);
     }
   }
-
-  effectiveMonthlyRate(input.economy.inflationRate);
 
   return {
     eligibleForAnnuity,

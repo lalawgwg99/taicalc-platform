@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { getNextStep, nextSteps, toolCatalog } from './toolCatalog';
 
 // 算完下一步（第一層第 13 項）：40 支人工配對表，全圖無循環（2026-12-15 人生模擬器下架）。
-// 終點有兩支不顯示下一步：/nestegg 與債務雪球頁（依任務禁碰，不改那兩頁），
+// 終點有兩支不顯示下一步：/tools/retirement-planning 與債務雪球頁，
 // 它們只當別人的終點；其餘 38 支各配一條。
 
-const SINKS = new Set(['/nestegg', '/tools/debt-snowball-avalanche-calculator']);
+const SINKS = new Set(['/tools/retirement-planning', '/tools/debt-snowball-avalanche-calculator']);
 // GSC 90 天 0 點擊工具（2026-12-10 盤點）：每支至少要有一個入口
 const ZERO_CLICK_TOOLS = [
   '/tools/rent-subsidy-calculator',

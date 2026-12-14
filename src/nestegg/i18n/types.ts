@@ -14,7 +14,7 @@ export function detectLocale(): Locale {
   } catch {
     // ignore storage errors
   }
-  const nav = typeof navigator !== "undefined" ? navigator.language.toLowerCase() : "";
-  if (nav.startsWith("en")) return "en";
+  // 台灣工具：首次造訪一律繁中，不跟瀏覽器語言走（2026-11-30 回報修正，同步自 0050life）。
+  // 想看英文的人自己切一次，選擇會存起來。
   return "zh-TW";
 }

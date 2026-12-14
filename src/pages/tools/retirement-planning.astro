@@ -1,0 +1,70 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { toolLastUpdated } from '../../data/toolLastUpdated';
+import NestEggApp from '../../nestegg/index';
+import YiwenPromo from '../../components/YiwenPromo.astro';
+
+const sources = [
+  { label: '勞保局｜勞保老年年金請領資格及給付標準', href: 'https://www.bli.gov.tw/0101502.html' },
+  { label: '勞保局｜勞保老年年金法定請領年齡', href: 'https://www.bli.gov.tw/0109739.html' },
+  { label: '勞保局｜國民年金老年年金給付試算（A／B 式與資格限制）', href: 'https://www.bli.gov.tw/0100754.html' },
+  { label: '勞保局｜勞工退休金月提繳工資分級表', href: 'https://www.bli.gov.tw/0102563.html' },
+];
+
+const faqs = [
+  {
+    q: '退休金要準備多少才夠？',
+    a: '把退休後每月生活費、通膨、勞保勞退收入和自己的投資放在一起算，退休規劃會直接告訴你資產大約幾歲用完、還差多少。',
+  },
+  {
+    q: '勞保、國保、勞退可以一起算嗎？',
+    a: '可以。退休規劃把勞保老年年金、國民年金、勞退個人專戶分開計算，再跟你的投資加總，不會混在一起。只想先快速看三筆每月合計與缺口，用<a href="/tools/retirement-combined-calculator">退休金合併試算</a>；要把存款、投資與通膨放進逐年現金流，就用本頁。',
+  },
+  {
+    q: '已經在國外工作，還能用嗎？',
+    a: '可以。年金開關各自獨立：只在台灣工作過、有年資的才打開；幣別與出生年曆法（民國／西元）也可以單獨切換。',
+  },
+  {
+    q: '試算結果是保證嗎？',
+    a: '不是。退休規劃是教育試算工具，依你填的假設計算，不保證報酬、不預測市場，壓力測試只是用不利條件檢查承受力。',
+  },
+  {
+    q: '可以下載個人化報告書嗎？',
+    a: '可以，免費。結果下方有三情境並排、逐年資產表、假設清單與免責聲明的報告書；點「下載報告書 PDF」，選「另存為 PDF」即可下載，不需登入、不收費。',
+  },
+  {
+    q: '以前在舊站填的資料還在嗎？',
+    a: '資料存在你自己的瀏覽器裡，換網址不會自動跟著搬。在舊站用「匯出」下載資料檔，再到本頁右上角「匯入」選那個檔案，填過的數字就會回來。',
+  },
+];
+---
+
+<ToolLayout
+  title="退休規劃｜資產幾歲用完、每月差多少"
+  description="輸入年齡、儲蓄、每月投入與退休花費，算資產幾歲用完、每月差多少。勞保、國保、勞退與每筆投資分開計算，含三情境並排比較與免費報告書，中英雙語。"
+  keywords="退休規劃,退休金試算,勞保年金,勞退,國民年金,退休現金流,資產幾歲用完,retirement calculator,Taiwan pension"
+  category="投資與退休"
+  kicker="輸入年齡、儲蓄、每月投入與退休花費，算資產幾歲用完、每月差多少。"
+  faqs={faqs}
+  dataVersion="2026.12-retirement-planning-v1"
+  dataYear="2026 官方參數"
+  lastUpdated={toolLastUpdated['/tools/retirement-planning']}
+  sources={sources}
+>
+  <NestEggApp client:only="react" slot="tool" />
+  <div slot="after-tool">
+    <p class="text-sm leading-relaxed text-ink-500">只想先快速估算勞保年金、勞退與國民年金三筆每月合計多少、離目標生活費差多少？用<a href="/tools/retirement-combined-calculator" class="font-semibold text-brand-700 underline-offset-4 hover:underline">退休金合併試算</a>，一分鐘看缺口與每月需再存多少。本頁則把存款、投資與通膨放進逐年現金流，看資產幾歲用完。</p>
+    <div class="mt-6"><YiwenPromo /></div>
+  </div>
+  <div slot="article">
+    <h2>完整現金流，和合併試算差在哪</h2>
+    <p>退休規劃把勞保老年年金、國民年金、勞退專戶與你自己的投資放在同一條時間軸上逐月計算：退休前投入累積，退休後每月先領年金、不足再從投資提領，並計入通膨與退休後報酬。結果直接回答資產幾歲用完、退休時有多少（換算今天購買力）、離需要的資產還差多少，並可並排比較三個情境（退休年齡、每月多存、勞保請領年齡）。</p>
+    <p><a href="/tools/retirement-combined-calculator">退休金合併試算</a>只算三筆年金每月合計與生活費缺口，未計現有存款、投資與通膨，適合一分鐘先看量級；要做完整規劃，用本頁。</p>
+    <h2>假設與限制</h2>
+    <ul>
+      <li>勞保、國保、勞退依現行法規與官方參數估算，法規修改後結果會跟著變，正式金額以勞保局核定為準。</li>
+      <li>投資報酬、通膨與費用率是你填的假設，不是收益保證；壓力測試與 Monte Carlo 是用不利條件檢查承受力，不預測市場。</li>
+      <li>資料只存在你的瀏覽器，可用右上角匯出／匯入備份或換裝置。</li>
+    </ul>
+  </div>
+</ToolLayout>

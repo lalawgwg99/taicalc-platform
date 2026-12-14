@@ -272,14 +272,14 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['勞退', '勞工退休金', '自提', '6%提撥', '退休金試算'],
   },
   {
-    href: '/nestegg',
-    label: 'NestEgg 退休現金流規劃',
-    desc: '三筆退休金加投資，資產幾歲用完',
+    href: '/tools/retirement-planning',
+    label: '退休規劃',
+    desc: '完整現金流：三筆退休金加投資，資產幾歲用完',
     category: '投資與退休',
     isCore: true,
     scenario: '想一次算清退休夠不夠用前',
     cta: '規劃退休現金流',
-    tags: ['退休規劃', '退休金', '勞保', '勞退', '國民年金', '現金流', 'NestEgg'],
+    tags: ['退休規劃', '退休金', '勞保', '勞退', '國民年金', '現金流', '資產幾歲用完'],
   },
   {
     href: '/tools/overseas-card-calculator',
@@ -449,7 +449,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', slug: 'salary-tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
   { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', slug: 'income-debt', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', slug: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
-  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
+  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/tools/retirement-planning', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
   { title: '家庭生活', desc: '育兒補助總額、留停津貼、長照費用、買車總成本', icon: 'family', slug: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/care/foreign-caregiver', '/care/institution-subsidy', '/care/home-vs-institution', '/tools/car-cost-calculator'] },
 ];
 
@@ -502,7 +502,7 @@ export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem
 // 一句話＋一個連結，人工配對。配對是一條條算出來的旅程，不是演算法推的：
 // 薪資稅務、居住、工作收入、貸款、家庭、退休投資六條線，各自收斂到終點，
 // 全圖無循環（任一條鏈走到底一定停在終點，不會繞回來）。
-// 終點有兩支不顯示下一步：/nestegg 與債務雪球頁（依任務禁碰，不改那兩頁），
+// 終點有兩支不顯示下一步：/tools/retirement-planning 與債務雪球頁，
 // 它們只當別人的終點。0 點擊工具（GSC 90 天：租屋補助、信貸、冷氣選購）
 // 都至少拿到一個入口：租屋補助←房地合一稅、信貸←買車總成本、冷氣選購←電費。
 export interface NextStep {
@@ -513,7 +513,7 @@ export interface NextStep {
 }
 
 export const nextSteps: Record<string, NextStep> = {
-  // 薪資稅務線：薪資 → 綜所稅 → 股利課稅 → ETF 配息 → 股票損益 → 長期投資 → 退休合併 → NestEgg
+  // 薪資稅務線：薪資 → 綜所稅 → 股利課稅 → ETF 配息 → 股票損益 → 長期投資 → 退休合併 → 退休規劃
   '/tools/salary-calculator': {
     href: '/tools/income-tax-calculator',
     text: '實拿算出來了，五月報稅會扣多少，先知道才不會嚇一跳。',
@@ -636,7 +636,7 @@ export const nextSteps: Record<string, NextStep> = {
     href: '/tools/salary-calculator',
     text: '保費扣多少知道了，回到月薪看一次，實拿剩多少。',
   },
-  // 退休線：勞退 → 勞保年金 → 國民年金 → 退休合併 → NestEgg（終點）
+  // 退休線：勞退 → 勞保年金 → 國民年金 → 退休合併 → 退休規劃（終點）
   '/tools/labor-pension-calculator': {
     href: '/tools/labor-insurance-pension-calculator',
     text: '勞退專戶累積多少知道了，勞保年金那筆接著對，兩邊加起來才完整。',
@@ -650,7 +650,7 @@ export const nextSteps: Record<string, NextStep> = {
     text: '勞保、國保都算過了，再加勞退，三筆合起來每月到底有多少。',
   },
   '/tools/retirement-combined-calculator': {
-    href: '/nestegg',
+    href: '/tools/retirement-planning',
     text: '三筆加起來夠不夠知道了，資產幾歲會用完、要不要多存一點，這裡接著算。',
   },
   '/tools/long-term-investing-calculator': {
@@ -674,7 +674,7 @@ export const nextSteps: Record<string, NextStep> = {
     href: '/tools/insurance-calculator',
     text: '補助缺口算出來了，家裡的保險夠不夠補這一塊，接著檢查。',
   },
-  // 終點（不顯示下一步，依任務禁碰不改頁）：/nestegg、/tools/debt-snowball-avalanche-calculator
+  // 終點（不顯示下一步）：/tools/retirement-planning、/tools/debt-snowball-avalanche-calculator
 };
 
 export interface ResolvedNextStep extends NextStep {
