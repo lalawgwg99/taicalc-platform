@@ -190,6 +190,24 @@
         </div>
 
         <div v-if="mode === 'single'" class="space-y-4">
+            <!-- 116 年對照：同月薪即時重算，逐項差額 -->
+            <Compare2027Table
+                v-model:salary="salary"
+                :title="compare2027Title"
+                :lead="compare2027Lead"
+                :rows="compare2027Rows"
+                :footnote="compare2027Footnote"
+                :diff-monthly="res2027.mNet - res.mNet"
+                :bar2026="res.mNet"
+                :bar2027="res2027.mNet"
+                bar-caption="每月實拿對照。"
+                :break-even="compare2027BreakEven"
+                :median-line="compare2027MedianLine"
+                :share-text="compare2027ShareText"
+                :share-url="shareUrl"
+                :next-links="compare2027NextLinks"
+            />
+
             <!-- 六個薪資級距實拿對照 -->
             <div class="card-surface p-5">
                 <h3 class="text-sm font-medium text-ink-600 mb-2">六個薪資級距實拿對照（{{ PARAM_YEAR }} 年，月）</h3>
@@ -543,7 +561,8 @@ import {
 Chart.register(LineController, DoughnutController, LineElement, PointElement, ArcElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
-import { calculateSalaryBreakdown, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
+import { calculateSalaryBreakdown, calculateSalaryBreakdown2027, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
+import Compare2027Table from './Compare2027Table.vue';
 import {
     SALARY_MEDIAN_AGE_GROUPS,
     SALARY_MEDIAN_YEAR,
@@ -628,6 +647,86 @@ const tierRows = computed(() => [30000, 40000, 50000, 60000, 80000, 100000].map(
     const withPension = calculateSalaryBreakdown({ salary: s, bonusMonths: 0, pensionRate: 6 })
     return { salary: s, labor: base.labor, health: base.health, net0: base.mNet, net6: withPension.mNet }
 }))
+
+// 116 年對照：同月薪、同自提、同眷屬，用 2027 已公告參數重算（健保 57 級草案暫估）
+const res2027 = computed(() => calculateSalaryBreakdown2027({
+    salary: salary.value,
+    bonusMonths: bonus.value,
+    pensionRate: pension.value,
+    healthDependents: healthDependents.value,
+}))
+const compare2027Title = computed(() => {
+    const diff = res2027.value.mNet - res.value.mNet
+    if (!(salary.value > 0)) return '116 年起，你每月實拿變多少'
+    if (diff < 0) return `116 年起，沒加薪每月少拿 ${Math.abs(diff).toLocaleString()} 元`
+    if (diff > 0) return `116 年起，同月薪每月多拿 ${diff.toLocaleString()} 元`
+    return '116 年起，同月薪每月實拿不變'
+})
+const compare2027Lead = computed(() => {
+    if (!(salary.value > 0)) return '輸入月薪，這裡立刻用 116 年新參數重算你的實拿，逐項跟現在對照。'
+    const diff = res2027.value.mNet - res.value.mNet
+    const diffText = diff < 0 ? `比現在少 ${Math.abs(diff).toLocaleString()} 元`
+        : diff > 0 ? `比現在多 ${diff.toLocaleString()} 元` : '跟現在一樣'
+    return `月薪 ${(salary.value || 0).toLocaleString()} 元不變，116 年 1 月起每月實拿 ${res2027.value.mNet.toLocaleString()} 元，${diffText}。主因是勞保費率 12.5% 升到 13%（已公告）；健保 57 級分級表正式公告未發布，下表健保先用草案暫估，公告後更新。`
+})
+const compare2027Rows = computed(() => {
+    const a = res.value
+    const b = res2027.value
+    const rows = [
+        { label: '勞保普通事故（自付）', note: '費率 11.5% → 12%', v2026: a.laborOrdinary, v2027: b.laborOrdinary },
+        { label: '就業保險（自付）', note: '費率 1% 不變', v2026: a.laborEmployment, v2027: b.laborEmployment },
+        { label: '健保（自付）', note: a.healthDependents > 0 ? `含眷屬 ${a.healthDependents} 人・116 年草案暫估` : '116 年草案暫估', v2026: a.health, v2027: b.health },
+    ]
+    if (pension.value > 0) {
+        rows.push({ label: `勞退自提 ${pension.value}%`, note: '進你的退休金專戶', v2026: a.penS, v2027: b.penS })
+    }
+    rows.push(
+        { label: '每月實拿', strong: true, v2026: a.mNet, v2027: b.mNet },
+        { label: '雇主勞保＋就保', v2026: a.employerLabor, v2027: b.employerLabor },
+        { label: '雇主健保', note: '平均眷屬 1.56 人計', v2026: a.employerHealth, v2027: b.employerHealth },
+        { label: '雇主勞退提繳 6%', v2026: a.employerPension, v2027: b.employerPension },
+        { label: '雇主每月總成本', note: '月薪＋雇主多付', strong: true, v2026: a.tCost, v2027: b.tCost },
+    )
+    return rows
+})
+const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保 57 級分級表是衛福部 2026 年 12 月 1 日預告草案，正式公告未發布，健保金額暫估、不寫死；就業保險投保上限 50,600 元草案若照案實施，月薪 50,600 元以上每月再多扣約 9 元。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。'
+
+// 打平反推：116 年月薪要到多少，實拿才跟現在一樣（級距制，二分搜尋整數元）
+const compare2027BreakEven = computed(() => {
+    const s = Math.round(salary.value || 0)
+    if (!(s > 0) || res2027.value.mNet >= res.value.mNet) return null
+    const target = res.value.mNet
+    let lo = s
+    let hi = s + 5000
+    const netAt = (v) => calculateSalaryBreakdown2027({
+        salary: v, bonusMonths: 0, pensionRate: pension.value, healthDependents: healthDependents.value,
+    }).mNet
+    if (netAt(hi) < target) return null
+    while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2)
+        if (netAt(mid) >= target) hi = mid
+        else lo = mid + 1
+    }
+    return { needed: lo, extra: lo - s }
+})
+const compare2027MedianLine = computed(() => {
+    if (!(salary.value > 0)) return ''
+    return `對照官方統計：主計總處 ${SALARY_MEDIAN_YEAR} 年各年齡組受僱員工全年總薪資中位數，月均約 3.2～5.3 萬元（30–39 歲約 5.0 萬、40–49 歲約 5.3 萬）；你的月薪 ${(salary.value || 0).toLocaleString()} 元。選上方年齡區間可看同齡中位數。`
+})
+const compare2027ShareText = computed(() => {
+    const diff = res2027.value.mNet - res.value.mNet
+    const diffText = diff < 0 ? `比現在少 ${Math.abs(diff).toLocaleString()} 元`
+        : diff > 0 ? `比現在多 ${diff.toLocaleString()} 元` : '跟現在一樣'
+    return `月薪 ${(salary.value || 0).toLocaleString()} 元，116 年起每月實拿 ${res2027.value.mNet.toLocaleString()} 元，${diffText}。勞保 13% 已公告，健保草案暫估。`
+})
+const compare2027NextLinks = computed(() => {
+    const s = Math.round(salary.value || 0)
+    return [
+        { label: '年終獎金實拿', href: `/tools/year-end-bonus-calculator?salary=${s}` },
+        { label: '勞退自提試算', href: `/tools/labor-pension-calculator?salary=${s}` },
+        { label: '勞健保逐項對照', href: `/tools/insurance-calculator?salary=${s}` },
+    ]
+})
 
 const laborIns    = computed(() => res.value.labor)
 // 扣除額顯示：正數前加減號；為 0 時直接顯示「0」，避免出現 −0（2026-10-23 每日優化發現）

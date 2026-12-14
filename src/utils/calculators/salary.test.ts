@@ -17,6 +17,8 @@ describe('calculateSalaryBreakdown', () => {
     const r = calculateSalaryBreakdown({ salary: 0, bonusMonths: 1, pensionRate: 6 });
     expect(r).toEqual({
       labor: 0,
+      laborOrdinary: 0,
+      laborEmployment: 0,
       health: 0,
       healthPerPerson: 0,
       healthDependents: 0,

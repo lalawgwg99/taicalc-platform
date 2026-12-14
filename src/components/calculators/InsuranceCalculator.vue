@@ -144,15 +144,37 @@
       </figure>
       </div>
       </div>
+
+      <!-- 116 年對照：同月薪、同身分即時重算，逐項差額 -->
+      <div class="mt-8">
+        <Compare2027Table
+          v-model:salary="salary"
+          :title="compare2027Title"
+          :lead="compare2027Lead"
+          :rows="compare2027Rows"
+          :footnote="compare2027Footnote"
+          :diff-monthly="compare2027NetDiff"
+          hero-label="116 年起每月實拿差額（月薪扣保費）"
+          :bar2026="compare2027Net2026"
+          :bar2027="compare2027Net2027"
+          bar-caption="月薪扣保費後對照。"
+          :break-even="compare2027BreakEven"
+          :share-text="compare2027ShareText"
+          :share-url="compare2027ShareUrl"
+          :next-links="compare2027NextLinks"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 
 import { MINIMUM_WAGE } from '../../data/calculators/taiwanInsurance';
-import { calculateInsurancePremiums } from '../../utils/calculators/insurance';
+import { calculateInsurancePremiums, calculateInsurancePremiums2027 } from '../../utils/calculators/insurance';
+import Compare2027Table from './Compare2027Table.vue';
 
 const roles = [
   { id: 'employee', label: '勞工' },
@@ -171,6 +193,97 @@ const result = computed(() => {
     role: currentRole.value,
     dependents: dependents.value,
   });
+});
+
+// 116 年對照：同月薪、同身分、同眷屬，用 2027 已公告參數重算（健保 57 級草案暫估）
+const result2027 = computed(() => calculateInsurancePremiums2027({
+  salary: salary.value || 0,
+  role: currentRole.value,
+  dependents: dependents.value,
+}));
+const compare2027Title = computed(() => {
+  const diff = result2027.value.workerTotal - result.value.workerTotal;
+  if (!(salary.value > 0)) return '116 年起，你每月保費變多少';
+  if (diff > 0) return `116 年起，你每月多繳 ${fmt(diff)} 元`;
+  if (diff < 0) return `116 年起，你每月少繳 ${fmt(Math.abs(diff))} 元`;
+  return '116 年起，你每月保費不變';
+});
+const compare2027Lead = computed(() => {
+  if (!(salary.value > 0)) return '輸入月薪，這裡立刻用 116 年新參數重算你的保費，逐項跟現在對照。';
+  const diff = result2027.value.workerTotal - result.value.workerTotal;
+  const diffText = diff > 0 ? `比現在多 ${fmt(diff)} 元` : diff < 0 ? `比現在少 ${fmt(Math.abs(diff))} 元` : '跟現在一樣';
+  return `月薪 ${fmt(salary.value)} 元不變，116 年 1 月起你每月繳 ${fmt(result2027.value.workerTotal)} 元，${diffText}。主因是勞保費率 12.5% 升到 13%（已公告）；健保 57 級分級表正式公告未發布，下表健保先用草案暫估，公告後更新。`;
+});
+const compare2027Rows = computed(() => {
+  const a = result.value;
+  const b = result2027.value;
+  const rows = [
+    { label: '勞保普通事故（你繳）', note: '費率 11.5% → 12%', v2026: a.workerLaborOrdinary, v2027: b.workerLaborOrdinary },
+  ];
+  if (currentRole.value === 'employee') {
+    rows.push({ label: '就業保險（你繳）', note: '費率 1% 不變', v2026: a.workerLaborEmployment, v2027: b.workerLaborEmployment });
+  }
+  rows.push(
+    { label: '健保（你繳）', note: a.effectiveDependents > 0 ? `含眷屬 ${a.effectiveDependents} 人・116 年草案暫估` : '116 年草案暫估', v2026: a.workerHealth, v2027: b.workerHealth },
+    { label: '你每月合計', strong: true, v2026: a.workerTotal, v2027: b.workerTotal },
+  );
+  if (currentRole.value === 'employee') {
+    rows.push(
+      { label: '雇主勞保＋就保', v2026: a.employerLabor, v2027: b.employerLabor },
+      { label: '雇主健保', note: '平均眷屬 1.56 人計', v2026: a.employerHealth, v2027: b.employerHealth },
+      { label: '雇主勞退提繳 6%', v2026: a.employerPension, v2027: b.employerPension },
+      { label: '老闆每月合計', strong: true, v2026: a.employerTotal, v2027: b.employerTotal },
+    );
+  }
+  return rows;
+});
+const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保 57 級分級表是衛福部 2026 年 12 月 1 日預告草案，正式公告未發布，健保金額暫估、不寫死；就業保險投保上限 50,600 元草案若照案實施，月薪 50,600 元以上每月再多扣約 9 元。工會與雇主身分勞保費率同步由 11.5% 升到 12%。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。';
+
+// 實拿差額（月薪扣本人保費；工會／雇主身分同口徑）
+const compare2027Net2026 = computed(() => Math.max(0, (salary.value || 0) - result.value.workerTotal));
+const compare2027Net2027 = computed(() => Math.max(0, (salary.value || 0) - result2027.value.workerTotal));
+const compare2027NetDiff = computed(() => compare2027Net2027.value - compare2027Net2026.value);
+const compare2027BreakEven = computed(() => {
+  const s = Math.round(salary.value || 0);
+  if (!(s > 0) || compare2027NetDiff.value >= 0) return null;
+  const target = compare2027Net2026.value;
+  const netAt = (v) => v - calculateInsurancePremiums2027({
+    salary: v, role: currentRole.value, dependents: dependents.value,
+  }).workerTotal;
+  let lo = s;
+  let hi = s + 5000;
+  if (netAt(hi) < target) return null;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (netAt(mid) >= target) hi = mid;
+    else lo = mid + 1;
+  }
+  return { needed: lo, extra: lo - s };
+});
+const compare2027ShareText = computed(() => {
+  const diff = compare2027NetDiff.value;
+  const diffText = diff < 0 ? `每月少拿 ${fmt(Math.abs(diff))} 元`
+    : diff > 0 ? `每月多拿 ${fmt(diff)} 元` : '每月實拿不變';
+  return `月薪 ${fmt(salary.value)} 元，116 年起保費每月繳 ${fmt(result2027.value.workerTotal)} 元，${diffText}。勞保 13% 已公告，健保草案暫估。`;
+});
+const compare2027ShareUrl = computed(() => buildShareUrl('/tools/insurance-calculator', [
+  { key: 'salary', value: Math.round(salary.value || 0) },
+]));
+const compare2027NextLinks = computed(() => {
+  const s = Math.round(salary.value || 0);
+  return [
+    { label: '薪資實拿對照', href: `/tools/salary-calculator?salary=${s}` },
+    { label: '年終獎金實拿', href: `/tools/year-end-bonus-calculator?salary=${s}` },
+    { label: '勞退自提試算', href: `/tools/labor-pension-calculator?salary=${s}` },
+  ];
+});
+
+// 從其他工具帶月薪參數跳轉進來（?salary=），驗證後套用
+onMounted(() => {
+  const p = readShareParams(window.location.search, {
+    salary: { kind: 'number', min: 0, max: 10000000 },
+  });
+  if (p.salary !== undefined && p.salary > 0) salary.value = p.salary;
 });
 
 const premiumChart = computed(() => {

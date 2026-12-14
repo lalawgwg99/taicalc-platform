@@ -81,12 +81,58 @@ export const capHealthDependents = (dependents: number): number => {
 // 一般受僱勞工的勞保費（勞工自付或雇主負擔）：勞保普通事故費與就業保險費
 // 各自四捨五入再相加，與勞保局分擔金額表一致。Decimal 十進位運算避免
 // 浮點誤差踩到 .5 邊界（例如 29,500 元級距就保雇主負擔 206.5 應進為 207）。
-export const calcSplitLaborPremium = (grade: number, share: number): number => {
+export const calcSplitLaborPremium = (
+  grade: number,
+  share: number,
+  ordinaryRate: number = LABOR_ORDINARY_INSURANCE_RATE
+): number => {
   const g = new Decimal(grade);
   return g
-    .mul(LABOR_ORDINARY_INSURANCE_RATE)
+    .mul(ordinaryRate)
     .mul(share)
     .round()
     .plus(g.mul(EMPLOYMENT_INSURANCE_RATE).mul(share).round())
     .toNumber();
 };
+
+// 勞保普通事故與就業保險分開列示（116 年對照逐項拆解用）：各自四捨五入，
+// 合計與 calcSplitLaborPremium 一致。
+export const calcSplitLaborPremiumParts = (
+  grade: number,
+  share: number,
+  ordinaryRate: number = LABOR_ORDINARY_INSURANCE_RATE
+): { ordinary: number; employment: number; total: number } => {
+  const g = new Decimal(grade);
+  const ordinary = g.mul(ordinaryRate).mul(share).round().toNumber();
+  const employment = g.mul(EMPLOYMENT_INSURANCE_RATE).mul(share).round().toNumber();
+  return { ordinary, employment, total: ordinary + employment };
+};
+
+// ── 116 年（2027）對照參數 ──────────────────────────────────────────────
+// 2027/1/1 正式切換前，薪資頁與勞健保頁先以「對照」呈現，現行試算不動。
+// 已公告：最低工資 30,900／時薪 205（勞動部 116 年最低工資公告）；勞保普通
+// 事故費率 12%＋就保 1%＝13%、勞保分級表 10 級（第 1 級 30,900、刪 30,300、
+// 上限 45,800，勞動部 115/11/17 勞動保 3 字第 1150093467 號令）；勞退分級表
+// 第 26 級 30,900（勞動部 115/11/20 勞動福 3 字第 1150154418 號令）。
+export const MINIMUM_WAGE_2027 = 30900;
+export const MINIMUM_HOURLY_WAGE_2027 = 205;
+export const LABOR_ORDINARY_INSURANCE_RATE_2027 = 0.12;
+export const LABOR_INSURANCE_RATE_2027 = 0.13;
+export const NON_EMPLOYEE_LABOR_INSURANCE_RATE_2027 = 0.12;
+
+export const LABOR_INSURANCE_GRADES_2027: readonly number[] = [
+  30900, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800
+];
+
+// 健保分級表 57 級為衛福部 115/12/1 預告草案（衛部保字第 1151260596 號），
+// 正式公告未發布：第 1 級 30,900、刪 30,300、上限 313,000 不變。116 年對照
+// 的健保金額以此草案暫估，頁面必須明示「草案暫估、正式公告後更新」，
+// 不得當成已公告數字。費率維持 5.17%。
+export const HEALTH_INSURANCE_GRADES_2027_DRAFT: readonly number[] = [
+  30900, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800,
+  48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800,
+  76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500,
+  120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800,
+  169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500, 228200,
+  236900, 245600, 254300, 263000, 273000, 283000, 293000, 303000, 313000
+];

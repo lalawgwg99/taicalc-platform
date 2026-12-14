@@ -426,6 +426,11 @@ watch(hasValidSalary, (valid) => {
 });
 
 onMounted(() => {
+  // 從薪資／勞健保頁帶月薪參數跳轉進來（?salary=），範圍內才套用
+  const salaryParam = Number(new URLSearchParams(window.location.search).get('salary'));
+  if (Number.isFinite(salaryParam) && salaryParam > 0 && salaryParam <= 10000000) {
+    salary.value = salaryParam;
+  }
   setTimeout(updateChart, 200);
 });
 </script>
