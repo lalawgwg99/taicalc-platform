@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import {
   calcInstitutionSubsidy,
   type InstitutionType,
@@ -163,6 +163,36 @@ const result = computed(() =>
     months: monthsNum.value,
     transition: transition.value && qualify.value !== 'existing',
   }),
+);
+
+// ── GA 事件（沿用 Layout 的 window.taicalcTrackEvent 漏斗慣例：
+// tool_view→calculation_start→calculation_complete；/care 不在 /tools/ 底下，
+// Layout 不會自動發 tool_view，故由此補發。參數只帶分類，不帶使用者輸入金額）──
+const TOOL_ID = 'care-institution-subsidy';
+const track = (eventName: string, params?: Record<string, string | number | boolean>) => {
+  const fn = (window as unknown as { taicalcTrackEvent?: (n: string, p?: Record<string, string | number | boolean>) => void }).taicalcTrackEvent;
+  fn?.(eventName, { tool_id: TOOL_ID, page_type: 'tool', ...params });
+};
+let calcStarted = false;
+let completeTimer: ReturnType<typeof setTimeout> | undefined;
+const watchInputs = (
+  sources: Parameters<typeof watch>[0],
+  params: () => Record<string, string | number | boolean>,
+) => {
+  watch(sources, () => {
+    if (!calcStarted) {
+      calcStarted = true;
+      track('calculation_start');
+    }
+    clearTimeout(completeTimer);
+    completeTimer = setTimeout(() => track('calculation_complete', params()), 800);
+  });
+};
+onMounted(() => track('tool_view'));
+
+watchInputs(
+  [institution, qualify, income, feeText, monthsText, transition],
+  () => ({ institution_type: institution.value, qualify_type: qualify.value, income_status: income.value }),
 );
 </script>
 

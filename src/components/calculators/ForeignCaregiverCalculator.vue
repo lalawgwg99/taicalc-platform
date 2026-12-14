@@ -98,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import {
   FOREIGN_CAREGIVER_2026,
   FOREIGN_CAREGIVER_ESTIMATES,
@@ -188,6 +188,36 @@ const costRows = computed(() => [
   { label: '意外險（月攤）', value: result.value.accidentMonthly, note: '勞動契約要求投保 30 萬元以上意外險，年費約 355–495 元，預設以 400 元/年估算' },
   { label: '仲介服務費（月攤）', value: result.value.agencyServiceMonthly, note: useAgency.value ? '法定上限每年 2,000 元，不得預收' : '自行直聘，無仲介服務費' },
 ]);
+
+// ── GA 事件（沿用 Layout 的 window.taicalcTrackEvent 漏斗慣例：
+// tool_view→calculation_start→calculation_complete；/care 不在 /tools/ 底下，
+// Layout 不會自動發 tool_view，故由此補發。參數只帶分類，不帶使用者輸入金額）──
+const TOOL_ID = 'care-foreign-caregiver';
+const track = (eventName: string, params?: Record<string, string | number | boolean>) => {
+  const fn = (window as unknown as { taicalcTrackEvent?: (n: string, p?: Record<string, string | number | boolean>) => void }).taicalcTrackEvent;
+  fn?.(eventName, { tool_id: TOOL_ID, page_type: 'tool', ...params });
+};
+let calcStarted = false;
+let completeTimer: ReturnType<typeof setTimeout> | undefined;
+const watchInputs = (
+  sources: Parameters<typeof watch>[0],
+  params: () => Record<string, string | number | boolean>,
+) => {
+  watch(sources, () => {
+    if (!calcStarted) {
+      calcStarted = true;
+      track('calculation_start');
+    }
+    clearTimeout(completeTimer);
+    completeTimer = setTimeout(() => track('calculation_complete', params()), 800);
+  });
+};
+onMounted(() => track('tool_view'));
+
+watchInputs(
+  [ageBand, cancer, otherExempt, monthlyWage, overtimeDays, useAgency, agencyIntroFee],
+  () => ({ age_band: ageBand.value, eligibility: eligibility.value.kind, use_agency: useAgency.value }),
+);
 </script>
 
 <style scoped>

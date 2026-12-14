@@ -139,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import {
   CARE_POLICY_VERSION,
   TRANSPORT_REGIONS,
@@ -193,6 +193,37 @@ const facilityTotal = computed(
 const diff = computed(() => homeTotal.value - facilityTotal.value);
 const cheaperLabel = computed(() =>
   diff.value > 0 ? '機構每月較省' : diff.value < 0 ? '在宅每月較省' : '兩邊相同',
+);
+
+// ── GA 事件（沿用 Layout 的 window.taicalcTrackEvent 漏斗慣例：
+// tool_view→calculation_start→calculation_complete；/care 不在 /tools/ 底下，
+// Layout 不會自動發 tool_view，故由此補發。參數只帶分類，不帶使用者輸入金額）──
+const TOOL_ID = 'care-home-vs-institution';
+const track = (eventName: string, params?: Record<string, string | number | boolean>) => {
+  const fn = (window as unknown as { taicalcTrackEvent?: (n: string, p?: Record<string, string | number | boolean>) => void }).taicalcTrackEvent;
+  fn?.(eventName, { tool_id: TOOL_ID, page_type: 'tool', ...params });
+};
+let calcStarted = false;
+let completeTimer: ReturnType<typeof setTimeout> | undefined;
+const watchInputs = (
+  sources: Parameters<typeof watch>[0],
+  params: () => Record<string, string | number | boolean>,
+) => {
+  watch(sources, () => {
+    if (!calcStarted) {
+      calcStarted = true;
+      track('calculation_start');
+    }
+    clearTimeout(completeTimer);
+    completeTimer = setTimeout(() => track('calculation_complete', params()), 800);
+  });
+};
+onMounted(() => track('tool_view'));
+
+watchInputs(
+  [cmsLevel, incomeStatus, transportRegion, hasDisabilityCert, isExistingResident,
+   homeConsumables, leaveDays, dailyWage, homeOther, facilityFee, facilityExtras],
+  () => ({ cms_level: cmsLevel.value, income_status: incomeStatus.value, transport_region: transportRegion.value }),
 );
 </script>
 

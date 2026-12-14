@@ -48,7 +48,7 @@ const articles = [
 
         <section class="py-10" aria-label="長照試算工具">
             {tools.map((tool) => (
-                <a href={tool.href} class="group grid md:grid-cols-[1fr_auto] items-baseline gap-1 md:gap-8 py-6 border-b border-[#E3DCCB]">
+                <a href={tool.href} data-next-tool class="group grid md:grid-cols-[1fr_auto] items-baseline gap-1 md:gap-8 py-6 border-b border-[#E3DCCB]">
                     <span>
                         <span class="block font-serif text-[1.375rem] md:text-[1.625rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">{tool.label}</span>
                         <span class="block mt-1.5 text-[0.9rem] leading-relaxed text-[#5C665D]">{tool.desc}</span>
