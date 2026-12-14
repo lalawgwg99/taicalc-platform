@@ -18,7 +18,7 @@ export const homeSearchSynonyms: HomeSearchSynonym[] = [
   { keywords: ['房租', '租屋', '租金', '房東'], hrefs: ['/tools/rent-subsidy-calculator', '/tools/rent-deduction-calculator'] },
   { keywords: ['年終', '年終獎金', '紅包'], hrefs: ['/tools/year-end-bonus-calculator'] },
   { keywords: ['報稅', '所得稅', '要繳多少稅'], hrefs: ['/tools/income-tax-calculator', '/tools/freelance-tax-calculator'] },
-  { keywords: ['退休', '幾歲能退', '勞保', '勞退'], hrefs: ['/tools/retirement-combined-calculator', '/tools/life-simulator'] },
+  { keywords: ['退休', '幾歲能退', '勞保', '勞退'], hrefs: ['/tools/retirement-combined-calculator'] },
   { keywords: ['分帳', 'AA', '分錢', '聚餐'], hrefs: ['/tools/split-calculator'] },
   { keywords: ['外送', '跑單', '熊貓', 'Uber'], hrefs: ['/tools/delivery-income-calculator'] },
   { keywords: ['買房', '房貸', '青安', '轉貸'], hrefs: ['/tools/mortgage-calculator'] },

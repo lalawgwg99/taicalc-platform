@@ -186,17 +186,6 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['退休金試算', '勞保年金', '勞退', '國民年金', '老年年金', '退休缺口', '月領', '退休規劃'],
   },
   {
-    href: '/tools/life-simulator',
-    label: '台灣人生模擬器',
-    desc: '年齡、月薪、每月存多少填進去，幾歲退休、要存多少一次算給你看',
-    category: '投資與退休',
-    isCore: true,
-    scenario: '想知道自己幾歲能退休、退休後每月能花多少前',
-    cta: '算我幾歲能退休',
-    icon: '<path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/>',
-    tags: ['人生模擬器', '台灣人生模擬器', '會計人生模擬器', '退休試算', '幾歲退休', '退休要存多少', '人生模擬'],
-  },
-  {
     href: '/tools/estate-gift-tax-calculator',
     label: '遺產稅／贈與稅',
     desc: '遺產贈與金額填進去，要繳多少稅',
@@ -460,7 +449,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '薪資稅務', desc: '薪水、報稅、勞健保、離職結算', icon: 'tax', slug: 'salary-tax', hrefs: ['/tools/salary-calculator', '/tools/income-tax-calculator', '/tools/rent-deduction-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator', '/tools/estate-gift-tax-calculator', '/tools/unemployment-benefit-calculator', '/tools/dividend-tax-calculator', '/tools/freelance-tax-calculator'] },
   { title: '收入與債務', desc: '外送實拿、信貸、學貸與債務整合', icon: 'work', slug: 'income-debt', hrefs: ['/tools/delivery-income-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
   { title: '投資理財', desc: '股票、ETF、長期投資', icon: 'invest', slug: 'invest', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/overseas-card-calculator', '/tools/long-term-investing-calculator'] },
-  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/tools/life-simulator', '/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
+  { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/nestegg', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
   { title: '家庭生活', desc: '育兒補助總額、留停津貼、長照費用、買車總成本', icon: 'family', slug: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/care/foreign-caregiver', '/care/institution-subsidy', '/care/home-vs-institution', '/tools/car-cost-calculator'] },
 ];
 
@@ -591,7 +580,7 @@ export const nextSteps: Record<string, NextStep> = {
     href: '/tools/income-tax-calculator',
     text: '租金能省多少稅知道了，回到綜所稅看總帳，五月到底補還是退。',
   },
-  // 生活線：水費 → 電費 → 冷氣選購 → 人生模擬器；分帳 → 海外刷卡 → 人生模擬器
+  // 生活線：水費 → 電費 → 冷氣選購 → 退休金合併；分帳 → 海外刷卡 → 退休金合併
   '/tools/water-bill-calculator': {
     href: '/tools/electricity-calculator',
     text: '水費一期繳多少知道了，電費那張帳單接著對，兩張加起來才是每月水電。',
@@ -601,20 +590,16 @@ export const nextSteps: Record<string, NextStep> = {
     text: '電費這麼高，冷氣換一級、噸數買對，一年能省多少算給你看。',
   },
   '/tools/aircon-sizing-calculator': {
-    href: '/tools/life-simulator',
-    text: '冷氣挑好了，家裡更大的帳——幾歲能退休——在這裡一次算清。',
+    href: '/tools/retirement-combined-calculator',
+    text: '冷氣挑好了，家裡更大的帳——退休每月三筆加起來夠不夠——在這裡一次算清。',
   },
   '/tools/split-calculator': {
     href: '/tools/overseas-card-calculator',
     text: '出國玩一起分帳，刷哪張卡回饋扣掉手續費還剩多少，先排一次。',
   },
   '/tools/overseas-card-calculator': {
-    href: '/tools/life-simulator',
-    text: '哪張卡刷最划算知道了，出國回來，人生那本大帳在這裡一次算清。',
-  },
-  '/tools/life-simulator': {
     href: '/tools/retirement-combined-calculator',
-    text: '幾歲退休算出來了，勞保、勞退、國保三筆逐筆對一次，看數字兜不兜得起來。',
+    text: '哪張卡刷最划算知道了，出國回來，退休那本大帳在這裡一次算清。',
   },
   // 貸款線：買車總成本 → 信貸 → 債務整合 → 債務雪球（終點）
   '/tools/car-cost-calculator': {

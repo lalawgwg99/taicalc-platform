@@ -133,4 +133,4 @@ author: "TaiCalc 編輯部"
 
 > 本文數字以勞保局公布之計算基礎（111 年生命表、利率 1.1473%）與內政部 114 年簡易生命表為準，試算不計稅費以外的個人特殊情形，實際請領金額以勞保局核定為準，不構成投資或退休建議。
 
-延伸閱讀：[台灣人生模擬器](/tools/life-simulator)；[退休金合併試算](/tools/retirement-combined-calculator)。
+延伸閱讀：[退休金合併試算](/tools/retirement-combined-calculator)。

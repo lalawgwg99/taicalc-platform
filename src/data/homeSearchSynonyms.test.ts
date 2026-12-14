@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { toolCatalog } from './toolCatalog';
 import { homeSearchSynonyms } from './homeSearchSynonyms';
 import { calculateSalaryBreakdown } from '../utils/calculators/salary';
-import { computeHeadline } from '../utils/calculators/lifeHeadline';
 
 const OVERSEAS = '/tools/overseas-card-calculator';
 
@@ -34,10 +33,10 @@ describe('首頁搜尋同義詞字典', () => {
 });
 
 describe('首頁展示工具數', () => {
-  it('扣掉海外刷卡後共 40 支（2026-12-14 長照專區 3 支搬入）', () => {
+  it('扣掉海外刷卡後共 39 支（2026-12-15 人生模擬器下架）', () => {
     const display = toolCatalog.filter((tool) => tool.href !== OVERSEAS);
-    expect(display.length).toBe(40);
-    expect(toolCatalog.length).toBe(41);
+    expect(display.length).toBe(39);
+    expect(toolCatalog.length).toBe(40);
   });
 });
 
@@ -48,12 +47,4 @@ describe('首頁即時算出的數字（115 年）', () => {
     expect(r.labor + r.health).toBe(1855);
   });
 
-  it('人生模擬器範例：實質資產 8,482,434、每月可花 28,275', () => {
-    const r = computeHeadline({
-      age: 35, retireAge: 65, monthlyIncome: 50000, monthlySave: 15000,
-      currentAssets: 0, targetSpend: 40000, annualReturn: 5, incomeGrowth: 2, inflation: 2,
-    });
-    expect(r.assetsReal).toBe(8482434);
-    expect(r.monthlySpendable).toBe(28275);
-  });
 });

@@ -17,9 +17,11 @@ describe('首頁情境分類', () => {
     expect(new Set(homeToolGroups.map((group) => group.title)).size).toBe(homeToolGroups.length);
   });
 
-  it('人生模擬器在退休規劃區', () => {
+  it('退休金合併試算在退休規劃區、人生模擬器已下架不在任何區', () => {
     const retire = homeToolGroups.find((group) => group.title === '退休規劃');
-    expect(retire?.hrefs).toContain('/tools/life-simulator');
+    expect(retire?.hrefs).toContain('/tools/retirement-combined-calculator');
+    expect(homeToolGroups.flatMap((group) => group.hrefs)).not.toContain('/tools/life-simulator');
+    expect(toolCatalog.map((tool) => tool.href)).not.toContain('/tools/life-simulator');
   });
 
   it('7 個 slug 唯一且與分組一一對應', () => {

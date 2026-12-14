@@ -7,7 +7,6 @@ import { homeSearchSynonyms } from '../data/homeSearchSynonyms';
 import CategoryIcon, { type CategoryIconName } from '../components/CategoryIcon.astro';
 import homeNews from '../data/homeNews.json';
 import { calculateSalaryBreakdown } from '../utils/calculators/salary';
-import { computeHeadline } from '../utils/calculators/lifeHeadline';
 
 const title = "TaiCalc｜台灣生活計算工具";
 const description = "台灣生活計算機：薪資、房貸、買車、稅務與生活成本試算工具；資料年度與來源清楚標示。";
@@ -32,19 +31,12 @@ const latestPosts = allPosts
     .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
     .slice(0, 3);
 
-// 薪資與模擬器兩行不寫死數字：frontmatter 即時算，文案用算出來的數字。
-// 正確值：實拿 43,145、勞健保 1,855；實質資產 8,482,434、每月可花 28,275。
-// 算出來不一樣就是錯，不要硬寫（見 homeSearchSynonyms.test.ts）。
+// 薪資一行不寫死數字：frontmatter 即時算，文案用算出來的數字。
+// 正確值：實拿 43,145、勞健保 1,855。算出來不一樣就是錯，不要硬寫（見 homeSearchSynonyms.test.ts）。
 const fmt = (n: number) => n.toLocaleString('en-US');
 const salary45k = calculateSalaryBreakdown({ salary: 45000, bonusMonths: 0, pensionRate: 0 });
 const salaryDeduction = salary45k.labor + salary45k.health;
 const salaryDaily = Math.round(salaryDeduction / 30);
-const lifeExample = computeHeadline({
-    age: 35, retireAge: 65, monthlyIncome: 50000, monthlySave: 15000,
-    currentAssets: 0, targetSpend: 40000, annualReturn: 5, incomeGrowth: 2, inflation: 2,
-});
-const lifeAssetsWan = Math.round(lifeExample.assetsReal / 10000);
-const lifePct = Math.round((lifeExample.monthlySpendable / 50000) * 100);
 
 // 當季 6 支（12–1 月，人工按季輪替）：一句話說明＋一句體感換算，照資料表定稿。
 const seasonal = [
@@ -73,10 +65,10 @@ const seasonal = [
         feel: '6 人聚餐 4,620 元，每人 770 元。',
     },
     {
-        href: '/tools/life-simulator',
-        name: '人生模擬器',
-        desc: '年齡、月薪、每月存多少填進去，幾歲退休、要存多少一次算給你看',
-        feel: `35 歲、月薪 5 萬、每月存 1.5 萬，65 歲實質資產約 ${lifeAssetsWan} 萬（以今天物價算），退休後每月可花 ${fmt(lifeExample.monthlySpendable)} 元——約等於現在月薪的 ${lifePct}%。`,
+        href: '/tools/retirement-combined-calculator',
+        name: '退休金合併試算',
+        desc: '勞保、勞退、國保三筆填進去，退休每月合計多少、還差多少一次算清',
+        feel: '三筆分開看都像夠，加起來才知道缺口在哪。',
     },
     {
         href: '/tools/etf-dividend-calculator',
@@ -109,7 +101,7 @@ const scenarios = [
     {
         title: '存股退休',
         line: '存股是為了退休那天不用再算錢。',
-        tools: ['/tools/etf-dividend-calculator', '/tools/stock-calculator', '/tools/retirement-combined-calculator', '/tools/life-simulator'],
+        tools: ['/tools/etf-dividend-calculator', '/tools/stock-calculator', '/tools/retirement-combined-calculator', '/tools/labor-pension-calculator'],
         note: '配息多少、退休缺多少，兩邊對得起來，存股才存得安心。',
     },
 ];
