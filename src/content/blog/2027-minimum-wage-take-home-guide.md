@@ -110,3 +110,5 @@ author: "TaiCalc 編輯部"
 最後提醒：本文的保費試算使用法定費率與投保薪資級距推算，實際扣繳金額以雇主申報與勞保局、健保署核定為準；健保費率若 2027 年有調整，實拿數字會再變動。數字會變，但方法不會——**任何薪資變動，先算實拿再做決定**，這是保護自己荷包最簡單的一招。
 
 延伸閱讀：[2026月薪3萬、5萬、8萬實際拿多少？薪資實拿試算表＋4個常見誤區](/blog/2026-monthly-salary-take-home-guide)｜想看 2027 年勞保費率到頂對年金的影響，用 [勞保老年年金試算](/tools/labor-insurance-pension-calculator) 搭配 [勞退試算](/tools/labor-pension-calculator) 一起看。
+
+延伸閱讀：[10月CPI 2.33%回落、外食費卻連五月漲逾3%：月薪3–6萬實質薪水＋外食族一年多花多少](/blog/2026-october-cpi-2-33-percent-eating-out-guide)。

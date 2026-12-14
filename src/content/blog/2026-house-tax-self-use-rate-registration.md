@@ -81,3 +81,5 @@ author: "TaiCalc 編輯部"
 ### 下一步：用實際稅單估算養房成本
 
 把最近一期房屋稅、地價稅及管理費帶入 [買房持有成本計算器](/tools/mortgage-calculator?tab=owncost)。若尚未收到稅單，可先用保守情境估算，再向房屋所在地稅捐稽徵機關確認資格與現值。
+
+延伸閱讀：[2026 地價稅怎麼算？11/1 開徵前先對稅單：自用 2‰ 對照表＋5 個誤區，沒申請優惠一年差 5 倍](/blog/2026-land-value-tax-calculation-guide)；[房屋稅試算](/tools/house-tax-calculator)。

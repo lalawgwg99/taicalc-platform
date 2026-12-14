@@ -126,3 +126,5 @@ author: "TaiCalc 編輯部"
 *免責聲明：本文試算為假設情境（管理費、稅費、維修、保險與空租月數皆為估計值），實際金額依物件條件、縣市稅率與個人所得稅率而異，不構成投資建議。租金所得稅務規定以財政部最新公告為準，出租前建議諮詢專業人士。*
 
 **延伸閱讀**：[買房每月成本不只是房貸](/blog/2026-home-down-payment-how-much-cash-guide) ｜ [房貸計算機](/tools/mortgage-calculator) ｜ [租金負擔試算](/tools/rent-deduction-calculator?tab=burden)
+
+延伸閱讀：[房地合一稅試算](/tools/real-estate-gains-tax-calculator)。

@@ -75,3 +75,5 @@ author: "TaiCalc 編輯部"
 財政部賦稅署已公告 [115 年度綜合所得稅免稅額、扣除額與課稅級距](https://www.dot.gov.tw/singlehtml/ch26?cntId=cf5db69f558d42409aa56c70838e8802)。申報操作與開放時間則以 [財政部電子申報繳稅服務網](https://tax.nat.gov.tw/alltax.html?id=1) 最新公告為準。
 
 延伸閱讀：[2026 報稅懶人包：免稅額、扣除額、稅率級距一次看](/blog/2026-income-tax-filing-deductions-taiwan)。
+
+延伸閱讀：[年底節稅清單：12/31 前做完這 6 件，2027 年 5 月報稅少繳一點](/blog/2026-year-end-tax-saving-checklist)。

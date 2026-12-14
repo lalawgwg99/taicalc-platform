@@ -4,6 +4,7 @@ import { toolLastUpdated } from '../../data/toolLastUpdated';
 import StockCalculator from '../../components/calculators/StockCalculator.vue';
 import IpoLotteryCalculator from '../../components/calculators/IpoLotteryCalculator.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
+import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 
 const title = "股票損益計算機 (2026 版)｜新股抽籤期望值｜TaiCalc";
 const description = "試算股票手續費、證交稅與損益平衡點；新股抽籤模式輸入承銷價、中籤率、預期賣出價，算預扣金額、中籤損益、期望值與損益平衡賣出價。";
@@ -119,11 +120,20 @@ const faqs = [
             .tool-tabs [data-modebtn]:hover { color: #44403c; }
         </style>
     </div>
-    <IntentPanel
-        slot="after-tool"
-        source="stock"
-        partnerTitle="證券投資教育"
-    />
+    <div slot="after-tool">
+        <AffiliateSlotSection
+            section="stock_result_next"
+            toolId="stock-calculator"
+            heading="算完損益，先把投資方法補齊"
+            intro="手續費和稅算清楚只是第一步，長期報酬更看投入紀律。以下為合作推廣連結：試算本身完全免費，點不點都不影響試算結果與數字。"
+            slots={[
+                { partnerId: 'book-etf-investing', title: '《阿甘投資法（執行篇）》（Readmoo）', desc: '不看盤、不選股、不挑買點，用指數化投資執行定期定額。', offerType: 'book', href: 'https://moo.im/a/5lqrJL' },
+                { partnerId: 'book-finance-start', title: '《持續買進》（Readmoo）', desc: '存錢與致富的實證方法：先排好預算與緊急預備金，再談持續買進。', offerType: 'book', href: 'https://moo.im/a/dzCLMZ' },
+            ]}
+            disclosure="推廣連結說明：本站不收取試算費用；點擊連結前往 Readmoo 購書，本站可能獲得推廣分潤，分潤不影響您的購書價格。書籍內容為作者觀點，非投資建議，投資前請自行評估風險。"
+        />
+        <IntentPanel source="stock" partnerTitle="證券投資教育" />
+    </div>
 
     <div slot="article">
         <h2>交易成本：買賣各收一次手續費，賣出再收證交稅</h2>

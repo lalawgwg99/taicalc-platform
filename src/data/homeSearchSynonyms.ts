@@ -28,4 +28,7 @@ export const homeSearchSynonyms: HomeSearchSynonym[] = [
   { keywords: ['失業', '離職', '資遣', '加班'], hrefs: ['/tools/unemployment-benefit-calculator', '/tools/severance-calculator', '/tools/overtime-calculator'] },
   { keywords: ['遺產', '贈與', '房屋稅', '房地合一'], hrefs: ['/tools/estate-gift-tax-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator'] },
   { keywords: ['電費', '這期電費', '一度多少'], hrefs: ['/tools/electricity-calculator'] },
+  { keywords: ['國保', '國民年金', '沒工作保險'], hrefs: ['/tools/national-pension-calculator'] },
+  { keywords: ['學貸', '就學貸款', '學生貸款'], hrefs: ['/tools/student-loan-calculator'] },
+  { keywords: ['水費', '水費帳單', '自來水'], hrefs: ['/tools/water-bill-calculator'] },
 ];

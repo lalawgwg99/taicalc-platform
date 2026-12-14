@@ -88,3 +88,5 @@ author: "TaiCalc 編輯部"
 ### 下一步：同時比較月付與總還款
 
 用 [債務整合計算器](/tools/debt-consolidation-calculator) 建立整合前後兩個情境；若期限拉長後總成本上升，就再測試縮短期數或每月多還，而不是只接受最低月付。
+
+延伸閱讀：[債務雪球 vs 雪崩試算](/tools/debt-snowball-avalanche-calculator)；[信貸試算](/tools/personal-loan-calculator)。

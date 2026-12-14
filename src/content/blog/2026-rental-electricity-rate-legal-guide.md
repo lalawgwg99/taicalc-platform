@@ -111,3 +111,5 @@ author: "TaiCalc 編輯部"
 下次簽約或續約前，先做兩件事：用 [租金負擔試算](/tools/rent-deduction-calculator?tab=burden) 把房租加電費一起估進每月預算，再用 [電費計算機](/tools/electricity-calculator) 算出你的用電量對應的真實電費。數字在手，談判才有底氣——畢竟，省下來的每一塊錢，都是你自己的。
 
 👉 立刻使用 [電費計算機](/tools/electricity-calculator)，輸入你的每月用電度數，算出房東依法最多能收你多少。別再為一度5元的電費單默默買單了。
+
+延伸閱讀：[水費計算機](/tools/water-bill-calculator)。

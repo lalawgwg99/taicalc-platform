@@ -135,3 +135,5 @@ author: "TaiCalc 編輯部"
 現在就花 5 分鐘，用 [勞退計算機](/tools/labor-pension-calculator) 試算你的自提金額與退休專戶累積，再用 [薪資實拿計算機](/tools/salary-calculator) 確認自提後的每月實拿，做出不後悔的決定。
 
 > 免責聲明：本文試算皆為「薪資不變、未中斷提繳」等假設下的簡化試算，實際提繳金額以勞保局月提繳工資分級表與個人專戶紀錄為準；勞退基金歷史績效不代表未來收益，實際以勞保局公告與個人專戶分配為準；稅務規定以申報年度財政部公告為準。本文僅供參考，不構成金融、投資或稅務建議。
+
+延伸閱讀：[就學貸款試算](/tools/student-loan-calculator)；[債務整合值得嗎？月付變少、總利息與信用影響一次算](/blog/debt-consolidation-interest-comparison-taiwan)。

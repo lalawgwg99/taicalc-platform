@@ -94,3 +94,5 @@ author: "TaiCalc 編輯部"
 最後提醒：本文的保費數字以勞保局 115 年版與 116 年版保險費分擔金額表為準，健保與勞退部分以正式公告為準；實際扣繳金額以雇主申報與勞保局、健保署核定為準。數字會變，但方法不會——**任何薪資變動，先算實拿再做決定**，這是保護自己荷包最簡單的一招。只想單獨對勞保、就保、健保三筆扣款，用[勞健保試算](/tools/insurance-calculator)輸入月薪，勞保、就保、健保自付與雇主負擔一次列出。現在就打開 [薪資實拿計算機](/tools/salary-calculator)，輸入你的月薪，看看 2027 年的你每月實拿多少。
 
 延伸閱讀：[2027 最低工資 30,900 元實拿試算](/blog/2027-minimum-wage-take-home-guide)｜[2027 月薪 3 萬到 6 萬實拿對照](/blog/2027-salary-take-home-labor-insurance-13-percent-guide)｜[2026 月薪 3 萬、5 萬、8 萬實際拿多少](/blog/2026-monthly-salary-take-home-guide)
+
+延伸閱讀：[2027 雇主成本試算：雇一個最低工資員工每月總成本 37,061 元，比 2026 年多 1,781 元](/blog/2027-employer-labor-cost-minimum-wage-guide)。

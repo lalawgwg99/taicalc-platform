@@ -4,7 +4,7 @@ import { toolLastUpdated } from '../../data/toolLastUpdated';
 import YearEndBonusCalculator from '../../components/calculators/YearEndBonusCalculator.vue';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { calculateNetBonus, calculateSuppFee, calculateWithholdingTax } from '../../utils/calculators/yearEndBonus';
-import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
+import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
 
 // 實拿對照表：以站上年終公式逐格實算（投保金額依健保分級表、今年已領其他獎金 0 元、在職 12 個月）
 const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
@@ -22,6 +22,24 @@ const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
     return { salary, insured, cells };
 });
 const fmt = (n: number) => n.toLocaleString('zh-TW');
+
+// 116 年對照：同月薪、同年終（5 個月），只換健保投保級距看補充保費門檻。
+// 116 年健保 57 級仍是草案，數字暫估；116 年扣繳稅額表未公布，預扣門檻暫用 90,501 元。
+const compare116Rows = [30300, 40000, 50000].map((salary) => {
+    const bonus = salary * 5;
+    const insured2026 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX);
+    const insured2027 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX);
+    return {
+        salary,
+        bonus,
+        insured2026,
+        insured2027,
+        threshold2026: insured2026 * 4,
+        threshold2027: insured2027 * 4,
+        supp2026: calculateSuppFee(bonus, insured2026, 0),
+        supp2027: calculateSuppFee(bonus, insured2027, 0),
+    };
+});
 
 // 90,501 門檻對照：門檻前後實拿（僅預扣稅、補充保費假設未達 4 倍門檻）
 const thresholdRows = [90000, 90500, 90501, 91000, 95000, 100000].map((bonus) => {
@@ -110,6 +128,30 @@ const faqs = [
         />
     </div>
     <div slot="article">
+        <h2>116 年對照：年終實拿會變多少？</h2>
+        <p>先講結論：<strong>多數人的年終扣法不變。</strong>116 年度免稅額、扣除額與稅率級距已公告維持不變；116 年度扣繳稅額表尚未公布，單次年終的 5% 預扣門檻先暫用 90,501 元試算，正式公告後更新。真正可能變的是健保投保金額：116 年健保 57 級分級表仍是草案、正式公告未發布，下表先用草案暫估。月薪 40,000 元、50,000 元的投保級距不變，補充保費也不變；以同月薪 30,300 元隔離級距影響來看，投保金額由 30,300 元級改到 30,900 元級，4 倍門檻提高，補充保費少扣一點；不過 116 年最低工資已調到 30,900 元，實際月薪與年終總額若同步調高，補充保費要按新總額重算。</p>
+        <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
+            <thead>
+                <tr class="border-b border-paper-300 text-left text-ink-400">
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪／年終 5 個月</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">2026 投保金額／4 倍門檻</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年草案投保金額／門檻</th>
+                    <th class="py-2 font-medium whitespace-nowrap">補充保費 2026 → 116 年</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-paper-200 text-ink-600">
+                {compare116Rows.map((r) => (
+                    <tr>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(r.salary)} 元／{fmt(r.bonus)} 元</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(r.insured2026)}／{fmt(r.threshold2026)} 元</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{fmt(r.insured2027)}／{fmt(r.threshold2027)} 元</td>
+                        <td class="py-2 whitespace-nowrap"><span class="font-semibold text-ink-700">{fmt(r.supp2026)} → {fmt(r.supp2027)} 元</span>{r.supp2027 < r.supp2026 ? `（少 ${fmt(r.supp2026 - r.supp2027)} 元）` : '（不變）'}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table></div>
+        <p>上表假設今年沒有領過其他獎金；全年獎金要累計，領過三節或績效獎金的人，用上方計算機填「今年已領其他獎金」重算。雇主那邊 116 年每月多付多少，見<a href="/blog/2027-employer-labor-cost-minimum-wage-guide">2027 雇主成本試算</a>；自己的月薪實拿變化，用<a href="/tools/salary-calculator">薪資實拿計算機</a>的 116 年對照看。</p>
+
         <h2>年終獎金的兩道關卡：預扣稅與補充保費</h2>
         <p>每年 1、2 月，總有人在社群哀號：「年終 10 萬，入帳怎麼只剩 9 萬 3？」其實年終獎金入帳前要過兩道關卡：第一道是<strong>預扣所得稅 5%</strong>（達 90,501 元門檻），第二道是<strong>二代健保補充保費 2.11%</strong>（全年獎金超過投保金額 4 倍）。兩道都中，一筆 20 萬的年終可能先被扣掉 1 萬多。用上方年終獎金計算機輸入你的金額，3 秒看實拿。</p>
 
