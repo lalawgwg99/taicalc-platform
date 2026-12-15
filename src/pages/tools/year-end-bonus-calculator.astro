@@ -2,6 +2,7 @@
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import YearEndBonusCalculator from '../../components/calculators/YearEndBonusCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { calculateNetBonus, calculateSuppFee, calculateWithholdingTax } from '../../utils/calculators/yearEndBonus';
 import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
@@ -152,8 +153,9 @@ const faqs = [
         </table></div>
         <p>上表假設今年沒有領過其他獎金；全年獎金要累計，領過三節或績效獎金的人，用上方計算機填「今年已領其他獎金」重算。雇主那邊 116 年每月多付多少，見<a href="/blog/2027-employer-labor-cost-minimum-wage-guide">2027 雇主成本試算</a>；自己的月薪實拿變化，用<a href="/tools/salary-calculator">薪資實拿計算機</a>的 116 年對照看。</p>
 
-        <h2>年終獎金的兩道關卡：預扣稅與補充保費</h2>
-        <p>每年 1、2 月，總有人在社群哀號：「年終 10 萬，入帳怎麼只剩 9 萬 3？」其實年終獎金入帳前要過兩道關卡：第一道是<strong>預扣所得稅 5%</strong>（達 90,501 元門檻），第二道是<strong>二代健保補充保費 2.11%</strong>（全年獎金超過投保金額 4 倍）。兩道都中，一筆 20 萬的年終可能先被扣掉 1 萬多。用上方年終獎金計算機輸入你的金額，3 秒看實拿。</p>
+        <DataFigure title="年終多領 1,000 元，入帳反而可能少 3,550 元" caption="單次年終剛跨過 90,501 元，雇主就要先預扣總額 5%；隔年報稅時多退少補。" source="以下只看預扣稅，補充保費另計。" items={[{label:'年終 90,000 元',value:90000,display:'實拿 90,000 元'},{label:'年終 90,500 元',value:90500,display:'實拿 90,500 元'},{label:'年終 90,501 元',value:85976,display:'實拿 85,976 元'},{label:'年終 100,000 元',value:95000,display:'實拿 95,000 元'}]} />
+        <h2>年終入帳前，會先被扣哪兩筆？</h2>
+        <p>每年 1、2 月，總有人在社群哀號：「年終 10 萬，入帳怎麼只剩 9 萬 3？」其實入帳前會先扣兩筆：第一筆是<strong>預扣所得稅 5%</strong>（達 90,501 元門檻），第二筆是<strong>二代健保補充保費 2.11%</strong>（全年獎金超過投保金額 4 倍）。兩筆都碰到，20 萬年終可能先少 1 萬多。把你的金額填到上面，馬上就知道實拿多少。</p>
 
         <h3>第一關：90,501 魔咒</h3>
         <p>115 年度（2026）薪資所得扣繳稅額表起扣點為 90,501 元。116 年度免稅額、扣除額與級距經財政部 2026 年 12 月 1 日公告（台財稅字第 11504672280 號）維持不變；116 年度扣繳稅額表尚未發布，起扣點以財政部公告為準，本頁暫以 115 年度起扣點 90,501 元試算。年終單次發放達此金額，雇主必須按「給付總額」扣 5%——注意是總額，不是超過部分。這產生一個荒謬但真實的現象：年終 90,501 元實拿 85,976 元，反而比年終 90,500 元（免扣、全拿）少了 4,524 元。發放金額剛好壓線的人，可以跟公司商量拆成兩筆發放或調整金額。</p>
@@ -187,7 +189,7 @@ const faqs = [
         <p><strong>範例二：月薪 8 萬、年終領 40 萬。</strong>投保金額 80,200 元，門檻 320,800 元。第一步預扣稅：40 萬×5%＝20,000 元。第二步補充保費：超過門檻的部分 400,000−320,800＝79,200 元，扣 2.11%＝1,671 元。實拿＝400,000−20,000−1,671＝<strong>378,329 元</strong>。若今年已領過其他獎金，用上方計算機的「今年已領其他獎金」欄位填入，補充保費會按全年累計重新算：例如已領 30 萬、這次再領 10 萬，累計 40 萬超過門檻 79,200 元，這次要扣的補充保費同樣是 1,671 元。</p>
         <p><strong>範例三：年終分兩次發，年中領 20 萬、年終再領 20 萬。</strong>投保金額同樣 80,200 元、門檻 320,800 元。第一次領 20 萬：未達門檻，補充保費 0 元；單次達 90,501 元，預扣 5%＝10,000 元，實拿 190,000 元。第二次領 20 萬：全年累計 40 萬，超過門檻 79,200 元，這次扣補充保費 1,671 元；預扣同樣 10,000 元，實拿 188,329 元。兩次合計實拿 378,329 元，和一次領 40 萬完全相同——分次發放不影響補充保費總額，因為門檻看的是全年累計；只有把單次金額拆到 90,501 元以下，才能避開 5% 預扣（申報時多退少補，總稅額不變）。</p>
 
-        <h3>三個實戰提醒</h3>
+        <h3>領年終前，先留意這三件事</h3>
         <ul class="list-disc pl-5 space-y-2">
             <li><strong>預扣≠實繳：</strong> 被扣的 5% 隔年報稅可抵，多退少補。適用稅率 5% 的人，這筆幾乎會全退。報稅時實際要繳多少，可用 <a href="/tools/income-tax-calculator">所得稅試算</a>先估。</li>
             <li><strong>發放時點決定年度：</strong> 1 月發的就是當年度所得，跨年度發放會影響隔年稅額，領高年終的人可留意。</li>

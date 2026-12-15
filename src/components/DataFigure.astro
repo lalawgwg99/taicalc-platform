@@ -1,0 +1,113 @@
+---
+interface FigureItem {
+  label: string;
+  value: number;
+  display: string;
+}
+
+interface Props {
+  title: string;
+  caption: string;
+  items: FigureItem[];
+  source?: string;
+  compact?: boolean;
+}
+
+const { title, caption, items, source, compact = false } = Astro.props;
+const max = Math.max(...items.map((item) => Math.abs(item.value)), 1);
+const summary = `${title}。${items.map((item) => `${item.label} ${item.display}`).join('；')}。${caption}`;
+---
+
+<figure class:list={["data-figure", { "data-figure-compact": compact }]} aria-label={summary}>
+  <figcaption class="data-figure-head">
+    <span class="data-figure-kicker">看圖就懂</span>
+    <span class="data-figure-title">{title}</span>
+  </figcaption>
+  <div class="data-figure-bars">
+    {items.map((item) => (
+      <div class="data-figure-row">
+        <div class="data-figure-labels">
+          <span>{item.label}</span>
+          <strong>{item.display}</strong>
+        </div>
+        <div class="data-figure-track" aria-hidden="true">
+          <span style={`width:${Math.max(3, Math.round(Math.abs(item.value) / max * 100))}%`}></span>
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="data-figure-caption">{caption}{source && <span>{/[。！？]$/.test(caption) ? ' ' : '。'}{source}</span>}</p>
+</figure>
+
+<style>
+  .data-figure {
+    margin: 1.75rem 0 2rem;
+    color: #39362f;
+  }
+  .data-figure-compact { margin: 1.25rem 0 1.5rem; }
+  .data-figure-head {
+    display: block;
+    margin: 0 0 1rem;
+    text-align: left;
+  }
+  .data-figure-kicker {
+    display: block;
+    margin-bottom: .3rem;
+    color: #a58436;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+  }
+  .data-figure-title {
+    display: block;
+    color: #171714;
+    font-size: clamp(1.15rem, 4.5vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .data-figure-bars { display: grid; gap: .85rem; }
+  .data-figure-labels {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .32rem;
+    font-size: .95rem;
+    line-height: 1.45;
+  }
+  .data-figure-labels span { min-width: 0; }
+  .data-figure-labels strong {
+    flex: 0 0 auto;
+    color: #1d4b34;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .data-figure-track {
+    height: .72rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #eee7d7;
+  }
+  .data-figure-track span {
+    display: block;
+    height: 100%;
+    min-width: .72rem;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1d4b34, #4d8464);
+  }
+  .data-figure-row:nth-child(2) .data-figure-track span { background: linear-gradient(90deg, #a58436, #c9aa55); }
+  .data-figure-row:nth-child(3) .data-figure-track span { background: linear-gradient(90deg, #7a5c3e, #a9825a); }
+  .data-figure-row:nth-child(4) .data-figure-track span { background: linear-gradient(90deg, #496b72, #71939a); }
+  .data-figure-row:nth-child(5) .data-figure-track span { background: linear-gradient(90deg, #74506b, #9a7590); }
+  .data-figure-caption {
+    margin: .85rem 0 0;
+    color: #6b6f66;
+    font-size: .86rem;
+    line-height: 1.7;
+  }
+  @media (min-width: 900px) {
+    .data-figure-bars { gap: 1rem; }
+    .data-figure-labels { font-size: 1rem; }
+  }
+</style>
