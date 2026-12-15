@@ -24,7 +24,7 @@ const {
   category = "台灣生活財務",
   faqs = [],
   keywords,
-  kicker = "填幾個數字，馬上知道答案",
+  kicker = "先算，再看細節",
   compactHero = true,
   dataVersion = platformGovernance.version,
   dataYear = platformGovernance.dataYear,
@@ -134,7 +134,7 @@ const relatedToolsSchema = JSON.stringify({
 
         <section id="calculator-panel" class="mb-12 max-w-none pt-6" aria-label="計算器">
             <details class="mb-5 px-1">
-                <summary class="flex min-h-[44px] cursor-pointer items-center text-[13px] font-semibold text-ink-500 hover:text-ink-700">第一次用？先看怎麼填（30 秒）</summary>
+                <summary class="flex min-h-[44px] cursor-pointer items-center text-[13px] font-semibold text-ink-500 hover:text-ink-700">第一次使用？30 秒知道怎麼填</summary>
                 <div class="mt-3 grid gap-x-8 gap-y-2 border-l-2 border-[#E3DCCB] pl-4 text-[13px] leading-6 text-ink-500 sm:grid-cols-3">
                     {currentHelp.map((help, index) => <p><strong class="text-ink-700">{index + 1}.</strong> {help}</p>)}
                 </div>
@@ -143,14 +143,14 @@ const relatedToolsSchema = JSON.stringify({
             <slot name="after-tool" />
             {nextStep && (
                 <nav aria-label="下一步" class="mt-8 border-t border-[#E3DCCB] pt-5">
-                    <p class="book-kicker">接著算</p>
+                    <p class="book-kicker">下一步</p>
                     <p class="mt-2 text-[15px] leading-7 text-ink-700">{nextStep.text}{' '}
                         <a href={nextStep.href} data-next-step class="inline-flex min-h-[44px] items-center font-semibold text-[#1D4B34] underline decoration-[#1D4B34]/40 underline-offset-4 hover:decoration-[#1D4B34]">{nextStep.label} →</a>
                     </p>
                 </nav>
             )}
             <nav aria-label="相關工具" class="after-tool-content mt-8 border-t border-[#E3DCCB] pt-5">
-                <p class="book-kicker">順便一起算</p>
+                <p class="book-kicker">相關工具</p>
                 <div class="mt-2">
                     {immediateTools.map((tool) => (
                         <a href={tool.href} data-next-tool class="group flex items-baseline justify-between gap-3 border-b border-[#E3DCCB] py-3">
@@ -168,8 +168,8 @@ const relatedToolsSchema = JSON.stringify({
         <section class="max-w-4xl mb-12">
             <details class="border-t border-[#E3DCCB] pt-5">
                 <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold text-ink-700">
-                    <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-[#A58436]"></i>數字從哪來</span>
-                    <span class="text-[11px] font-medium text-ink-400">最後更新 {lastUpdated}</span>
+                    <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-[#A58436]"></i>資料版本與來源</span>
+                    <span class="text-[11px] font-medium text-ink-400">更新 {lastUpdated}</span>
                 </summary>
                 <ul class="mt-4 grid gap-2">
                     {sources.map((source) => (
@@ -181,12 +181,12 @@ const relatedToolsSchema = JSON.stringify({
                         </li>
                     ))}
                 </ul>
-                <p class="mt-4 text-xs leading-5 text-ink-400">版本 {dataVersion} · 這裡算的是估計值，正式金額以政府機關、銀行或公司給你的文件為準。</p>
+                <p class="mt-4 text-xs leading-5 text-ink-400">版本 {dataVersion} · 結果供估算，正式金額以主管機關為準。</p>
             </details>
         </section>
 
         <details id="guide-panel" class="mb-12 max-w-4xl border-t border-[#E3DCCB] pt-5">
-            <summary class="flex min-h-[44px] cursor-pointer items-center text-[15px] font-semibold text-ink-700">算法和規定</summary>
+            <summary class="flex min-h-[44px] cursor-pointer items-center text-[15px] font-semibold text-ink-700">規則說明</summary>
             <article class="prose prose-gray mt-5 text-sm">
                 <slot name="article" />
             </article>
@@ -195,8 +195,8 @@ const relatedToolsSchema = JSON.stringify({
         {faqs.length > 0 && (
             <section class="mb-16 max-w-4xl">
                 <div class="mb-6 border-t border-[#E3DCCB] pt-10">
-                    <p class="book-kicker">先講清楚</p>
-                    <h2 class="book-h2">大家常問的</h2>
+                    <p class="book-kicker">常見問答</p>
+                    <h2 class="book-h2">常見問題</h2>
                 </div>
                 <div>
                     {faqs.map((faq) => (

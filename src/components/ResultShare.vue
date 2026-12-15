@@ -32,7 +32,7 @@
         {{ linkStatus === 'copied' ? '✓ 連結已複製' : linkStatus === 'failed' ? '複製失敗，請再試一次' : '複製結果連結' }}
       </button>
     </div>
-    <p class="text-[11px] text-ink-400 mt-1">提醒一下：連結裡帶著你填的數字，傳到公開的地方之前，先看一眼。</p>
+    <p class="text-[11px] text-ink-400 mt-1">連結裡有你輸入的數字，公開轉傳前請確認。</p>
     <p v-if="lineStatus === 'copied' || threadsStatus === 'copied' || linkStatus === 'copied'" class="sr-only" role="status">已複製到剪貼簿</p>
   </div>
 </template>

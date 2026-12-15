@@ -11,12 +11,9 @@ const sources = [
 const faqs = [
   { q: '育嬰留停可以領多少？', a: '平均月投保薪資 60% 津貼加政府 20% 補助，合計 80%，每位家長、每名子女最長 6 個月。2027 年 1 月 1 日起預計改為每人最長 9 個月（雙親各請滿 6 個月才加 3 個月，單方上限仍 6 個月，2026 年 11 月 13 日三讀通過，施行日由行政院另定）。本工具目前仍按 2026 年現行制度（6 個月）試算。' },
   { q: '送準公共托育還能領育兒津貼嗎？', a: '育兒津貼與公共化、準公共托育補助屬不同方案，通常不能重複領取；工具勾選使用托育後會將育兒津貼設為零。' },
-  { q: '0 至 2 歲育兒津貼每月領多少？', a: '未滿 2 歲、沒用公共化或準公共托育：第 1 名每月 5,000 元、第 2 名 6,000 元、第 3 名以上 7,000 元，發到滿 2 歲當月；出生當月就申請，最多領 25 個月。' },
-  { q: '育嬰留停請不到一個月，也能領津貼嗎？', a: '可以。2026 年起未滿 30 日的留停可按日申請、每人最多 30 日。本工具先以整月比較家庭收入，短天數的實際給付以勞保局核定為準。' },
-  { q: '租屋又育兒，租金補貼有加碼嗎？', a: '有。租屋育兒家庭租金補貼加碼：1 名子女 1.4 倍、2 名 1.6 倍、3 名 1.8 倍；2026 年起新生兒家庭提高為 2～3 倍，所得門檻放寬至最低生活費 3.5 倍。實際金額用本站租屋補助試算輸入縣市與家庭狀況估算。' },
 ];
 ---
-<ToolLayout title="育兒津貼與育嬰留停收入試算" description="試算雙親育嬰留停給付、政府加發補助、0 至 2 歲育兒津貼與家庭收入缺口。" keywords="育兒津貼,育嬰留停津貼,育嬰假薪水,0到2歲育兒津貼,育嬰留停80%" category="家庭照顧" kicker="雙親各請幾個月填進去，育嬰留停津貼加育兒補助，家裡每月少多少收入。" faqs={faqs} dataVersion="2026.07-parental-v1" dataYear="2026 現行制度" lastUpdated={toolLastUpdated['/tools/parental-benefit-calculator']} sources={sources}>
+<ToolLayout title="育兒津貼與育嬰留停收入試算" description="試算雙親育嬰留停給付、政府加發補助、0 至 2 歲育兒津貼與家庭收入缺口。" keywords="育兒津貼,育嬰留停津貼,育嬰假薪水,0到2歲育兒津貼,育嬰留停80%" category="家庭與育兒" kicker="雙親各請幾個月填進去，育嬰留停津貼加育兒補助，家裡每月少多少收入。" faqs={faqs} dataVersion="2026.07-parental-v1" dataYear="2026 現行制度" lastUpdated={toolLastUpdated['/tools/parental-benefit-calculator']} sources={sources}>
   <DecisionCalculator type="parental" client:load slot="tool" />
   <IntentPanel
     slot="after-tool"

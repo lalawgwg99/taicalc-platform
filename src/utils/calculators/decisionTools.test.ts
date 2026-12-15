@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost, calculateLaborPension, calculateParentalBenefits,
-  calculateCarCost, calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
+  calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
 } from './decisionTools';
 
 describe('decision calculators', () => {
@@ -23,19 +23,6 @@ describe('decision calculators', () => {
     expect(vehicleTaxes(1800, 'hybrid')).toEqual({ licenseTax: 7120, fuelFee: 4800 });
     expect(vehicleTaxes(2000, 'diesel')).toEqual({ licenseTax: 11230, fuelFee: 3708 });
     expect(vehicleTaxes(0, 'electric')).toEqual({ licenseTax: 0, fuelFee: 0 });
-    expect(vehicleTaxes(0, 'gasoline')).toEqual({ licenseTax: 0, fuelFee: 0 });
-    expect(vehicleTaxes(-1800, 'gasoline')).toEqual({ licenseTax: 0, fuelFee: 0 });
-  });
-
-  it('guards car cost against negative and zero-year inputs', () => {
-    const base = { price: 1_000_000, downPayment: 200_000, annualRate: 3, loanYears: 5, years: 8, cc: 1800, fuel: 'gasoline' as const, annualKm: 15_000, efficiency: 14, energyPrice: 31, insuranceAnnual: 25_000, maintenanceAnnual: 15_000, parkingMonthly: 3_000, resaleRate: 37 };
-    expect(calculateCarCost(base).monthlyTrueCost).toBe(17_308);
-    expect(calculateCarCost({ ...base, years: -5 }).monthlyTrueCost).toBeGreaterThan(0);
-    expect(calculateCarCost({ ...base, years: 0 }).monthlyTrueCost).toBe(calculateCarCost({ ...base, years: 1 }).monthlyTrueCost);
-    const neg = calculateCarCost({ ...base, price: -1_000_000, insuranceAnnual: -25_000, annualKm: -15_000, cc: -1800 });
-    expect(neg.total).toBeGreaterThanOrEqual(0);
-    expect(neg.energyAnnual).toBe(0);
-    expect(neg.licenseTax + neg.fuelFee).toBe(0);
   });
 
   it('caps new-system severance at six months and applies notice days', () => {

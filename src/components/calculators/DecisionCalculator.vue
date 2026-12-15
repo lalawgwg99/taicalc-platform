@@ -643,14 +643,13 @@ const loadCarScenario = () => {
 const carResult = computed(() => calculateCarCost({ ...car, resaleRate: estimateResaleRate(car.years) }));
 const carResaleRate = computed(() => estimateResaleRate(car.years));
 const carCostBreakdown = computed(() => {
-  const years = Math.min(50, Math.max(1, Number.isFinite(car.years) ? car.years : 1));
-  const nonNeg = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
+  const years = Math.max(1, car.years);
   const values = [
     { label: '折舊', value: carResult.value.depreciation },
-    { label: '停車', value: nonNeg(car.parkingMonthly) * 12 * years },
+    { label: '停車', value: car.parkingMonthly * 12 * years },
     { label: '能源', value: carResult.value.energyAnnual * years },
-    { label: '保險', value: nonNeg(car.insuranceAnnual) * years },
-    { label: '保養維修', value: nonNeg(car.maintenanceAnnual) * years },
+    { label: '保險', value: car.insuranceAnnual * years },
+    { label: '保養維修', value: car.maintenanceAnnual * years },
     { label: '稅費', value: (carResult.value.licenseTax + carResult.value.fuelFee) * years },
     { label: '貸款利息', value: carResult.value.loanInterest },
   ].filter((item) => item.value > 0);
@@ -1087,7 +1086,7 @@ onMounted(() => {
 .book-tool .preset-source{color:#5C665D !important}
 .book-tool .preset-source a{color:#1D4B34 !important}
 .book-tool .field-grid label,.book-tool .debt-row label,.book-tool .scenario-row label{color:#5C665D !important}
-.book-tool .input-clean{min-height:2.75rem !important;background:transparent !important;border:0 !important;border-bottom:1px solid rgba(28,27,26,.55) !important;border-radius:0 !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important}
+.book-tool .input-clean{min-height:auto !important;background:transparent !important;border:0 !important;border-bottom:1px solid rgba(28,27,26,.55) !important;border-radius:0 !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important}
 .book-tool .input-clean:focus{border-bottom-color:#1C1B1A !important;box-shadow:none !important}
 .book-tool .check-field{background:transparent !important;border:0 !important;border-radius:0 !important;padding:.25rem 0 !important}
 .book-tool .check-field input{accent-color:#1D4B34 !important}

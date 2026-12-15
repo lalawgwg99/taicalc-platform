@@ -82,31 +82,15 @@
                 ]"
             />
         </div>
-        <!-- 比例條：這筆年終最後怎麼分（實拿／預扣稅／補充保費），寬度依現有 computed 比例 -->
-        <div v-if="effectiveBonus > 0" class="mt-3">
-            <p class="text-xs font-semibold text-ink-400 mb-1.5">這筆年終怎麼分</p>
-            <div class="flex h-3 w-full overflow-hidden rounded-full" role="img"
-                :aria-label="`實拿 $${fmt(netBonus)}、預扣稅 $${fmt(withholdingTax)}、補充保費 $${fmt(suppFee)}`">
-                <div class="bg-[#1D4B34]" :style="{ width: sharePct(netBonus) }"></div>
-                <div v-if="withholdingTax > 0" class="bg-[#A83B2B]" :style="{ width: sharePct(withholdingTax) }"></div>
-                <div v-if="suppFee > 0" class="bg-[#A58436]" :style="{ width: sharePct(suppFee) }"></div>
-            </div>
-            <p class="text-[11px] text-ink-400 mt-1.5 flex flex-wrap gap-x-3">
-                <span><span class="text-[#1D4B34] font-bold">■</span> 實拿 ${{ fmt(netBonus) }}</span>
-                <span v-if="withholdingTax > 0"><span class="text-[#A83B2B] font-bold">■</span> 預扣稅 ${{ fmt(withholdingTax) }}</span>
-                <span v-if="suppFee > 0"><span class="text-[#A58436] font-bold">■</span> 補充保費 ${{ fmt(suppFee) }}</span>
-            </p>
-        </div>
         </div>
         </div>
 
         <!-- 結果分享：連結帶輸入模式＋年終總額／月薪月數＋投保金額＋其他獎金＋在職月數 -->
         <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
-        <ResultCardShare :card="cardData" filename="taicalc-year-end-bonus.png" tool="year-end-bonus" />
         <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
-            <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">這代表什麼</p>
+            <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
             <ul class="text-xs leading-relaxed text-ink-500 space-y-1 list-disc pl-4">
                 <li v-for="(line, i) in insight" :key="i">{{ line }}</li>
             </ul>
@@ -135,7 +119,6 @@ import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/sh
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
-import ResultCardShare from '../ResultCardShare.vue';
 import {
   WITHHOLD_THRESHOLD,
   calculateNetBonus,
@@ -265,27 +248,6 @@ const resultText = computed(() =>
 );
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
 const threadsText = computed(() => buildThreadsText('年終還沒入帳，心裡已經先花掉一半了。', '預扣的稅和補充保費先扣掉，實拿多少先有個底。', shareUrl.value));
-
-// 比例條寬度：只把現有 computed 換成百分比畫條，不重算金額
-const sharePct = (part) => `${effectiveBonus.value > 0 ? Math.max(0, Math.min(100, (part / effectiveBonus.value) * 100)) : 0}%`;
-
-// 結果圖卡：數字全部取自現有 computed，不重算
-const cardData = computed(() => ({
-  toolName: '年終獎金試算',
-  mainLabel: '實拿年終',
-  mainValue: `$${fmt(netBonus.value)}`,
-  details: [
-    prorated.value
-      ? { label: `年終總額（在職 ${serviceMonths.value}/12）`, value: `$${fmt(effectiveBonus.value)}` }
-      : { label: '年終總額', value: `$${fmt(grossBonus.value)}` },
-    { label: '預扣所得稅 5%', value: withholdingTax.value > 0 ? `−$${fmt(withholdingTax.value)}` : '$0' },
-    { label: '健保補充保費 2.11%', value: suppFee.value > 0 ? `−$${fmt(suppFee.value)}` : '$0' },
-    { label: '起扣點（到這個數才先扣稅）', value: `$${fmt(WITHHOLD_THRESHOLD)}` },
-  ],
-  plainLine: withholdingTax.value > 0
-    ? '先扣的稅不是不見了，隔年報稅會多退少補。'
-    : '沒到 90,501 元起扣點，發放時先不扣稅。',
-}));
 
 
 // URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。

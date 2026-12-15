@@ -95,7 +95,7 @@
               {{ trimNum(tier.kwh) }}度 × ${{ tier.rate.toFixed(2) }} = <span class="font-bold text-ink-600">${{ tier.cost }}</span>
             </span>
           </div>
-          <div class="h-2.5 bg-paper-100 rounded-full overflow-hidden border border-ink-100" aria-hidden="true">
+          <div class="h-2.5 bg-paper-100 rounded-full overflow-hidden border border-ink-100">
             <div
               class="h-full rounded-full transition-all duration-500"
               :class="i === breakdown.length - 1 && breakdown.length > 1 ? 'bg-red-500' : (isSummer ? 'bg-orange-400' : 'bg-brand-400')"
@@ -124,7 +124,6 @@
       </a>
       <!-- 結果分享：連結只帶度數＋夏月兩個關鍵欄位 -->
       <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
-      <ResultCardShare :card="cardData" filename="taicalc-electricity.png" tool="electricity" />
       <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
     </section>
     </div>
@@ -549,7 +548,6 @@ import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/sh
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
-import ResultCardShare from '../ResultCardShare.vue';
 
 const APPLIANCE_PRESETS = [
   { name: '冷氣 (小型)', watts: 800, hours: 8, cat: '冷暖空調' },
@@ -671,26 +669,6 @@ const resultText = computed(() =>
 );
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
 const threadsText = computed(() => buildThreadsText('夏天電費總是比想像中貴。', '一度電不是固定價，用越多、單價越高，級距一跳差很多。', shareUrl.value));
-
-// 結果圖卡：數字全部取自現有 computed（totalCost／avgRate／breakdown），不重算
-const cardData = computed(() => ({
-  toolName: '電費計算機',
-  mainLabel: `每月電費（${isSummer.value ? '夏月' : '非夏月'}，用電 ${Math.round(Number(kwh.value) || 0)} 度）`,
-  mainValue: `$${totalCost.value.toLocaleString()}`,
-  details: [
-    { label: '平均一度', value: Number(kwh.value) > 0 ? `$${avgRate.value}` : '—' },
-    { label: '一期帳單約（兩個月）', value: `$${(totalCost.value * 2).toLocaleString()}` },
-    ...(breakdown.value.length > 1
-      ? [{ label: '最貴的一級，一度', value: `$${breakdown.value[breakdown.value.length - 1].rate.toFixed(2)}` }]
-      : []),
-    ...(minimumChargeApplied.value > 0
-      ? [{ label: '每月最低收補的', value: `$${minimumChargeApplied.value}` }]
-      : []),
-  ],
-  plainLine: Number(kwh.value) > 0
-    ? '一度電不是固定價：用得越多，後面的度數單價越高。'
-    : '沒用電也有每月最低收 100 元，這是台電的規定。',
-}));
 
 
 const highTierPercent = computed(() => {

@@ -27,16 +27,6 @@ const blogCollection = defineCollection({
         noindex: z.boolean().optional(),
         unlisted: z.boolean().optional(),
         faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
-        figure: z.object({
-            title: z.string(),
-            caption: z.string(),
-            items: z.array(z.object({
-                label: z.string(),
-                value: z.number().nonnegative(),
-                display: z.string(),
-            })).min(2).max(5),
-            source: z.string().optional(),
-        }).optional(),
     }),
 });
 

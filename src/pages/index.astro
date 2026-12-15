@@ -43,53 +43,81 @@ const seasonal = [
     {
         href: '/tools/year-end-bonus-calculator',
         name: '年終獎金試算',
-        desc: '公司先扣掉稅和健保費，你實際拿到多少',
-        feel: '年終 90,501 元會先被扣 4,525 元，90,500 元一毛不扣——就差 1 元。',
+        desc: '扣預扣稅與補充保費，年終實拿多少',
+        feel: '年終 90,501 元會被預扣 4,525 元，90,500 元一毛不扣——就差 1 元。',
     },
     {
         href: '/tools/electricity-calculator',
         name: '電費計算機',
-        desc: '填每月用幾度電，夏月和非夏月各要繳多少',
-        feel: '每月用 350 度，非夏月電費 751 元，平均一天約 25 元。',
+        desc: '用電度數填進去，夏月非夏月電費直接算',
+        feel: '每月 350 度非夏月 751 元，平均每天約 25 元。',
     },
     {
         href: '/tools/salary-calculator',
         name: '薪資實拿計算',
-        desc: '填月薪，勞保、健保扣多少、最後拿到多少，一次看清楚',
+        desc: '月薪填進去，勞健保扣多少、實拿多少一次算清',
         feel: `月薪 45,000 元扣掉勞健保 ${fmt(salaryDeduction)} 元，實拿 ${fmt(salary45k.mNet)} 元——每天少約 ${salaryDaily} 元。`,
     },
     {
         href: '/tools/split-calculator',
         name: '分帳計算機',
-        desc: '誰先付了多少填進去，算好誰該轉給誰，直接貼到 LINE',
+        desc: '誰付多少填進去，誰轉給誰算好貼 LINE',
         feel: '6 人聚餐 4,620 元，每人 770 元。',
     },
     {
         href: '/tools/retirement-combined-calculator',
         name: '退休金合併試算',
-        desc: '勞保、勞退、國保三筆加起來，退休後每月有多少、還差多少',
-        feel: '一筆一筆看都覺得還可以，加起來才知道到底夠不夠。',
+        desc: '勞保、勞退、國保三筆填進去，退休每月合計多少、還差多少一次算清',
+        feel: '三筆分開看都像夠，加起來才知道缺口在哪。',
     },
     {
         href: '/tools/etf-dividend-calculator',
         name: 'ETF 配息試算',
-        desc: '填持有幾股，扣掉健保補充保費（健保另外收的一筆錢）後，實際領到多少',
-        feel: '0050 持有 1 張，一年配息 1,600 元，平均每月多約 133 元；10 張一年 16,000 元。',
+        desc: '股數填進去，扣補充保費後實領多少',
+        feel: '0050 一張一年領 1,600 元，等於每月多約 133 元；10 張一年 16,000 元。',
+    },
+];
+
+// 人生場景 4 條：相關工具 href 全部用 catalog 真連結，眉批只講人話、不寫未核實數字。
+const scenarios = [
+    {
+        title: '換工作',
+        line: '要走，還是要留？先把帳算清楚再決定。',
+        tools: ['/tools/salary-calculator', '/tools/severance-calculator', '/tools/unemployment-benefit-calculator', '/tools/insurance-calculator'],
+        note: '薪水談好再走，離職文件簽下去之前，先把實拿、資遣、失業給付三筆都算過一遍。',
+    },
+    {
+        title: '租屋買房',
+        line: '租還是買，差的不只是月付。',
+        tools: ['/tools/rent-subsidy-calculator', '/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/electricity-calculator'],
+        note: '租金、月付、稅，一筆一筆算，買還是租就不用憑感覺決定。',
+    },
+    {
+        title: '報稅',
+        line: '五月報稅前，先知道會補還是會退。',
+        tools: ['/tools/income-tax-calculator', '/tools/freelance-tax-calculator', '/tools/rent-deduction-calculator', '/tools/real-estate-gains-tax-calculator'],
+        note: '五月報稅不是填表，是先知道會補還是會退，錢先留好。',
+    },
+    {
+        title: '存股退休',
+        line: '存股是為了退休那天不用再算錢。',
+        tools: ['/tools/etf-dividend-calculator', '/tools/stock-calculator', '/tools/retirement-combined-calculator', '/tools/labor-pension-calculator'],
+        note: '配息多少、退休缺多少，兩邊對得起來，存股才存得安心。',
     },
 ];
 
 const homeFaqs = [
     {
-        q: '我填的數字會傳出去嗎？',
-        a: '不會傳到本站。計算在你自己的瀏覽器裡完成，不用註冊；有些工具會把上次輸入存在這台裝置上，方便下次不用重填，你隨時可以清掉。',
+        q: 'TaiCalc 的計算結果會儲存我的薪資或財務資料嗎？',
+        a: '不會。主要計算都在你的瀏覽器本地完成，不需要註冊帳號，也不會把輸入的薪資、房貸或稅務數字上傳。',
     },
     {
-        q: '這些數字是哪一年的規定？',
-        a: `目前用的是 ${platformGovernance.dataYear} 的規定（版本 ${platformGovernance.version}）。每個工具頁下面都列了更新日期和官方出處，點開就能自己核對。`,
+        q: '計算器使用哪一年度的台灣法規資料？',
+        a: `目前標示為 ${platformGovernance.dataYear}、版本 ${platformGovernance.version}，各工具頁也會列出更新日期與官方來源。`,
     },
     {
-        q: '算出來的金額，可以直接拿去報稅或辦貸款嗎？',
-        a: '先拿來比方案、抓大概的錢夠不夠，很好用；真的要報稅或簽約，金額還是以政府機關、銀行、公司給你的文件為準。',
+        q: '試算結果可以當作報稅或貸款的正式金額嗎？',
+        a: '試算適合用來比較方案與預估現金流；正式金額仍應以主管機關、銀行、雇主或專業人士提供的資料為準。',
     },
 ];
 const homeFaqSchema = JSON.stringify({
@@ -129,7 +157,7 @@ const toolListSchema = JSON.stringify({
         background: var(--paper);
         color: var(--ink);
     }
-    .book-col { max-width: 72rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+    .book-col { max-width: 64rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
     @media (min-width: 768px) { .book-col { padding-left: 1.5rem; padding-right: 1.5rem; } }
     .book-col-narrow { max-width: 48rem; }
 
@@ -236,11 +264,24 @@ const toolListSchema = JSON.stringify({
     .book-season-feel { margin-top: .35rem; font-size: 13px; line-height: 1.7; color: #1D4B34; }
     .book-season-arrow { color: #A58436; flex-shrink: 0; font-weight: 700; }
 
-    /* 目錄分類 chips 在頂端 sticky 導覽列 */
-    @media (min-width: 1024px) {
-        .book-dir-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3.5rem; align-items: start; }
-        .book-dir-grid .book-group[id] { margin-top: 2.75rem; }
-    }
+    /* 場景折疊：預設全收合，一次只開 1 條 */
+    .book-scenarios { margin-top: 1.6rem; border-top: 1px solid #E3DCCB; }
+    .book-scenario { border-bottom: 1px solid #E3DCCB; }
+    .book-scenario summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: 1rem 0; cursor: pointer; list-style: none; }
+    .book-scenario summary::-webkit-details-marker { display: none; }
+    .book-scenario-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.15rem; color: #161511; }
+    .book-scenario-line { margin-top: .2rem; font-size: .88rem; color: #6B756C; }
+    .book-scen-plus { color: #A58436; font-size: 1.25rem; font-weight: 400; flex-shrink: 0; transition: transform .15s ease; }
+    .book-scenario[open ] .book-scen-plus { transform: rotate(45deg); }
+    .book-scen-body { padding: 0 0 1.25rem; }
+    .book-scen-note { border-left: 2px solid #1D4B34; background: #F6F0E4; padding: .8rem 1rem; font-size: .92rem; line-height: 1.8; color: #1C1B1A; }
+    .book-scen-tools { margin-top: .9rem; list-style: none; padding: 0; border-top: 1px solid #E3DCCB; }
+    .book-scen-tools a { display: block; padding: .7rem 0; border-bottom: 1px solid #E3DCCB; font-size: .95rem; font-weight: 600; color: #1C1B1A; text-decoration: none; }
+    .book-scen-tools a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* 目錄分頁列（文字分頁，非 sticky） */
+    .book-dir-tabs { display: flex; gap: .35rem; margin-top: 1.6rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #E3DCCB; }
+    .book-dir-tabs::-webkit-scrollbar { display: none; }
     .book-all-tools { margin-top: 1.6rem; font-size: .95rem; font-weight: 700; color: #1D4B34; display: inline-block; min-height: 44px; line-height: 44px; }
     .book-all-tools:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -336,10 +377,10 @@ const toolListSchema = JSON.stringify({
             </div>
             <p class="book-kicker" style="margin-top: 1.6rem;">台灣生活計算工具</p>
             <h1 class="book-h1">
-                這筆錢到底多少？<br />先算給你看。
+                生活裡的數字，<br />算得更明白。
             </h1>
             <p class="book-sub">
-                薪水實拿、每月電費、年終扣多少、退休夠不夠——填幾個數字，馬上知道答案。不用註冊，你填的數字只留在自己的手機或電腦裡。
+                薪資、電費、分帳、房貸到退休規劃，填幾個數字就知道答案。
             </p>
 
             <div id="tool-discovery" data-tool-catalog={toolCatalogJson} data-synonyms={synonymsJson} class="book-search">
@@ -362,18 +403,16 @@ const toolListSchema = JSON.stringify({
 
     <nav class="book-cat-nav" aria-label="首頁分區快速跳轉">
         <a href="#seasonal" data-nav-chip="seasonal" class="book-cat-chip is-active">當季</a>
-        {displayGroups.map((group) => (
-            <a href={`#cat-${group.slug}`} data-nav-chip={`cat-${group.slug}`} class="book-cat-chip">{group.title}</a>
-        ))}
+        <a href="#scenarios" data-nav-chip="scenarios" class="book-cat-chip">場景</a>
+        <a href="#directory" data-nav-chip="directory" class="book-cat-chip">目錄</a>
         <a href="#news" data-nav-chip="news" class="book-cat-chip">法規</a>
         <a href="#posts" data-nav-chip="posts" class="book-cat-chip">專欄</a>
     </nav>
 
     <section id="seasonal" class="book-section">
         <div class="book-col">
-            <p class="book-kicker">這個月大家在算</p>
-            <h2 class="book-h2" style="margin-top: .6rem;">最近最常用這 6 支</h2>
-            <p class="book-sec-note" style="margin-top: .4rem;">12 月先算年終；明年（116 年）新規定上路前，也先看一眼。</p>
+            <p class="book-kicker">NOW · 這個季節大家在算</p>
+            <h2 class="book-h2" style="margin-top: .6rem;">當季最常用</h2>
             <ol class="book-seasonal">
                 {seasonal.map((item, i) => (
                     <li>
@@ -392,14 +431,56 @@ const toolListSchema = JSON.stringify({
         </div>
     </section>
 
-    <section id="tools" class="book-section">
+    <section id="scenarios" class="book-section">
         <div class="book-col">
-            <p class="book-kicker">照生活情境找</p>
-            <h2 class="book-h2" style="margin-top: .6rem;">全部工具都在這裡</h2>
+            <p class="book-kicker">SCENARIOS · 從人生階段找</p>
+            <h2 class="book-h2" style="margin-top: .6rem;">先想清楚，再動手算</h2>
+            <div class="book-scenarios">
+                {scenarios.map((sc) => (
+                    <details class="book-scenario" data-scenario>
+                        <summary>
+                            <span>
+                                <span class="book-scenario-title">{sc.title}</span>
+                                <span class="book-scenario-line" style="display: block;">{sc.line}</span>
+                            </span>
+                            <span class="book-scen-plus" aria-hidden="true">＋</span>
+                        </summary>
+                        <div class="book-scen-body">
+                            <p class="book-scen-note">{sc.note}</p>
+                            <ul class="book-scen-tools">
+                                {sc.tools.map((href) => {
+                                    const tool = toolByHref.get(href);
+                                    return (
+                                        <li><a href={tool.href} data-sfx="tap">{shortLabel(tool.label)}</a></li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
+                    </details>
+                ))}
+            </div>
+        </div>
+    </section>
 
-            <div class="book-dir-grid">
+    <section id="directory" class="book-section">
+        <div class="book-col">
+            <p class="book-kicker">INDEX · 全部工具都在這裡</p>
+            <h2 class="book-h2" style="margin-top: .6rem;">完整目錄</h2>
+
+            <nav class="book-dir-tabs" aria-label="工具分類切換">
+                {displayGroups.map((group, groupIndex) => (
+                    <a
+                        href={`#cat-${groupIndex + 1}`}
+                        data-dir-tab={`cat-${groupIndex + 1}`}
+                        class={groupIndex === 0 ? 'book-cat-chip is-active' : 'book-cat-chip'}
+                    >
+                        {group.title}
+                    </a>
+                ))}
+            </nav>
+
             {displayGroups.map((group, groupIndex) => (
-                <section id={`cat-${group.slug}`} class="book-group" aria-label={group.title}>
+                <section id={`cat-${groupIndex + 1}`} class="book-group" data-dir-group aria-label={group.title}>
                     <div class="book-group-head">
                         <span class="book-group-icon">
                             <CategoryIcon name={group.icon as CategoryIconName} size={22} />
@@ -434,16 +515,26 @@ const toolListSchema = JSON.stringify({
                 </section>
             ))}
 
-            </div>
-            <a href="/tools" class="book-all-tools">看全部工具 →</a>
+            <a href="/tools" class="book-all-tools">全部工具一覽 →</a>
         </div>
     </section>
+    <script is:inline>
+        // 漸進增強：無 JS 時 7 組全展開；開 JS 時立即收合為只開第 1 組。
+        // 全部連結本來就在初始 HTML 的 DOM 內，爬蟲讀得到。
+        (function () {
+            var groups = document.querySelectorAll('[data-dir-group]');
+            groups.forEach(function (group, index) {
+                if (index !== 0) group.setAttribute('hidden', '');
+            });
+        })();
+    </script>
+
     <section id="news" class="book-section reveal" data-reveal>
         <div class="book-col">
             <div class="book-sec-head">
                 <div>
-                    <p class="book-kicker">跟錢有關的新聞</p>
-                    <h2 class="book-h2">最近有什麼新規定</h2>
+                    <p class="book-kicker">今日相關新聞</p>
+                    <h2 class="book-h2">跟你的錢有關的最新消息</h2>
                 </div>
                 <p class="book-sec-note">每天更新 · {homeNews.updatedAt}</p>
             </div>
@@ -465,7 +556,6 @@ const toolListSchema = JSON.stringify({
                     </article>
                 ))}
             </div>
-            <a href="/news" class="book-all-tools">看全部新聞 →</a>
         </div>
     </section>
 
@@ -473,10 +563,10 @@ const toolListSchema = JSON.stringify({
         <div class="book-col">
             <div class="book-sec-head">
                 <div>
-                    <p class="book-kicker">慢慢看</p>
-                    <h2 class="book-h2">最近寫的文章</h2>
+                    <p class="book-kicker">專欄文章</p>
+                    <h2 class="book-h2">最新文章</h2>
                 </div>
-                <a href="/blog" class="book-more-link">看全部文章 →</a>
+                <a href="/blog" class="book-more-link">查看全部文章 →</a>
             </div>
             <div class="book-posts">
                 {latestPosts.map((post) => (
@@ -497,8 +587,8 @@ const toolListSchema = JSON.stringify({
 
     <section class="book-section reveal" data-reveal>
         <div class="book-col book-col-narrow">
-            <p class="book-kicker">先講清楚</p>
-            <h2 class="book-h2">大家常問的</h2>
+            <p class="book-kicker">常見問答</p>
+            <h2 class="book-h2">使用前常見問題</h2>
             <div style="margin-top: 1.6rem;">
                 {homeFaqs.map((faq) => (
                     <details class="book-faq group">
@@ -514,13 +604,13 @@ const toolListSchema = JSON.stringify({
 
     <section id="footer-note" class="book-footer-note">
         <div class="book-col">
-            <p class="book-kicker">講一句實在的</p>
-            <h2>先算清楚，心裡就有底。</h2>
+            <p class="book-kicker">編者按</p>
+            <h2>算清楚，再決定。</h2>
             <p>
-                TaiCalc 幫台灣人算生活裡的帳：薪水拿到多少、電費繳多少、房貸每月多少、退休夠不夠。每支工具的算法都對過官方公告，算出來多少就寫多少，不湊整數。你填的數字只留在自己的裝置上。
+                TaiCalc 是給台灣人算生活帳的工具站：薪水、電費、房貸、退休，每一支工具的公式都對過官方公告，數字算出來是多少就寫多少，不湊整數、不寫沒查過的數字。你的輸入只留在自己的瀏覽器，不上傳。
             </p>
             <p class="book-proofread">
-                算法最後核對 {platformGovernance.updatedAt}，依據財政部、勞動部等官方公告。發現算錯了，<a href="mailto:mumu9988@muse.ai">寫信告訴我們 →</a>
+                公式最後核對 {platformGovernance.updatedAt} · 依據財政部／勞動部公告 · <a href="mailto:mumu9988@muse.ai">算出問題請回報 →</a>
             </p>
             <nav class="book-cat-links" aria-label="分類靜態頁">
                 {homeToolGroups.map((group, i) => (
@@ -551,7 +641,6 @@ const searchTools = JSON.parse(discovery?.dataset.toolCatalog || '[]') as Array<
     desc: string;
     category: string;
     tags?: string[];
-    audience?: string[];
     isCore?: boolean;
 }>;
 const synonyms = JSON.parse(discovery?.dataset.synonyms || '[]') as Array<{
@@ -580,7 +669,7 @@ const searchHits = (query: string) => {
         .filter((tool): tool is (typeof searchTools)[number] => Boolean(tool));
     const rest = searchTools.filter((tool) =>
         !synonymHrefs.includes(tool.href) &&
-        [tool.label, tool.desc, tool.category, ...(tool.tags ?? []), ...(tool.audience ?? [])].some((keyword) =>
+        [tool.label, tool.desc, tool.category, ...(tool.tags ?? [])].some((keyword) =>
             keyword.toLowerCase().includes(q)
         )
     );
@@ -669,6 +758,32 @@ if (navChips.length && navSections.length && 'IntersectionObserver' in window) {
     );
     navSections.forEach((sec) => navObserver.observe(sec));
 }
+
+// 場景折疊：一次只開 1 條
+const scenarioDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-scenario]'));
+scenarioDetails.forEach((details) => {
+    details.addEventListener('toggle', () => {
+        if (!details.open) return;
+        scenarioDetails.forEach((other) => {
+            if (other !== details) other.open = false;
+        });
+    });
+});
+
+// 完整目錄分頁：<a href="#cat-N"> 錨點，JS 攔截切換；不攔截就跳段。
+const dirTabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-dir-tab]'));
+const dirGroups = Array.from(document.querySelectorAll<HTMLElement>('[data-dir-group]'));
+dirTabs.forEach((tab) => {
+    tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        const id = tab.dataset.dirTab || '';
+        dirGroups.forEach((group) => {
+            if (group.id === id) group.removeAttribute('hidden');
+            else group.setAttribute('hidden', '');
+        });
+        dirTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+    });
+});
 
 document.addEventListener('keydown', (event) => {
     if (event.key !== '/') return;

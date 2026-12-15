@@ -10,7 +10,7 @@ const faqs = [
   { q: '不整合、多筆照順序還，跟債務整合有什麼不同？', a: '整合是借一筆新信貸一次清掉舊債、月付變成一筆；本工具是不借新錢、照順序一筆一筆還。想比較整合前後的月付與總利息，用債務整合試算。' },
 ];
 ---
-<ToolLayout title="債務雪球 vs 雪崩試算｜先還哪一筆最划算｜TaiCalc" description="最多 4 筆債務的餘額、年利率、每月最低應繳與每月可多還金額填進去，雪球與雪崩兩種還法並排比較：各筆還清月份、總還款月數與總利息。" keywords="債務雪球,雪崩還款,先還哪一筆,卡債,信貸,車貸,債務整合,還款順序,循環利率" category="存錢投資與還債" kicker="幾筆債填進去，先還哪一筆、兩種還法差多少，一次算給你看。" faqs={faqs} dataVersion="2026.12-debt-snowball-v1" dataYear="2026 年度" lastUpdated={toolLastUpdated['/tools/debt-snowball-avalanche-calculator']} sources={[{ label: '金融監督管理委員會｜金融消費資訊', href: 'https://www.fsc.gov.tw/' }, { label: '全國法規資料庫｜銀行法第 47 條之 1（循環利率上限）', href: 'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0380001&flno=47-1' }]}>
+<ToolLayout title="債務雪球 vs 雪崩試算｜先還哪一筆最划算｜TaiCalc" description="最多 4 筆債務的餘額、年利率、每月最低應繳與每月可多還金額填進去，雪球與雪崩兩種還法並排比較：各筆還清月份、總還款月數與總利息。" keywords="債務雪球,雪崩還款,先還哪一筆,卡債,信貸,車貸,債務整合,還款順序,循環利率" category="貸款與債務" kicker="幾筆債填進去，先還哪一筆、兩種還法差多少，一次算給你看。" faqs={faqs} dataVersion="2026.12-debt-snowball-v1" dataYear="2026 年度" lastUpdated={toolLastUpdated['/tools/debt-snowball-avalanche-calculator']} sources={[{ label: '金融監督管理委員會｜金融消費資訊', href: 'https://www.fsc.gov.tw/' }, { label: '全國法規資料庫｜銀行法第 47 條之 1（循環利率上限）', href: 'https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0380001&flno=47-1' }]}>
   <div slot="tool">
     <DebtSnowballAvalancheCalculator client:load />
   </div>

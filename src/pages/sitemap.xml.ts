@@ -66,11 +66,6 @@ export const GET: APIRoute = async () => {
       changefreq: page.changefreq,
     })),
     { path: '/blog', priority: '0.8', changefreq: 'weekly', lastmod: latestContentDate },
-    // 新聞存檔頁（src/pages/news/）：homeNews 快照存檔，新增存檔時同步加在此。
-    { path: '/news', priority: '0.7', changefreq: 'weekly', lastmod: '2026-12-14' },
-    { path: '/news/2026-electricity-price-review-freeze', priority: '0.6', changefreq: 'monthly', lastmod: '2026-12-14' },
-    { path: '/news/2026-oil-electricity-price-freeze-before-lunar-new-year', priority: '0.6', changefreq: 'monthly', lastmod: '2026-12-11' },
-    { path: '/news/2027-new-rules-minimum-wage-labor-insurance', priority: '0.6', changefreq: 'monthly', lastmod: '2026-12-10' },
     { path: '/tax-season', priority: '0.8', changefreq: 'monthly' },
     { path: '/housing-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/car-toolbox', priority: '0.8', changefreq: 'monthly' },

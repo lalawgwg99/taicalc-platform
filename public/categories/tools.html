@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>實用工具 | TaiCalc</title>
+    <meta name="description" content="薪資計算、加班費、分帳、百分比換算，各種生活與工作中的實用小工具。">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="antialiased min-h-screen flex flex-col">
+
+    <div class="flex-grow max-w-6xl mx-auto w-full px-6 py-8">
+
+        <!-- Header / Global Nav -->
+        <!-- Header / Global Nav -->
+        <nav class="flex items-center justify-between mb-12 relative z-50">
+            <a href="/" class="flex items-center gap-2 group">
+                <span
+                    class="text-xl font-bold tracking-tight text-stone-800 group-hover:text-emerald-600 transition-colors">TaiCalc</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex gap-4 sm:gap-6 text-sm">
+                <a href="/" class="nav-link">首頁</a>
+                <a href="/categories/finance" class="nav-link">退休理財</a>
+                <a href="/categories/life" class="nav-link">生活計算</a>
+                <a href="/blog" class="nav-link">專欄文章</a>
+                <a href="/categories/tools" class="nav-link active">實用工具</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="menu-btn" class="md:hidden text-stone-500 hover:text-stone-800 p-2" aria-label="開啟選單">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" x2="20" y1="12" y2="12" />
+                    <line x1="4" x2="20" y1="6" y2="6" />
+                    <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu"
+            class="hidden fixed inset-0 z-[60] bg-white/95 backdrop-blur-xl pt-24 px-6 transition-all duration-300">
+            <button id="close-menu-btn" class="absolute top-6 right-6 text-stone-500 hover:text-stone-800 p-2"
+                aria-label="關閉選單">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" x2="6" y1="6" y2="18" />
+                    <line x1="6" x2="18" y1="6" y2="18" />
+                </svg>
+            </button>
+            <div class="flex flex-col gap-8 text-xl font-medium text-stone-800 items-center">
+                <a href="/" class="hover:text-emerald-600 transition-colors">首頁</a>
+                <a href="/categories/finance" class="hover:text-emerald-600 transition-colors">退休理財</a>
+                <a href="/categories/life" class="hover:text-emerald-600 transition-colors">生活計算</a>
+                <a href="/blog" class="hover:text-emerald-600 transition-colors">專欄文章</a>
+                <a href="/categories/tools" class="text-emerald-600 font-bold">實用工具</a>
+            </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div class="text-sm text-stone-400 mb-8 flex items-center gap-2">
+            <a href="/" class="hover:text-stone-600 transition-colors">首頁</a>
+            <span>/</span>
+            <span class="text-stone-800 font-medium">實用工具</span>
+        </div>
+
+        <!-- Page Header -->
+        <header class="mb-12">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-100 flex items-center justify-center text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-stone-900 tracking-tight">實用工具</h1>
+            </div>
+            <p class="text-stone-500 max-w-2xl leading-relaxed">
+                工作與生活的好幫手。從薪資結構到信用卡優惠，快速算出您需要的每一個答案。
+            </p>
+        </header>
+
+        <!-- Tools Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- 薪資實拿 -->
+            <a href="/tools/salary-calculator" class="card rounded-2xl p-6 group hover:border-emerald-500">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="icon-box bg-emerald-50 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="12" x="2" y="6" rx="2" />
+                            <circle cx="12" cy="12" r="2" />
+                            <path d="M6 12h.01M18 12h.01" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">TOP</span>
+                </div>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-emerald-600 transition-colors">薪資實拿</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">扣除勞健保後實際領多少？包含勞退自提與年終獎金試算。</p>
+            </a>
+
+            <!-- 加班費 -->
+            <a href="/tools/overtime-calculator" class="card rounded-2xl p-6 group hover:border-rose-500">
+                <div class="icon-box bg-rose-50 text-rose-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 2h4" />
+                        <path d="M12 14v-4" />
+                        <path d="M4 13a8 8 0 0 1 8-7 6 6 0 0 1 3.6 11.6" />
+                        <path d="M21 17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4Z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-rose-600 transition-colors">加班費</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">平日、休息日、國定假日加班費計算。搞懂勞基法，權益不吃虧。</p>
+            </a>
+
+            <!-- 信用卡分期 -->
+            <a href="/tools/debt-consolidation-calculator" class="card rounded-2xl p-6 group hover:border-blue-500">
+                <div class="icon-box bg-blue-50 text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="14" x="2" y="5" rx="2" />
+                        <line x1="2" x2="22" y1="10" y2="10" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-blue-600 transition-colors">債務整合試算</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">信用卡循環與信貸整合後月付差多少？總利息攤開比，不被低月付話術騙。</p>
+            </a>
+
+            <!-- 百分比計算 -->
+            <a href="/tools/year-end-bonus-calculator" class="card rounded-2xl p-6 group hover:border-purple-500">
+                <div class="icon-box bg-purple-50 text-purple-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" x2="5" y1="5" y2="19" />
+                        <circle cx="6.5" cy="6.5" r="2.5" />
+                        <circle cx="17.5" cy="17.5" r="2.5" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-purple-600 transition-colors">年終獎金試算</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">年終扣多少稅？90,501 元門檻與補充保費一次算清，月薪 × 月數直接試算。</p>
+            </a>
+
+            <!-- 分帳計算 -->
+            <a href="/tools/split-calculator" class="card rounded-2xl p-6 group hover:border-indigo-500">
+                <div class="icon-box bg-indigo-50 text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-stone-800 group-hover:text-indigo-600 transition-colors">分帳計算</h3>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">聚餐、旅遊、合租必備。支援各別調整項目，AA 制不再頭痛。</p>
+            </a>
+
+        </div>
+
+    </div>
+
+    <footer class="mt-auto py-8 text-center text-stone-400 text-xs tracking-wider border-t border-stone-200">
+        <p class="mb-2">© 2026 TaiCalc</p>
+        <a href="mailto:Lalawgwg99@gmail.com?subject=TaiCalc%20聯絡或問題回報" class="text-stone-300 hover:text-stone-500 transition-colors">聯絡／回報問題</a>
+    </footer>
+
+    <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        if (menuBtn && closeMenuBtn && mobileMenu) {
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('hidden');
+            });
+
+            closeMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        }
+    </script>
+</body>
+
+</html>

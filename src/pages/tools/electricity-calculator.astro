@@ -1,7 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import ElectricityCalculator from '../../components/calculators/ElectricityCalculator.vue';
-import DataFigure from '../../components/DataFigure.astro';
 import ElectricityCompare from '../../components/calculators/ElectricityCompare.vue';
 import ApplianceEnergyCompare from '../../components/calculators/ApplianceEnergyCompare.vue';
 import ApplianceReplacementSavings from '../../components/calculators/ApplianceReplacementSavings.vue';
@@ -132,7 +131,7 @@ const faqs = [
     title={title}
     description={description}
     keywords={keywords}
-    category="生活費用"
+    category="生活計算"
     compactHero
     faqs={faqs}
     dataVersion={governance.version}
@@ -170,7 +169,6 @@ const faqs = [
                         </tbody>
                     </table>
                 </div>
-                <DataFigure compact title="用電一多，夏月電費跳得特別快" caption="每月金額；台電多為雙月抄表，實際帳單約再乘 2。" source="依台電 2025-10-01 住宅累進費率試算。" items={[{label:'每月 200 度（夏月）',value:418,display:'418 元'},{label:'每月 300 度（夏月）',value:673,display:'673 元'},{label:'每月 500 度（夏月）',value:1395,display:'1,395 元'},{label:'每月 800 度（夏月）',value:3067,display:'3,067 元'}]} />
                 <p class="text-xs text-ink-500 leading-relaxed mt-2">以台電 2025-10-01 住宅累進費率逐級試算（每月金額；台電多為雙月抄表，帳單級距加倍）。度數超過 500 度後單價跳升，800 度夏月比非夏月多 472 元。</p>
             </div>
         </section>
@@ -345,8 +343,8 @@ const faqs = [
     </style>
 
     <div slot="article">
-        <h2>電費為什麼不是「度數乘一個價錢」？</h2>
-        <p>夏天收到帳單，常常比想像中貴。原因很簡單：台電不是全部度數都用同一個價錢，而是分段算，120 度以下一度 1.78 元，超過 1,000 度夏月一度最高 8.86 元。上面的速查表可以直接對照；輸入你家的度數，夏月和非夏月會分開算，用很少電時的最低收費也會一起算進去。</p>
+        <h2>台電住宅電費怎麼算？現行累進費率懶人包</h2>
+        <p>夏季電費總是讓人心驚膽跳？真正要先搞懂的，是台電住家電費不是「總度數 × 單價」，而是分段累進計價：120 度以下一度 1.78 元，超過 1,000 度夏月一度最高 8.86 元。本頁上方的級距速查表可以直接對照，輸入每月度數則會自動切換夏月 / 非夏月級距，並補上低用電時的每月最低計收規則。</p>
 
         <p class="text-xs text-ink-400 mt-6">資料版本：本頁住宅級距單價採台電 2025-10-01 起實施費率（經濟部 2025-09-26 核定；2026 年 4 月與 9 月審議會皆決議凍漲，費率維持不變），並納入每月最低計收 100 元規則。冷氣換算屬估算，實際仍以設備銘板與帳單為準。</p>
 

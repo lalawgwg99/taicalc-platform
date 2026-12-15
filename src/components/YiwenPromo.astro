@@ -12,9 +12,6 @@ const {
   tool = "site",
 } = Astro.props;
 const rel = nofollow ? "noopener nofollow" : "noopener";
-// UTM 量測：易問 GA 以 campaign 分辨導流來源工具頁
-const utm = `utm_source=taicalc&utm_medium=crosslink&utm_campaign=${tool}`;
-const utmHref = href + (href.includes("?") ? "&" : "?") + utm;
 ---
 {variant === "banner" ? (
   <section class="border-t border-paper-300 v2-section reveal" data-reveal>
@@ -26,7 +23,7 @@ const utmHref = href + (href.includes("?") ? "&" : "?") + utm;
           易問 YIWEN64——易經六十四卦，問事、觀變、看人生。重大決定前起一卦，給自己多一個思考角度。
         </p>
         <div class="mt-6">
-          <a href={utmHref} target="_blank" rel={rel} data-crosslink-yiwen data-crosslink-tool={tool} class="inline-flex items-center justify-center rounded-xl bg-brand-400 px-6 py-3 text-sm font-semibold text-ink-900 shadow-sm transition hover:bg-brand-300">
+          <a href={href} target="_blank" rel={rel} data-crosslink-yiwen data-crosslink-tool={tool} class="inline-flex items-center justify-center rounded-xl bg-brand-400 px-6 py-3 text-sm font-semibold text-ink-900 shadow-sm transition hover:bg-brand-300">
             去易問起一卦 →
           </a>
         </div>
@@ -35,7 +32,7 @@ const utmHref = href + (href.includes("?") ? "&" : "?") + utm;
   </section>
 ) : (
   <div class="border-t border-paper-300 pt-5 mt-2">
-    <p class="text-sm leading-7 text-ink-600">{lead}<a href={utmHref} target="_blank" rel={rel} data-crosslink-yiwen data-crosslink-tool={tool} class="font-semibold text-brand-700 hover:underline">{cta}</a></p>
+    <p class="text-sm leading-7 text-ink-600">{lead}<a href={href} target="_blank" rel={rel} data-crosslink-yiwen data-crosslink-tool={tool} class="font-semibold text-brand-700 hover:underline">{cta}</a></p>
   </div>
 )}
 <script is:inline>

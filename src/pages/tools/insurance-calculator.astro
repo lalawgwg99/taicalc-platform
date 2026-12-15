@@ -1,7 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import InsuranceCalculator from '../../components/calculators/InsuranceCalculator.vue';
-import DataFigure from '../../components/DataFigure.astro';
 import { coreToolGovernance } from '../../data/regulatoryMetadata';
 import { calculateInsurancePremiums, calculateInsurancePremiums2027 } from '../../utils/calculators/insurance';
 import { LABOR_INSURANCE_GRADES_2027, calcSplitLaborPremiumParts } from '../../data/calculators/taiwanInsurance';
@@ -74,7 +73,7 @@ const faqs = [
     title={title}
     description={description}
     keywords={keywords}
-    category="領薪水與工作"
+    category="薪資權益"
     faqs={faqs}
     dataVersion={governance.version}
     dataYear={governance.dataYear}
@@ -86,7 +85,6 @@ const faqs = [
     <div slot="after-tool" id="insurance-2027" class="card-surface mt-6 p-5">
         <h3 class="text-lg font-bold text-ink-800 mb-2">116 年保費對照：月薪 4 萬多繳 40 元、5 萬多繳 46 元</h3>
         <p class="text-sm text-ink-600 leading-relaxed mb-3">結論先講：2027 年 1 月 1 日起勞保費率 12.5% 升到 13%（已公告），月薪不變的人每月多繳 40～46 元，老闆同步多付。下表八個級距逐筆實算（一般受僱勞工、無眷屬）；健保 57 級分級表正式公告未發布，健保欄以衛福部預告草案暫估，公告後更新。輸入你的月薪，上方計算區會即時逐項對照。</p>
-        <DataFigure compact title="沒加薪，2027 年每月保費多多少" caption="一般受僱勞工、無眷屬；差額來自勞保費率 12.5% 升到 13%。健保先用草案暫估。" source="逐級數字見下方對照表。" items={[{label:'月薪 40,000 元',value:40,display:'多 40 元'},{label:'月薪 45,000 元',value:46,display:'多 46 元'},{label:'月薪 50,000 元',value:46,display:'多 46 元'},{label:'月薪 60,000 元',value:46,display:'多 46 元'}]} />
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
                 <thead>
@@ -139,10 +137,10 @@ const faqs = [
     </div>
 
     <div slot="article">
-        <h2>勞保、健保的錢，誰付多少？</h2>
+        <h2>2026 勞健保費率解析：雇主與勞工負擔比例</h2>
 
-        <h3>保費不是直接拿月薪乘一乘</h3>
-        <p>先說清楚：勞保和健保是兩筆不同的錢，算法也不同。<strong>勞保費 = 投保薪資級距 × 勞保費率 × 負擔比例</strong>；<strong>健保費 = 投保金額級距 × 健保費率 × 負擔比例 × (1 + 眷口數)</strong>。</p>
+        <h3>費用是怎麼算出來的？</h3>
+        <p>勞保與健保要分開看：<strong>勞保費 = 投保薪資級距 × 勞保費率 × 負擔比例</strong>；<strong>健保費 = 投保金額級距 × 健保費率 × 負擔比例 × (1 + 眷口數)</strong>。</p>
         
         <h4>一般受僱勞工負擔比例：</h4>
         <ul>
@@ -150,7 +148,7 @@ const faqs = [
             <li><strong>健保：</strong> 勞工 30% / 雇主 60% / 政府 10%</li>
         </ul>
 
-        <p>2027 年級距怎麼變：健保 57 級草案逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide">2027 健保分級表草案解讀</a>；勞保剩 10 級見<a href="/blog/2027-labor-insurance-grade-table-10-levels-guide">2027 勞保投保薪資分級表</a>；雇主每月總成本見<a href="/blog/2027-employer-labor-cost-minimum-wage-guide">2027 雇主成本試算</a>；四種月薪扣完勞健保實拿多少，見<a href="/blog/2027-minimum-wage-30900-take-home-table">最低工資調到 30,900 後，不同月薪實拿對照表</a>。</p>
+        <p>2027 年級距怎麼變：健保 57 級草案逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide">2027 健保分級表草案解讀</a>；勞保剩 10 級見<a href="/blog/2027-labor-insurance-grade-table-10-levels-guide">2027 勞保投保薪資分級表</a>；雇主每月總成本見<a href="/blog/2027-employer-labor-cost-minimum-wage-guide">2027 雇主成本試算</a>。</p>
         <blockquote>
             <strong>職業工會提醒：</strong> 若您是透過職業工會投保，健保仍可帶眷計算（勞保不計眷屬），且沒有「勞退 6%」的雇主提撥，建議另外規劃退休準備。
         </blockquote>

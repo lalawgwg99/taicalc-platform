@@ -1,7 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import SalaryCalculator from '../../components/calculators/SalaryCalculator.vue';
-import DataFigure from '../../components/DataFigure.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { coreToolGovernance } from '../../data/regulatoryMetadata';
 import { calculateSalaryBreakdown, calculateSalaryBreakdown2027 } from '../../utils/calculators/salary';
@@ -22,7 +21,7 @@ const employerRows = [30900, 40000, 50000].map((s) => {
 });
 
 const title = "薪資實拿計算機｜2026 月薪 5 萬實拿 48,070・2027 最低工資 30,900 實拿 29,617｜TaiCalc";
-const description = "月薪 5 萬實拿 48,070 元；2027 年最低工資 30,900 元實拿 29,617 元。輸入月薪算 2026 實拿、勞保與健保扣多少，2027 年五級距實拿對照表在計算區下方。";
+const description = "月薪 5 萬實拿 48,070 元；2027 年最低工資 30,900 元實拿 29,617 元。輸入月薪算 2026 實拿、勞保與健保扣多少，2027 年八級距實拿對照表在計算區下方。";
 const keywords = "月薪5萬實拿,2026薪資計算,勞健保級距,勞退自提6%,實拿薪資計算,台灣薪資扣除,所得稅前薪資";
 const governance = coreToolGovernance.salary;
 
@@ -102,7 +101,7 @@ const faqs = [
     title={title}
     description={description}
     keywords={keywords}
-    category="領薪水與工作"
+    category="薪資權益"
     faqs={faqs}
     kicker="月薪填進去，勞保、健保各扣多少、每月實拿多少，一次算清。2027 年最低工資 30,900 元實拿 29,617 元，對照表在計算區下方。"
     dataVersion={governance.version}
@@ -115,7 +114,6 @@ const faqs = [
     <div slot="after-tool" id="salary-2027" class="card-surface mt-6 p-5">
         <h3 class="text-lg font-bold text-ink-800 mb-2">116 年實拿對照：沒加薪，每月少 40～46 元</h3>
         <p class="text-sm text-ink-600 leading-relaxed mb-3">結論先講：2027 年 1 月 1 日起最低工資月薪 30,900 元，實拿 29,617 元。月薪不變的人，勞保費率 12.5% 升到 13%，每月實拿少 40～46 元（月薪 4 萬少 40 元、4.5 萬以上少 46 元）。下表八個級距逐筆實算，勞保普通事故與就保分開四捨五入；健保 57 級分級表正式公告未發布，健保欄以衛福部 2026 年 12 月 1 日預告草案暫估，公告後更新、以健保署公告為準，草案內容見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>。實拿未計年度綜合所得稅結算。</p>
-        <DataFigure compact title="2027 年月薪不同，每月實拿多少" caption="無勞退自提、未計年度所得稅；健保先用 57 級草案暫估，正式公告後更新。" source="數字與下方對照表同一套試算。" items={[{label:'月薪 30,900 元',value:29617,display:'29,617 元'},{label:'月薪 40,000 元',value:38336,display:'38,336 元'},{label:'月薪 50,000 元',value:48024,display:'48,024 元'},{label:'月薪 60,000 元',value:57866,display:'57,866 元'}]} />
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
                 <thead>
@@ -183,8 +181,8 @@ const faqs = [
         />
     </div>
     <div slot="article">
-        <h2>月薪進帳前，先被扣掉哪幾筆？</h2>
-        <p>「月薪 4 萬，為什麼實領只有 3 萬多？」很多人第一次領薪水都會愣一下。其實公司發薪時，會先幫你扣掉三筆錢：<strong>勞保費</strong>、<strong>健保費</strong>與<strong>勞退自提</strong>（若有設定）。正在看新工作的薪水合不合算，直接輸入月薪就能看<strong>「2026 月薪 X 萬實拿多少」</strong>。</p>
+        <h2>2026 薪資實拿怎麼算？扣除項目全解析</h2>
+        <p>「月薪 4 萬，為什麼實領只有 3 萬多？」這是許多職場新人的疑問。其實，發薪水時老闆必須依法代扣三筆費用：<strong>勞保費</strong>、<strong>健保費</strong>與<strong>勞退自提</strong>（若有設定）。若您正在評估 Offer，可直接輸入月薪查看<strong>「2026 月薪 X 萬實拿多少」</strong>。</p>
 
         <h3>薪資單裡的關鍵數字</h3>
         <ul>
@@ -197,20 +195,20 @@ const faqs = [
             <strong>注意：</strong> 本計算機已更新至 2026 年最新勞健保級距與基本工資（29,500 元）。若您的薪資單數字與試算結果差異過大，建議向公司人資或會計詢問明細。
         </blockquote>
 
-        <p>延伸閱讀：<a href="/blog/2026-monthly-salary-take-home-guide">2026 月薪 3 萬、5 萬、8 萬實際拿多少</a>、<a href="/blog/2027-minimum-wage-take-home-guide">2027 最低工資 30,900 元實拿試算</a>、<a href="/blog/2027-minimum-wage-30900-take-home-table">最低工資調到 30,900 後，不同月薪實拿對照表</a>；算完實拿，接著用<a href="/tools/income-tax-calculator">綜合所得稅試算</a>看年度稅額，或用<a href="/tools/year-end-bonus-calculator">年終獎金試算</a>看年終實拿，或用<a href="/tools/overtime-calculator">加班費試算</a>算加班費實拿；想看退休每月三筆加起來夠不夠，用<a href="/tools/retirement-combined-calculator">退休金合併試算</a>一次算給你看；準備請育嬰留停，先用<a href="/tools/parental-leave-benefit-calculator">育嬰留停津貼試算</a>看留停期間每月領多少。</p>
+        <p>延伸閱讀：<a href="/blog/2026-monthly-salary-take-home-guide">2026 月薪 3 萬、5 萬、8 萬實際拿多少</a>、<a href="/blog/2027-minimum-wage-take-home-guide">2027 最低工資 30,900 元實拿試算</a>；算完實拿，接著用<a href="/tools/income-tax-calculator">綜合所得稅試算</a>看年度稅額，或用<a href="/tools/year-end-bonus-calculator">年終獎金試算</a>看年終實拿，或用<a href="/tools/overtime-calculator">加班費試算</a>算加班費實拿；想看退休每月三筆加起來夠不夠，用<a href="/tools/retirement-combined-calculator">退休金合併試算</a>一次算給你看；準備請育嬰留停，先用<a href="/tools/parental-leave-benefit-calculator">育嬰留停津貼試算</a>看留停期間每月領多少。</p>
 
         <h3>案例：月薪 5 萬台北租屋族，每月能存多少？</h3>
         <p>以月薪 50,000 元、無勞退自提為例，每月實拿 48,070 元；一年 12 個月加 1 個月年終，稅前年實拿 626,840 元（未計年度所得稅結算）。假設情境（非統計數字）：房租 15,000 元、伙食 9,000 元、交通 2,500 元、其他固定支出 5,000 元，每月可存 16,570 元，儲蓄率約 34%。</p>
         <p>若改自提 6%，每月實拿降為 45,034 元，同樣支出下每月可存 13,534 元，但每月 3,036 元進了退休金專戶、當年免稅，實際儲蓄（含退休金）仍是 16,570 元——自提不是少存錢，是把錢從活期戶頭搬進退休金專戶。想精算自己的自提節稅效果，用<a href="/tools/labor-pension-calculator">勞退試算</a>；想看退休後每月能領多少，用<a href="/tools/labor-insurance-pension-calculator">勞保年金試算</a>。</p>
 
-        <h3>實拿之後，每月還能留下多少？</h3>
-        <p>多數人真正想知道的，不只是領多少，而是<strong>「每月可以存多少」</strong>。所以這裡也能填房租、伙食這些固定支出，看看每月能留下多少，再對照 3、6、12 個月的生活預備金夠不夠。</p>
+        <h3>把「實拿薪資」變成生活預算</h3>
+        <p>多數人不是只想知道實領金額，而是想知道<strong>「每月可以存多少」</strong>。因此本工具新增固定支出與可存金額推估，搭配緊急預備金目標（3 / 6 / 12 個月），讓你把薪資直接轉為可行的理財行動。</p>
 
         <p>如果你接著要處理報稅，建議搭配<a href="/tax-season">報稅季攻略</a>與<strong>綜合所得稅試算</strong>一起使用，能更快找到最省稅的申報方式。</p>
 
         <h3>2027 年參數預告（2027/1/1 上路）</h3>
         <p>已公告：勞動部 2026-10-16 公告，2027 年 1 月 1 日起最低工資月薪 30,900 元（現行 29,500 元）、時薪 205 元（現行 196 元）。本頁計算機目前仍以 2026 年參數試算，上路後將同步更新；先估 2027 年實拿可看<a href="/blog/2027-minimum-wage-take-home-guide">2027 最低工資 30,900 元實拿試算</a>。</p>
-        <p>已公告：勞保普通事故費率 2027 年 1 月 1 日起升至 13% 上限（勞動部 2026 年 11 月 17 日公告），勞保投保薪資分級表同步修正：第 1 級 30,900 元、30,300 元一級刪除，全表剩 10 級。月薪 30,900 元勞工 2027 年勞保自付 804 元（勞保 742 元＋就業保險 62 元，勞保局分擔表分開四捨五入）。勞保年金調整幅度以勞保局公告為準，不影響本頁現行試算。</p>
+        <p>已公告：勞保費率 2027 年 1 月 1 日起升至 13% 上限（普通事故 12%＋就業保險 1%）（勞動部 2026 年 11 月 17 日公告），勞保投保薪資分級表同步修正：第 1 級 30,900 元、30,300 元一級刪除，全表剩 10 級。月薪 30,900 元勞工 2027 年勞保自付 804 元（勞保 742 元＋就業保險 62 元，勞保局分擔表分開四捨五入）。勞保年金調整幅度以勞保局公告為準，不影響本頁現行試算。</p>
 
         <p>八個薪資級距的 116 年實拿對照表與雇主成本對照在計算區下方，<a href="#salary-2027">點此看 116 年實拿對照表</a>；輸入月薪後，計算區也會即時逐項對照你自己的 2026 與 116 年差額。</p>
 
