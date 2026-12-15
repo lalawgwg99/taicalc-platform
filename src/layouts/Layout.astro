@@ -204,12 +204,28 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             ? window.location.pathname.replace(/^\/tools\//, '').replace(/\/$/, '').replace(/\.html$/, '')
             : '';
 
+        // 文章→工具轉換量測：記住站內上一頁，讓 tool_view／calculation_complete
+        // 能歸因到來源文章（source_page）。同頁重整不算來源。
+        const prevPath = safeSessionGet('taicalc_prev_path') || '';
+        const referrerPath = (() => {
+            try {
+                const ref = document.referrer ? new URL(document.referrer) : null;
+                return ref && ref.hostname === window.location.hostname ? ref.pathname : '';
+            } catch {
+                return '';
+            }
+        })();
+        const sourcePage = [prevPath, referrerPath].find(
+            (p) => p && p !== window.location.pathname
+        ) || '';
+
         const track = (eventName, params = {}) => {
             try {
                 const funnel = funnelSteps[eventName];
                 const payload = {
                     page_path: window.location.pathname,
                     page_type: toolId ? 'tool' : 'content',
+                    ...(sourcePage ? { source_page: sourcePage } : {}),
                     funnel_session_id: funnelSessionId,
                     ...(toolId ? { tool_id: toolId } : {}),
                     ...(funnel ? {
@@ -266,6 +282,8 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             track('tool_view', { tool_path: window.location.pathname });
         }
 
+        safeSessionSet('taicalc_prev_path', window.location.pathname);
+
         document.addEventListener('click', (event) => {
             const target = event.target;
             const anchor = target instanceof Element ? target.closest('a[href]') : null;
@@ -288,9 +306,19 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             }
 
             if (href.startsWith('/tools/')) {
+                const toolLinks = Array.from(document.querySelectorAll('a[href^="/tools/"]'));
                 track('tool_click', {
                     tool_path: href,
                     source_path: window.location.pathname,
+                    source_type: window.location.pathname.startsWith('/blog/')
+                        ? 'blog'
+                        : window.location.pathname === '/'
+                            ? 'home'
+                            : toolId
+                                ? 'tool'
+                                : 'other',
+                    link_text: (anchor.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+                    link_index: toolLinks.indexOf(anchor),
                 });
             }
         });
