@@ -78,34 +78,6 @@ const seasonal = [
     },
 ];
 
-// 人生場景 4 條：相關工具 href 全部用 catalog 真連結，眉批只講人話、不寫未核實數字。
-const scenarios = [
-    {
-        title: '換工作',
-        line: '要走，還是要留？先把帳算清楚再決定。',
-        tools: ['/tools/salary-calculator', '/tools/severance-calculator', '/tools/unemployment-benefit-calculator', '/tools/insurance-calculator'],
-        note: '薪水談好再走，離職文件簽下去之前，先把實拿、資遣、失業給付三筆都算過一遍。',
-    },
-    {
-        title: '租屋買房',
-        line: '租還是買，差的不只是月付。',
-        tools: ['/tools/rent-subsidy-calculator', '/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/electricity-calculator'],
-        note: '租金、月付、稅，一筆一筆算，買還是租就不用憑感覺決定。',
-    },
-    {
-        title: '報稅',
-        line: '五月報稅前，先知道會補還是會退。',
-        tools: ['/tools/income-tax-calculator', '/tools/freelance-tax-calculator', '/tools/rent-deduction-calculator', '/tools/real-estate-gains-tax-calculator'],
-        note: '五月報稅不是填表，是先知道會補還是會退，錢先留好。',
-    },
-    {
-        title: '存股退休',
-        line: '存股是為了退休那天不用再算錢。',
-        tools: ['/tools/etf-dividend-calculator', '/tools/stock-calculator', '/tools/retirement-combined-calculator', '/tools/labor-pension-calculator'],
-        note: '配息多少、退休缺多少，兩邊對得起來，存股才存得安心。',
-    },
-];
-
 const homeFaqs = [
     {
         q: 'TaiCalc 的計算結果會儲存我的薪資或財務資料嗎？',
@@ -157,7 +129,7 @@ const toolListSchema = JSON.stringify({
         background: var(--paper);
         color: var(--ink);
     }
-    .book-col { max-width: 64rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
+    .book-col { max-width: 72rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
     @media (min-width: 768px) { .book-col { padding-left: 1.5rem; padding-right: 1.5rem; } }
     .book-col-narrow { max-width: 48rem; }
 
@@ -264,24 +236,11 @@ const toolListSchema = JSON.stringify({
     .book-season-feel { margin-top: .35rem; font-size: 13px; line-height: 1.7; color: #1D4B34; }
     .book-season-arrow { color: #A58436; flex-shrink: 0; font-weight: 700; }
 
-    /* 場景折疊：預設全收合，一次只開 1 條 */
-    .book-scenarios { margin-top: 1.6rem; border-top: 1px solid #E3DCCB; }
-    .book-scenario { border-bottom: 1px solid #E3DCCB; }
-    .book-scenario summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding: 1rem 0; cursor: pointer; list-style: none; }
-    .book-scenario summary::-webkit-details-marker { display: none; }
-    .book-scenario-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.15rem; color: #161511; }
-    .book-scenario-line { margin-top: .2rem; font-size: .88rem; color: #6B756C; }
-    .book-scen-plus { color: #A58436; font-size: 1.25rem; font-weight: 400; flex-shrink: 0; transition: transform .15s ease; }
-    .book-scenario[open ] .book-scen-plus { transform: rotate(45deg); }
-    .book-scen-body { padding: 0 0 1.25rem; }
-    .book-scen-note { border-left: 2px solid #1D4B34; background: #F6F0E4; padding: .8rem 1rem; font-size: .92rem; line-height: 1.8; color: #1C1B1A; }
-    .book-scen-tools { margin-top: .9rem; list-style: none; padding: 0; border-top: 1px solid #E3DCCB; }
-    .book-scen-tools a { display: block; padding: .7rem 0; border-bottom: 1px solid #E3DCCB; font-size: .95rem; font-weight: 600; color: #1C1B1A; text-decoration: none; }
-    .book-scen-tools a:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-    /* 目錄分頁列（文字分頁，非 sticky） */
-    .book-dir-tabs { display: flex; gap: .35rem; margin-top: 1.6rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #E3DCCB; }
-    .book-dir-tabs::-webkit-scrollbar { display: none; }
+    /* 目錄分類 chips 在頂端 sticky 導覽列 */
+    @media (min-width: 1024px) {
+        .book-dir-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3.5rem; align-items: start; }
+        .book-dir-grid .book-group[id] { margin-top: 2.75rem; }
+    }
     .book-all-tools { margin-top: 1.6rem; font-size: .95rem; font-weight: 700; color: #1D4B34; display: inline-block; min-height: 44px; line-height: 44px; }
     .book-all-tools:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -403,8 +362,9 @@ const toolListSchema = JSON.stringify({
 
     <nav class="book-cat-nav" aria-label="首頁分區快速跳轉">
         <a href="#seasonal" data-nav-chip="seasonal" class="book-cat-chip is-active">當季</a>
-        <a href="#scenarios" data-nav-chip="scenarios" class="book-cat-chip">場景</a>
-        <a href="#directory" data-nav-chip="directory" class="book-cat-chip">目錄</a>
+        {displayGroups.map((group) => (
+            <a href={`#cat-${group.slug}`} data-nav-chip={`cat-${group.slug}`} class="book-cat-chip">{group.title}</a>
+        ))}
         <a href="#news" data-nav-chip="news" class="book-cat-chip">法規</a>
         <a href="#posts" data-nav-chip="posts" class="book-cat-chip">專欄</a>
     </nav>
@@ -413,6 +373,7 @@ const toolListSchema = JSON.stringify({
         <div class="book-col">
             <p class="book-kicker">NOW · 這個季節大家在算</p>
             <h2 class="book-h2" style="margin-top: .6rem;">當季最常用</h2>
+            <p class="book-sec-note" style="margin-top: .4rem;">12 月：年終入帳與 116 年新制，先算這 6 支。</p>
             <ol class="book-seasonal">
                 {seasonal.map((item, i) => (
                     <li>
@@ -431,56 +392,14 @@ const toolListSchema = JSON.stringify({
         </div>
     </section>
 
-    <section id="scenarios" class="book-section">
-        <div class="book-col">
-            <p class="book-kicker">SCENARIOS · 從人生階段找</p>
-            <h2 class="book-h2" style="margin-top: .6rem;">先想清楚，再動手算</h2>
-            <div class="book-scenarios">
-                {scenarios.map((sc) => (
-                    <details class="book-scenario" data-scenario>
-                        <summary>
-                            <span>
-                                <span class="book-scenario-title">{sc.title}</span>
-                                <span class="book-scenario-line" style="display: block;">{sc.line}</span>
-                            </span>
-                            <span class="book-scen-plus" aria-hidden="true">＋</span>
-                        </summary>
-                        <div class="book-scen-body">
-                            <p class="book-scen-note">{sc.note}</p>
-                            <ul class="book-scen-tools">
-                                {sc.tools.map((href) => {
-                                    const tool = toolByHref.get(href);
-                                    return (
-                                        <li><a href={tool.href} data-sfx="tap">{shortLabel(tool.label)}</a></li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    </details>
-                ))}
-            </div>
-        </div>
-    </section>
-
-    <section id="directory" class="book-section">
+    <section id="tools" class="book-section">
         <div class="book-col">
             <p class="book-kicker">INDEX · 全部工具都在這裡</p>
             <h2 class="book-h2" style="margin-top: .6rem;">完整目錄</h2>
 
-            <nav class="book-dir-tabs" aria-label="工具分類切換">
-                {displayGroups.map((group, groupIndex) => (
-                    <a
-                        href={`#cat-${groupIndex + 1}`}
-                        data-dir-tab={`cat-${groupIndex + 1}`}
-                        class={groupIndex === 0 ? 'book-cat-chip is-active' : 'book-cat-chip'}
-                    >
-                        {group.title}
-                    </a>
-                ))}
-            </nav>
-
+            <div class="book-dir-grid">
             {displayGroups.map((group, groupIndex) => (
-                <section id={`cat-${groupIndex + 1}`} class="book-group" data-dir-group aria-label={group.title}>
+                <section id={`cat-${group.slug}`} class="book-group" aria-label={group.title}>
                     <div class="book-group-head">
                         <span class="book-group-icon">
                             <CategoryIcon name={group.icon as CategoryIconName} size={22} />
@@ -515,20 +434,10 @@ const toolListSchema = JSON.stringify({
                 </section>
             ))}
 
+            </div>
             <a href="/tools" class="book-all-tools">全部工具一覽 →</a>
         </div>
     </section>
-    <script is:inline>
-        // 漸進增強：無 JS 時 7 組全展開；開 JS 時立即收合為只開第 1 組。
-        // 全部連結本來就在初始 HTML 的 DOM 內，爬蟲讀得到。
-        (function () {
-            var groups = document.querySelectorAll('[data-dir-group]');
-            groups.forEach(function (group, index) {
-                if (index !== 0) group.setAttribute('hidden', '');
-            });
-        })();
-    </script>
-
     <section id="news" class="book-section reveal" data-reveal>
         <div class="book-col">
             <div class="book-sec-head">
@@ -641,6 +550,7 @@ const searchTools = JSON.parse(discovery?.dataset.toolCatalog || '[]') as Array<
     desc: string;
     category: string;
     tags?: string[];
+    audience?: string[];
     isCore?: boolean;
 }>;
 const synonyms = JSON.parse(discovery?.dataset.synonyms || '[]') as Array<{
@@ -669,7 +579,7 @@ const searchHits = (query: string) => {
         .filter((tool): tool is (typeof searchTools)[number] => Boolean(tool));
     const rest = searchTools.filter((tool) =>
         !synonymHrefs.includes(tool.href) &&
-        [tool.label, tool.desc, tool.category, ...(tool.tags ?? [])].some((keyword) =>
+        [tool.label, tool.desc, tool.category, ...(tool.tags ?? []), ...(tool.audience ?? [])].some((keyword) =>
             keyword.toLowerCase().includes(q)
         )
     );
@@ -758,32 +668,6 @@ if (navChips.length && navSections.length && 'IntersectionObserver' in window) {
     );
     navSections.forEach((sec) => navObserver.observe(sec));
 }
-
-// 場景折疊：一次只開 1 條
-const scenarioDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-scenario]'));
-scenarioDetails.forEach((details) => {
-    details.addEventListener('toggle', () => {
-        if (!details.open) return;
-        scenarioDetails.forEach((other) => {
-            if (other !== details) other.open = false;
-        });
-    });
-});
-
-// 完整目錄分頁：<a href="#cat-N"> 錨點，JS 攔截切換；不攔截就跳段。
-const dirTabs = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-dir-tab]'));
-const dirGroups = Array.from(document.querySelectorAll<HTMLElement>('[data-dir-group]'));
-dirTabs.forEach((tab) => {
-    tab.addEventListener('click', (event) => {
-        event.preventDefault();
-        const id = tab.dataset.dirTab || '';
-        dirGroups.forEach((group) => {
-            if (group.id === id) group.removeAttribute('hidden');
-            else group.setAttribute('hidden', '');
-        });
-        dirTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
-    });
-});
 
 document.addEventListener('keydown', (event) => {
     if (event.key !== '/') return;
