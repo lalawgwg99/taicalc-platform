@@ -30,6 +30,14 @@ const articles = [
     { href: "/care/institution-subsidy", label: "住宿機構補助怎麼申請" },
     { href: "/care/home-vs-institution", label: "在家照顧 vs 住機構總成本" },
 ];
+
+const assistiveDevices = [
+    { href: "https://shopee.tw/product/5585436/18290504700", label: "便盆椅／沐浴椅", desc: "恆伸鋁合金可收合，可架在傳統馬桶上，洗澡如廁一張搞定" },
+    { href: "https://shopee.tw/product/5818161/9698419699", label: "馬桶增高器", desc: "光星 NOVA 有扶手、高度三段可調，起身坐下膝蓋少出力" },
+    { href: "https://shopee.tw/product/5585436/1710542952", label: "單支拐杖（鋁製）", desc: "光星鋁合金拐杖，高度可調，台灣製" },
+    { href: "https://shopee.tw/product/101928539/2277232749", label: "助行器", desc: "恆伸鋁合金ㄇ型助行器，可折疊收合" },
+    { href: "https://shopee.tw/product/5585436/64132475", label: "輪椅", desc: "康揚鋁合金輪椅飛揚 100，居家外出都適用" },
+];
 ---
 
 <Layout title={title} description={description} fullWidth>
@@ -73,6 +81,30 @@ const articles = [
             <p class="mt-8 text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
                 本專區數字核對日 2026-12-09，依據《長期照顧服務申請及給付辦法》與衛生福利部公告；
                 部分負擔小數點後無條件捨去。實際補助以照管中心核定為準。
+            </p>
+        </section>
+
+        <section class="py-4" aria-label="常用輔具">
+            <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-2">常用輔具</h2>
+            <p class="text-[0.9rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+                輔具補助第一組三年 40,000 元、一般戶自付 30%，實際核定以照管中心為準。
+                先申請評估、核定項目再買，補助才領得到；急用先買也可以，核銷方式先問照管中心。
+            </p>
+            <ul class="mt-2">
+                {assistiveDevices.map((item) => (
+                    <li class="border-b border-[#E3DCCB]">
+                        <a href={item.href} rel="sponsored nofollow noopener" target="_blank" class="flex min-h-[44px] items-center justify-between gap-4 py-3 transition-colors group">
+                            <span>
+                                <span class="block text-[0.95rem] font-medium text-[#1C1B1A] group-hover:text-[#1D4B34] transition-colors">{item.label}</span>
+                                <span class="block mt-0.5 text-[0.85rem] leading-relaxed text-[#5C665D]">{item.desc}</span>
+                            </span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+            <p class="mt-4 text-[0.8rem] leading-relaxed text-[#8A928A]">
+                以上連結含分潤，你用同樣價格購買，站方獲得小額回饋。
             </p>
         </section>
     </div>
