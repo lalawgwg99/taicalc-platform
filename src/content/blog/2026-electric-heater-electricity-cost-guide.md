@@ -74,3 +74,5 @@ faqs:
 4. 如果差額嚇人，先砍時數（睡前定時關機、改電熱毯），再考慮換小瓦數或改用冷暖氣機暖全室。
 
 冬天取暖不必在「冷」和「貴」之間二選一。瓦數、時數、級距三個數字攤開算一次，你就知道自己家貴在哪裡、該從哪裡省。
+
+考慮換冷暖氣取暖前，先看安裝加價與補助怎麼算 → [Home365](https://jazzhome.pages.dev/?utm_source=taicalc&utm_medium=referral&utm_campaign=cross-site)。
