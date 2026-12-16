@@ -163,7 +163,7 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             </div>
         ) : (
             <div class="w-full flex-grow flex flex-col">
-                { !hideNav && <div class="max-w-7xl mx-auto px-4 md:px-6 w-full"><Navbar /></div> }
+                { !hideNav && <div class="site-nav-sticky w-full"><Navbar /></div> }
                 <main id="main-content" class="flex-grow">
                     <slot />
                 </main>

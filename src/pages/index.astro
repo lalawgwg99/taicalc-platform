@@ -44,7 +44,7 @@ const seasonal = [
         href: '/tools/year-end-bonus-calculator',
         name: '年終獎金試算',
         desc: '公司先扣掉稅和健保費，你實際拿到多少',
-        feel: '年終 90,501 元會先被扣 4,525 元，90,500 元一毛不扣——就差 1 元。',
+        feel: '年終 90,501 元會先被扣 4,525 元，90,500 元免預扣所得稅——就差 1 元。',
     },
     {
         href: '/tools/electricity-calculator',
@@ -122,7 +122,7 @@ const toolListSchema = JSON.stringify({
         --ink: #1C1B1A;
         --green: #1D4B34;
         --green-deep: #023727;
-        --gold: #A58436;
+        --gold: #8C6A2E;
         --line: #E3DCCB;
         --muted: #5C665D;
         --cinnabar: #A83B2B;
@@ -133,11 +133,22 @@ const toolListSchema = JSON.stringify({
     @media (min-width: 768px) { .book-col { padding-left: 1.5rem; padding-right: 1.5rem; } }
     .book-col-narrow { max-width: 48rem; }
 
-    .book-hero { padding: 2.5rem 0 3rem; }
+    .book-hero { padding: 1.75rem 0 2.25rem; }
+    @media (min-width: 1024px) {
+        .book-hero { padding: 2.75rem 0 3rem; }
+        .book-hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 4rem; align-items: end; }
+    }
+    .book-answer { margin-top: 1.5rem; background: #174A38; color: #F3ECD9; padding: 1.6rem 1.25rem; }
+    @media (max-width: 1023px) { .book-answer { margin-left: -1rem; margin-right: -1rem; } }
+    @media (min-width: 1024px) { .book-answer { padding: 2rem; } }
+    .book-answer p { margin-top: .6rem; line-height: 1.8; font-size: .95rem; color: #DFE7DC; }
+    .book-answer .book-answer-lab { margin-top: 0; color: #D9B45C; font-weight: 800; letter-spacing: .12em; font-size: 13px; }
+    .book-answer .book-answer-big { margin-top: .5rem; font-family: "Noto Serif TC", "Songti TC", serif; font-weight: 900; font-size: clamp(2.1rem, 9.5vw, 3.4rem); line-height: 1.15; white-space: nowrap; color: #F3ECD9; }
+    .book-answer-cta { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0 1.3rem; background: #D8C98A; color: #1C2420; font-weight: 900; border-radius: 3px; text-decoration: none; }
     .book-masthead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
     .book-brand { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #161511; }
     .book-count { font-size: .8rem; color: #5C665D; white-space: nowrap; }
-    .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #A58436; }
+    .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #8C6A2E; }
     .book-h1 {
         margin-top: 1.1rem;
         font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
@@ -151,9 +162,10 @@ const toolListSchema = JSON.stringify({
     .book-sub { margin-top: 1.1rem; max-width: 38ch; color: #5C665D; font-size: .98rem; line-height: 1.85; }
 
     /* 搜尋：底線式，只改樣式，JS 全部沿用 */
-    .book-search { margin-top: 2rem; position: relative; }
-    .book-search-row { display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid rgba(28, 27, 26, .55); }
-    .book-search-row:focus-within { border-bottom-color: #1C1B1A; }
+    .book-search { margin-top: 1.6rem; position: relative; }
+    @media (min-width: 1024px) { .book-search { margin-top: 0; } }
+    .book-search-row { display: flex; align-items: center; gap: .6rem; background: #FFFFFF; border: 1.5px solid #1D4B34; border-radius: 3px; padding: 0 .9rem; }
+    .book-search-row:focus-within { border-color: #023727; }
     .book-search-row svg { color: #8A948B; flex-shrink: 0; }
     .book-search-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: .8rem 0; font-size: 1rem; color: #1A1815; }
     .book-search-input::placeholder { color: #9AA39B; }
@@ -165,30 +177,33 @@ const toolListSchema = JSON.stringify({
     .book-search-results { margin-top: .5rem; max-height: 18rem; overflow-y: auto; background: #FDFCF8; border: 1px solid #E3DCCB; padding: .35rem; }
 
     /* 情境 chips：搜尋下方 3 個真實情境，直接連工具頁 */
-    .book-quick { margin-top: .55rem; display: flex; flex-wrap: wrap; align-items: center; font-size: 14px; line-height: 1.5; color: #5C665D; }
-    .book-quick-label { font-size: 14px; font-weight: 700; letter-spacing: .12em; color: #A58436; margin-right: .55rem; }
+    .book-quick { margin-top: .35rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; font-size: 14px; line-height: 1.5; color: #5C665D; }
+    .book-quick-label { font-size: 14px; font-weight: 700; letter-spacing: .12em; color: #8C6A2E; margin-right: .55rem; }
     .book-quick-item { display: inline-flex; align-items: center; white-space: nowrap; }
-    .book-quick-item a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .15rem; color: #1C1B1A; font-weight: 500; text-decoration: none; }
+    .book-quick-item a { display: inline-flex; align-items: center; min-height: 44px; color: #1D4B34; font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #C9A44E; }
     .book-quick-item a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .book-dot { color: #C9C2B0; margin: 0 .35rem; }
 
     /* 頂端 sticky 分區導覽 chips（當季／場景／目錄／法規／專欄） */
     .book-cat-nav {
         position: sticky;
-        top: 4.1rem;
-        z-index: 20;
-        padding: .35rem 1rem;
-        background: rgba(253, 252, 248, .95);
-        backdrop-filter: blur(8px);
+        top: calc(3.75rem + 1px);
+        z-index: 40;
+        background: #FDFCF8;
         border-bottom: 1px solid #E3DCCB;
+    }
+    .book-cat-inner {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 0 1rem;
         display: flex;
         gap: .35rem;
         overflow-x: auto;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
     }
-    .book-cat-nav::-webkit-scrollbar { display: none; }
-    @media (min-width: 769px) { .book-cat-nav { top: 4.5rem; } }
+    @media (min-width: 768px) { .book-cat-inner { padding: 0 1.5rem; } }
+    .book-cat-inner::-webkit-scrollbar { display: none; }
     .book-cat-chip {
         display: inline-flex;
         align-items: center;
@@ -210,7 +225,7 @@ const toolListSchema = JSON.stringify({
     }
 
     .book-section { border-top: 1px solid #E3DCCB; padding: 2.75rem 0; }
-    .book-section[id] { scroll-margin-top: 7.5rem; }
+    .book-section[id] { scroll-margin-top: 7.25rem; }
     .book-h2 {
         font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
         font-weight: 700;
@@ -228,13 +243,13 @@ const toolListSchema = JSON.stringify({
     /* 當季 6 支：編號細線行 */
     .book-seasonal { margin-top: 1.6rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
     .book-season-row { display: flex; gap: .9rem; align-items: baseline; padding: 1.05rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
-    .book-season-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #A58436; flex-shrink: 0; }
+    .book-season-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #8C6A2E; flex-shrink: 0; }
     .book-season-body { flex: 1; min-width: 0; }
     .book-season-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.08rem; color: #1C1B1A; }
     .book-season-row:hover .book-season-title { text-decoration: underline; text-underline-offset: 3px; }
     .book-season-desc { margin-top: .2rem; font-size: .88rem; line-height: 1.7; color: #6B756C; }
     .book-season-feel { margin-top: .35rem; font-size: 13px; line-height: 1.7; color: #1D4B34; }
-    .book-season-arrow { color: #A58436; flex-shrink: 0; font-weight: 700; }
+    .book-season-arrow { color: #8C6A2E; flex-shrink: 0; font-weight: 700; }
 
     /* 目錄分類 chips 在頂端 sticky 導覽列 */
     @media (min-width: 1024px) {
@@ -260,16 +275,19 @@ const toolListSchema = JSON.stringify({
         flex-shrink: 0;
     }
     .book-group-meta { display: flex; align-items: baseline; gap: .65rem; flex-wrap: wrap; }
-    .book-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #A58436; }
+    .book-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #8C6A2E; }
     .book-group-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #161511; }
     .book-group-desc { color: #5C665D; font-size: .86rem; }
     .book-list { margin-top: 1.15rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
-    .book-tool { display: block; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-tool { display: flex; align-items: baseline; gap: 1rem; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-tool-body { flex: 1; min-width: 0; }
+    .book-tool-arrow { margin-left: auto; color: #1D4B34; font-weight: 700; flex-shrink: 0; }
     .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
     .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
     .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #6B756C; }
     @media (min-width: 768px) {
-        .book-tool { display: flex; align-items: baseline; gap: 1.5rem; }
+        .book-tool { gap: 1.5rem; }
+        .book-tool-body { display: flex; align-items: baseline; gap: 1.5rem; }
         .book-tool-title { flex-shrink: 0; }
         .book-tool-desc { margin-top: 0; margin-left: auto; text-align: right; max-width: 55%; }
     }
@@ -303,7 +321,7 @@ const toolListSchema = JSON.stringify({
     .book-faq:last-of-type { border-bottom: 1px solid #E3DCCB; }
     .book-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; cursor: pointer; list-style: none; font-size: .95rem; font-weight: 600; color: #1C1B1A; }
     .book-faq summary::-webkit-details-marker { display: none; }
-    .book-faq summary span { color: #A58436; flex-shrink: 0; }
+    .book-faq summary span { color: #8C6A2E; flex-shrink: 0; }
     .book-faq p { padding-bottom: 1.15rem; font-size: .92rem; line-height: 1.85; color: #5C665D; }
 
     /* 頁尾編者按：全頁唯一大色塊（深綠） */
@@ -330,17 +348,17 @@ const toolListSchema = JSON.stringify({
     <div class="book-home">
     <section class="book-hero">
         <div class="book-col">
-            <div class="book-masthead">
-                <span class="book-brand">TaiCalc</span>
-                <span class="book-count">{displayTools.length} 支工具 · {platformGovernance.dataYear}</span>
-            </div>
-            <p class="book-kicker" style="margin-top: 1.6rem;">台灣生活計算工具</p>
+          <div class="book-hero-grid">
+            <div>
+            <p class="book-kicker">台灣生活計算工具 · {displayTools.length} 支 · {platformGovernance.dataYear}</p>
             <h1 class="book-h1">
                 這筆錢到底多少？<br />先算給你看。
             </h1>
             <p class="book-sub">
                 薪水實拿、每月電費、年終扣多少、退休夠不夠——填幾個數字，馬上知道答案。不用註冊，你填的數字只留在自己的手機或電腦裡。
             </p>
+            </div>
+            <div>
 
             <div id="tool-discovery" data-tool-catalog={toolCatalogJson} data-synonyms={synonymsJson} class="book-search">
                 <div class="book-search-row relative">
@@ -354,19 +372,29 @@ const toolListSchema = JSON.stringify({
                     <p id="search-status" class="sr-only" aria-live="polite"></p>
                 </div>
                 <p class="book-quick">
-                    <span class="book-quick-label">試試看</span><span class="book-quick-item"><a href="/tools/salary-calculator?salary=45000" data-sfx="tap">月薪 45,000 上班族</a><span class="book-dot">·</span></span><span class="book-quick-item"><a href="/tools/aircon-sizing-calculator" data-sfx="tap">4 坪西曬雅房</a><span class="book-dot">·</span></span><span class="book-quick-item"><a href="/tools/rent-subsidy-calculator" data-sfx="tap">台北單身套房 13K</a></span>
+                    <span class="book-quick-label">試試看</span><span class="book-quick-item"><a href="/tools/salary-calculator?salary=45000" data-sfx="tap">月薪 45,000 上班族</a></span><span class="book-quick-item"><a href="/tools/aircon-sizing-calculator" data-sfx="tap">4 坪西曬雅房</a></span><span class="book-quick-item"><a href="/tools/rent-subsidy-calculator" data-sfx="tap">台北單身套房 13K</a></span>
                 </p>
             </div>
+            <div class="book-answer">
+                <p class="book-answer-lab">年終季先看這筆</p>
+                <p class="book-answer-big">差 1 元，扣 4,525 元</p>
+                <p>年終領 90,501 元，公司先預扣所得稅 4,525 元；領 90,500 元免預扣所得稅。你的年終會被扣多少？</p>
+                <a href="/tools/year-end-bonus-calculator" class="book-answer-cta" data-sfx="tap">算我的年終 →</a>
+            </div>
+            </div>
+          </div>
         </div>
     </section>
 
     <nav class="book-cat-nav" aria-label="首頁分區快速跳轉">
+      <div class="book-cat-inner">
         <a href="#seasonal" data-nav-chip="seasonal" class="book-cat-chip is-active">當季</a>
         {displayGroups.map((group) => (
             <a href={`#cat-${group.slug}`} data-nav-chip={`cat-${group.slug}`} class="book-cat-chip">{group.title}</a>
         ))}
         <a href="#news" data-nav-chip="news" class="book-cat-chip">法規</a>
         <a href="#posts" data-nav-chip="posts" class="book-cat-chip">專欄</a>
+      </div>
     </nav>
 
     <section id="seasonal" class="book-section">
@@ -416,8 +444,11 @@ const toolListSchema = JSON.stringify({
                             return (
                                 <li>
                                     <a href={tool.href} class="book-tool" data-sfx="tap">
-                                        <span class="book-tool-title">{shortLabel(tool.label)}</span>
-                                        <span class="book-tool-desc">{tool.desc}</span>
+                                        <span class="book-tool-body">
+                                            <span class="book-tool-title">{shortLabel(tool.label)}</span>
+                                            <span class="book-tool-desc">{tool.desc}</span>
+                                        </span>
+                                        <span class="book-tool-arrow" aria-hidden="true">→</span>
                                     </a>
                                 </li>
                             );
@@ -425,8 +456,11 @@ const toolListSchema = JSON.stringify({
                         {(group.extraLinks ?? []).map((link) => (
                             <li>
                                 <a href={link.href} class="book-tool" data-sfx="tap">
-                                    <span class="book-tool-title">{link.label}</span>
-                                    <span class="book-tool-desc">{link.desc}</span>
+                                    <span class="book-tool-body">
+                                        <span class="book-tool-title">{link.label}</span>
+                                        <span class="book-tool-desc">{link.desc}</span>
+                                    </span>
+                                    <span class="book-tool-arrow" aria-hidden="true">→</span>
                                 </a>
                             </li>
                         ))}

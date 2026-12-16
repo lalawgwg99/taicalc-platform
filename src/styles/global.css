@@ -1366,13 +1366,11 @@ h1, h2, h3, h4, h5, h6 {
 /* Navigation */
 .site-nav {
     position: sticky;
-    top: .75rem;
+    top: 0;
     z-index: 50;
-    margin-top: .75rem;
-    border: 1px solid rgba(39, 38, 32, .16);
-    background: rgba(255, 253, 247, .94);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 10px 30px -18px rgba(23, 23, 20, .25);
+    margin-top: 0;
+    border-bottom: 1px solid #E3DCCB;
+    background: #FDFCF8;
 }
 
 .site-nav-inner {
@@ -1486,16 +1484,29 @@ h1, h2, h3, h4, h5, h6 {
     width: 2.75rem;
     height: 2.75rem;
     place-items: center;
-    border: 2px solid var(--ledger-line);
-    background: var(--ledger-yellow);
-    color: var(--ledger-ink);
+    border: 1px solid #1F4E3D;
+    border-radius: 3px;
+    background: transparent;
+    color: #1F4E3D;
 }
+.site-nav-search {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 .6rem;
+    color: #1F4E3D;
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.site-nav-sticky { position: sticky; top: 0; z-index: 50; background: #FDFCF8; }
 
 .site-mobile-menu {
     position: fixed;
     inset: 0;
     z-index: 40;
-    padding-top: 5.5rem;
+    padding-top: 4.5rem;
     background: rgba(246, 240, 228, .98);
     backdrop-filter: blur(18px);
 }
@@ -1518,13 +1529,14 @@ h1, h2, h3, h4, h5, h6 {
 
 .site-mobile-primary { font-size: 1.15rem; }
 .site-mobile-link { display: flex; gap: .8rem; font-size: .9rem; }
-.site-mobile-link span { color: var(--ledger-green); font-family: "Space Grotesk", sans-serif; }
+.site-mobile-link span { color: #8C6A2E; font-family: "Space Grotesk", sans-serif; }
 .site-mobile-label { margin: 1rem .75rem .3rem; color: var(--ledger-muted); font-size: .62rem; font-weight: 700; letter-spacing: .18em; }
-.site-mobile-rule { height: 2px; margin-top: .75rem; background: var(--ledger-line); }
+.site-mobile-rule { height: 1px; margin-top: .75rem; background: #E5DFD2; }
 
 @media (min-width: 768px) {
     .site-nav-links { display: flex; }
     .site-menu-button { display: none; }
+    .site-nav-search { display: none; }
 }
 
 /* Shared surfaces and controls */
@@ -1781,7 +1793,6 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 768px) {
     body { background-attachment: scroll; }
-    .site-nav { top: .35rem; margin-top: .35rem; }
     .site-logo small { display: none; }
     .decision-search { border-top: 2px solid var(--ledger-line); border-left: 0; }
     .decision-hero-copy { padding: 1.7rem 1.25rem 2.5rem; }
