@@ -2,33 +2,51 @@
 import Layout from '../../layouts/Layout.astro';
 
 const title = "長照專區｜外籍看護、機構補助、在宅 vs 機構費用試算｜TaiCalc";
-const description = "家裡有人需要照顧，先算錢：外籍看護每月雇主實付、住宿機構補助每月 15,000 元、在宅與機構每月總自付比較。數字依法規核實，1966 前 5 分鐘免費。";
+const description = "爸媽需要人照顧，先把錢算清楚：在家用長照服務、住機構、請外籍看護，三種方式每月自己要出多少，一頁看懂。還沒評估先打 1966，前 5 分鐘免費。";
 
 const tools = [
     {
         href: "/care/foreign-caregiver",
         label: "外籍看護費用試算",
-        desc: "每月約 26,352 元怎麼來的，逐項算給你看；80 歲免評資格先自測",
+        desc: "月薪之外還有好幾筆要付，加起來每月約 26,352 元。80 歲免評估，你家符不符合先測一下",
         big: "26,352 元/月",
     },
     {
         href: "/care/institution-subsidy",
         label: "住宿式機構補助試算",
-        desc: "每月最高 15,000 元、一年最高 18 萬，不看所得；資格與每月缺口一次算清",
+        desc: "政府每月最高補助 15,000 元，一年最高 18 萬，不看你賺多少。扣掉補助，每月還要自己出多少",
         big: "15,000 元/月",
     },
     {
         href: "/care/home-vs-institution",
-        label: "在宅 vs 機構總自付比較",
-        desc: "長照補助、耗材、家人請假成本全算進去，兩邊每月差多少",
+        label: "在家還是住機構",
+        desc: "補助、尿布耗材、家人請假少賺的錢都算進去，兩邊每月差多少，比給你看",
         big: "19,048 元/月補助範例",
     },
+];
+
+// 三種照顧方式每月自付對照（範例情境，數字皆為站內既有已核實口徑）：
+// 在家：CMS 4 級一般戶、交通第一區、額度用滿，自付 3,907（政府補助 19,048）。
+// 住機構：月費 45,000（機構補助試算預設的平均參考值）扣補助 15,000，自付 30,000。
+// 外籍看護：月薪 20,000、加班 4 天等預設情境，雇主每月約付 26,352。
+const compare = [
+    { href: "/care/home-vs-institution", label: "在家照顧", note: "用政府長照服務，額度用滿", amount: "3,907", bar: 13, color: "#1D4B34" },
+    { href: "/care/foreign-caregiver", label: "請外籍看護", note: "住在家裡全天照顧，雇主每月付的", amount: "26,352", bar: 88, color: "#5C665D" },
+    { href: "/care/institution-subsidy", label: "住機構", note: "月費 45,000 扣掉補助 15,000", amount: "30,000", bar: 100, color: "#A58436" },
 ];
 
 const articles = [
     { href: "/care/foreign-caregiver", label: "外籍看護每月要花多少" },
     { href: "/care/institution-subsidy", label: "住宿機構補助怎麼申請" },
     { href: "/care/home-vs-institution", label: "在家照顧 vs 住機構總成本" },
+];
+
+const assistiveDevices = [
+    { href: "https://shopee.tw/product/5585436/18290504700", label: "便盆椅／沐浴椅", desc: "恆伸鋁合金可收合，可架在傳統馬桶上，洗澡如廁一張搞定" },
+    { href: "https://shopee.tw/product/5818161/9698419699", label: "馬桶增高器", desc: "光星 NOVA 有扶手、高度三段可調，起身坐下膝蓋少出力" },
+    { href: "https://shopee.tw/product/5585436/1710542952", label: "單支拐杖（鋁製）", desc: "光星鋁合金拐杖，高度可調，台灣製" },
+    { href: "https://shopee.tw/product/101928539/2277232749", label: "助行器", desc: "恆伸鋁合金ㄇ型助行器，可折疊收合" },
+    { href: "https://shopee.tw/product/5585436/64132475", label: "輪椅", desc: "康揚鋁合金輪椅飛揚 100，居家外出都適用" },
 ];
 ---
 
@@ -40,11 +58,40 @@ const articles = [
                 家裡有人需要照顧，<br />先把錢算清楚
             </h1>
             <p class="mt-4 text-[0.95rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
-                請外籍看護、住機構、還是用政府長照服務在家照顧——三條路的每月實際支出，
-                用法規核實過的數字算給你看。還沒評估過失能等級，先打 1966（前 5 分鐘免費）申請評估，
-                等級出來再回來算。
+                在家照顧、住機構、請外籍看護，三種方式每月要花多少錢，這頁先給你一個底。
+                還沒評估過，先打 1966 申請評估，前 5 分鐘免費。
+                評估會給一個等級，叫 CMS，數字越大，代表需要幫忙的地方越多，補助也越多。
+                負責評估和安排服務的單位叫照管中心，之後很多事都要跟他們聯絡。
             </p>
         </header>
+
+        <section class="py-10 border-b border-[#E3DCCB]" aria-label="三種照顧方式每月自付對照">
+            <h2 class="font-serif text-[1.375rem] md:text-[1.625rem] font-bold text-[#161511]">三種方式，每月自己要出多少</h2>
+            <p class="mt-2 text-[0.95rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+                先看一個範例：CMS 4 級、一般戶。長條越長，每月自己出的錢越多。
+                這只是讓你有個底，你家的數字點進去算。
+            </p>
+            <div class="mt-8 space-y-7">
+                {compare.map((row) => (
+                    <a href={row.href} data-next-tool class="group block">
+                        <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                            <span class="text-[1rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">{row.label}
+                                <span class="ml-2 text-[0.85rem] font-normal text-[#5C665D]">{row.note}</span>
+                            </span>
+                            <span class="font-serif text-[2.5rem] leading-none font-bold tabular-nums whitespace-nowrap" style={`color:${row.color}`}>{row.amount}<span class="ml-1 text-[0.9rem] font-sans font-semibold text-[#5C665D]">元/月</span></span>
+                        </span>
+                        <span class="mt-2.5 block h-3.5 rounded-full bg-[#EFE9DA]">
+                            <span class="block h-full rounded-full" style={`width:${row.bar}%;background:${row.color}`}></span>
+                        </span>
+                    </a>
+                ))}
+            </div>
+            <p class="mt-6 text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+                在家照顧的 3,907 元是把補助額度用滿時自己出的那份，政府另外幫你出 19,048 元；
+                尿布耗材、家人請假少賺的錢還沒算進去。住機構的月費 45,000 元是平均參考值，
+                每家機構不一樣，簽約前先問清楚。外籍看護不含吃住，第一年另有一次性的仲介費。
+            </p>
+        </section>
 
         <section class="py-10" aria-label="長照試算工具">
             {tools.map((tool) => (
@@ -71,8 +118,34 @@ const articles = [
                 ))}
             </ul>
             <p class="mt-8 text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
-                本專區數字核對日 2026-12-09，依據《長期照顧服務申請及給付辦法》與衛生福利部公告；
-                部分負擔小數點後無條件捨去。實際補助以照管中心核定為準。
+                這裡的數字照《長期照顧服務申請及給付辦法》和衛生福利部的公告算。
+                「部分負擔」就是自己要出的那一份，小數點後直接捨去。
+                每個家庭的情況不同，最後補助多少，以照管中心核定的為準。
+            </p>
+        </section>
+
+        <section class="py-4" aria-label="常用輔具">
+            <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-2">常用輔具</h2>
+            <p class="text-[0.9rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+                輪椅、拐杖這些輔具，政府有補助：第一組三年 40,000 元，一般戶自己出 30%。
+                先申請評估，等照管中心核定可以買哪一項再買，補助才領得到。
+                急用想先買也可以，怎麼核銷先問照管中心一聲。
+            </p>
+            <ul class="mt-2">
+                {assistiveDevices.map((item) => (
+                    <li class="border-b border-[#E3DCCB]">
+                        <a href={item.href} rel="sponsored nofollow noopener" target="_blank" class="flex min-h-[44px] items-center justify-between gap-4 py-3 transition-colors group">
+                            <span>
+                                <span class="block text-[0.95rem] font-medium text-[#1C1B1A] group-hover:text-[#1D4B34] transition-colors">{item.label}</span>
+                                <span class="block mt-0.5 text-[0.85rem] leading-relaxed text-[#5C665D]">{item.desc}</span>
+                            </span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+            <p class="mt-4 text-[0.8rem] leading-relaxed text-[#8A928A]">
+                以上連結含分潤，你用同樣價格購買，站方獲得小額回饋。
             </p>
         </section>
     </div>
