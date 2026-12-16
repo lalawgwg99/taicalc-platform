@@ -70,7 +70,7 @@
                 <span class="mt-1 block text-xs leading-relaxed text-ink-500">照建議級距挑 1 級能效機型，下單前先到補助專屬網站確認型號在補助名單內。</span>
                 <span class="mt-2 inline-flex px-0 py-0.5 text-[11px] font-semibold tracking-wider text-[#7A5C1E]" data-affiliate-badge>前往選購</span>
               </a>
-              <a href="https://jazzhome.pages.dev/models" rel="sponsored nofollow noopener" target="_blank"
+              <a href="https://jazzhome.pages.dev/models?utm_source=taicalc&utm_medium=crosslink&utm_campaign=aircon" rel="sponsored nofollow noopener" target="_blank"
                 class="block text-left border-t border-[#E3DCCB] pt-3 min-h-[44px] transition-all"
                 data-affiliate-slot data-partner-id="home365-models" data-partner-placement="aircon_sizing_result"
                 data-offer-type="appliance" data-partner-status="active"

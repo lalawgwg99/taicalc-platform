@@ -136,7 +136,13 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             function gtag(){dataLayer.push(arguments);}
             window.gtag = gtag;
             gtag('js', new Date());
-            gtag('config', gaId);
+            // 內部流量標記：裝置開一次 ?internal=1 後，之後逛站都帶 traffic_type internal（GA 後台開篩選器後排除）
+            try {
+                if (new URLSearchParams(location.search).get('internal') === '1') localStorage.setItem('taicalc_internal', '1');
+            } catch (e) {}
+            var isInternal = false;
+            try { isInternal = localStorage.getItem('taicalc_internal') === '1'; } catch (e) {}
+            gtag('config', gaId, isInternal ? { traffic_type: 'internal' } : {});
         </script>
         <slot name="head" />
     </head>
