@@ -101,7 +101,7 @@
         </div>
 
         <!-- ── 單一模式結果 ── -->
-        <div v-if="mode === 'single'" class="calc-result-col">
+        <div v-if="mode === 'single'" id="salary-result" class="calc-result-col">
             <!-- 主要數字（收據式） -->
             <div class="receipt-card">
                 <div class="receipt-head">
@@ -539,6 +539,14 @@
                 年終獎金不扣月勞健保費；單筆年終超過投保薪資 4 倍時，超過部分扣繳 {{ (SUPPLEMENTARY_HEALTH_RATE * 100).toFixed(2) }}% 二代健保補充保費。
             </p>
         </div>
+
+        <!-- 手機常駐結果條（2026-12-16 設計課）：結果在長表單下方，手機首屏看不到實拿；
+             底部常駐一句答案，點了跳到明細。桌機右欄 sticky 已看得到，不顯示。 -->
+        <a v-if="mode === 'single'" href="#salary-result" class="mobile-result-bar">
+            <span class="mobile-result-label">每月實拿</span>
+            <strong class="mobile-result-value" aria-live="polite">${{ monthlyNet.toLocaleString() }}</strong>
+            <span class="mobile-result-more">看明細 ↓</span>
+        </a>
     </div>
 </template>
 
@@ -1107,3 +1115,13 @@ function clearRememberedInputs() {
     nextTick(() => rememberGate.sync());
 }
 </script>
+
+<style scoped>
+.mobile-result-bar{display:none}
+@media (max-width:1023px){
+  .mobile-result-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));background:#161511;color:#FDFCF8;text-decoration:none}
+  .mobile-result-label{font-size:.85rem;letter-spacing:.08em;white-space:nowrap}
+  .mobile-result-value{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mobile-result-more{margin-left:auto;font-size:.85rem;color:#D8C98A;white-space:nowrap}
+}
+</style>
