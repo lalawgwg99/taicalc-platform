@@ -70,10 +70,11 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     ],
   },
   electricity: {
-    version: 'ELECTRICITY-2026.07',
+    version: 'ELECTRICITY-2026.12',
     dataYear: '2026 年度',
     updatedAt: toolLastUpdated['/tools/electricity-calculator'],
     sources: [
+      { label: '經濟部（2026-12-16 電價審議會決議：115 年下半年電價不調整）', href: 'https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=124874' },
       { label: '台電（住宅用電電價表）', href: 'https://www.taipower.com.tw/2289/2290/46940/simpleList' },
       { label: '台電（租屋電費查詢）', href: 'https://service.taipower.com.tw/ebpps2/simplebill/tenant/simple-query-bill' },
       { label: '經濟部能源署（住宅家電汰舊換新節能補助）', href: 'https://save3000.moeaea.gov.tw' },
