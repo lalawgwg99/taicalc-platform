@@ -138,7 +138,9 @@ export function calculateDividendTax(
 
   const combinedTaxableIncome = otherNet + dividend;
   const combinedBaseTax = calculateDividendProgressiveTax(combinedTaxableIncome, year);
-  const combinedTotalTax = Math.max(0, combinedBaseTax - dividendCredit);
+  // 抵減有餘可退稅（所得稅法第 15 條第 4 項、財政部稅務入口網）：
+  // 合併總稅額可為負數，負數即退稅金額，不可歸零（2026-12-16 巡檢修復）。
+  const combinedTotalTax = combinedBaseTax - dividendCredit;
 
   const separateOtherTax = calculateDividendProgressiveTax(otherNet, year);
   const separateDividendTax = money(dividend * SEPARATE_DIVIDEND_TAX_RATE);

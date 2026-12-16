@@ -110,13 +110,23 @@ describe('calculateDividendTax', () => {
     expect(r.recommendation).toBe('tie');
   });
 
-  it('無其他所得、股利 10 萬：抵減 8,500 大於級距稅 5,000，合併總稅歸零、省 28,000', () => {
+  it('無其他所得、股利 10 萬：抵減 8,500 大於級距稅 5,000，抵減有餘退稅 3,500、省 31,500', () => {
+    // 所得稅法第 15 條第 4 項：可抵減稅額抵減應納稅額後仍有餘額，可以退稅
+    // （財政部稅務入口網）。合併總稅額為負數＝退稅，不可歸零。
     const r = calculateDividendTax(100_000, 0, '115');
     expect(r.combinedBaseTax).toBe(5_000);
-    expect(r.combinedTotalTax).toBe(0);
+    expect(r.combinedTotalTax).toBe(-3_500);
     expect(r.separateTotalTax).toBe(28_000);
-    expect(r.saving).toBe(28_000);
+    expect(r.saving).toBe(31_500);
     expect(r.recommendation).toBe('combined');
+  });
+
+  it('股利 50 萬、其他淨額 10 萬：級距稅 30,000、抵減 42,500，合併退稅 12,500', () => {
+    const r = calculateDividendTax(500_000, 100_000, '115');
+    expect(r.combinedTotalTax).toBe(-12_500);
+    expect(r.combinedDividendTax).toBe(-17_500);
+    expect(r.separateTotalTax).toBe(145_000);
+    expect(r.saving).toBe(157_500);
   });
 
   it('無效或負數輸入視為 0，不穿透計算', () => {

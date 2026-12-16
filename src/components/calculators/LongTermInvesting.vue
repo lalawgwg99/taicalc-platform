@@ -91,7 +91,7 @@
           <SnapshotButton
             tool-name="長期投資試算-費用比較"
             :metrics="[
-              { label: '本金', value: money(safe(principal)) },
+              { label: '本金', value: money(Math.min(1e12, safe(principal))) },
               { label: '費用率 A／B', value: `${feeLabel(feeA)}／${feeLabel(feeB)}` },
               { label: `${compareYears} 年差額`, value: money(feeDiffAbs) },
             ]"
@@ -136,36 +136,43 @@ const assets = [
 ] as const;
 const selectedAsset = ref('custom-tw'), unitPrice = ref(0), shares = ref(0), exchangeRate = ref(32);
 const activeAsset = computed(() => assets.find((item) => item.id === selectedAsset.value) ?? assets[0]);
-const holdingValue = computed(() => safe(unitPrice.value) * safe(shares.value) * (activeAsset.value.currency === 'USD' ? safe(exchangeRate.value) : 1));
+const holdingValue = computed(() => capped(unitPrice.value, 1e7) * capped(shares.value, 1e9) * (activeAsset.value.currency === 'USD' ? capped(exchangeRate.value, 1000) : 1));
 const applyAsset = () => { unitPrice.value = 0; };
 const useHoldingValue = () => { principal.value = Math.round(holdingValue.value); window.taicalcTrackEvent?.('asset_preset_apply', { asset: selectedAsset.value }); };
 const safe = (n: number) => Math.max(0, Number.isFinite(n) ? n : 0);
+// 上限箝制（2026-12-16 巡檢）：本金填 1e308 會顯示 $∞／$非數值；
+// 費用率填到上萬 % 會讓月報酬率 < -100% 爆炸。金額與費率都給合理上限，
+// 超過按上限計算（與年數上限 60 年同一種處理）。
+const capped = (n: number, max: number) => Math.min(max, safe(n));
+const capPrincipal = () => capped(principal.value, 1e12);
+const capMonthly = () => capped(monthly.value, 1e9);
+const capRate = (n: number) => capped(n, 100);
 // 主流程年數箝制 0–60 年並取整（未箝制時 100,000 年會顯示 $∞、1e9 年凍結分頁）
 const calcYears = computed(() => Math.min(60, Math.max(0, Math.round(Number(years.value) || 0))));
 const futureValue = (rate: number, includeShock = false) => {
-  let value = safe(principal.value);
+  let value = capPrincipal();
   const months = calcYears.value * 12;
   const monthlyRate = rate / 12;
   for (let month = 1; month <= months; month++) {
-    value = value * (1 + monthlyRate) + safe(monthly.value);
+    value = value * (1 + monthlyRate) + capMonthly();
     if (includeShock && month === Math.min(months, Math.max(1, Math.round(safe(shockYear.value) * 12)))) value *= 1 - Math.min(1, safe(drawdown.value) / 100);
   }
   return value;
 };
 const result = computed(() => {
-  const gross = safe(returnRate.value) / 100;
-  const net = gross - safe(feeRate.value) / 100;
+  const gross = capRate(returnRate.value) / 100;
+  const net = gross - capRate(feeRate.value) / 100;
   const nominalValue = futureValue(net);
   const noFeeValue = futureValue(gross);
   const yearsValue = calcYears.value;
-  const contributions = safe(principal.value) + safe(monthly.value) * yearsValue * 12;
-  const monthlyAmount = safe(monthly.value);
+  const contributions = capPrincipal() + capMonthly() * yearsValue * 12;
+  const monthlyAmount = capMonthly();
   const months = Math.round(yearsValue * 12);
   const simpleContributions = Array.from({ length: months }, (_, index) => monthlyAmount * (1 + net * ((months - index - 1) / 12))).reduce((total, value) => total + value, 0);
-  const simpleValue = safe(principal.value) * (1 + net * yearsValue) + simpleContributions;
-  return { netRate: net, nominalValue, contributions, simpleValue, compoundGain: nominalValue - simpleValue, realValue: nominalValue / Math.pow(1 + safe(inflation.value) / 100, yearsValue), feeImpact: Math.max(0, noFeeValue - nominalValue) };
+  const simpleValue = capPrincipal() * (1 + net * yearsValue) + simpleContributions;
+  return { netRate: net, nominalValue, contributions, simpleValue, compoundGain: nominalValue - simpleValue, realValue: nominalValue / Math.pow(1 + capRate(inflation.value) / 100, yearsValue), feeImpact: Math.max(0, noFeeValue - nominalValue) };
 });
-const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + safe(inflation.value) / 100, calcYears.value));
+const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + capRate(inflation.value) / 100, calcYears.value));
 const feeA = ref(1.5), feeB = ref(0.25);
 // 費用 A/B 比較沿用舊基金費用頁的複利邏輯（本金年複利、每月投入月複利），
 // 與本頁主流程的按月複利不同；為保留舊頁已驗證的數字（本金 100 萬、月投 1 萬、
@@ -173,8 +180,8 @@ const feeA = ref(1.5), feeB = ref(0.25);
 // 比較區不用本頁的 futureValue，另算。
 const feeCompareFv = (ratePct: number, yrs: number) => {
   const r = ratePct / 100;
-  const p = safe(principal.value);
-  const m = safe(monthly.value);
+  const p = capPrincipal();
+  const m = capMonthly();
   const lump = p * Math.pow(1 + r, yrs);
   if (m <= 0) return lump;
   const rm = r / 12;
@@ -184,13 +191,13 @@ const feeCompareFv = (ratePct: number, yrs: number) => {
 };
 const compareYears = computed(() => Math.min(50, Math.max(0, Math.round(Number(years.value) || 0))));
 const feeLabel = (v: number | string | null) => (v === null || v === '' || !Number.isFinite(Number(v)) ? '未填' : `${Math.max(0, Number(v))}%`);
-const feeGross = computed(() => feeCompareFv(safe(returnRate.value), compareYears.value));
-const feeAValue = computed(() => feeCompareFv(safe(returnRate.value) - safe(feeA.value), compareYears.value));
-const feeBValue = computed(() => feeCompareFv(safe(returnRate.value) - safe(feeB.value), compareYears.value));
+const feeGross = computed(() => feeCompareFv(capRate(returnRate.value), compareYears.value));
+const feeAValue = computed(() => feeCompareFv(capRate(returnRate.value) - capRate(feeA.value), compareYears.value));
+const feeBValue = computed(() => feeCompareFv(capRate(returnRate.value) - capRate(feeB.value), compareYears.value));
 const feeDiffAB = computed(() => feeBValue.value - feeAValue.value);
 const feeDiffAbs = computed(() => Math.abs(feeDiffAB.value));
-const feeHorizonRows = computed(() => [10, 20, 30].map((y) => ({ y, diff: feeCompareFv(safe(returnRate.value) - safe(feeB.value), y) - feeCompareFv(safe(returnRate.value) - safe(feeA.value), y) })));
-const money = (value: number) => new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(value);
+const feeHorizonRows = computed(() => [10, 20, 30].map((y) => ({ y, diff: feeCompareFv(capRate(returnRate.value) - capRate(feeB.value), y) - feeCompareFv(capRate(returnRate.value) - capRate(feeA.value), y) })));
+const money = (value: number) => Number.isFinite(value) ? new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(value) : '—';
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
 const metrics = computed(() => [
   { label: '投入本金', value: money(result.value.contributions) },

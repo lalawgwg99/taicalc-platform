@@ -471,34 +471,40 @@ const dcaRecords = ref([
 const addRecord = () => dcaRecords.value.push({ price: '', qty: '' });
 const removeRecord = (i) => dcaRecords.value.splice(i, 1);
 
-const fmt = (n) => (n ? n.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '0');
+const fmt = (n) => (Number.isFinite(n) && n ? n.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '0');
+
+// 輸入守衛（2026-12-16 巡檢）：負數／非數字（abc）／空值一律視為 0，
+// 不可出現買進價 -100 算出 +20 萬獲利、0 股還扣 40 元手續費這類不合理結果。
+const num = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
 
 const userSettings = computed(() => {
   const d = parseFloat(settings.value.discount);
   return {
-    discountFactor: (d || 10) / 10,
-    minFee: parseInt(settings.value.minFee) || 0,
+    // 折扣只接受 0<折<=10（10 折＝無折扣）；空值／0／負數／非數字沿用舊行為視為無折扣
+    discountFactor: d > 0 ? Math.min(d, 10) / 10 : 1,
+    minFee: Math.max(0, parseInt(settings.value.minFee) || 0),
   };
 });
 
 const calculateFee = (amount) => {
+  if (!(amount > 0)) return 0; // 沒成交（0 股／0 元）不收最低手續費
   const rawFee = amount * 0.001425;
   const discountedFee = Math.floor(rawFee * userSettings.value.discountFactor);
   return Math.max(userSettings.value.minFee, discountedFee);
 };
 
 const result = computed(() => {
-  const bp = buyPrice.value || 0;
-  const sp = sellPrice.value || 0;
-  const q = qty.value || 0;
+  const bp = num(buyPrice.value);
+  const sp = num(sellPrice.value);
+  const q = num(qty.value);
   const taxRate = stockTypes.find((t) => t.id === stockType.value).tax;
 
   const buyAmt = bp * q;
   const buyFee = calculateFee(buyAmt);
   const totalBuyCost = buyAmt + buyFee;
 
-  const totalCashDiv = cashDividend.value * q;
-  const newShares = q * (stockDividend.value / 10);
+  const totalCashDiv = num(cashDividend.value) * q;
+  const newShares = q * (num(stockDividend.value) / 10);
 
   const totalQtySold = q + newShares;
   const realSellAmt = sp * totalQtySold;
@@ -520,17 +526,26 @@ const result = computed(() => {
   };
 });
 
+// 賣多少才不賠：賣出手續費有最低 20 元門檻，小額交易用百分比近似會低估，
+// 改固定點迭代把 calculateFee（含最低手續費與無條件捨去）算進去。
+const breakevenFor = (totalBuyCost, q, taxRate) => {
+  if (!(q > 0)) return 0;
+  const factor = 0.001425 * userSettings.value.discountFactor + taxRate;
+  let price = totalBuyCost / (q * (1 - factor));
+  for (let i = 0; i < 5; i++) {
+    price = (totalBuyCost + calculateFee(price * q)) / (q * (1 - taxRate));
+  }
+  return Math.ceil(price * 100) / 100;
+};
+
 const breakevenPrice = computed(() => {
-  const bp = buyPrice.value || 0;
-  const q = qty.value || 0;
+  const bp = num(buyPrice.value);
+  const q = num(qty.value);
   if (q === 0) return 0;
   const taxRate = stockTypes.find((t) => t.id === stockType.value).tax;
   const buyAmt = bp * q;
-  const buyFee = calculateFee(buyAmt);
-  const totalBuyCost = buyAmt + buyFee;
-  const factor = 0.001425 * userSettings.value.discountFactor + taxRate;
-  let estimatedPrice = totalBuyCost / (q * (1 - factor));
-  return Math.ceil(estimatedPrice * 100) / 100;
+  const totalBuyCost = buyAmt + calculateFee(buyAmt);
+  return breakevenFor(totalBuyCost, q, taxRate);
 });
 
 const dcaResult = computed(() => {
@@ -538,8 +553,8 @@ const dcaResult = computed(() => {
   let totalC = 0;
 
   dcaRecords.value.forEach((r) => {
-    const p = Number(r.price) || 0;
-    const q = Number(r.qty) || 0;
+    const p = num(Number(r.price));
+    const q = num(Number(r.qty));
     if (q > 0) {
       const amt = p * q;
       const fee = calculateFee(amt);
@@ -550,14 +565,12 @@ const dcaResult = computed(() => {
 
   const avg = totalQ > 0 ? totalC / totalQ : 0;
   const taxRate = stockTypes.find((t) => t.id === stockType.value).tax;
-  const factor = 0.001425 * userSettings.value.discountFactor + taxRate;
-  const be = totalQ > 0 ? totalC / (totalQ * (1 - factor)) : 0;
 
   return {
     totalQty: totalQ,
     totalCost: totalC,
     avgPrice: avg,
-    breakeven: Math.ceil(be * 100) / 100,
+    breakeven: breakevenFor(totalC, totalQ, taxRate),
   };
 });
 

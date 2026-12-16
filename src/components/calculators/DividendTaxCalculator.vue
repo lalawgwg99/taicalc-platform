@@ -34,7 +34,7 @@
                 :main-value="verdictValue"
                 main-tone="brand"
                 :rows="[
-                    { label: '合併計稅總稅額', value: `$${fmt(result.combinedTotalTax)}` },
+                    { label: '合併計稅總稅額', value: taxLabel(result.combinedTotalTax) },
                     { label: '分離課稅總稅額', value: `$${fmt(result.separateTotalTax)}` },
                 ]"
             />
@@ -43,7 +43,7 @@
                 title="合併計稅"
                 subtitle="股利併入綜所，享 8.5% 抵減"
                 main-label="總稅額"
-                :main-value="`$${fmt(result.combinedTotalTax)}`"
+                :main-value="taxLabel(result.combinedTotalTax)"
                 :rows="[
                     { label: '綜合所得淨額（含股利）', value: `$${fmt(result.combinedTaxableIncome)}` },
                     { label: '級距稅額', value: `$${fmt(result.combinedBaseTax)}` },
@@ -142,6 +142,9 @@ const insight = computed(() => {
     } else if (r.dividendCredit > 0) {
         parts.push(`股利抵減 $${fmt(r.dividendCredit)}，離上限 8 萬元還差 $${fmt(80000 - r.dividendCredit)}（股利到 941,177 元才抵滿）。`)
     }
+    if (r.combinedTotalTax < 0) {
+        parts.push(`合併計稅不只不用繳稅，抵減有餘還可以退稅 $${fmt(-r.combinedTotalTax)}（所得稅法第 15 條第 4 項）；記得申報才退得到，國稅局不會自動退。`)
+    }
     if (r.combinedDividendTax <= 0) {
         parts.push('抵減比股利推升的稅還多：合併下股利這塊等於不用錢，多的抵減還幫你省了其他所得的稅。')
     } else if (r.combinedDividendRate > 0.28) {
@@ -156,6 +159,8 @@ const insight = computed(() => {
 })
 
 const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
+// 合併總稅額為負數＝抵減有餘退稅（所得稅法第 15 條第 4 項），標明退稅不要顯示 $-12,500
+const taxLabel = (n) => n < 0 ? `−$${fmt(-n)}（退稅）` : `$${fmt(n)}`
 const pct = (r) => `${(r * 100).toFixed(1).replace(/\.0$/, '')}%`
 
 watch(dividendIncome, (v) => { if (v < 0) dividendIncome.value = 0; if (v > 100000000) dividendIncome.value = 100000000 })

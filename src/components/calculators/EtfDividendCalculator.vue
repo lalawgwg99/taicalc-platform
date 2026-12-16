@@ -36,7 +36,7 @@
                         class="input-clean font-semibold tabular-nums">
                 </div>
             </div>
-            <p class="text-[11px] text-ink-400">單次配息滿 2 萬元要扣 2.11% 健保補充保費。配息還要併進綜合所得稅申報。</p>
+            <p class="text-[11px] text-ink-400">單次配息滿 2 萬元要扣 2.11% 健保補充保費（單次計費上限 1,000 萬元）。補充保費只扣配息裡股利所得（54C）那一塊，已實現資本利得與收益平準金不算；配息還要併進綜合所得稅申報。</p>
         </div>
 
         </div>
@@ -117,9 +117,14 @@ const rememberGate = createSaveGate();
 const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 
 const SUPP_THRESHOLD = 20000
+// 單次給付計費上限 1,000 萬元：超過的部分不扣，單次補充保費最高 211,000 元
+// （全民健康保險扣取及繳納補充保險費辦法；2026-12-16 巡檢補上，原本無上限會多扣）。
+const SUPP_CAP = 10000000
+// 非數字／負數守衛：輸入 abc 時 v-model.number 會留下字串，不可穿透計算（會出現 NaN%）
+const num = (v) => Number.isFinite(v) ? Math.max(0, v) : 0
 
-const totalDividend = computed(() => Math.round((shares.value || 0) * (dividendPerShare.value || 0)))
-const suppFee = computed(() => totalDividend.value >= SUPP_THRESHOLD ? Math.round(totalDividend.value * SUPPLEMENTARY_HEALTH_RATE) : 0)
+const totalDividend = computed(() => Math.round(num(shares.value) * num(dividendPerShare.value)))
+const suppFee = computed(() => totalDividend.value >= SUPP_THRESHOLD ? Math.round(Math.min(totalDividend.value, SUPP_CAP) * SUPPLEMENTARY_HEALTH_RATE) : 0)
 const netDividend = computed(() => totalDividend.value - suppFee.value)
 
 const annualDividend = computed(() => totalDividend.value * (frequency.value || 1))
@@ -127,17 +132,17 @@ const annualSuppFee = computed(() => {
     // 簡化：以單次門檻逐次判斷
     let fee = 0
     for (let i = 0; i < (frequency.value || 1); i++) {
-        if (totalDividend.value >= SUPP_THRESHOLD) fee += Math.round(totalDividend.value * SUPPLEMENTARY_HEALTH_RATE)
+        if (totalDividend.value >= SUPP_THRESHOLD) fee += Math.round(Math.min(totalDividend.value, SUPP_CAP) * SUPPLEMENTARY_HEALTH_RATE)
     }
     return fee
 })
 const annualNet = computed(() => annualDividend.value - annualSuppFee.value)
 const annualYield = computed(() => {
-    const p = price.value || 0
+    const p = num(price.value)
     if (p <= 0) return null
-    return (((dividendPerShare.value || 0) * (frequency.value || 1)) / p * 100).toFixed(2)
+    return ((num(dividendPerShare.value) * (frequency.value || 1)) / p * 100).toFixed(2)
 })
-const totalValue = computed(() => Math.round((shares.value || 0) * (price.value || 0)))
+const totalValue = computed(() => Math.round(num(shares.value) * num(price.value)))
 
 const insight = computed(() => {
     const parts = []
