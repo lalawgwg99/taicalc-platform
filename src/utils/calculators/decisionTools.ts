@@ -136,7 +136,13 @@ export function calculateDebtConsolidation(
 ) {
   // 保留原始編號：壞帳被排除後，推算利率的「第 N 筆」標示才不會錯位
   const valid = debts
-    .map((d, index) => ({ ...d, index }))
+    .map((d, index) => ({
+      balance: fin(d.balance),
+      // 期數取整並封頂 600：小數期數／天文期數不可穿透總利息計算
+      months: Math.min(MAX_LOAN_MONTHS, Math.round(fin(d.months))),
+      payment: fin(d.payment),
+      index,
+    }))
     .filter(d => d.balance > 0 && d.months > 0 && d.payment > 0);
   // 每筆：推算年利率；剩餘總利息 = 月付×期數 − 本金（精確，不用模擬）
   const per = valid.map(d => {

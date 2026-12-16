@@ -75,7 +75,7 @@ function simulate(
 
   const balances = new Map<number, number>(active.map((debt) => [debt.index, debt.balance]));
   const payoffMonths = new Map<number, number>();
-  const monthlyBudget = active.reduce((sum, debt) => sum + debt.minPayment, 0) + Math.max(0, extraPayment);
+  const monthlyBudget = active.reduce((sum, debt) => sum + debt.minPayment, 0) + Math.max(0, fin(extraPayment));
   let totalPaid = 0;
   let months = 0;
   let exceededLimit = false;

@@ -142,7 +142,12 @@ const parseDate = (iso: string): Date | null => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
   if (!match) return null;
   const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return Number.isNaN(date.getTime()) ? null : date;
+  // 2026-02-30 這類不存在的日期 JS 會自動進位，須驗證年月日未被改寫
+  const valid = !Number.isNaN(date.getTime())
+    && date.getFullYear() === Number(match[1])
+    && date.getMonth() === Number(match[2]) - 1
+    && date.getDate() === Number(match[3]);
+  return valid ? date : null;
 };
 
 const formatDate = (date: Date): string => {
@@ -193,7 +198,8 @@ export const calcStudentLoan = (input: StudentLoanInput): StudentLoanSummary => 
 
   const months = repaymentMonths(semesters);
   const monthlyPayment = roundYuan(annuityMonthlyPayment(principal, annualRatePct, months));
-  const totalInterest = monthlyPayment * months - principal;
+  // 本金極小時月付四捨五入可能讓總利息變負數，利息下限為 0
+  const totalInterest = Math.max(0, monthlyPayment * months - principal);
   const graceYears = graceYearsOf(grace);
   const start = repaymentStartDate(input.graduationDate, grace);
   const startDate = parseDate(start) ?? new Date(2028, 6, 1);
@@ -221,13 +227,13 @@ export const calcStudentLoan = (input: StudentLoanInput): StudentLoanSummary => 
     annualRatePct,
     monthlyPayment,
     totalInterest,
-    totalPayment: monthlyPayment * months,
+    totalPayment: principal + totalInterest,
     graceYears,
     repaymentStart: start,
     payoffDate,
     atPreviousRate: {
       monthlyPayment: prevMonthly,
-      totalInterest: prevMonthly * months - principal
+      totalInterest: Math.max(0, prevMonthly * months - principal)
     },
     relief: {
       interestOnly: {
@@ -251,7 +257,7 @@ export const calcStudentLoan = (input: StudentLoanInput): StudentLoanSummary => 
         monthlyDuring: extendedMonthly,
         maxYears: Math.round(months * EXTENSION_MULTIPLIER) / 12,
         monthlyAfter: extendedMonthly,
-        totalInterestAfter: extendedMonthly * extendedMonths - principal,
+        totalInterestAfter: Math.max(0, extendedMonthly * extendedMonths - principal),
         note: '須先用完 12 次緩繳、再專案向承貸銀行申請；一學期以 1.5 年計（低收／中低收 2 年），延長期間利率減 0.1% 政府補貼，月付變輕、總利息變多。'
       }
     }

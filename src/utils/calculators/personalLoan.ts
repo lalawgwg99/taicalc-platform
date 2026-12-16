@@ -42,7 +42,8 @@ export function calculatePersonalLoan(input: PersonalLoanInput) {
   const totalCost = totalInterest + totalFees;
   // 總支出＝全部還款（月付×期數）＋全部費用；開辦費不論內扣或另付都計入成本
   const totalPaid = hasLoan ? payment * months + totalFees : 0;
-  const netProceeds = amount - originationFee;
+  // 無有效貸款（金額或期數為 0）時實際撥付歸零，不顯示扣費後的假數字
+  const netProceeds = hasLoan ? amount - originationFee : 0;
   const monthlyOutflow = payment + monthlyFee;
   // 開辦費等於或超過貸款金額時淨撥付為 0，IRR 無解：不得誤報 APR 0.00%
   const aprInvalid = hasLoan && netProceeds <= 0;

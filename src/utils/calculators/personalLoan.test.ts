@@ -184,3 +184,12 @@ describe('calculateConsolidationComparison', () => {
     expect(r.impliedRates[0].index).toBe(1);
   });
 });
+
+describe('巡檢回歸 2026-12-16', () => {
+  it('期數為 0 時實際撥付歸零，不殘留扣費後金額', () => {
+    const r = calculatePersonalLoan({ amount: 300000, annualRate: 6, months: 0, originationFee: 3000 });
+    expect(r.hasLoan).toBe(false);
+    expect(r.netProceeds).toBe(0);
+    expect(r.payment).toBe(0);
+  });
+});

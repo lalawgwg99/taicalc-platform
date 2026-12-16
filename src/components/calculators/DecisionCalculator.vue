@@ -117,14 +117,14 @@
           <label>整合後每月多還<input v-model.number="debtPlan.extra" type="text" inputmode="decimal" class="input-clean"></label>
         </div>
       </div>
-      <ResultPanel eyebrow="整合前跟整合後" label="整合後每個月付" :value="currency(debtResult.newPayment)" :insight="debtInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: debtChartItems }" :comparison-items="scenarioComparisonItems">
+      <ResultPanel eyebrow="整合前跟整合後" label="整合後每個月付" :value="debtResult.newTermValid ? currency(debtResult.newPayment) : '—'" :insight="debtInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: debtChartItems }" :comparison-items="scenarioComparisonItems">
         <Metric label="目前月付合計" :value="currency(debtResult.currentPayment)" />
         <Metric label="整合本金" :value="currency(debtResult.balance)" />
         <Metric :label="debtResult.monthlySavings >= 0 ? '每月少付' : '每月多付'" :value="currency(Math.abs(debtResult.monthlySavings))" :tone="debtResult.monthlySavings >= 0 ? 'good' : 'bad'" />
         <Metric label="繼續繳總利息" :value="currency(debtResult.currentInterest)" />
-        <Metric label="整合總利息＋費用" :value="currency(debtResult.newCosts)" />
-        <Metric v-if="debtPlan.extra > 0" label="多還幾時能還完" :value="duration(debtResult.extraMonths)" />
-        <Metric v-if="debtPlan.extra > 0" label="多還可省利息" :value="currency(debtResult.extraSavings)" tone="good" />
+        <Metric label="整合總利息＋費用" :value="debtResult.newTermValid ? currency(debtResult.newCosts) : '—'" />
+        <Metric v-if="debtResult.newTermValid && debtPlan.extra > 0" label="多還幾時能還完" :value="duration(debtResult.extraMonths)" />
+        <Metric v-if="debtResult.newTermValid && debtPlan.extra > 0" label="多還可省利息" :value="currency(debtResult.extraSavings)" tone="good" />
         <DecisionChart title="每月還款比較" caption="柱子越短，每個月壓力越小" kind="columns" :items="debtChartItems" />
         <div v-if="debtResult.hasBroken" class="result-callout">有筆債務的月付連本金都 cover 不了，請檢查餘額、期數、月付是不是填錯。</div>
       </ResultPanel>
@@ -735,11 +735,12 @@ const debtPlan = reactive({ rate: 5, years: 5, fee: 5_000, penalty: 0, extra: 2_
 const debtResult = computed(() => calculateDebtConsolidation(debts, debtPlan.rate, debtPlan.years, debtPlan.fee, debtPlan.penalty, debtPlan.extra));
 const debtChartItems = computed(() => [
   { label: '目前月付', value: debtResult.value.currentPayment },
-  { label: '整合後', value: debtResult.value.newPayment },
-  ...(debtPlan.extra > 0 ? [{ label: '加速還款', value: debtResult.value.newPayment + debtPlan.extra, color: '#e8b26f' }] : []),
+  ...(debtResult.value.newTermValid ? [{ label: '整合後', value: debtResult.value.newPayment }] : []),
+  ...(debtResult.value.newTermValid && debtPlan.extra > 0 ? [{ label: '加速還款', value: debtResult.value.newPayment + debtPlan.extra, color: '#e8b26f' }] : []),
 ].map((item) => ({ ...item, displayValue: compactCurrency(item.value) })));
 const debtInsight = computed(() => {
   const r = debtResult.value;
+  if (!r.newTermValid) return '請輸入整合後新期限（至少 1 年），整合後月付與總成本才會算出來。';
   if (r.hasBroken) return '有筆債務月付連本金都 cover 不了，先檢查數字有沒有填錯。';
   if (r.monthlySavings > 0 && r.totalCostDiff <= 0) return '每月輕鬆、總成本也沒變多，這整合划算。辦之前還是要看綁約期和總費用年百分率。';
   if (r.monthlySavings > 0) return '每月少付，但總成本變多了（期限拉長）。拿現金流換總利息，值不值得看你現在的壓力。';

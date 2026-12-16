@@ -134,3 +134,16 @@ describe('student loan — 三種救急方案', () => {
     expect(Math.round(annuityMonthlyPayment(600000, 0.675, 144))).toBe(4339);
   });
 });
+
+describe('巡檢回歸 2026-12-16', () => {
+  const base = { semesters: 8, annualRatePct: 0.775, graduationDate: '2026-06-30', grace: 'current' as const };
+  it('本金極小（100 元）總利息不為負數', () => {
+    const r = calcStudentLoan({ ...base, totalAmount: 100 });
+    expect(r.totalInterest).toBeGreaterThanOrEqual(0);
+    expect(r.totalPayment).toBe(r.principal + r.totalInterest);
+    expect(r.atPreviousRate.totalInterest).toBeGreaterThanOrEqual(0);
+  });
+  it('不存在的畢業日期（2026-02-30）不進位，退回預設起算', () => {
+    expect(repaymentStartDate('2026-02-30', 'current')).toBe(repaymentStartDate('2026-06-30', 'current'));
+  });
+});

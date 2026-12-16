@@ -22,11 +22,11 @@
             <div class="mt-6 space-y-4 border-t border-paper-300 pt-5">
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">雪球總利息</span>
-                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ fmtMoney(result.snowball.totalInterest) }}</span>
+                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ result.snowball.exceededLimit ? '還不清' : fmtMoney(result.snowball.totalInterest) }}</span>
               </div>
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">雪崩總利息</span>
-                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ fmtMoney(result.avalanche.totalInterest) }}</span>
+                <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ result.avalanche.exceededLimit ? '還不清' : fmtMoney(result.avalanche.totalInterest) }}</span>
               </div>
               <div class="flex items-baseline justify-between gap-3">
                 <span class="text-sm text-ink-600">雪球總還款月數</span>
@@ -58,13 +58,13 @@
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-paper-200 text-ink-600">
-                    <tr v-for="(debt, index) in activeDebts" :key="index">
+                    <tr v-for="debt in activeDebts" :key="debt.origIndex">
                       <td class="py-2 pr-3">
                         {{ debt.name }}
                         <span class="block text-xs text-ink-400"><span class="whitespace-nowrap">{{ fmtMoney(debt.balance) }}</span> · {{ fmtRate(debt.annualRate) }}</span>
                       </td>
-                      <td class="py-2 pr-3 whitespace-nowrap tabular-nums">{{ payoffText(result.snowball.payoffMonths[index]) }}</td>
-                      <td class="py-2 whitespace-nowrap tabular-nums">{{ payoffText(result.avalanche.payoffMonths[index]) }}</td>
+                      <td class="py-2 pr-3 whitespace-nowrap tabular-nums">{{ payoffText(result.snowball.payoffMonths[debt.origIndex]) }}</td>
+                      <td class="py-2 whitespace-nowrap tabular-nums">{{ payoffText(result.avalanche.payoffMonths[debt.origIndex]) }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -161,8 +161,11 @@ const num = (value: unknown) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+// 保留原始編號：payoffMonths 依原始輸入順序，清掉前面筆數時表格才不會錯位
 const activeDebts = computed(() =>
-  debts.value.filter((debt) => num(debt.balance) > 0),
+  debts.value
+    .map((debt, origIndex) => ({ ...debt, origIndex }))
+    .filter((debt) => num(debt.balance) > 0),
 );
 const hasDebt = computed(() => activeDebts.value.length > 0);
 
@@ -178,8 +181,11 @@ const result = computed(() =>
   ),
 );
 
+// 只計餘額＞0 的筆數，與模擬引擎的每月預算一致（已清債務的最低應繳不算）
 const monthlyBudget = computed(() =>
-  debts.value.reduce((sum, debt) => sum + Math.max(0, num(debt.minPayment)), 0) + Math.max(0, num(extraPayment.value)),
+  debts.value
+    .filter((debt) => num(debt.balance) > 0)
+    .reduce((sum, debt) => sum + Math.max(0, num(debt.minPayment)), 0) + Math.max(0, num(extraPayment.value)),
 );
 
 const growingNames = computed(() => {
@@ -214,6 +220,7 @@ const verdictText = computed(() => {
 });
 
 const firstPayoffText = computed(() => {
+  if (result.value.snowball.exceededLimit || result.value.avalanche.exceededLimit) return '—';
   const gap = result.value.firstPayoffGapMonths;
   if (gap > 0) return `雪球早 ${gap} 個月`;
   if (gap < 0) return `雪崩早 ${-gap} 個月`;

@@ -153,3 +153,15 @@ describe('debtSnowball 引擎', () => {
     expect(result.snowball.totalPaid).toBe(60000 + result.snowball.totalInterest);
   });
 });
+
+describe('巡檢回歸 2026-12-16', () => {
+  it('每月多還為 NaN（清空欄位）不卡死、不產生 NaN 結果', () => {
+    const result = compareSnowballAvalanche(
+      [{ name: '信貸', balance: 60000, annualRate: 8, minPayment: 5000 }],
+      Number.NaN,
+    );
+    expect(result.snowball.exceededLimit).toBe(false);
+    expect(Number.isFinite(result.snowball.totalInterest)).toBe(true);
+    expect(result.snowball.payoffMonths[0]).toBe(result.snowball.months);
+  });
+});

@@ -330,3 +330,27 @@ describe('2026-12-07 稽核回歸', () => {
     expect(r.annualCashOutflow).toBe(579_762);
   });
 });
+
+describe('巡檢回歸 2026-12-16 債務整合輸入守衛', () => {
+  it('Infinity／小數期數／天文期數不穿透總利息', () => {
+    const inf = calculateDebtConsolidation(
+      [{ balance: Number.POSITIVE_INFINITY, months: 36, payment: 9500 }],
+      5, 5, 5000, 0, 0,
+    );
+    expect(inf.balance).toBe(0);
+    expect(Number.isFinite(inf.currentInterest)).toBe(true);
+    const frac = calculateDebtConsolidation(
+      [{ balance: 300000, months: 36.5, payment: 9500 }],
+      5, 5, 0, 0, 0,
+    );
+    // 期數取整 37（Math.round(36.5)=37）：總利息＝9,500×37−300,000
+    expect(frac.currentInterest).toBe(9500 * 37 - 300000);
+    expect(frac.currentMonths).toBe(37);
+    const huge = calculateDebtConsolidation(
+      [{ balance: 300000, months: 100000, payment: 9500 }],
+      5, 5, 0, 0, 0,
+    );
+    expect(huge.currentMonths).toBe(600);
+    expect(huge.currentInterest).toBe(9500 * 600 - 300000);
+  });
+});
