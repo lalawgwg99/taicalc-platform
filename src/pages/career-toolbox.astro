@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import YiwenPromo from '../components/YiwenPromo.astro';
 
 const title = "職涯與離職工具箱｜TaiCalc";
 const description = "離職、被資遣、轉職前先算清楚：資遣費、預告工資、特休折算與加班費，保障自己的權益。";
@@ -90,6 +91,10 @@ const comparePoints = [
                     <a href="/glossary/severance-pay" class="rounded-full border border-paper-300 bg-white px-4 py-1.5 text-sm text-ink-600 hover:border-brand-300 hover:text-brand transition-colors">資遣費</a>
                     <a href="/glossary/advance-notice-wage" class="rounded-full border border-paper-300 bg-white px-4 py-1.5 text-sm text-ink-600 hover:border-brand-300 hover:text-brand transition-colors">預告工資</a>
                 </div>
+            </div>
+
+            <div class="mt-12">
+                <YiwenPromo tool="career-toolbox" lead="數字算完後，看時機：" cta="易問決策卦陣 →" />
             </div>
         </div>
     </section>

@@ -2,6 +2,7 @@
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import EtfDividendCalculator from '../../components/calculators/EtfDividendCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 import EtfCompare from '../../components/calculators/EtfCompare.vue';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 
@@ -49,7 +50,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout kicker="持有股數和每股配息填進去，扣補充保費後實領多少、年化配息率多少。" title={title} description={description} keywords={keywords} category="投資與退休" faqs={faqs} lastUpdated={toolLastUpdated['/tools/etf-dividend-calculator']}>
+<ToolLayout kicker="持有股數和每股配息填進去，扣補充保費後實領多少、年化配息率多少。" title={title} description={description} keywords={keywords} category="存錢投資與還債" faqs={faqs} lastUpdated={toolLastUpdated['/tools/etf-dividend-calculator']}>
     <div slot="tool">
         <p class="text-sm text-ink-600 mb-3">0050 一張領 <strong class="text-ink-800">1,600 元</strong>（2026 全年每單位配 1.6 元：1 月 1.0 元＋7 月 0.6 元）。輸入股數與每單位配息，立刻算實拿。</p>
         <div class="tool-tabs" role="tablist" aria-label="ETF 功能切換">
@@ -113,6 +114,7 @@ const faqs = [
                 </tbody>
             </table>
         </div>
+        <DataFigure compact title="0050 持有越多，全年實領差多少" caption="2026 年全年每單位配 1.6 元；100 張兩次單次都達 2 萬元門檻，已扣補充保費。" source="下一期金額以元大投信公告為準。" items={[{label:'持有 1 張',value:1600,display:'1,600 元'},{label:'持有 10 張',value:16000,display:'16,000 元'},{label:'持有 100 張',value:156624,display:'156,624 元'}]} />
         <p class="text-xs text-ink-500 leading-relaxed mt-3">1 張、10 張單次配息未達 20,000 元門檻，不扣補充保費；100 張兩次單次都達門檻，扣補充保費共 3,376 元（100,000×2.11%＝2,110 元、60,000×2.11%＝1,266 元），全年實領 156,624 元。下一期預計 2027 年 1 月除息，金額待元大投信公告。5 張、20 張、50 張的完整對照見<a href="/blog/2026-0050-dividend-calculator-guide" class="underline underline-offset-2">2026 0050 配息怎麼算</a>。</p>
         <h3 class="text-sm font-medium text-ink-600 mt-5 mb-2">12 月除息行事曆：12/16 除息檔</h3>
         <div class="overflow-x-auto">
@@ -161,13 +163,13 @@ const faqs = [
         />
     </div>
     <div slot="article">
-        <h2>ETF 配息的三層算法：毛配息不是實拿</h2>
-        <p>看到「0050 配息 1.5 元、持有 1000 股＝領 1500 元」就覺得賺到？先別急。ETF 配息要經過三層扣除，實拿往往比你想的少。第一層是<strong>二代健保補充保費</strong>：單次配息達 2 萬元扣 2.11%。第二層是<strong>綜合所得稅</strong>：隔年報稅時股利要二選一課稅。第三層是多數人忽略的——<strong>除息後股價下跌</strong>，配息並不是憑空多出來的錢。</p>
+        <h2>配息寫多少，不等於你領到多少</h2>
+        <p>看到「0050 配息 1.5 元、持有 1000 股＝領 1500 元」就覺得賺到？先別急著高興。配息進帳前還會碰到三件事，實拿常常比想像中少。第一件是<strong>二代健保補充保費</strong>：單次配息達 2 萬元扣 2.11%。第二件是<strong>綜合所得稅</strong>：隔年報稅時股利要二選一課稅。第三件最容易被忘記：<strong>除息後股價下跌</strong>，配息並不是憑空多出來的錢。</p>
 
-        <h3>第一層：補充保費 2.11%</h3>
+        <h3>先扣一筆：補充保費 2.11%</h3>
         <p>這是「先扣」的錢。單次股利給付達 20,000 元（含）以上，投信公司直接按總額扣 2.11%。例如單次配息 50,000 元，先扣 1,055 元，實際入帳 48,945 元。未達 2 萬元則一毛不扣。小資族分批持有、單次配息壓在 2 萬以下，策略上可以避開這筆，但別為了避稅犧牲整體配置。</p>
 
-        <h3>第二層：股利所得稅二選一</h3>
+        <h3>報稅時再選：股利怎麼課稅</h3>
         <ul class="list-disc pl-5 space-y-2">
             <li><strong>合併計稅：</strong> 股利併入綜合所得，按 8.5% 計算可抵減稅額（每戶上限 8 萬元）。適合綜所稅率 20% 以下的人。</li>
             <li><strong>分開計稅：</strong> 股利按 28% 單一稅率計稅，不併入綜所。適合綜所稅率高（30%、40% 級距）的人。</li>

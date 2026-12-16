@@ -36,7 +36,7 @@
                         class="input-clean font-semibold tabular-nums">
                 </div>
             </div>
-            <p class="text-[11px] text-ink-400">單次配息滿 2 萬元要扣 2.11% 健保補充保費（單次計費上限 1,000 萬元）。補充保費只扣配息裡股利所得（54C）那一塊，已實現資本利得與收益平準金不算；配息還要併進綜合所得稅申報。</p>
+            <p class="text-[11px] text-ink-400">單次配息滿 2 萬元，健保會另外扣 2.11% 補充保費（就是健保多收的一筆錢，單次計費上限 1,000 萬元）。補充保費只扣配息裡股利所得（54C）那一塊，已實現資本利得與收益平準金不算；配息還要併進綜合所得稅申報。</p>
         </div>
 
         </div>
@@ -67,15 +67,30 @@
                 ]"
             />
         </div>
+        <!-- 比例條：一年配息最後拿到多少、被補充保費扣多少，寬度依現有 computed 比例 -->
+        <div v-if="annualDividend > 0" class="mt-3">
+            <p class="text-xs font-semibold text-ink-400 mb-1.5">一年配息，最後拿到多少</p>
+            <div class="flex h-3 w-full overflow-hidden rounded-full" role="img"
+                :aria-label="`一年實拿 $${fmt(annualNet)}、一年補充保費 $${fmt(annualSuppFee)}`">
+                <div class="bg-[#1D4B34]" :style="{ width: annualSharePct(annualNet) }"></div>
+                <div v-if="annualSuppFee > 0" class="bg-[#A58436]" :style="{ width: annualSharePct(annualSuppFee) }"></div>
+            </div>
+            <p class="text-[11px] text-ink-400 mt-1.5 flex flex-wrap gap-x-3">
+                <span><span class="text-[#1D4B34] font-bold">■</span> 一年實拿 ${{ fmt(annualNet) }}</span>
+                <span v-if="annualSuppFee > 0"><span class="text-[#A58436] font-bold">■</span> 補充保費 −${{ fmt(annualSuppFee) }}</span>
+                <span v-else>單次沒滿 2 萬，補充保費沒被扣</span>
+            </p>
+        </div>
         </div>
         </div>
 
         <!-- 結果分享：連結只帶 4 個關鍵欄位（股數、每股配息、次數、股價） -->
         <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
+        <ResultCardShare :card="cardData" filename="taicalc-etf-dividend.png" tool="etf-dividend" />
         <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
         <div class="border-t border-[#E3DCCB] pt-4 space-y-2">
-            <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">差異解讀</p>
+            <p class="text-xs font-semibold text-ink-400 uppercase tracking-wider">這代表什麼</p>
             <p class="text-xs leading-relaxed text-ink-500">{{ insight }}</p>
         </div>
 
@@ -101,6 +116,7 @@ import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/sh
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
+import ResultCardShare from '../ResultCardShare.vue';
 import { PARAM_YEAR, SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
 
 const shares = ref(1000)
@@ -170,6 +186,25 @@ const resultText = computed(() =>
 );
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
 const threadsText = computed(() => buildThreadsText('配息入帳的感覺很好，但要先扣稅。', '配多少、實拿多少、一年下來有多少，算過才踏實。', shareUrl.value));
+
+// 比例條寬度：只把現有 computed 換成百分比畫條，不重算金額
+const annualSharePct = (part) => `${annualDividend.value > 0 ? Math.max(0, Math.min(100, (part / annualDividend.value) * 100)) : 0}%`;
+
+// 結果圖卡：數字全部取自現有 computed，不重算
+const cardData = computed(() => ({
+  toolName: 'ETF 配息試算',
+  mainLabel: `這次實際拿到（${fmt(shares.value)} 股 × 每股 $${fmt2(dividendPerShare.value)}）`,
+  mainValue: `$${fmt(netDividend.value)}`,
+  details: [
+    { label: '這次配息總共', value: `$${fmt(totalDividend.value)}` },
+    { label: '健保補充保費 2.11%', value: suppFee.value > 0 ? `−$${fmt(suppFee.value)}` : '$0（未滿 2 萬）' },
+    { label: '一年實拿約', value: `$${fmt(annualNet.value)}` },
+    { label: '一年配幾次', value: `${frequency.value} 次` },
+  ],
+  plainLine: suppFee.value > 0
+    ? '單次配息滿 2 萬，健保會另外扣 2.11%。'
+    : '這次沒滿 2 萬，健保補充保費先不扣。',
+}));
 
 
 // URL 參數優先（分享連結）：點開連結直接看到同一組輸入與結果。

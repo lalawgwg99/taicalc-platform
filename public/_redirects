@@ -51,9 +51,20 @@
 /tools/subscription-tracker https://sub-tracker-83g.pages.dev 301
 /tools/subscription-tracker/ https://sub-tracker-83g.pages.dev 301
 
-# 工具總覽路徑導向首頁工具目錄
-/tools /#tools 301
-/tools/ /#tools 301
+# 分類重排（2026-12-15）：/tools 恢復完整目錄頁；舊分類 slug 301 到新 7 類
+/category/buy-house /category/housing 301
+/category/buy-house/ /category/housing 301
+/category/rent-life /category/life 301
+/category/rent-life/ /category/life 301
+/category/salary-tax /category/work 301
+/category/salary-tax/ /category/work 301
+/category/income-debt /category/money 301
+/category/income-debt/ /category/money 301
+/category/invest /category/money 301
+/category/invest/ /category/money 301
+/categories/finance.html /tools 301
+/categories/life.html /tools 301
+/categories/tools.html /tools 301
 
 # 舊版 URL 形式統一（2026-12-07 複驗：*-calc 與短 slug 為舊站結構殘留、現回 404，301 導向現行 canonical 形式）
 /tools/car-cost-calc /tools/car-cost-calculator 301

@@ -54,6 +54,50 @@
         ]
       }
     },
+    "figure": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "items": {
+          "minItems": 2,
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "display": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "display"
+            ]
+          }
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "caption",
+        "items"
+      ]
+    },
     "$schema": {
       "type": "string"
     }

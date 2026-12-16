@@ -35,7 +35,8 @@ const FUEL_FEE = [
 ] as const;
 
 export function vehicleTaxes(cc: number, fuel: 'gasoline' | 'hybrid' | 'diesel' | 'electric') {
-  if (fuel === 'electric') return { licenseTax: 0, fuelFee: 0 };
+  // 排氣量 0／負數／非有限值視為未填，不套最低級距收稅
+  if (fuel === 'electric' || !(cc > 0) || !Number.isFinite(cc)) return { licenseTax: 0, fuelFee: 0 };
   const licenseTax = LICENSE_TAX.find(([max]) => cc <= max)?.[1] ?? 0;
   const row = FUEL_FEE.find(([max]) => cc <= max);
   return { licenseTax, fuelFee: row ? row[fuel === 'diesel' ? 2 : 1] : 0 };
@@ -53,21 +54,28 @@ export function calculateCarCost(input: {  price: number; downPayment: number; a
   annualKm: number; efficiency: number; energyPrice: number; insuranceAnnual: number;
   maintenanceAnnual: number; parkingMonthly: number; resaleRate: number;
 }) {
-  const principal = Math.max(0, input.price - input.downPayment);
+  // 負數／空值／Infinity 一律歸零（fin），持有年限至少以 1 年攤提、上限 50 年：
+  // 否則持有 -5 年會算出負的每月成本、0 年會把折舊全擠進一個月（2026-12-15 巡檢實測）。
+  const price = fin(input.price);
+  const years = Math.min(50, Math.max(1, fin(input.years)));
+  const annualRate = fin(input.annualRate);
+  const principal = Math.max(0, price - fin(input.downPayment));
   const loanMonths = Math.max(1, Math.min(MAX_LOAN_MONTHS, Math.round(fin(input.loanYears) * 12)));
-  const payment = monthlyPayment(principal, input.annualRate, loanMonths);
-  const loanInterest = amortizationInterest(principal, input.annualRate, payment, Math.min(loanMonths, input.years * 12));
-  const taxes = vehicleTaxes(input.cc, input.fuel);
-  const energyAnnual = input.efficiency > 0 ? input.annualKm / input.efficiency * input.energyPrice : 0;
+  const payment = monthlyPayment(principal, annualRate, loanMonths);
+  const loanInterest = amortizationInterest(principal, annualRate, payment, Math.min(loanMonths, years * 12));
+  const taxes = vehicleTaxes(fin(input.cc), input.fuel);
+  const efficiency = fin(input.efficiency);
+  const energyAnnual = efficiency > 0 ? fin(input.annualKm) / efficiency * fin(input.energyPrice) : 0;
   const runningAnnual = taxes.licenseTax + taxes.fuelFee + energyAnnual +
-    input.insuranceAnnual + input.maintenanceAnnual + input.parkingMonthly * 12;
-  const depreciation = input.price * (1 - input.resaleRate / 100);
-  const total = depreciation + loanInterest + runningAnnual * input.years;
+    fin(input.insuranceAnnual) + fin(input.maintenanceAnnual) + fin(input.parkingMonthly) * 12;
+  const resaleRate = Math.min(100, fin(input.resaleRate));
+  const depreciation = price * (1 - resaleRate / 100);
+  const total = depreciation + loanInterest + runningAnnual * years;
   return {
     ...taxes, payment: money(payment), loanInterest: money(loanInterest),
     energyAnnual: money(energyAnnual), runningAnnual: money(runningAnnual),
     depreciation: money(depreciation), total: money(total),
-    monthlyTrueCost: money(total / Math.max(1, input.years * 12)),
+    monthlyTrueCost: money(total / (years * 12)),
   };
 }
 

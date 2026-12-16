@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import YiwenPromo from '../components/YiwenPromo.astro';
 
 const title = "居住決策工具箱｜TaiCalc";
 const description = "買房 vs 租屋快速決策：房貸、新青安、寬限期、租金成本與電費試算一次完成。";
@@ -103,6 +104,10 @@ const comparePoints = [
           <p class="text-sm text-paper-200 mt-1">避免只看房貸，忽略日常支出。</p>
         </div>
         <a href="/tools/mortgage-calculator" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-ink-600 text-sm font-medium hover:bg-paper-100 hover:text-paper-50 transition-colors">開始試算</a>
+      </div>
+
+      <div class="mt-10">
+        <YiwenPromo tool="housing-toolbox" lead="數字算完後，看時機：" cta="易問決策卦陣 →" />
       </div>
     </div>
   </section>
