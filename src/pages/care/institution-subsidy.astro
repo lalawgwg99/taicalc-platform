@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import InstitutionSubsidyCalculator from '../../components/calculators/InstitutionSubsidyCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 
 const title = "住機構補助試算｜每月最高 15,000 元、一年最高 18 萬｜TaiCalc";
 const description = "長輩住機構，政府每月最高補助 15,000 元，一年最高 18 萬，不看你賺多少。把機構月費填進去，算給你看：一年領多少補助、每月還要自己出多少。";
@@ -64,6 +65,10 @@ const faqs = [
         .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 40rem; }
         @media (min-width: 1024px) { .sl-hero-big { font-size: 3rem; } }
     </style>
+
+    <div slot="after-tool">
+        <DataFigure compact title="住機構每月 45,000 元，補助幫你出 15,000 元" caption="月費 45,000 元是平均參考值，每家機構不一樣；補助每月最高 15,000 元、一年最高 18 萬元，事後分 2 期給，要先自己墊。" source="衛生福利部住宿式服務使用者補助方案（115 年度）。" items={[{label:'機構月費（參考值）',value:45000,display:'45,000 元'},{label:'扣掉補助後自己出',value:30000,display:'30,000 元'},{label:'政府每月補助（最高）',value:15000,display:'15,000 元'}]} />
+    </div>
 
     <div slot="article">
         <h2>申請步驟（115 年度）</h2>

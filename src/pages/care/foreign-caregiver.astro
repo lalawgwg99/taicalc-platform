@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import ForeignCaregiverCalculator from '../../components/calculators/ForeignCaregiverCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 
 const title = "外籍看護一個月多少錢｜雇主每月約付 26,352 元，80 歲免評估先自測｜TaiCalc";
 const description = "請外籍看護不只有月薪 20,000 元。加班費、就業安定費、健保、仲介費加上去，雇主每月約付 26,352 元。先測你家符不符合 80 歲免評估，再算第一年要準備多少。";
@@ -64,6 +65,10 @@ const faqs = [
         .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 40rem; }
         @media (min-width: 1024px) { .sl-hero-big { font-size: 3rem; } }
     </style>
+
+    <div slot="after-tool">
+        <DataFigure compact title="請外籍看護，每月約 26,352 元" caption="月薪 20,000 元、加班 4 天等預設情境，雇主每月約付的總額；不含吃住，第一年另有一次性的仲介費。" source="用本頁試算預設情境，逐項明細在上方試算結果。" items={[{label:'看護月薪',value:20000,display:'20,000 元'},{label:'加班費（4 天）',value:2668,display:'2,668 元'},{label:'就業安定費',value:2000,display:'2,000 元'},{label:'健保',value:1428,display:'1,428 元'}]} />
+    </div>
 
     <div slot="article">
         <h2>請了看護之後，日子怎麼過</h2>

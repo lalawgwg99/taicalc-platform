@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import SplitCalculator from '../../components/calculators/SplitCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 
 const title = "分帳計算機｜AA 制聚餐旅遊試算｜TaiCalc";
 const description = "聚餐、合租、旅遊快速分帳：AA 制均分與權重分攤，支援服務費 0／5／10% 一起分，湊整到元不怕零頭，結果可複製分享，免註冊免費試算。";
@@ -60,6 +61,7 @@ const faqs = [
     <SplitCalculator client:load slot="tool" />
 
     <div slot="after-tool">
+        <DataFigure compact title="五個案例，每人最後出多少" caption="聚餐與日本旅遊是均分；火鍋喝酒者多付；公基金是每人退回的錢；合租水電是在家工作者付的。" source="數字都可以在本頁計算機重現，算法見下方「算法和規定」各案例。" items={[{label:'4 人聚餐均分（每人）',value:1600,display:'1,600 元'},{label:'火鍋喝酒者（每人）',value:2400,display:'2,400 元'},{label:'旅遊公基金退回（每人）',value:540,display:'540 元'},{label:'合租水電・在家工作者',value:925,display:'925 元'},{label:'日本旅遊均分（每人）',value:8400,display:'8,400 元'}]} />
         <AffiliateSlotSection
             section="split_result_next"
             toolId="split-calculator"
@@ -87,8 +89,7 @@ const faqs = [
             <strong>小提醒：</strong> 有人墊付大筆款項（例如住宿費），可以約定進位到十位或百位結清（預設湊整到元），剩下的零頭請對方喝杯飲料就好。
         </blockquote>
 
-        <h2>實際案例：4 種常見分帳情境怎麼算</h2>
-        <p>以下數字都可以在本頁計算機重現，直接輸入試一次：</p>
+        <h2>實際案例：常見分帳情境怎麼算</h2>
 
         <h3>案例 1：4 人聚餐，合菜 6,400 元均分</h3>
         <p>總金額 <span class="whitespace-nowrap">6,400 元</span> ÷ 4 人＝<strong>每人 <span class="whitespace-nowrap">1,600 元</span></strong>。選「平均分攤」，輸入 4 位成員與總額即可。一人先刷卡付了 <span class="whitespace-nowrap">6,400 元</span>，在他的「先付（Paid）」欄填 6,400，系統會顯示「其餘 3 人各轉帳 <span class="whitespace-nowrap">1,600 元</span>給他」的最精簡方案。</p>

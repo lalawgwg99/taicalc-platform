@@ -3,6 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import DeliveryIncomeCalculator from '../../components/calculators/DeliveryIncomeCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 
 const title = "外送收入計算｜UberEats、foodpanda 淨所得試算｜TaiCalc";
 const description = "外送員實拿試算：輸入跑單收入，扣除油錢、機車折舊、保養與保險，算出真正的淨所得與時薪。";
@@ -73,6 +74,7 @@ const sources = [
     <DeliveryIncomeCalculator client:load slot="tool" />
 
     <div slot="after-tool">
+        <DataFigure compact title="跑越多，淨時薪越高一點" caption="每月估計淨收入；假設每服務小時 400 元、保險折舊每月 1,500 元。專職已打八折（173 小時→138 小時）。" source="用本頁計算機公式實算，明細見下方「算法和規定」速查表。" items={[{label:'假日兼職 40 小時（淨時薪約 333 元）',value:13307,display:'約 13,307 元'},{label:'下班兼職 60 小時（淨時薪約 345 元）',value:20710,display:'約 20,710 元'},{label:'專職衝刺 138 小時（淨時薪約 359 元）',value:49584,display:'約 49,584 元'}]} />
         <AffiliateSlotSection
             section="delivery_result_next"
             toolId="delivery-income-calculator"
@@ -87,7 +89,7 @@ const sources = [
 
     <div slot="article">
         <h3>3 種跑法月收速查</h3>
-        <p>以下用本頁計算機公式實算（每服務小時 400 元、每小時約跑 18 公里、油價 30 元、油耗 35 公里／公升、保養攤提 0.8 元／公里、保險折舊每月 1,500 元）。詳細算式與成本拆解見<a href="/blog/2026-delivery-monthly-income-after-new-act">外送員一個月賺多少？專法後月收試算</a>。</p>
+        <p>假設：每小時約跑 18 公里、油價 30 元、油耗 35 公里／公升、保養攤提 0.8 元／公里。詳細算式見<a href="/blog/2026-delivery-monthly-income-after-new-act">外送員一個月賺多少？專法後月收試算</a>。</p>
         <div class="overflow-x-auto">
         <table>
             <thead><tr><th class="whitespace-nowrap">跑法</th><th class="whitespace-nowrap">月服務時數</th><th class="whitespace-nowrap">毛收入（每月）</th><th class="whitespace-nowrap">估計淨收入（每月）</th><th class="whitespace-nowrap">淨時薪</th></tr></thead>
@@ -98,7 +100,7 @@ const sources = [
             </tbody>
         </table>
         </div>
-        <p>專職那欄已打八折：每週上線 40 小時以上的族群，服務時數平均減少約 21%，173 小時打八折成 138 小時。淨時薪隨時數上升，是因為每月 <span class="whitespace-nowrap">1,500 元</span>保險折舊被更多時數攤薄；兼職族群若勞健保已掛在正職公司，固定成本只有保險這一筆。數字皆為試算，實際以你的車況與跑法為準。</p>
+        <p>淨時薪隨時數上升，是因為每月 <span class="whitespace-nowrap">1,500 元</span>保險折舊被更多時數攤薄。數字皆為試算，實際以你的車況與跑法為準。</p>
 
         <h3>每月跑幾小時才打平固定成本？</h3>
         <p>用上表假設拆開看：每跑 1 小時毛收入 400 元，油錢約 15 元（18 公里 ÷ 35 公里/公升 × 30 元）、保養攤提約 14 元（18 公里 × 0.8 元），剩下約 370 元用來攤固定成本。固定成本分兩種情境：</p>

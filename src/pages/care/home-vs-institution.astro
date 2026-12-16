@@ -1,6 +1,7 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import HomeVsInstitutionCalculator from '../../components/calculators/HomeVsInstitutionCalculator.vue';
+import DataFigure from '../../components/DataFigure.astro';
 
 const title = "在家還是住機構｜每月自己要付多少，兩邊比給你看｜TaiCalc";
 const description = "在家照顧用政府的長照補助，住機構扣掉每月 15,000 元補助。把等級、耗材、家人請假少賺的錢填進去，兩邊每月實際要付多少、差多少，比給你看。";
@@ -60,6 +61,10 @@ const faqs = [
         .sl-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 40rem; }
         @media (min-width: 1024px) { .sl-hero-big { font-size: 3rem; } }
     </style>
+
+    <div slot="after-tool">
+        <DataFigure compact title="在家照顧，政府出大頭、自己出小頭" caption="CMS 4 級第三類、交通第一區、額度用滿的每月範例。尿布耗材、家人請假少賺的錢還沒算進去。" source="依《長期照顧服務申請及給付辦法》附表試算。" items={[{label:'政府每月補助',value:19048,display:'19,048 元'},{label:'自己每月出（部分負擔）',value:3907,display:'3,907 元'}]} />
+    </div>
 
     <div slot="article">
         <h2>怎麼比才公平</h2>
