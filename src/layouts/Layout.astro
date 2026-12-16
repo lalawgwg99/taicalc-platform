@@ -136,13 +136,18 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             function gtag(){dataLayer.push(arguments);}
             window.gtag = gtag;
             gtag('js', new Date());
-            // 內部流量標記：裝置開一次 ?internal=1 後，之後逛站都帶 traffic_type internal（GA 後台開篩選器後排除）
+            // 內部流量標記：裝置開一次 ?internal=1 後，之後逛站都帶 traffic_type internal（GA 後台開篩選器後排除）；?internal=0 可清除
             try {
-                if (new URLSearchParams(location.search).get('internal') === '1') localStorage.setItem('taicalc_internal', '1');
+                var internalParam = new URLSearchParams(location.search).get('internal');
+                if (internalParam === '1') localStorage.setItem('taicalc_internal', '1');
+                else if (internalParam === '0') localStorage.removeItem('taicalc_internal');
             } catch (e) {}
             var isInternal = false;
             try { isInternal = localStorage.getItem('taicalc_internal') === '1'; } catch (e) {}
-            gtag('config', gaId, isInternal ? { traffic_type: 'internal' } : {});
+            // 跨網域串連：與 CarePilot 長照站互點時延續同一工作階段
+            var gaConfig = { linker: { domains: ['taicalc.com', 'carepilot1966.com'] } };
+            if (isInternal) gaConfig.traffic_type = 'internal';
+            gtag('config', gaId, gaConfig);
         </script>
         <slot name="head" />
     </head>
