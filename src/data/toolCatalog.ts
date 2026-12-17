@@ -214,6 +214,16 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['遺產稅', '贈與稅', '免稅額', '繼承', '傳承'],
   },
   {
+    href: '/tools/birth-benefits-calculator',
+    label: '生小孩三筆錢',
+    desc: '月薪填進去，生育給付10萬、產假薪水、留停津貼一次算完',
+    category: '家庭照顧',
+    audience: ['上班族'],
+    scenario: '懷孕或計畫生小孩，想知道三筆錢合計領多少前',
+    cta: '算三筆錢合計',
+    tags: ['生育給付', '生育補助10萬', '產假薪水', '產假14週', '育嬰留停津貼', '生小孩領多少'],
+  },
+  {
     href: '/tools/childcare-benefit-calculator',
     label: '育兒補助總額試算',
     desc: '子女數、年齡填進去，每月領多少、出生領到 18 歲總共多少一次算清',
@@ -488,7 +498,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '退休規劃', desc: '幾歲能退休、勞保勞退國保', icon: 'retire', slug: 'retire', hrefs: ['/tools/retirement-planning', '/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/national-pension-calculator'] },
   { title: '買房租屋與車', desc: '房貸、房屋稅、租屋補助、養車成本', icon: 'house', slug: 'housing', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator', '/tools/rent-subsidy-calculator', '/tools/car-cost-calculator'], extraLinks: [{ href: '/tools/mortgage-calculator?tab=owncost', label: '買房持有成本', desc: '房貸加房屋稅、地價稅、管理費，每月養房多少' }] },
   { title: '存錢投資與還債', desc: '股票、ETF、長期投資、信貸學貸', icon: 'invest', slug: 'money', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/long-term-investing-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
-  { title: '家庭照顧', desc: '育兒補助、留停津貼、長照費用', icon: 'family', slug: 'family', hrefs: ['/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/care/foreign-caregiver', '/care/institution-subsidy', '/care/home-vs-institution'] },
+  { title: '家庭照顧', desc: '育兒補助、留停津貼、長照費用', icon: 'family', slug: 'family', hrefs: ['/tools/birth-benefits-calculator', '/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/care/foreign-caregiver', '/care/institution-subsidy', '/care/home-vs-institution'] },
   { title: '生活費用', desc: '電費、水費、分帳、冷氣選購', icon: 'rent', slug: 'life', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/aircon-sizing-calculator', '/tools/overseas-card-calculator'] },
 ];
 
@@ -659,6 +669,10 @@ export const nextSteps: Record<string, NextStep> = {
     text: '月付算出來了，畢業後第一份薪水實拿多少，先算一次才知道繳不繳得起。',
   },
   // 家庭線：育兒補助總額 → 育兒津貼 → 留停津貼 → 勞健保 → 薪資實拿
+  '/tools/birth-benefits-calculator': {
+    href: '/tools/childcare-benefit-calculator',
+    text: '生小孩三筆錢知道了，孩子出生後每月育兒津貼領多少、領到 18 歲總共多少，接著算。',
+  },
   '/tools/childcare-benefit-calculator': {
     href: '/tools/parental-benefit-calculator',
     text: '總額知道了，雙親留停怎麼排、每月實際領多少，再細算一次。',

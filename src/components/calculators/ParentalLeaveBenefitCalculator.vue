@@ -116,14 +116,14 @@
         <div v-if="result.newSystemPreview" class="mt-5 border-t border-[#E3DCCB] pt-4">
           <p class="text-xs font-bold uppercase tracking-wider text-[#7A5C1E]">2027 新制預估（6+3）</p>
           <p class="mt-1.5 text-[13px] leading-6 text-ink-500">
-            新制已三讀通過、施行日由行政院另定（勞動部目標 2027 年 1 月 1 日），尚未生效。生效後雙親各領滿 6 個月，可各再領 3 個月：你們合計最高可領
+            新制已三讀通過，行政院 2026 年 12 月 16 日發布施行令、2027 年 1 月 1 日施行。施行後雙親各領滿 6 個月，可各再領 3 個月：你們合計最高可領
             <strong class="text-ink-800">${{ fmt(result.newSystemPreview.combinedTotal) }}</strong>
             （你多領 ${{ fmt(result.newSystemPreview.selfExtraTotal) }}、配偶多領 ${{ fmt(result.newSystemPreview.spouseExtraTotal) }}）。
           </p>
         </div>
         <div v-else class="mt-5 border-t border-[#E3DCCB] pt-4">
           <p class="text-xs font-bold uppercase tracking-wider text-[#7A5C1E]">2027 新制（6+3）</p>
-          <p class="mt-1.5 text-[13px] leading-6 text-ink-500">新制已三讀通過、施行日由行政院另定（勞動部目標 2027 年 1 月 1 日），尚未生效。生效後須雙親各領滿 6 個月，才可各再領 3 個月；單方請領上限仍為 6 個月。勾選「配偶也會請領」可看雙親 18 個月的預估總額。</p>
+          <p class="mt-1.5 text-[13px] leading-6 text-ink-500">新制已三讀通過，行政院 2026 年 12 月 16 日發布施行令、2027 年 1 月 1 日施行。施行後須雙親各領滿 6 個月，才可各再領 3 個月；單方請領上限仍為 6 個月。勾選「配偶也會請領」可看雙親 18 個月的預估總額。</p>
         </div>
 
         <p class="mt-5 text-xs leading-5 text-ink-400">金額為試算，實際以勞保局核定為準。提前復職計至復職前 1 日，未滿 1 個月以 30 日為 1 個月按比例計算。</p>

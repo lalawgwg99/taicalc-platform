@@ -84,7 +84,7 @@ describe('Phase A catalog 與 301 整併結果', () => {
   });
 
   it('catalog 共 40 支（2026-12-15 人生模擬器下架）', () => {
-    expect(toolCatalog.length).toBe(40);
+    expect(toolCatalog.length).toBe(41);
     expect(toolCatalog.find((t) => t.href === '/tools/subscription-tracker')).toBeUndefined();
     expect(toolCatalog.find((t) => t.href === '/tools/national-pension-calculator')).toBeDefined();
     expect(toolCatalog.find((t) => t.href === '/tools/dividend-tax-calculator')).toBeDefined();
