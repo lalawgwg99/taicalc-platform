@@ -282,7 +282,8 @@ const profitMargin = computed(() =>
 
 // 負數顯示統一「−$」前綴與「−」負號，與月入袋/年入袋一致（2026-12-07 實測發現 $-15、-29% 混用）
 const hourlyDisplay = computed(() =>
-  hourlyRate.value < 0 ? `−$${Math.abs(hourlyRate.value)}` : `$${hourlyRate.value}`
+  // 工時 0 時時薪未定義，顯示「—」而非 $0（與每公里賺一致，2026-12-17 巡檢第7組實測）
+  cWorkHours.value <= 0 ? '—' : hourlyRate.value < 0 ? `−$${Math.abs(hourlyRate.value)}` : `$${hourlyRate.value}`
 );
 const perKmDisplay = computed(() =>
   cKilometers.value <= 0 ? '—' : perKm.value < 0 ? `−$${Math.abs(perKm.value)}` : `$${perKm.value}`
