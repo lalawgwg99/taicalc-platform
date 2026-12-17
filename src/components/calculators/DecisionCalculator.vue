@@ -1090,7 +1090,7 @@ onMounted(() => {
 .book-tool .field-grid label,.book-tool .debt-row label,.book-tool .scenario-row label{color:#5C665D !important}
 .book-tool .input-clean{min-height:2.75rem !important;background:transparent !important;border:0 !important;border-bottom:1px solid rgba(28,27,26,.55) !important;border-radius:0 !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important}
 .book-tool .input-clean:focus{border-bottom-color:#1C1B1A !important;box-shadow:none !important}
-.book-tool .check-field{background:transparent !important;border:0 !important;border-radius:0 !important;padding:.25rem 0 !important}
+.book-tool .check-field{background:transparent !important;border:0 !important;border-radius:0 !important;padding:.25rem 0 !important;min-height:2.75rem}
 .book-tool .check-field input{accent-color:#1D4B34 !important}
 .book-tool .resale-note{border-color:#E3DCCB !important}
 .book-tool .resale-note strong{color:#161511 !important}
