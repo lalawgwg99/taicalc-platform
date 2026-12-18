@@ -1,0 +1,130 @@
+---
+// 全工具通用「存下這次試算」列（掛在 ToolLayout 結果區下方）。
+// 做法：按下時從結果區擷取關鍵數字行，存 localStorage（不需帳號、不上傳），
+// 在 /track「我的試算」列出、可刪除、可點回工具。
+// 已有專屬 SnapshotButton 的計算機（數字由元件直接給，更準）自動隱藏本列，不重複出現兩個存檔鈕。
+interface Props {
+  toolName: string;
+  toolPath: string;
+}
+const { toolName, toolPath } = Astro.props;
+---
+
+<div class="save-result-bar" data-save-result-bar data-tool-name={toolName} data-tool-path={toolPath} hidden>
+  <button type="button" class="save-result-btn" data-save-result-btn>
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    <span data-save-result-label>存下這次試算</span>
+  </button>
+  <a href="/track" class="save-result-link">我的試算 →</a>
+  <span class="save-result-note">只存在這台裝置，不用帳號</span>
+</div>
+
+<style>
+  .save-result-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem;
+    margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #E3DCCB;
+  }
+  .save-result-bar[hidden] { display: none; }
+  .save-result-btn {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
+    padding: .5rem 1rem; font-size: .95rem; font-weight: 700;
+    color: #fff; background: #1D4B34; border: 1px solid #1D4B34; border-radius: 0; cursor: pointer;
+  }
+  .save-result-btn:disabled { opacity: .75; cursor: default; }
+  .save-result-link {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-size: .95rem; font-weight: 700; color: #1D4B34;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .save-result-note { font-size: .82rem; color: #5C665D; }
+</style>
+
+<script>
+  import { addSavedResult } from '../utils/savedResults';
+
+  document.querySelectorAll<HTMLElement>('[data-save-result-bar]').forEach((bar) => {
+    const panel = document.getElementById('calculator-panel');
+    const btn = bar.querySelector<HTMLButtonElement>('[data-save-result-btn]');
+    const label = bar.querySelector<HTMLElement>('[data-save-result-label]');
+    if (!panel || !btn || !label) return;
+
+    // 已有專屬存檔鈕（SnapshotButton）的工具不重複顯示
+    const hasOwnSaveButton = () =>
+      Array.from(panel.querySelectorAll('button')).some(
+        (b) => !bar.contains(b) && /存下這次試算|已儲存/.test(b.textContent || ''),
+      );
+    if (hasOwnSaveButton()) return;
+    bar.hidden = false;
+    // Vue 水合後才出現的專屬存檔鈕也擋得住
+    const guard = new MutationObserver(() => {
+      if (hasOwnSaveButton()) { bar.hidden = true; guard.disconnect(); }
+    });
+    guard.observe(panel, { subtree: true, childList: true });
+    window.setTimeout(() => guard.disconnect(), 4000);
+
+    const scrapeMetrics = () => {
+      const blocks = panel.querySelectorAll<HTMLElement>(
+        '.calc-result-col, .result-card, .result-main-card, .result-value',
+      );
+      // 結果區多為「標籤一行、數字一行」，配對存才看得懂存了什麼
+      const metrics: { label: string; value: string }[] = [];
+      const seen = new Set<string>();
+      blocks.forEach((block) => {
+        if (bar.contains(block) || metrics.length >= 4) return;
+        const lines = (block.innerText || '')
+          .split('\n')
+          .map((raw) => raw.replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+        lines.forEach((line, i) => {
+          if (metrics.length >= 4) return;
+          if (!/\d/.test(line) || line.length > 40) return;
+          if (/存下這次試算|分享|複製|下載|列印|圖卡|→/.test(line)) return;
+          const prev = lines[i - 1] || '';
+          const label =
+            prev && prev.length <= 20 && !/\d/.test(prev) && !/複製|分享|圖卡/.test(prev)
+              ? prev
+              : metrics.length === 0
+                ? '主要結果'
+                : '明細';
+          const key = `${label}|${line}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          metrics.push({ label, value: line });
+        });
+      });
+      return metrics;
+    };
+
+    let resetTimer = 0;
+    btn.addEventListener('click', () => {
+      const metrics = scrapeMetrics();
+      if (metrics.length === 0) {
+        label.textContent = '先算出結果，再按存檔';
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => { label.textContent = '存下這次試算'; }, 2500);
+        return;
+      }
+      const result = addSavedResult({
+        toolName: bar.dataset.toolName || document.title,
+        href: bar.dataset.toolPath || window.location.pathname,
+        metrics,
+      });
+      if (result === 'failed') {
+        label.textContent = '存不了（瀏覽器擋了儲存）';
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => { label.textContent = '存下這次試算'; }, 2500);
+        return;
+      }
+      label.textContent = result === 'exists' ? '這筆已經存過了 ✓' : '已存到我的試算 ✓';
+      btn.disabled = true;
+      try {
+        (window as any).taicalcTrackEvent?.('save_result', { tool_path: bar.dataset.toolPath });
+      } catch { /* 量測失敗不擋存檔 */ }
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        label.textContent = '存下這次試算';
+        btn.disabled = false;
+      }, 3000);
+    });
+  });
+</script>

@@ -1,84 +1,140 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { DEADLINES } from '../utils/deadlines';
 
-const title = "我的數字｜TaiCalc";
-const description = "把試算結果存下來，追蹤你的財務數字變化，還能請 AI 幫你做一次財務體檢。資料只存在你的瀏覽器，不上傳。";
-const keywords = "試算紀錄,財務追蹤,AI財務體檢";
+const title = "我的試算｜存下的結果與期限提醒 | TaiCalc";
+const description = "你在 TaiCalc 存下的試算結果都在這裡，可點回工具重算；還有家電補助、勞工紓困貸款、報稅等重要期限，可加入行事曆提醒。資料只存在你的瀏覽器，不上傳。";
+const keywords = "我的試算,試算紀錄,期限提醒,報稅提醒,補助截止";
+
+const fmtDeadline = (date: string) => {
+    const [y, m, d] = date.split('-').map(Number);
+    return `${y} 年 ${m} 月 ${d} 日`;
+};
 ---
 
 <Layout title={title} description={description} keywords={keywords}>
     <div class="max-w-3xl mx-auto px-4 md:px-0 py-8">
         <nav class="text-xs text-ink-400 mb-4">
-            <a href="/" class="hover:text-ink-700">TaiCalc</a> › <span class="text-ink-600">我的數字</span>
+            <a href="/" class="hover:text-ink-700">TaiCalc</a> › <span class="text-ink-600">我的試算</span>
         </nav>
 
-        <p class="text-[11px] font-semibold uppercase tracking-[.18em] text-brand-300">My numbers</p>
-        <h1 class="mt-2 text-2xl font-semibold md:text-3xl">我的數字</h1>
-        <p class="mt-2 text-sm leading-7 text-ink-500">
-            你在工具頁按「存下這次試算」，數字就會留在這裡。隔一段時間回來看，就知道自己進步了多少。
+        <h1 class="text-[26px] font-bold leading-tight md:text-3xl">我的試算</h1>
+        <p class="mt-2 text-[15px] leading-7 text-ink-600">
+            你在工具頁按「存下這次試算」，數字就會留在這裡。隔一段時間回來看，就知道自己進步了多少；點工具名稱可以回去重算。
         </p>
-        <p class="mt-2 text-xs leading-6 text-ink-400">
-            資料只存在這台裝置的瀏覽器裡，不會上傳到任何伺服器。換裝置或清除瀏覽資料，紀錄就會不見。
+        <p class="mt-1 text-sm leading-6 text-ink-500">
+            資料只存在這台裝置的瀏覽器裡，不會上傳到任何伺服器，不用註冊帳號。換裝置或清除瀏覽資料，紀錄就會不見。
         </p>
 
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-                id="health-check-btn"
-                type="button"
-                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-                AI 財務體檢
-            </button>
-            <p class="text-xs text-ink-400">AI 會看你的歷史紀錄，幫你看出變化、給一個小建議。結果僅供參考，不是投資建議。</p>
-        </div>
+        <div id="snapshot-list" class="mt-4"></div>
 
-        <div id="health-result" class="hidden mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-5">
-            <p class="text-xs font-semibold tracking-[.08em] text-brand-700 mb-2">體檢結果</p>
-            <p id="health-text" class="text-sm leading-7 text-ink-700 whitespace-pre-line"></p>
-        </div>
-        <p id="health-error" class="hidden mt-3 text-xs text-red-500"></p>
-
-        <div id="snapshot-list" class="mt-6 space-y-3"></div>
-
-        <div id="empty-state" class="hidden mt-6 rounded-2xl border border-dashed border-paper-300 bg-paper-100 p-8 text-center">
-            
-            <p class="text-sm font-semibold text-ink-700">還沒有紀錄</p>
-            <p class="mt-1 text-xs leading-6 text-ink-500">去算一支工具，結果下面按「存下這次試算」吧</p>
-            <a href="/#tools" class="mt-4 inline-flex items-center justify-center rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800">
+        <div id="empty-state" class="hidden mt-6 border-t border-[#E3DCCB] pt-6">
+            <p class="text-[15px] font-semibold text-ink-700">還沒有存過試算</p>
+            <p class="mt-1 text-sm leading-6 text-ink-500">去算一支工具，結果下面按「存下這次試算」，就會出現在這裡。</p>
+            <a href="/#tools" class="mt-3 inline-flex min-h-[44px] items-center bg-[#1D4B34] px-5 text-sm font-bold text-white">
                 去逛工具 →
             </a>
         </div>
+
+        <div class="mt-8 border-t border-[#E3DCCB] pt-6">
+            <h2 class="text-lg font-bold">AI 財務體檢</h2>
+            <p class="mt-1 text-sm leading-6 text-ink-500">AI 會看你存下的紀錄，幫你看出變化、給一個小建議。結果僅供參考，不是投資建議。按下才會把紀錄送去分析，平常不會上傳。</p>
+            <button
+                id="health-check-btn"
+                type="button"
+                class="mt-3 inline-flex min-h-[44px] items-center justify-center border border-[#1D4B34] px-5 text-sm font-bold text-[#1D4B34] transition hover:bg-[#1D4B34] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                幫我看一次
+            </button>
+            <div id="health-result" class="hidden mt-4 bg-[#F6F0E4] p-4">
+                <p class="text-xs font-semibold tracking-[.08em] text-[#1D4B34] mb-2">體檢結果</p>
+                <p id="health-text" class="text-sm leading-7 text-ink-700 whitespace-pre-line"></p>
+            </div>
+            <p id="health-error" class="hidden mt-3 text-sm text-red-600"></p>
+        </div>
+
+        <section class="mt-10 border-t border-[#E3DCCB] pt-6" aria-label="重要期限提醒">
+            <h2 class="text-lg font-bold">重要期限，別錯過</h2>
+            <p class="mt-1 text-sm leading-6 text-ink-500">
+                按「加入行事曆」會下載一個提醒檔（.ics），打開後存進你的行事曆，截止前 3 天和前一天會各提醒一次。不用註冊，檔案在你的裝置上直接產生。
+            </p>
+            <div>
+                {DEADLINES.map((d) => (
+                    <div class="border-b border-[#E3DCCB] py-4" data-deadline-row data-date={d.date}>
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                            <h3 class="text-[15px] font-bold text-ink-700">{d.title}</h3>
+                            <p class="text-sm font-semibold text-[#7A5C1E]">
+                                {fmtDeadline(d.date)}截止
+                                <span data-days-left class="ml-1 font-normal text-ink-500"></span>
+                            </p>
+                        </div>
+                        <p class="mt-1 text-sm leading-6 text-ink-500">{d.note}</p>
+                        <div class="mt-1 flex flex-wrap items-center gap-x-5">
+                            <button
+                                type="button"
+                                data-ics-btn={d.id}
+                                class="inline-flex min-h-[44px] items-center text-sm font-bold text-[#1D4B34] underline underline-offset-4"
+                            >
+                                加入行事曆提醒
+                            </button>
+                            <a href={d.href} class="inline-flex min-h-[44px] items-center text-sm font-semibold text-ink-600 underline underline-offset-4">
+                                {d.hrefLabel} →
+                            </a>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+
+        <section class="mt-10 border-t border-[#E3DCCB] pt-6" aria-label="期限提醒登記">
+            <h2 class="text-lg font-bold">新制與期限，用 email 提醒你</h2>
+            <p class="mt-1 text-sm leading-6 text-ink-500">
+                最低工資、勞健保級距、補助與報稅期限有變動時寄一封信提醒。做法很老實：填好 email 按登記，會打開你的信箱 App，<strong class="text-ink-700">把信寄出才算登記完成</strong>；之後由人工整理名單寄送，不賣名單、不寄廣告，回信寫「退訂」就不再寄。
+            </p>
+            <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <label class="sr-only" for="subscribe-email">你的 email</label>
+                <input
+                    id="subscribe-email"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="你的 email，例如 name@example.com"
+                    class="min-h-[44px] w-full border border-[#1D4B34] bg-white px-3 text-[15px] text-ink-700 sm:max-w-sm"
+                />
+                <button
+                    id="subscribe-btn"
+                    type="button"
+                    class="inline-flex min-h-[44px] shrink-0 items-center justify-center bg-[#1D4B34] px-5 text-sm font-bold text-white"
+                >
+                    登記提醒
+                </button>
+            </div>
+            <p id="subscribe-msg" class="mt-2 hidden text-sm leading-6" role="status"></p>
+            <p class="mt-2 text-sm leading-6 text-ink-500">
+                信箱 App 打不開？直接寄信到
+                <a href="mailto:mumu9988@muse.ai?subject=%E8%A8%82%E9%96%B1%E6%9C%9F%E9%99%90%E6%8F%90%E9%86%92" class="font-semibold text-[#1D4B34] underline underline-offset-4">mumu9988@muse.ai</a>
+                ，主旨寫「訂閱期限提醒」也可以。
+            </p>
+        </section>
     </div>
 </Layout>
 
 <script>
-const KEY = 'taicalc-snapshots-v1';
+import { DEADLINES, buildIcs, daysUntil } from '../utils/deadlines';
+import { loadSavedResults, removeSavedResult } from '../utils/savedResults';
 
-const escapeHtml = (v) => String(v ?? '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+const escapeHtml = (v: unknown) => String(v ?? '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c] as string));
 
-const load = () => {
-    try {
-        const raw = localStorage.getItem(KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
-    } catch { return []; }
-};
-const saveAll = (list) => {
-    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
-};
-
-const fmtDate = (iso) => {
-    try {
-        const d = new Date(iso);
-        return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
-    } catch { return ''; }
+const fmtDate = (iso: string) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
 };
 
 const render = () => {
-    const list = load();
+    const list = loadSavedResults();
     const box = document.getElementById('snapshot-list');
     const empty = document.getElementById('empty-state');
-    const btn = document.getElementById('health-check-btn');
+    const btn = document.getElementById('health-check-btn') as HTMLButtonElement | null;
     if (!box || !empty || !btn) return;
 
     btn.disabled = list.length === 0;
@@ -91,18 +147,21 @@ const render = () => {
     empty.classList.add('hidden');
     box.innerHTML = list.map((s, i) => {
         const metrics = Array.isArray(s.metrics) ? s.metrics.map((m) =>
-            `<div class="flex items-baseline justify-between gap-3 py-1.5 border-b border-paper-300/60 last:border-0">
-                <span class="text-xs text-ink-500">${escapeHtml(m.label)}</span>
-                <span class="text-sm font-semibold text-ink-700 tabular-nums">${escapeHtml(m.value)}</span>
+            `<div class="flex items-baseline justify-between gap-3 py-1.5 border-b border-[#E3DCCB]/70 last:border-0">
+                <span class="shrink-0 text-sm text-ink-500">${escapeHtml(m.label)}</span>
+                <span class="text-right text-[15px] font-semibold text-ink-700 tabular-nums">${escapeHtml(m.value)}</span>
             </div>`
         ).join('') : '';
-        return `<div class="rounded-2xl border border-paper-300 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-3 mb-2">
-                <div>
-                    <p class="text-sm font-semibold text-ink-700">${escapeHtml(s.toolName)}</p>
-                    <p class="text-[11px] text-ink-400 mt-0.5">${escapeHtml(fmtDate(s.date))} 存下</p>
+        const name = s.href
+            ? `<a href="${escapeHtml(s.href)}" class="inline-flex min-h-[44px] items-center text-[15px] font-bold text-[#1D4B34] underline underline-offset-4">${escapeHtml(s.toolName)}</a>`
+            : `<span class="inline-flex min-h-[44px] items-center text-[15px] font-bold text-ink-700">${escapeHtml(s.toolName)}</span>`;
+        return `<div class="border-t border-[#E3DCCB] py-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    ${name}
+                    <span class="ml-2 text-xs text-ink-400">${escapeHtml(fmtDate(s.date))} 存下</span>
                 </div>
-                <button type="button" data-del="${i}" class="text-xs text-ink-400 hover:text-red-500 transition-colors px-2 py-1">刪除</button>
+                <button type="button" data-del="${i}" aria-label="刪除這筆試算" class="inline-flex min-h-[44px] shrink-0 items-center px-2 text-sm text-ink-400 hover:text-red-600">刪除</button>
             </div>
             <div>${metrics}</div>
         </div>`;
@@ -110,47 +169,93 @@ const render = () => {
 
     box.querySelectorAll('[data-del]').forEach((el) => {
         el.addEventListener('click', () => {
-            const idx = Number(el.getAttribute('data-del'));
-            const cur = load();
-            cur.splice(idx, 1);
-            saveAll(cur);
+            removeSavedResult(Number(el.getAttribute('data-del')));
             render();
         });
     });
 };
 
-const healthBtn = document.getElementById('health-check-btn');
+const healthBtn = document.getElementById('health-check-btn') as HTMLButtonElement | null;
 const healthBox = document.getElementById('health-result');
 const healthText = document.getElementById('health-text');
 const healthError = document.getElementById('health-error');
 
-if (healthBtn) {
-    healthBtn.addEventListener('click', async () => {
-        const list = load();
-        if (list.length === 0 || !healthBox || !healthText || !healthError) return;
-        healthBtn.disabled = true;
-        healthBtn.textContent = '體檢中…';
-        healthError.classList.add('hidden');
-        healthBox.classList.add('hidden');
+healthBtn?.addEventListener('click', async () => {
+    const list = loadSavedResults();
+    if (list.length === 0 || !healthBox || !healthText || !healthError) return;
+    healthBtn.disabled = true;
+    healthBtn.textContent = '體檢中…';
+    healthError.classList.add('hidden');
+    healthBox.classList.add('hidden');
+    try {
+        const resp = await fetch('https://ai.taicalc.com/api/ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ task: 'wealth-check', payload: { snapshots: list } }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.text) throw new Error(data.error || 'ai error');
+        healthText.textContent = data.text;
+        healthBox.classList.remove('hidden');
+    } catch {
+        healthError.textContent = 'AI 現在忙不過來，晚點再試一次吧。';
+        healthError.classList.remove('hidden');
+    } finally {
+        healthBtn.disabled = false;
+        healthBtn.textContent = '幫我看一次';
+    }
+});
+
+// 期限：倒數天數＋.ics 下載（純前端產生）
+document.querySelectorAll<HTMLElement>('[data-deadline-row]').forEach((row) => {
+    const days = daysUntil(row.dataset.date || '');
+    const el = row.querySelector('[data-days-left]');
+    if (!el) return;
+    el.textContent = days > 0 ? `（還有 ${days} 天）` : days === 0 ? '（就是今天）' : '（已截止）';
+});
+
+document.querySelectorAll<HTMLButtonElement>('[data-ics-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const deadline = DEADLINES.find((d) => d.id === btn.dataset.icsBtn);
+        if (!deadline) return;
+        const blob = new Blob([buildIcs(deadline)], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `taicalc-${deadline.id}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         try {
-            const resp = await fetch('https://ai.taicalc.com/api/ai', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ task: 'wealth-check', payload: { snapshots: list } }),
-            });
-            const data = await resp.json();
-            if (!resp.ok || !data.text) throw new Error(data.error || 'ai error');
-            healthText.textContent = data.text;
-            healthBox.classList.remove('hidden');
-        } catch {
-            healthError.textContent = 'AI 現在忙不過來，晚點再試一次吧。';
-            healthError.classList.remove('hidden');
-        } finally {
-            healthBtn.disabled = false;
-            healthBtn.textContent = 'AI 財務體檢';
-        }
+            (window as any).taicalcTrackEvent?.('deadline_ics_download', { deadline_id: deadline.id });
+        } catch { /* 量測失敗不擋下載 */ }
     });
-}
+});
+
+// email 登記：mailto 誠實管道，寄出才算登記，不假裝訂閱成功
+const subBtn = document.getElementById('subscribe-btn');
+const subInput = document.getElementById('subscribe-email') as HTMLInputElement | null;
+const subMsg = document.getElementById('subscribe-msg');
+subBtn?.addEventListener('click', () => {
+    if (!subInput || !subMsg) return;
+    const email = subInput.value.trim();
+    subMsg.classList.remove('hidden');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        subMsg.textContent = 'email 好像少了東西，檢查一下再按一次。';
+        subMsg.className = 'mt-2 text-sm leading-6 text-red-600';
+        subInput.focus();
+        return;
+    }
+    const subject = encodeURIComponent('訂閱期限提醒');
+    const body = encodeURIComponent(`我想收到 TaiCalc 的新制與期限提醒。\n我的 email：${email}\n（回信寫「退訂」即可取消）`);
+    subMsg.textContent = '正在打開你的信箱 App——把那封信寄出，登記就完成了。沒跳出來的話，用下面直接寄信的方式也可以。';
+    subMsg.className = 'mt-2 text-sm leading-6 text-[#1D4B34]';
+    window.location.href = `mailto:mumu9988@muse.ai?subject=${subject}&body=${body}`;
+    try {
+        (window as any).taicalcTrackEvent?.('subscribe_mailto_open');
+    } catch { /* 量測失敗不擋登記 */ }
+});
 
 render();
 </script>

@@ -3,6 +3,7 @@ import Layout from './Layout.astro';
 import { platformGovernance, type SourceLink } from '../data/regulatoryMetadata';
 import { getNextStep, getRelatedTools, normalizeToolPath } from '../data/toolCatalog';
 import { defaultToolHelp, toolHelp } from '../data/toolHelp';
+import SaveResultBar from '../components/SaveResultBar.astro';
 
 interface Props {
   title: string;
@@ -141,6 +142,7 @@ const relatedToolsSchema = JSON.stringify({
             </details>
             <slot name="tool" />
             <slot name="after-tool" />
+            <SaveResultBar toolName={cleanTitle} toolPath={currentPath} />
             {nextStep && (
                 <nav aria-label="下一步" class="mt-8 border-t border-[#E3DCCB] pt-5">
                     <p class="book-kicker">接著算</p>
@@ -181,7 +183,7 @@ const relatedToolsSchema = JSON.stringify({
                         </li>
                     ))}
                 </ul>
-                <p class="mt-4 text-xs leading-5 text-ink-400">版本 {dataVersion} · 這裡算的是估計值，正式金額以政府機關、銀行或公司給你的文件為準。</p>
+                <p class="mt-4 text-xs leading-5 text-ink-400">版本 {dataVersion} · 這裡算的是估計值，正式金額以政府機關、銀行或公司給你的文件為準。 數字怎麼核實、算錯怎麼回報，見<a href="/about" class="underline underline-offset-2">關於 TaiCalc</a>。</p>
             </details>
         </section>
 

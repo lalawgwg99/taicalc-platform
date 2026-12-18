@@ -31,6 +31,7 @@ const REGISTRY: Record<string, {
   defaultValue: number;
   toolHref: string;
   toolLabel: string;
+  saveName: string;
   note: string;
 }> = {
   'nhi-2027': {
@@ -41,6 +42,7 @@ const REGISTRY: Record<string, {
     defaultValue: 30000,
     toolHref: '/tools/insurance-calculator?salary=30000',
     toolLabel: '連勞保一起算完整版 →',
+    saveName: '健保費 2027 試算（文章內嵌）',
     note: '2027 年以衛福部草案分級表暫估（第 1 級 30,900 元、刪 30,300 元級），正式公告後更新；費率 5.17%、本人負擔 30%，不含眷屬。',
   },
   'child-allowance': {
@@ -51,6 +53,7 @@ const REGISTRY: Record<string, {
     defaultValue: 1,
     toolHref: '/tools/childcare-benefit-calculator',
     toolLabel: '連 6 歲以後與總額一起算 →',
+    saveName: '育兒津貼試算（文章內嵌）',
     note: '成長津貼每人每月 5,000 元（2027 年上路規劃）；育兒津貼第 1 胎 5,000、第 2 胎 6,000、第 3 胎以上 7,000 元。托育補助與實際資格以公告為準。',
   },
 };
@@ -78,7 +81,7 @@ const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-grades26={grades26} data-grades27={grades27} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={cfg.toolHref.split('?')[0]} data-grades26={grades26} data-grades27={grades27} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{cfg.hint}</p>
   {type === 'child-allowance' ? (
@@ -99,7 +102,11 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
   <p class="inline-calc-result" data-result-main>{resultMain}</p>
   <p class="inline-calc-sub" data-result-sub>{resultSub}</p>
   <p class="inline-calc-note">{cfg.note}</p>
-  <a class="inline-calc-tool" data-tool-link href={cfg.toolHref}>{cfg.toolLabel}</a>
+  <div class="inline-calc-actions">
+    <button type="button" class="inline-calc-save" data-save-btn>存下這次試算</button>
+    <a class="inline-calc-tool" data-tool-link href={cfg.toolHref}>{cfg.toolLabel}</a>
+  </div>
+  <p class="inline-calc-saved" data-save-note hidden>已存到<a href="/track">我的試算</a>，只存在這台裝置。</p>
 </section>
 
 <style>
@@ -115,6 +122,11 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
   .inline-calc-result { font-size: 2.5rem; font-weight: 800; line-height: 1.2; color: #1D4B34; margin: 1rem 0 .3rem; white-space: nowrap; }
   .inline-calc-sub { font-size: .95rem; line-height: 1.7; color: #39362F; margin: 0 0 .6rem; }
   .inline-calc-note { font-size: .82rem; line-height: 1.6; color: #5C665D; margin: 0 0 .8rem; }
+  .inline-calc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+  .inline-calc-save { min-height: 44px; padding: .5rem 1rem; font-size: .95rem; font-weight: 700; color: #fff; background: #1D4B34; border: 1px solid #1D4B34; border-radius: 0; cursor: pointer; }
+  .inline-calc-save:disabled { opacity: .75; cursor: default; }
+  .inline-calc-saved { font-size: .88rem; color: #1D4B34; margin: .5rem 0 0; }
+  .inline-calc-saved a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .inline-calc-tool { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
 </style>
 
@@ -126,6 +138,37 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
       var main = root.querySelector('[data-result-main]');
       var sub = root.querySelector('[data-result-sub]');
       var toolLink = root.querySelector('[data-tool-link]');
+      var saveBtn = root.querySelector('[data-save-btn]');
+      var saveNote = root.querySelector('[data-save-note]');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var metrics = [
+            { label: '主要結果', value: (main.textContent || '').trim().slice(0, 60) },
+            { label: '明細', value: (sub.textContent || '').trim().slice(0, 60) }
+          ];
+          var toolName = root.getAttribute('data-save-name');
+          try {
+            var raw = localStorage.getItem('taicalc-snapshots-v1');
+            var list = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(list)) list = [];
+            var sig = JSON.stringify(metrics.map(function (m) { return [m.label, m.value]; }));
+            var dup = list.some(function (s) {
+              return s.toolName === toolName &&
+                JSON.stringify((s.metrics || []).slice(0, 6).map(function (m) { return [String(m.label), String(m.value)]; })) === sig;
+            });
+            if (!dup) {
+              list.unshift({ toolName: toolName, href: root.getAttribute('data-tool-href'), date: new Date().toISOString(), metrics: metrics });
+              localStorage.setItem('taicalc-snapshots-v1', JSON.stringify(list.slice(0, 30)));
+            }
+            saveBtn.textContent = dup ? '這筆已經存過了 ✓' : '已存下 ✓';
+            saveBtn.disabled = true;
+            if (saveNote) saveNote.hidden = false;
+            track('save_result');
+          } catch (_) {
+            saveBtn.textContent = '存不了（瀏覽器擋了儲存）';
+          }
+        });
+      }
       var started = false;
       function track(name) {
         try {

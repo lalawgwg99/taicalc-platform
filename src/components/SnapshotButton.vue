@@ -13,7 +13,7 @@
       v-if="hasStored"
       href="/track"
       class="text-xs font-medium text-ink-400 underline-offset-4 transition hover:text-brand-700 hover:underline"
-    >查看已存試算 →</a>
+    >我的試算 →</a>
   </span>
 </template>
 
@@ -76,6 +76,7 @@ const save = () => {
     const arr = readStored();
     arr.unshift({
       toolName: props.toolName,
+      href: window.location.pathname,
       date: new Date().toISOString(),
       metrics: props.metrics.slice(0, 6).map((m) => ({
         label: String(m.label).slice(0, 20),

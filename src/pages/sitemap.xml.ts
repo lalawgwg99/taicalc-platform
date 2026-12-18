@@ -81,6 +81,7 @@ export const GET: APIRoute = async () => {
     { path: '/career-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/partnerships', priority: '0.5', changefreq: 'monthly' },
     { path: '/about', priority: '0.5', changefreq: 'monthly' },
+    { path: '/track', priority: '0.5', changefreq: 'monthly' },
     { path: '/privacy', priority: '0.3', changefreq: 'yearly' },
     { path: '/disclaimer', priority: '0.3', changefreq: 'yearly' },
     { path: '/data-sources', priority: '0.6', changefreq: 'monthly' },

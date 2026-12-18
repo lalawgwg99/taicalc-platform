@@ -2,9 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import { platformGovernance } from '../data/regulatoryMetadata';
 
-const title = "關於 TaiCalc｜台灣生活決策計算機 | TaiCalc";
-const description = "TaiCalc 是專為台灣人設計的免費財務計算機平台。所有計算邏輯依據政府最新法規，主要運算在瀏覽器本機完成，資料不外傳。";
-const keywords = "關於TaiCalc,TaiCalc,台灣計算機,財務計算平台,免費工具";
+const title = "關於 TaiCalc｜誰在維護、數字怎麼核實 | TaiCalc";
+const description = "TaiCalc 由台灣在地維護，不是政府網站。數字依勞動部、健保署、財政部等官方公告核實，免費使用、不賣名單；算錯了寫信來，我們查證後更正。";
+const keywords = "關於TaiCalc,TaiCalc,數字來源,資料核實,免費工具";
 ---
 
 <Layout title={title} description={description} keywords={keywords}>
@@ -13,31 +13,53 @@ const keywords = "關於TaiCalc,TaiCalc,台灣計算機,財務計算平台,免�
             <a href="/" class="hover:text-ink-700">TaiCalc</a> › <span class="text-ink-600">關於</span>
         </nav>
 
-        <p class="text-[11px] font-semibold uppercase tracking-[.18em] text-brand-300">About</p>
-        <h1 class="mt-2 text-2xl font-semibold md:text-3xl">關於 TaiCalc</h1>
-
-        <h2 class="mt-8 text-lg font-semibold">我們在做什麼</h2>
-        <p class="mt-2 text-sm leading-7 text-ink-600">
+        <h1 class="text-[26px] font-bold leading-tight md:text-3xl">關於 TaiCalc</h1>
+        <p class="mt-3 text-[15px] leading-7 text-ink-600">
             TaiCalc 把台灣生活裡的複雜規則——薪資、稅務、勞健保、房貸、退休——整理成能直接比較的數字。
-            我們相信「人生很難選，數字可以先算」：在買房、買車、換工作、生小孩這些重大決策前，先用免費、準確、本機運算的工具把帳算清楚。
+            買房、換工作、生小孩這些大決定之前，先把帳算清楚，再做決定。
         </p>
 
-        <h2 class="mt-8 text-lg font-semibold">資料治理原則</h2>
-        <ul class="mt-3 space-y-2 text-sm text-ink-600">
-            <li><strong>法規級距中央化</strong>：所有稅率、級距、費率集中於單一資料層（版本 {platformGovernance.version}），避免各工具數字不一致。</li>
-            <li><strong>來源可追溯</strong>：每個計算機頁標示資料來源與更新日期，完整清單見<a href="/data-sources" class="text-brand-700 hover:underline">資料來源頁</a>。</li>
-            <li><strong>本機運算</strong>：主要計算在瀏覽器完成，輸入的薪資、房貸、稅務數字不會上傳。</li>
-            <li><strong>定期更新</strong>：依政府公告更新年度級距與政策（目前 {platformGovernance.dataYear}）。</li>
-        </ul>
+        <section class="mt-8 border-t border-[#E3DCCB] pt-6">
+            <h2 class="text-lg font-bold">誰在維護</h2>
+            <p class="mt-2 text-[15px] leading-7 text-ink-600">
+                TaiCalc 由台灣在地維護，是一個獨立的免費工具站，<strong class="text-ink-700">不是政府網站，也不是任何機關的官方服務</strong>。
+                我們跟勞動部、健保署、財政部沒有隸屬關係；站上的數字是我們讀官方公告後整理試算的，正式金額永遠以主管機關、銀行或公司給你的文件為準。
+            </p>
+        </section>
 
-        <h2 class="mt-8 text-lg font-semibold">使用與限制</h2>
-        <p class="mt-2 text-sm leading-7 text-ink-600">
-            TaiCalc 是免費工具，試算結果用於比較方案與預估現金流，<strong>不等於正式金額</strong>。
-            報稅、貸款、保險等正式結果，仍應以主管機關、銀行、雇主或專業人士提供的資料為準。詳見<a href="/disclaimer" class="text-brand-700 hover:underline">免責聲明</a>。
+        <section class="mt-8 border-t border-[#E3DCCB] pt-6">
+            <h2 class="text-lg font-bold">數字怎麼核實</h2>
+            <ul class="mt-2 space-y-2 text-[15px] leading-7 text-ink-600">
+                <li><strong class="text-ink-700">只用官方來源</strong>：稅率、級距、費率依勞動部、勞保局、健保署、財政部、主計總處等機關公告，不抄來路不明的整理表。</li>
+                <li><strong class="text-ink-700">每個工具都標出處</strong>：工具頁下方「數字從哪來」列出該頁用的官方連結與最後更新日，完整清單見<a href="/data-sources" class="font-semibold text-[#1D4B34] underline underline-offset-4">資料來源頁</a>。</li>
+                <li><strong class="text-ink-700">跟著公告更新</strong>：新制公告後更新對應工具；年度級距（最低工資、勞健保分級、稅制）在新年度開始前備好、生效日切換。目前資料版本 {platformGovernance.version}（{platformGovernance.dataYear}，更新於 {platformGovernance.updatedAt}）。</li>
+                <li><strong class="text-ink-700">不確定的會明說</strong>：還在草案、等公告的數字，頁面上會寫「暫估」和依據，不會裝成已經定案。</li>
+            </ul>
+        </section>
+
+        <section class="mt-8 border-t border-[#E3DCCB] pt-6">
+            <h2 class="text-lg font-bold">算錯了怎麼辦</h2>
+            <p class="mt-2 text-[15px] leading-7 text-ink-600">
+                發現數字對不上、連結失效，或規定已經改了我們還沒跟上，請寫信到
+                <a href="mailto:mumu9988@muse.ai?subject=TaiCalc%20數字更正回報" class="font-semibold text-[#1D4B34] underline underline-offset-4">mumu9988@muse.ai</a>，
+                附上你看到的頁面和你查到的依據。我們查證屬實後會更正，並回信告訴你改了哪裡。
+            </p>
+        </section>
+
+        <section class="mt-8 border-t border-[#E3DCCB] pt-6">
+            <h2 class="text-lg font-bold">免費、隱私與使用限制</h2>
+            <ul class="mt-2 space-y-2 text-[15px] leading-7 text-ink-600">
+                <li><strong class="text-ink-700">免費使用</strong>：所有工具免費，不用註冊帳號，也沒有付費牆擋結果。</li>
+                <li><strong class="text-ink-700">你的數字不上傳</strong>：主要試算在你的瀏覽器裡完成；按「存下這次試算」也只存在這台裝置（見<a href="/track" class="font-semibold text-[#1D4B34] underline underline-offset-4">我的試算</a>），我們看不到。</li>
+                <li><strong class="text-ink-700">不賣名單</strong>：登記期限提醒的 email 只用來寄提醒，人工寄送、不賣給任何人，回信寫「退訂」就不再寄。</li>
+                <li><strong class="text-ink-700">試算僅供參考</strong>：結果是依你輸入的數字估算的，不等於正式金額，也不是稅務、法律、投資或醫療的專業建議。重大決定請再向專業人士或主管機關確認，詳見<a href="/disclaimer" class="font-semibold text-[#1D4B34] underline underline-offset-4">免責聲明</a>與<a href="/privacy" class="font-semibold text-[#1D4B34] underline underline-offset-4">隱私權政策</a>。</li>
+            </ul>
+        </section>
+
+        <p class="mt-10 border-t border-[#E3DCCB] pt-6 text-[15px] leading-7 text-ink-600">
+            有任何問題或建議，寫信到
+            <a href="mailto:mumu9988@muse.ai?subject=TaiCalc%20聯絡或問題回報" class="font-semibold text-[#1D4B34] underline underline-offset-4">mumu9988@muse.ai</a>
+            就好。
         </p>
-
-        <div class="mt-8 rounded-xl border border-paper-300 bg-paper-100 px-4 py-3 text-sm text-ink-600">
-            有任何問題或建議？歡迎 <a href="mailto:Lalawgwg99@gmail.com?subject=TaiCalc%20聯絡或問題回報" class="text-brand-700 hover:underline">聯絡我們</a>。
-        </div>
     </div>
 </Layout>
