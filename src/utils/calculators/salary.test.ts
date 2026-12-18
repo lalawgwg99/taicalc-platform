@@ -44,6 +44,12 @@ describe('calculateSalaryBreakdown', () => {
     }
   });
 
+  it('月薪填小數時每月實拿四捨五入到整數元（2026-12-18 巡檢）', () => {
+    const r = calculateSalaryBreakdown({ salary: 30000.5, bonusMonths: 2, pensionRate: 0 });
+    expect(Number.isInteger(r.mNet)).toBe(true);
+    expect(r.mNet).toBe(28773);
+  });
+
   it('高薪 120000 不超過投保上限且結果合理', () => {
     const r = calculateSalaryBreakdown({ salary: 120000, bonusMonths: 0, pensionRate: 6 });
     expect(r.mNet).toBeGreaterThan(0);

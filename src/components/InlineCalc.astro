@@ -195,6 +195,14 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
         var input = root.querySelector('.inline-calc-input');
         input.addEventListener('input', function () {
           var salary = Math.max(0, Number(input.value) || 0);
+          // 月薪未填（0／清空）不套最低級距，與工具頁 salary=0 顯示 0 一致
+          if (salary <= 0) {
+            main.textContent = '輸入月薪看差多少';
+            sub.textContent = '月薪還沒填，先填你的月薪。';
+            if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=0';
+            interact();
+            return;
+          }
           var a = gradeOf(salary, g26), b = gradeOf(salary, g27);
           var diff = premium(b) - premium(a);
           main.textContent = diff === 0 ? '每月不變' : '每月' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元';

@@ -140,7 +140,8 @@ const calculateSalaryBreakdownWithParams = (
   const healthPerPerson = healthGrade.mul(HEALTH_INSURANCE_RATE).mul(EMPLOYEE_HEALTH_SHARE).round().toNumber();
   const health = healthPerPerson * (1 + healthDependents);
   const penS = pensionBasis.mul(pensionRate).div(100).round().toNumber();
-  const mNet = salary.minus(labor).minus(health).minus(penS).toNumber();
+  // 月薪填小數（如 30,000.5）時實拿四捨五入到整數元，避免顯示 $28,772.5
+  const mNet = salary.minus(labor).minus(health).minus(penS).round().toNumber();
 
   const bonusTotal = salary.mul(bonusMonths);
   const fourTimesInsured = healthGrade.mul(4);

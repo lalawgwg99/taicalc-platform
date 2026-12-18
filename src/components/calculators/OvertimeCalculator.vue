@@ -80,7 +80,7 @@
                     <input id="rd3" type="text" inputmode="decimal" v-model.number="restdayHours3" min="0" max="4" class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-bold focus:outline-none focus:border-amber-500">
                 </div>
             </div>
-            <p v-if="restdayBilledHours > restdayActualHours" class="text-[11px] text-ink-400">休息日未滿 4 小時以 4 小時計、逾 4 至 8 小時以 8 小時計、逾 8 至 12 小時以 12 小時計，本次以 {{ restdayBilledHours }} 小時計薪。</p>
+            <p class="text-[11px] text-ink-400">休息日依實際出勤時數核實計算（2018 年 3 月 1 日起取消未滿 4 小時以 4 小時計的擬制）。</p>
         </div>
 
         <div v-else class="space-y-4">
@@ -255,20 +255,9 @@ const exactHourlyRate = computed(() => {
 const baseHourlyRate = computed(() => Math.round(exactHourlyRate.value));
 // 各段時數箝制在法定分段上限內（type=text 的 max 屬性無效，須在計算層箝制）
 const clampHours = (v, cap) => Math.min(Math.max(Number(v) || 0, 0), cap);
-// 休息日最低計薪（勞基法第 24 條第 2 項）：未滿 4 小時以 4 小時計、逾 4 至 8 小時以 8 小時計、逾 8 至 12 小時以 12 小時計。
-// 計薪時數只影響加班費，不影響實際工時（每月 46 小時上限仍以實際工時計）。
-const restdayActualHours = computed(() => rd1.value + rd2.value + rd3.value);
-const restdayBilledHours = computed(() => {
-    const h = restdayActualHours.value;
-    if (h <= 0) return 0;
-    if (h <= 4) return 4;
-    if (h <= 8) return 8;
-    return 12;
-});
-const restdayBilled = computed(() => {
-    const b = restdayBilledHours.value;
-    return { s1: Math.min(b, 2), s2: Math.min(Math.max(b - 2, 0), 6), s3: Math.max(b - 8, 0) };
-});
+// 休息日出勤依實際時數核實計算（勞基法第 24 條第 2 項；2018/3/1 起取消
+// 「未滿 4 小時以 4 小時計」擬制，勞動部修法說明）。倍率：前 2 小時 4/3、
+// 第 3 至 8 小時 5/3、第 9 至 12 小時 8/3。
 const wd1 = computed(() => clampHours(weekdayHours1.value, 2));
 const wd2 = computed(() => clampHours(weekdayHours2.value, 2));
 const rd1 = computed(() => clampHours(restdayHours1.value, 2));
@@ -296,8 +285,7 @@ const currentOvertimePay = computed(() => {
     if (selectedType.value === 'weekday') {
         return Math.round(base * (4 / 3) * wd1.value + base * (5 / 3) * wd2.value);
     } else if (selectedType.value === 'restday') {
-        const b = restdayBilled.value;
-        return Math.round(base * (4 / 3) * b.s1 + base * (5 / 3) * b.s2 + base * (8 / 3) * b.s3);
+        return Math.round(base * (4 / 3) * rd1.value + base * (5 / 3) * rd2.value + base * (8 / 3) * rd3.value);
     } else {
         const regularHolidayPay = hol1.value > 0 ? base * 8 : 0;
         const extraHours = hol2.value;
