@@ -1,0 +1,179 @@
+---
+// 文章內嵌迷你試算（2026-12-18 定版：每篇專欄必須內嵌試算）
+// 用法：在文章 frontmatter 加
+//   inlineCalc:
+//     type: "nhi-2027"        # 見下方 REGISTRY，新增類型在此註冊
+//     defaultValue: 30000     # 選填，預設輸入值
+// 元件由 blog/[slug].astro 在內文前自動渲染，文章作者不用寫 HTML/JS。
+// 量測：inline_calculation_start（首次互動）、inline_calculation_complete
+// （每工作階段每種類型一次），參數帶 inline_calc_type，page_path 由
+// Layout 的 taicalcTrackEvent 自動帶入，可分出每篇文章的試算完成數。
+import {
+  HEALTH_INSURANCE_GRADES,
+  HEALTH_INSURANCE_GRADES_2027_DRAFT,
+} from '../data/calculators/taiwanInsurance';
+
+interface Props {
+  type: string;
+  defaultValue?: number;
+}
+const { type, defaultValue } = Astro.props;
+
+const premium = (grade: number) => Math.round(grade * 0.0517 * 0.3);
+const gradeOf = (salary: number, table: readonly number[]) =>
+  table.find((g) => g >= salary) ?? table[table.length - 1];
+
+const REGISTRY: Record<string, {
+  title: string;
+  hint: string;
+  inputLabel: string;
+  unit: string;
+  defaultValue: number;
+  toolHref: string;
+  toolLabel: string;
+  note: string;
+}> = {
+  'nhi-2027': {
+    title: '先算你自己的：2027 年健保費變多少',
+    hint: '輸入月薪，馬上看本人健保費 2026 年和 2027 年差多少，不用跳頁。',
+    inputLabel: '你的月薪',
+    unit: '元',
+    defaultValue: 30000,
+    toolHref: '/tools/insurance-calculator?salary=30000',
+    toolLabel: '連勞保一起算完整版 →',
+    note: '2027 年以衛福部草案分級表暫估（第 1 級 30,900 元、刪 30,300 元級），正式公告後更新；費率 5.17%、本人負擔 30%，不含眷屬。',
+  },
+  'child-allowance': {
+    title: '先算你家的：每月兩筆一起領多少',
+    hint: '選 0 到 6 歲孩子有幾個，馬上看成長津貼加育兒津貼每月實領多少。',
+    inputLabel: '0 到 6 歲孩子',
+    unit: '個',
+    defaultValue: 1,
+    toolHref: '/tools/childcare-benefit-calculator',
+    toolLabel: '連 6 歲以後與總額一起算 →',
+    note: '成長津貼每人每月 5,000 元（2027 年上路規劃）；育兒津貼第 1 胎 5,000、第 2 胎 6,000、第 3 胎以上 7,000 元。托育補助與實際資格以公告為準。',
+  },
+};
+
+const cfg = REGISTRY[type];
+if (!cfg) throw new Error(`InlineCalc: unknown type "${type}"，請先在 InlineCalc.astro REGISTRY 註冊`);
+const start = defaultValue ?? cfg.defaultValue;
+
+// 伺服器端先算好預設結果：沒 JS 也看得到數字，搜尋引擎也讀得到。
+let resultMain = '';
+let resultSub = '';
+if (type === 'nhi-2027') {
+  const g26 = gradeOf(start, HEALTH_INSURANCE_GRADES);
+  const g27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
+  const diff = premium(g27) - premium(g26);
+  resultMain = diff === 0 ? '每月不變' : `每月${diff > 0 ? '多' : '少'} ${Math.abs(diff).toLocaleString('zh-TW')} 元`;
+  resultSub = `本人健保費 ${premium(g26).toLocaleString('zh-TW')} 元 → ${premium(g27).toLocaleString('zh-TW')} 元（投保金額 ${g26.toLocaleString('zh-TW')} → ${g27.toLocaleString('zh-TW')} 元）`;
+} else if (type === 'child-allowance') {
+  const childcare = [5000, 11000, 18000][Math.min(3, Math.max(1, start)) - 1];
+  const total = start * 5000 + childcare;
+  resultMain = `每月 ${total.toLocaleString('zh-TW')} 元`;
+  resultSub = `成長津貼 ${(start * 5000).toLocaleString('zh-TW')} 元＋育兒津貼 ${childcare.toLocaleString('zh-TW')} 元，一年 ${(total * 12).toLocaleString('zh-TW')} 元`;
+}
+const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
+const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
+---
+
+<section class="inline-calc" data-inline-calc={type} data-grades26={grades26} data-grades27={grades27} aria-label={cfg.title}>
+  <h2 class="inline-calc-title">{cfg.title}</h2>
+  <p class="inline-calc-hint">{cfg.hint}</p>
+  {type === 'child-allowance' ? (
+    <div class="inline-calc-choices" role="group" aria-label={cfg.inputLabel}>
+      {[1, 2, 3].map((n) => (
+        <button type="button" class="inline-calc-choice" data-value={n} aria-pressed={n === start ? 'true' : 'false'}>{n} 個</button>
+      ))}
+    </div>
+  ) : (
+    <label class="inline-calc-field">
+      <span>{cfg.inputLabel}</span>
+      <span class="inline-calc-inputwrap">
+        <input class="inline-calc-input" type="number" inputmode="numeric" min="0" step="1000" value={start} />
+        <span class="inline-calc-unit">{cfg.unit}</span>
+      </span>
+    </label>
+  )}
+  <p class="inline-calc-result" data-result-main>{resultMain}</p>
+  <p class="inline-calc-sub" data-result-sub>{resultSub}</p>
+  <p class="inline-calc-note">{cfg.note}</p>
+  <a class="inline-calc-tool" data-tool-link href={cfg.toolHref}>{cfg.toolLabel}</a>
+</section>
+
+<style>
+  .inline-calc { background: #F6F0E4; padding: 1.25rem 1rem; margin: 0 0 2rem; }
+  .inline-calc-title { font-size: 1.25rem; font-weight: 700; color: #0E0E0C; margin: 0 0 .4rem; }
+  .inline-calc-hint { font-size: .95rem; line-height: 1.7; color: #39362F; margin: 0 0 1rem; }
+  .inline-calc-field { display: flex; align-items: center; gap: .75rem; font-weight: 600; color: #1C1B1A; flex-wrap: wrap; }
+  .inline-calc-inputwrap { display: inline-flex; align-items: center; gap: .4rem; }
+  .inline-calc-input { width: 9rem; min-height: 44px; font-size: 1.1rem; padding: .4rem .6rem; border: 1px solid #1D4B34; border-radius: 0; background: #fff; color: #0E0E0C; }
+  .inline-calc-choices { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .inline-calc-choice { min-height: 44px; min-width: 76px; padding: .5rem 1rem; font-size: 1rem; font-weight: 600; border: 1px solid #1D4B34; border-radius: 0; background: #fff; color: #1D4B34; cursor: pointer; }
+  .inline-calc-choice[aria-pressed="true"] { background: #1D4B34; color: #fff; }
+  .inline-calc-result { font-size: 2.5rem; font-weight: 800; line-height: 1.2; color: #1D4B34; margin: 1rem 0 .3rem; white-space: nowrap; }
+  .inline-calc-sub { font-size: .95rem; line-height: 1.7; color: #39362F; margin: 0 0 .6rem; }
+  .inline-calc-note { font-size: .82rem; line-height: 1.6; color: #5C665D; margin: 0 0 .8rem; }
+  .inline-calc-tool { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+
+<script is:inline>
+  (function () {
+    var fmt = function (n) { return n.toLocaleString('zh-TW'); };
+    document.querySelectorAll('[data-inline-calc]').forEach(function (root) {
+      var type = root.getAttribute('data-inline-calc');
+      var main = root.querySelector('[data-result-main]');
+      var sub = root.querySelector('[data-result-sub]');
+      var toolLink = root.querySelector('[data-tool-link]');
+      var started = false;
+      function track(name) {
+        try {
+          if (typeof window.taicalcTrackEvent === 'function') {
+            window.taicalcTrackEvent(name, { inline_calc_type: type });
+          }
+        } catch (_) {}
+      }
+      function interact() {
+        if (!started) { started = true; track('inline_calculation_start'); }
+        var key = 'taicalc_inline_done_' + type;
+        try {
+          if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1');
+            track('inline_calculation_complete');
+          }
+        } catch (_) { track('inline_calculation_complete'); }
+      }
+      if (type === 'nhi-2027') {
+        var g26 = JSON.parse(root.getAttribute('data-grades26'));
+        var g27 = JSON.parse(root.getAttribute('data-grades27'));
+        var gradeOf = function (s, t) { for (var i = 0; i < t.length; i++) if (t[i] >= s) return t[i]; return t[t.length - 1]; };
+        var premium = function (g) { return Math.round(g * 0.0517 * 0.3); };
+        var input = root.querySelector('.inline-calc-input');
+        input.addEventListener('input', function () {
+          var salary = Math.max(0, Number(input.value) || 0);
+          var a = gradeOf(salary, g26), b = gradeOf(salary, g27);
+          var diff = premium(b) - premium(a);
+          main.textContent = diff === 0 ? '每月不變' : '每月' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元';
+          sub.textContent = '本人健保費 ' + fmt(premium(a)) + ' 元 → ' + fmt(premium(b)) + ' 元（投保金額 ' + fmt(a) + ' → ' + fmt(b) + ' 元）';
+          if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=' + salary;
+          interact();
+        });
+      } else if (type === 'child-allowance') {
+        var childcare = [5000, 11000, 18000];
+        root.querySelectorAll('.inline-calc-choice').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var n = Number(btn.getAttribute('data-value'));
+            root.querySelectorAll('.inline-calc-choice').forEach(function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            var total = n * 5000 + childcare[n - 1];
+            main.textContent = '每月 ' + fmt(total) + ' 元';
+            sub.textContent = '成長津貼 ' + fmt(n * 5000) + ' 元＋育兒津貼 ' + fmt(childcare[n - 1]) + ' 元，一年 ' + fmt(total * 12) + ' 元';
+            interact();
+          });
+        });
+      }
+    });
+  })();
+</script>

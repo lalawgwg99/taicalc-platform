@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import DataFigure from '../../components/DataFigure.astro';
+import InlineCalc from '../../components/InlineCalc.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -108,6 +109,9 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
 
         <!-- Content (MDX/Markdown) -->
         <div class="article-paper prose prose-light prose-lg max-w-none mx-auto bg-white px-5 py-7 sm:p-8 md:p-12 rounded-none sm:rounded-2xl shadow-none sm:shadow-sm border-x-0 sm:border-x border-y border-paper-100">
+            {post.data.inlineCalc && (
+                <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} />
+            )}
             {post.data.figure && (
                 <DataFigure title={post.data.figure.title} caption={post.data.figure.caption} items={post.data.figure.items} source={post.data.figure.source} />
             )}

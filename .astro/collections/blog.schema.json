@@ -33,6 +33,20 @@
     "noindex": {
       "type": "boolean"
     },
+    "inlineCalc": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "defaultValue": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
     "unlisted": {
       "type": "boolean"
     },

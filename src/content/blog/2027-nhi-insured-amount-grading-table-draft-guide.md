@@ -6,6 +6,9 @@ updated: "2026-12-17"
 category: "薪資與稅務"
 tags: ["2027健保分級表", "健保投保金額", "健保費試算", "116年健保", "薪資實拿計算機"]
 author: "TaiCalc 編輯部"
+inlineCalc:
+  type: "nhi-2027"
+  defaultValue: 30000
 figure:
   title: "最低兩級的人，本人健保費變多少"
   caption: "草案推算的本人每月健保費；月薪 30,500 元的人 2027 年調至 30,900 元，投保金額反而下降"

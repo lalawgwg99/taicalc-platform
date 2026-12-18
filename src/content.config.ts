@@ -25,6 +25,11 @@ const blogCollection = defineCollection({
         coverImage: z.string().optional(),
         author: z.string().default('TaiCalc 編輯部'),
         noindex: z.boolean().optional(),
+        // 文章內嵌迷你試算（每篇必備）：type 見 src/components/InlineCalc.astro REGISTRY
+        inlineCalc: z.object({
+            type: z.string(),
+            defaultValue: z.number().optional(),
+        }).optional(),
         unlisted: z.boolean().optional(),
         faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
         figure: z.object({

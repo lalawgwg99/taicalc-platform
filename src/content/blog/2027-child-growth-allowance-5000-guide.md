@@ -6,6 +6,9 @@ updated: "2026-12-15"
 category: "家庭與育兒"
 tags: ["成長津貼5000", "0到18歲成長津貼", "育兒津貼", "2027育兒新制", "兒少成長津貼專戶"]
 author: "TaiCalc 編輯部"
+inlineCalc:
+  type: "child-allowance"
+  defaultValue: 1
 figure:
   title: "孩子都在 6 歲以下，每月兩筆一起領是多少"
   caption: "成長津貼加育兒津貼的每月實領合計；三胎是三個孩子同時都在 0 到 6 歲的上限情境"
