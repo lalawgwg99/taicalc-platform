@@ -2,6 +2,15 @@
   "items": [
     {
       "date": "2026-12-17",
+      "source": "衛生福利部",
+      "title": "社福津貼全面調增 318萬人受惠 追溯今年7月起調增 免申請、年底前入帳",
+      "tool": "/tools/national-pension-calculator",
+      "toolLabel": "國民年金試算",
+      "url": "https://dep.mohw.gov.tw/DOSAASW/cp-609-88782-103.html",
+      "why": "行政院 12/17 通過八大社福津貼調增，追溯 2026 年 7 月 1 日、免申請，差額 12/28 至 12/31 匯入原領款帳戶：國民年金基本保障每月 4,049 元提高到 5,000 元、老農津貼提高到 1 萬元、六大社福津貼調增 23.5%。先算家裡長輩每月多領多少。"
+    },
+    {
+      "date": "2026-12-17",
       "source": "中央銀行",
       "title": "中央銀行理監事聯席會議決議：升息半碼，重貼現率調升至2.125%",
       "tool": "/tools/mortgage-calculator",
@@ -17,16 +26,7 @@
       "toolLabel": "電費計算機",
       "url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=124874",
       "why": "12/16 電價審議決議 115 年下半年電價不調整，民生與工業全凍漲：平均電價維持每度 3.7823 元（未稅），住宅平均每度 2.89 元（含稅）。你家電費照舊算：每月 300 度非夏月約 620 元、350 度約 751 元。"
-    },
-    {
-      "date": "2026-12-11",
-      "source": "經濟日報",
-      "title": "外食費、交通費連番漲！卓榮泰承諾過年前「油電雙不漲」",
-      "tool": "/tools/electricity-calculator",
-      "toolLabel": "電費計算機",
-      "url": "https://udn.com/news/story/7238/9934243?from=udn_mobile_indexrecommend",
-      "why": "行政院長 12/11 在立法院表示，汽油、柴油和電費過年前不會漲。電價凍漲期間先算你家每月電費多少：每月 350 度非夏月約 751 元，夏月約 825 元。"
     }
   ],
-  "updatedAt": "2026-12-17"
+  "updatedAt": "2026-12-19"
 }

@@ -95,7 +95,7 @@
             </div>
             
             <button @click="removeMember(idx)" class="text-ink-400 hover:text-red-500 px-2 min-w-[44px] min-h-[44px] text-sm transition-colors" v-if="members.length > 2" title="刪除" :aria-label="`刪除成員 ${idx + 1}`">
-              ✕
+              ×
             </button>
           </div>
         </div>

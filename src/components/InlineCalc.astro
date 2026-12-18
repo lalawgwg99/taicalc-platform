@@ -56,6 +56,17 @@ const REGISTRY: Record<string, {
     saveName: '育兒津貼試算（文章內嵌）',
     note: '成長津貼每人每月 5,000 元（2027 年上路規劃）；育兒津貼第 1 胎 5,000、第 2 胎 6,000、第 3 胎以上 7,000 元。托育補助與實際資格以公告為準。',
   },
+  'welfare-increase': {
+    title: '先算你家的：六大社福津貼調增後每月多少',
+    hint: '輸入你現在每月領的六大社福津貼金額（身障生活補助、中低收入老人生活津貼、弱勢兒少扶助、低收入戶家庭／兒童／就學生活補助），馬上看調增 23.5% 後每月多少。',
+    inputLabel: '現在每月領',
+    unit: '元',
+    defaultValue: 5000,
+    toolHref: '/tools/national-pension-calculator',
+    toolLabel: '國民年金每月領多少 →',
+    saveName: '社福津貼調增試算（文章內嵌）',
+    note: '六大社福津貼調增 23.5%（2026 年 12 月 17 日行政院方案，追溯 7 月 1 日）；弱勢兒少每月至少 5,000 元。已領的關懷弱勢加發生活補助會納入計算，補發差額以原領款帳戶實際入帳為準。國民年金與老農津貼是固定金額調高，不用這個百分比，見本文表格。',
+  },
   'pension-early-late': {
     title: '先算你自己的：60 歲領和 70 歲領差多少',
     hint: '輸入平均月投保薪資（加保期間最高的 60 個月平均，上限 45,800 元），馬上看提早領與延後領每月差多少，不用跳頁。',
@@ -93,6 +104,11 @@ if (type === 'nhi-2027') {
   const total = start * 5000 + childcare;
   resultMain = `每月 ${total.toLocaleString('zh-TW')} 元`;
   resultSub = `成長津貼 ${(start * 5000).toLocaleString('zh-TW')} 元＋育兒津貼 ${childcare.toLocaleString('zh-TW')} 元，一年 ${(total * 12).toLocaleString('zh-TW')} 元`;
+} else if (type === 'welfare-increase') {
+  const now = Math.max(0, start);
+  const raised = Math.round(now * 1.235);
+  resultMain = `每月約 ${raised.toLocaleString('zh-TW')} 元`;
+  resultSub = `比現在每月多約 ${(raised - now).toLocaleString('zh-TW')} 元；2026 年 7 月至 12 月差額約 ${((raised - now) * 6).toLocaleString('zh-TW')} 元，12 月 28 日至 31 日補發（已領加發生活補助者會先扣抵）`;
 } else if (type === 'pension-early-late') {
   const avg = Math.min(45800, Math.max(0, start));
   const monthly = (years: number, adj: number) =>
@@ -252,6 +268,21 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
           var early = monthly(30, -0.2), late = monthly(40, 0.2);
           main.textContent = '每月差 ' + fmt(late - early) + ' 元';
           sub.textContent = '60 歲領每月 ' + fmt(early) + ' 元（減給 20%），70 歲領每月 ' + fmt(late) + ' 元（增給 20%）；65 歲領每月 ' + fmt(monthly(35, 0)) + ' 元';
+          interact();
+        });
+      } else if (type === 'welfare-increase') {
+        var input3 = root.querySelector('.inline-calc-input');
+        input3.addEventListener('input', function () {
+          var now = Math.max(0, Number(input3.value) || 0);
+          if (now <= 0) {
+            main.textContent = '輸入現在每月領多少';
+            sub.textContent = '還沒填，先填你現在每月領的津貼金額。';
+            interact();
+            return;
+          }
+          var raised = Math.round(now * 1.235);
+          main.textContent = '每月約 ' + fmt(raised) + ' 元';
+          sub.textContent = '比現在每月多約 ' + fmt(raised - now) + ' 元；2026 年 7 月至 12 月差額約 ' + fmt((raised - now) * 6) + ' 元，12 月 28 日至 31 日補發（已領加發生活補助者會先扣抵）';
           interact();
         });
       } else if (type === 'child-allowance') {
