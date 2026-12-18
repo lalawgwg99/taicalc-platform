@@ -142,7 +142,7 @@
         <div class="mt-4 flex items-start gap-3">
           <input id="rc-continue-working" v-model="continueWorking" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-[#1D4B34]" />
           <div>
-            <label for="rc-continue-working" class="text-sm font-medium text-ink-700">退休前持續工作（勞保與勞退持續累積）</label>
+            <label for="rc-continue-working" class="flex min-h-[44px] items-center text-sm font-medium text-ink-700">退休前持續工作（勞保與勞退持續累積）</label>
             <p class="mt-1 text-xs leading-relaxed text-ink-400">已離開勞保、只剩國保年資持續累積的人請取消勾選：勞保年資以目前為準、勞退不再新增提繳（既有餘額仍以報酬率成長），國保才可能適用 A 式。</p>
           </div>
         </div>
@@ -235,7 +235,7 @@
             <div class="flex items-start gap-3 pt-1">
               <input id="rc-a-eligible" v-model="nationalPensionAEligible" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-[#1D4B34]" />
               <div>
-                <label for="rc-a-eligible" class="text-sm font-medium text-ink-700">我符合國保 A 式資格</label>
+                <label for="rc-a-eligible" class="flex min-h-[44px] items-center text-sm font-medium text-ink-700">我符合國保 A 式資格</label>
                 <p class="mt-1 text-xs leading-relaxed text-ink-400">無欠繳保費、未領低收／中低收老人生活津貼等相關福利津貼；若同時領勞保老年年金，依法仍按 B 式。</p>
               </div>
             </div>

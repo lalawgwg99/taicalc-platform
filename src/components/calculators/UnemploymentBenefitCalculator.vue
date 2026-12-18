@@ -17,7 +17,7 @@
           <p class="mt-1.5 text-[11px] text-ink-400">年滿 45 歲最長 9 個月，未滿 45 歲最長 6 個月。</p>
         </div>
         <div class="md:col-span-2">
-          <label class="flex items-center gap-2 text-sm text-ink-700">
+          <label class="flex min-h-[44px] items-center gap-2 text-sm text-ink-700">
             <input type="checkbox" v-model="disabled" class="accent-[#1D4B34]" />
             領有身心障礙證明（最長可領 9 個月）
           </label>

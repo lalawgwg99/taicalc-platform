@@ -17,7 +17,7 @@
                 class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 text-lg font-serif font-semibold focus:outline-none focus:border-[#A58436]"
               />
               <p class="text-xs text-ink-400 mt-1.5 leading-relaxed">
-                提繳工資 ${{ monthlyWageGrade.toLocaleString() }} 元。
+                提繳工資 {{ hasValidSalary ? '$' + monthlyWageGrade.toLocaleString() + ' 元' : '—（先填月薪）' }}。
               </p>
             </div>
             <div>
@@ -256,10 +256,30 @@ const taxRate = ref(12); // Tax Rate
 const growthChart = ref(null);
 let chartInstance = null;
 
-// 累積年數上限 50 年：年齡填怪異值時避免天文數字與爆版（2026-12-14 巡檢第2組）
-const years = computed(() => Math.min(50, Math.max(1, (Number(retireAge.value)||0) - (Number(currentAge.value)||0))));
-// 已提繳年資（防呆：負數或空值視為 0）
-const pastYearsClamped = computed(() => Math.max(0, pastYears.value || 0));
+// 空值／非數字守衛：清空欄位重打時 v-model.number 會給 ''，
+// 直接餵 Decimal('') 會丟 DecimalError、結果凍結在舊數字（2026-12-18 巡檢第2組實測）
+const safeNum = (v, fallback = 0) => {
+  if (v === '' || v === null || v === undefined) return fallback;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+};
+const currentAgeSafe = computed(() => Math.min(100, Math.max(0, safeNum(currentAge.value, NaN))));
+// 累積年數上限 50 年：年齡填怪異值時避免天文數字與爆版（2026-12-14 巡檢第2組）。
+// 目前年齡清空時不可當 0 歲算 50 年投影（曾跳出 1,466 萬誤導數字），暫以 1 年計、填回即恢復。
+const years = computed(() => {
+  const cur = safeNum(currentAge.value, NaN);
+  const ret = safeNum(retireAge.value, NaN);
+  if (!Number.isFinite(cur) || !Number.isFinite(ret)) return 1;
+  return Math.min(50, Math.max(1, ret - cur));
+});
+// 已提繳年資（防呆：負數或空值視為 0；不可超過目前年齡，30 歲填 60 年曾灌出 2,893 萬）
+const pastYearsClamped = computed(() => {
+  const cap = Number.isFinite(currentAgeSafe.value) ? Math.min(60, currentAgeSafe.value) : 60;
+  return Math.min(cap, Math.max(0, safeNum(pastYears.value)));
+});
+const selfRateSafe = computed(() => Math.min(6, Math.max(0, safeNum(selfRate.value))));
+const roiSafe = computed(() => Math.min(20, Math.max(0, safeNum(roi.value))));
+const taxRateSafe = computed(() => Math.min(40, Math.max(0, safeNum(taxRate.value))));
 // 計算過去提繳累積的本金估算（以目前提繳水準估算，未計過去報酬，偏保守）
 const pastPrincipalTotal = computed(() => new Decimal(totalMonthlyContribution.value).mul(pastYearsClamped.value * 12).toNumber());
 const pastPrincipalBasic = computed(() => new Decimal(employerMonthlyContribution.value).mul(pastYearsClamped.value * 12).toNumber());
@@ -271,16 +291,16 @@ const hasValidSalary = computed(() => {
 });
 
 const employerMonthlyContribution = computed(() => new Decimal(monthlyWageGrade.value).mul(0.06).round().toNumber());
-const selfMonthlyContribution = computed(() => new Decimal(monthlyWageGrade.value).mul(new Decimal(selfRate.value).div(100)).round().toNumber());
+const selfMonthlyContribution = computed(() => new Decimal(monthlyWageGrade.value).mul(new Decimal(selfRateSafe.value).div(100)).round().toNumber());
 const totalMonthlyContribution = computed(() => new Decimal(employerMonthlyContribution.value).plus(selfMonthlyContribution.value).toNumber());
 
 // Tax Saving
-const taxSavingYearly = computed(() => new Decimal(selfMonthlyContribution.value).mul(12).mul(new Decimal(taxRate.value).div(100)).round().toNumber());
+const taxSavingYearly = computed(() => new Decimal(selfMonthlyContribution.value).mul(12).mul(new Decimal(taxRateSafe.value).div(100)).round().toNumber());
 
 // Projection
 const calculateProjection = () => {
   const months = years.value * 12;
-  const monthlyRate = new Decimal(roi.value).div(100).div(12);
+  const monthlyRate = new Decimal(roiSafe.value).div(100).div(12);
 
   const monthlyContribBasic = new Decimal(employerMonthlyContribution.value);
   const monthlyContribTotal = new Decimal(totalMonthlyContribution.value);
@@ -298,7 +318,7 @@ const calculateProjection = () => {
       principalTotal = principalTotal.plus(monthlyContribTotal);
     }
     data.push({
-      year: currentAge.value + i,
+      year: (Number.isFinite(currentAgeSafe.value) ? currentAgeSafe.value : 0) + i,
       balanceBasic: balanceBasic.round().toNumber(),
       balanceTotal: balanceTotal.round().toNumber(),
       principal: principalTotal.round().toNumber(),
@@ -403,17 +423,20 @@ const updateChart = () => {
 };
 
 watch(selfRate, (val) => {
+    if (!Number.isFinite(Number(val)) || val === '') return
     if (val < 0) selfRate.value = 0
     if (val > 6) selfRate.value = 6
 })
 
 // 報酬率箝制 0–20%（比照退休合併試算）：填 999% 曾算出 10^103 並橫向溢出爆版
 watch(roi, (val) => {
+    if (!Number.isFinite(Number(val)) || val === '') return
     if (val < 0) roi.value = 0
     if (val > 20) roi.value = 20
 })
 
 watch(pastYears, (val) => {
+    if (!Number.isFinite(Number(val)) || val === '') return
     if (val < 0) pastYears.value = 0
     if (val > 60) pastYears.value = 60
 })
