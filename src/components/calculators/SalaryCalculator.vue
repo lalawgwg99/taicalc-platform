@@ -162,11 +162,17 @@
                     tool-name="薪資實拿試算"
                     :href="restoreHref"
                     :input-summary="inputSummary"
-                    :metrics="[
-                        { label: '每月實拿', value: '$' + monthlyNet.toLocaleString() },
-                        { label: '整年總共', value: '$' + yearlyNet.toLocaleString() },
-                        { label: '每月可存', value: '$' + Math.round(monthlyDisposable).toLocaleString() },
-                    ]"
+                    :metrics="snapshotMetrics"
+                />
+                <ResultExplainShare
+                    tool-name="薪資實拿試算"
+                    :input-summary="inputSummary"
+                    :metrics="snapshotMetrics"
+                    formula="每月實拿＝月薪－勞保自付－健保自付（含眷屬）－勞退自提；保費先對到投保級距，再乘費率與自付比例。"
+                    :assumptions="['未扣年度所得稅，年終另外算；勞退自提不算進每月實拿，但會進你的退休專戶。', '眷屬健保費每人與本人同額，最多以 3 人計。']"
+                    source-label="勞保局（投保薪資分級表）"
+                    source-href="https://www.bli.gov.tw/0108700.html"
+                    source-note="健保費率與投保金額以健保署公告為準"
                 />
             </div>
 
@@ -592,6 +598,7 @@ import {
     SUPPLEMENTARY_HEALTH_RATE,
 } from '../../data/calculators/taiwanInsurance';
 import SnapshotButton from '../SnapshotButton.vue';
+import ResultExplainShare from '../ResultExplainShare.vue';
 
 // ── 響應式狀態 ─────────────────────────────────────────────────
 const mode = ref('single')
@@ -927,6 +934,11 @@ const restoreHref = computed(() => {
   }
   return buildShareUrl('/tools/salary-calculator', entries, { origin: '' });
 });
+const snapshotMetrics = computed(() => [
+  { label: '每月實拿', value: '$' + monthlyNet.value.toLocaleString() },
+  { label: '整年總共', value: '$' + yearlyNet.value.toLocaleString() },
+  { label: '每月可存', value: '$' + Math.round(monthlyDisposable.value).toLocaleString() },
+]);
 const inputSummary = computed(() => {
   const parts = [
     `月薪 $${Math.round(salary.value || 0).toLocaleString()}`,

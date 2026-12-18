@@ -215,6 +215,16 @@
                 :input-summary="inputSummary"
                 :metrics="snapshotMetrics"
             />
+            <ResultExplainShare
+                tool-name="房貸試算"
+                :input-summary="inputSummary"
+                :metrics="snapshotMetrics"
+                formula="本息平均攤還：每月繳固定金額，前期利息多、本金少；寬限期只繳利息，期滿用剩餘本金與剩餘期數重算月付。"
+                :assumptions="['利率固定不變（青安退場階梯除外）；未計手續費、火險地震險與提前還款。']"
+                source-label="中央銀行（五大銀行新承做房貸利率）"
+                source-href="https://www.cbc.gov.tw/tw/cp-302-192614-192cb-1.html"
+                source-note="青安條件以財政部公告為準，實際月付以銀行攤還表為準"
+            />
             </div>
         </div>
         </div>
@@ -298,6 +308,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import Decimal from 'decimal.js';
 import { calculateMortgageResults } from '../../utils/calculators/mortgage';
 import SnapshotButton from '../SnapshotButton.vue';
+import ResultExplainShare from '../ResultExplainShare.vue';
 import ThousandsInput from '../ThousandsInput.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
 import { copyTextWithFallback } from '../../utils/clipboard';

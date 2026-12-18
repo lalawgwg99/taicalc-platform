@@ -61,7 +61,10 @@ const { toolName, toolPath } = Astro.props;
       );
 
     const syncVisibility = () => {
-      bar.hidden = hasVisibleOwnSaveButton();
+      // bar 本身在 panel 內、observer 又看著 panel 子樹：值沒變還賦值會
+      // 自我觸發 MutationObserver 無限迴圈、整頁主執行緒卡死（薪資頁實測）。
+      const shouldHide = hasVisibleOwnSaveButton();
+      if (bar.hidden !== shouldHide) bar.hidden = shouldHide;
     };
 
     syncVisibility();

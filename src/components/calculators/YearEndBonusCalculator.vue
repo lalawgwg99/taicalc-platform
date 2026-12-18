@@ -103,6 +103,16 @@
             :input-summary="inputSummary"
             :metrics="snapshotMetrics"
         />
+        <ResultExplainShare
+            tool-name="年終獎金試算"
+            :input-summary="inputSummary"
+            :metrics="snapshotMetrics"
+            formula="實拿＝年終總額（按在職月數比例）－預扣所得稅 5%－補充保費 2.11%（全年獎金超過投保金額 4 倍的部分）。"
+            :assumptions="['預扣稅不是最後稅額，隔年 5 月申報綜所稅多退少補。', '補充保費看全年累計獎金，不是只看這一次年終。']"
+            source-label="健保署（投保金額分級表）"
+            source-href="https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html"
+            source-note="預扣稅依財政部扣繳規定，實際以公司核算為準"
+        />
         </div>
         </div>
 
@@ -143,6 +153,7 @@ import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import ResultCardShare from '../ResultCardShare.vue';
 import SnapshotButton from '../SnapshotButton.vue';
+import ResultExplainShare from '../ResultExplainShare.vue';
 import {
   WITHHOLD_THRESHOLD,
   calculateNetBonus,

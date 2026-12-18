@@ -223,6 +223,16 @@
           :input-summary="inputSummary"
           :metrics="snapshotMetrics"
         />
+        <ResultExplainShare
+          tool-name="勞退試算"
+          :input-summary="inputSummary"
+          :metrics="snapshotMetrics"
+          formula="專戶＝每月提繳（雇主 6%＋自提）逐月投入、按假設報酬率複利累積到退休；月領以年金法估算（2% 滾存、領 20 年）。"
+          :assumptions="['報酬率是假設、不是保證；過去年資以目前提繳水準估本金，未計過去報酬，偏保守。']"
+          source-label="勞保局（勞退月提繳工資分級表）"
+          source-href="https://www.bli.gov.tw/0102563.html"
+          source-note="實際專戶金額以勞保局查詢為準"
+        />
 
         <!-- 說明 -->
         <div class="border-l-2 border-[#A58436] pl-4 py-1 text-xs text-ink-400 space-y-2 leading-relaxed">
@@ -269,6 +279,7 @@ import { getPensionGrade } from '../../utils/calculators/pensionGrade';
 import { calculateLaborPensionTaxSaving } from '../../utils/calculators/laborPension';
 import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 import SnapshotButton from '../SnapshotButton.vue';
+import ResultExplainShare from '../ResultExplainShare.vue';
 
 const salary = ref(45000);
 const currentAge = ref(30);

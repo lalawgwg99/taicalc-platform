@@ -140,6 +140,16 @@
             :input-summary="inputSummary"
             :metrics="snapshotMetrics"
           />
+          <ResultExplainShare
+            tool-name="退休金合併試算"
+            :input-summary="inputSummary"
+            :metrics="snapshotMetrics"
+            formula="合計月領＝勞保老年年金＋勞退專戶月領＋國民年金老年年金，是三筆都開始領之後的每月金額。"
+            :assumptions="['報酬率是情境假設、不是保證；缺口未計現有存款與投資。']"
+            source-label="勞保局（勞保老年年金給付標準）"
+            source-href="https://www.bli.gov.tw/0101502.html"
+            source-note="實際給付以勞保局核定為準"
+          />
 
           <!-- NestEgg CTA -->
           <div class="mt-6 border-t border-paper-300 pt-5">
@@ -266,6 +276,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
+import ResultExplainShare from '../ResultExplainShare.vue';
 import { calculateRetirementCombined } from '../../utils/calculators/retirementCombined';
 import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 

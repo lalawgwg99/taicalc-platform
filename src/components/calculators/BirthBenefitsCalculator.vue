@@ -129,6 +129,16 @@
           :input-summary="inputSummary"
           :metrics="snapshotMetrics"
         />
+        <ResultExplainShare
+          tool-name="生小孩三筆錢"
+          :input-summary="inputSummary"
+          :metrics="snapshotMetrics"
+          formula="三筆錢＝生育給付＋政府補助（每胎補足 10 萬）＋產假薪水＋育嬰留停津貼（投保薪資 8 成）。"
+          :assumptions="['產假薪水以月薪÷30×產假日數估算，任職滿 6 個月全薪、未滿半薪。']"
+          source-label="勞動部（勞工生育補助要點）"
+          source-href="https://www.mol.gov.tw/1607/28162/28472/28474/86878/86914/"
+          source-note="實際金額以勞保局核定與公司工資計算為準"
+        />
         <p class="mt-4 text-xs leading-5 text-ink-400">金額為試算，實際以勞保局核定與公司工資計算為準。產假薪水以月薪÷30×產假日數估算。</p>
       </div>
       </div>
@@ -141,6 +151,7 @@
 import { ref, computed, onMounted } from 'vue';
 import ResultCardShare from '../ResultCardShare.vue';
 import SnapshotButton from '../SnapshotButton.vue';
+import ResultExplainShare from '../ResultExplainShare.vue';
 import { calculateBirthBenefits } from '../../utils/calculators/birthBenefits';
 import { resolveAverageInsuredSalary } from '../../utils/calculators/parentalLeaveBenefit';
 import { buildShareUrl, readShareParams } from '../../utils/shareLink';
