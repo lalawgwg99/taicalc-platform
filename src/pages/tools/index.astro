@@ -299,6 +299,8 @@ const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group-sl
 const synonyms = JSON.parse(root?.dataset.synonyms || '[]') as Array<{ keywords: string[]; hrefs: string[] }>;
 
 let activeCat = 'all';
+const initialQ = new URLSearchParams(window.location.search).get('q');
+if (initialQ && searchInput) searchInput.value = initialQ;
 
 const matchingSynonymHrefs = (q: string): Set<string> => {
     const matched = new Set<string>();

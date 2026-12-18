@@ -11,7 +11,7 @@
     <transition name="pop">
       <div
         v-if="open"
-        class="mr-3 sm:mr-0 w-[calc(100vw-1.5rem)] max-w-[380px] h-[min(460px,58vh)] bg-paper-50 border border-ink-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        class="mr-3 sm:mr-0 w-[calc(100vw-1.5rem)] max-w-[380px] h-[min(520px,72dvh)] bg-paper-50 border border-ink-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         role="dialog"
         aria-label="小算 AI 助手"
       >
@@ -42,11 +42,11 @@
               :class="m.role === 'user'
                 ? 'bg-brand-700 text-white rounded-br-md'
                 : 'bg-white text-ink-800 border border-ink-100 rounded-bl-md shadow-sm'"
-            >{{ m.content }}</div>
+            ><template v-for="(seg, j) in linkify(m.content)" :key="j"><a v-if="seg.href" :href="seg.href" class="underline underline-offset-2 font-semibold break-all">{{ seg.text }}</a><span v-else>{{ seg.text }}</span></template></div>
           </div>
           <div v-if="loading" class="flex justify-start">
             <div class="bg-white border border-ink-100 rounded-2xl rounded-bl-md px-4 py-2.5 shadow-sm">
-              <span class="typing"><i></i><i></i><i></i></span>
+              <span class="text-xs text-ink-500 mr-2">小算思考中</span><span class="typing"><i></i><i></i><i></i></span>
             </div>
           </div>
           <div v-if="error" class="flex justify-start">
@@ -58,12 +58,12 @@
         </div>
 
         <!-- 快速問句 -->
-        <div v-if="messages.length <= 1" class="px-3 pb-1 pt-2 flex gap-1.5 overflow-x-auto shrink-0 bg-paper-100/50">
+        <div v-if="messages.length <= 1" class="px-3 pb-1 pt-2 flex flex-wrap gap-1.5 shrink-0 bg-paper-100/50">
           <button
             v-for="q in quickAsks"
             :key="q"
             @click="ask(q)"
-            class="shrink-0 text-xs px-2.5 py-1.5 rounded-full border border-brand-200 text-brand-700 bg-white hover:bg-brand-50 transition-colors"
+            class="min-h-[44px] text-xs px-3 py-2 rounded-lg border border-brand-200 text-brand-700 bg-white hover:bg-brand-50 transition-colors text-left"
           >{{ q }}</button>
         </div>
 
@@ -75,9 +75,9 @@
               @keydown.enter="send"
               type="text"
               maxlength="500"
-              placeholder="輸入你的問題…"
+              placeholder="輸入你的問題…" enterkeyhint="send" autocomplete="off"
               aria-label="輸入問題"
-              class="flex-1 bg-white border border-ink-100 rounded-xl py-2.5 px-3 text-sm text-ink-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              class="flex-1 min-w-0 bg-white border border-ink-100 rounded-xl py-2.5 px-3 text-base text-ink-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
             />
             <button
               @click="send"
@@ -119,7 +119,7 @@
     </button>
 
     <!-- 展開狀態：精簡浮動鈕＋可收合鈕 -->
-    <div v-else class="flex items-center gap-1.5">
+    <div v-else-if="!open" class="flex items-center gap-1.5">
       <button
         v-if="!open"
         type="button"
@@ -159,7 +159,31 @@ const messages = ref([
 ]);
 const msgBox = ref(null);
 const showHint = ref(false);
-const quickAsks = ['冷氣電費怎麼省？', '房貸怎麼算？', '0050 定期定額好嗎？'];
+const quickAsks = (() => {
+  const path = typeof window !== 'undefined' ? window.location.pathname : '';
+  if (/retirement|labor-pension|labor-insurance|national-pension/.test(path))
+    return ['提早領差多少？', '勞退自提 6% 好嗎？', '退休後每月領多少？', '延後領年金差多少？'];
+  if (/salary|year-end|overtime|severance/.test(path))
+    return ['月薪 5 萬實拿多少？', '年終扣稅怎麼算？', '加班費怎麼算？', '0050 定期定額好嗎？'];
+  if (/mortgage|house|rent|car/.test(path))
+    return ['房貸升息每月多多少？', '房貸怎麼算？', '買房持有成本多少？', '租屋補助怎麼算？'];
+  if (/stock|etf|dividend|long-term/.test(path))
+    return ['0050 定期定額好嗎？', '股利稅怎麼算？', 'ETF 配息要繳稅嗎？', '存股好嗎？'];
+  if (/birth|childcare|parental/.test(path))
+    return ['生小孩補助有多少？', '育兒津貼多少？', '育嬰留停津貼怎麼算？', '產假幾週？'];
+  if (/electricity|water|aircon/.test(path))
+    return ['電費怎麼省？', '冷氣電費怎麼省？', '夏月電價差多少？', '水費怎麼算？'];
+  return ['月薪 5 萬實拿多少？', '0050 定期定額好嗎？', '提早領差多少？', '房貸升息每月多多少？'];
+})();
+
+function linkify(text) {
+  const parts = String(text || '').split(/(https:\/\/taicalc\.com[^\s，。、）)]*)/g);
+  return parts.filter(Boolean).map((part) =>
+    part.startsWith('https://taicalc.com')
+      ? { text: part.replace('https://taicalc.com', ''), href: part }
+      : { text: part }
+  );
+}
 
 const API = 'https://ai.taicalc.com/api/ai';
 const MINIMIZE_KEY = 'taicalc-assistant-minimized';
@@ -228,11 +252,17 @@ async function send() {
   scrollDown();
   try {
     const history = messages.value.slice(-6).map((m) => ({ role: m.role, content: m.content }));
-    const res = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ task: 'chat-taicalc', payload: { messages: history } }),
-    });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 25000);
+    let res;
+    try {
+      res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: 'chat-taicalc', payload: { messages: history } }),
+        signal: ctl.signal,
+      });
+    } finally { clearTimeout(timer); }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || '查詢失敗');
     messages.value.push({ role: 'assistant', content: data.text || '抱歉，我現在有點忙，請稍後再試。' });

@@ -50,22 +50,41 @@ const isActive = (href: string) => {
 
 <div id="mobile-menu" class="site-mobile-menu hidden">
     <div class="site-mobile-menu-inner">
-        <a href="/" class="menu-link site-mobile-primary">首頁</a>
+        <form class="site-mobile-search" action="/tools" method="get" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="q" placeholder="搜尋工具：薪水、房貸、退休…" aria-label="搜尋工具" enterkeyhint="search" autocomplete="off" />
+            <button type="submit">搜尋</button>
+        </form>
+
         <p class="site-mobile-label">熱門工具</p>
-        <a href="/tools/car-cost-calculator" class="menu-link site-mobile-link"><span>01</span>買車總成本</a>
-        <a href="/tools/severance-calculator" class="menu-link site-mobile-link"><span>02</span>離職結算</a>
-        <a href="/tools/mortgage-calculator?tab=owncost" class="menu-link site-mobile-link"><span>03</span>買房持有成本</a>
+        <div class="site-mobile-grid">
+            <a href="/tools/retirement-combined-calculator" class="menu-link">退休金合併</a>
+            <a href="/tools/labor-pension-calculator" class="menu-link">勞退試算</a>
+            <a href="/tools/salary-calculator" class="menu-link">薪資實拿</a>
+            <a href="/tools/mortgage-calculator" class="menu-link">房貸試算</a>
+            <a href="/tools/year-end-bonus-calculator" class="menu-link">年終實領</a>
+            <a href="/tools/birth-benefits-calculator" class="menu-link">生小孩三筆錢</a>
+        </div>
 
-        <div class="site-mobile-rule"></div>
-        <p class="site-mobile-label">工具入口</p>
-        <a href="/#tools" class="menu-link site-mobile-link">查看所有計算器</a>
-        <a href="/housing-toolbox" class="menu-link site-mobile-link">居住決策工具箱</a>
-        <a href="/tools/retirement-planning" class="menu-link site-mobile-link">退休規劃</a>
-        <a href="/tax-season" class="menu-link site-mobile-link">報稅季攻略</a>
+        <p class="site-mobile-label">依生活情境找</p>
+        <div class="site-mobile-grid">
+            <a href="/category/work" class="menu-link">領薪水與工作</a>
+            <a href="/category/tax" class="menu-link">報稅</a>
+            <a href="/category/retire" class="menu-link">退休規劃</a>
+            <a href="/category/housing" class="menu-link">買房租屋與車</a>
+            <a href="/category/money" class="menu-link">存錢投資與還債</a>
+            <a href="/category/family" class="menu-link">家庭照顧</a>
+            <a href="/category/life" class="menu-link">生活費用</a>
+            <a href="/tools" class="menu-link site-mobile-all">全部 41 支工具 →</a>
+        </div>
 
-        <div class="site-mobile-rule"></div>
-        <a href="/track" class="menu-link site-mobile-primary">我的試算</a>
-        <a href="/blog" class="menu-link site-mobile-primary">專欄文章</a>
+        <p class="site-mobile-label">常用</p>
+        <div class="site-mobile-grid">
+            <a href="/annual-checklist" class="menu-link">年度必算清單</a>
+            <a href="/blog" class="menu-link">專欄文章</a>
+            <a href="/about" class="menu-link">關於與數字來源</a>
+            <a href="/" class="menu-link">回首頁</a>
+        </div>
     </div>
 </div>
 
