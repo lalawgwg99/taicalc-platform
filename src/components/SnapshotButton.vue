@@ -21,7 +21,9 @@ import {
   loadSavedResults,
   savedSignature,
   toRelativeToolHref,
+  toolSlugFromHref,
 } from '../utils/savedResults';
+import { platformGovernance } from '../data/regulatoryMetadata';
 
 const props = defineProps<{
   toolName: string;
@@ -64,6 +66,8 @@ const save = () => {
     (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : undefined);
   const result = addSavedResult({
     toolName: props.toolName,
+    toolSlug: toolSlugFromHref(targetHref),
+    paramVersion: platformGovernance.version,
     href: targetHref,
     summary: props.inputSummary,
     metrics: props.metrics,

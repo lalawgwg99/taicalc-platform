@@ -40,7 +40,8 @@ const { toolName, toolPath } = Astro.props;
 </style>
 
 <script>
-  import { addSavedResult } from '../utils/savedResults';
+  import { addSavedResult, toolSlugFromHref } from '../utils/savedResults';
+  import { platformGovernance } from '../data/regulatoryMetadata';
 
   const isVisible = (el: HTMLElement): boolean => {
     if (el.closest('[hidden]')) return false;
@@ -159,6 +160,8 @@ const { toolName, toolPath } = Astro.props;
       const currentHref = `${bar.dataset.toolPath || window.location.pathname}${window.location.search}`;
       const result = addSavedResult({
         toolName: bar.dataset.toolName || document.title,
+        toolSlug: toolSlugFromHref(currentHref),
+        paramVersion: platformGovernance.version,
         href: currentHref,
         metrics,
       });

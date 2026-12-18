@@ -10,6 +10,10 @@ export interface SavedMetric {
 
 export interface SavedResult {
   toolName: string;
+  /** 工具 slug（例如 salary-calculator）；舊紀錄沒有，時間軸以 href 路徑為主鍵 */
+  toolSlug?: string;
+  /** 存下時的參數版本（platformGovernance.version）；舊紀錄沒有 */
+  paramVersion?: string;
   /** 點回工具的路徑（可帶查詢參數以還原輸入；舊紀錄可能沒有） */
   href?: string;
   /** 本次試算的輸入條件摘要（例如：月薪 $50,000・年終 2 個月） */
@@ -44,6 +48,13 @@ export const toRelativeToolHref = (href?: string): string | undefined => {
   }
 };
 
+/** 從站內路徑取工具 slug：/tools/salary-calculator?x=1 → salary-calculator */
+export const toolSlugFromHref = (href?: string): string | undefined => {
+  const path = (href || '').split('?')[0].replace(/\/$/, '');
+  const slug = path.split('/').filter(Boolean).pop();
+  return slug || undefined;
+};
+
 const cleanText = (v: unknown, maxLen: number): string =>
   String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
 
@@ -69,7 +80,7 @@ export type AddSavedResult = 'saved' | 'exists' | 'failed';
 
 /** 存一筆；同一工具同一組數字與條件已存過回 'exists' 不重複存；儲存被擋回 'failed' 不假裝成功。 */
 export const addSavedResult = (
-  entry: { toolName: string; href?: string; summary?: string; metrics: SavedMetric[] },
+  entry: { toolName: string; toolSlug?: string; paramVersion?: string; href?: string; summary?: string; metrics: SavedMetric[] },
   storage: StorageLike | null = defaultStorage(),
   now: Date = new Date(),
 ): AddSavedResult => {
@@ -95,6 +106,8 @@ export const addSavedResult = (
   try {
     const record: SavedResult = {
       toolName: cleanText(entry.toolName, 60),
+      ...(entry.toolSlug ? { toolSlug: cleanText(entry.toolSlug, 80) } : {}),
+      ...(entry.paramVersion ? { paramVersion: cleanText(entry.paramVersion, 40) } : {}),
       ...(href ? { href } : {}),
       ...(summary ? { summary } : {}),
       date: now.toISOString(),

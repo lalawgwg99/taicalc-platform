@@ -584,6 +584,7 @@ import {
     getSalaryMedianAgeGroup,
 } from '../../utils/calculators/salaryMedian';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
+import { SALARY_SHARE_SPEC } from '../../utils/shareSpecs';
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
@@ -1076,18 +1077,7 @@ onMounted(() => {
     rememberGate.beginProgrammatic();
     // 1. URL 參數優先（分享連結，共用模組 shareLink 驗證＋箝制；竄改值直接忽略）
     if (typeof window !== 'undefined') {
-        const p = readShareParams(window.location.search, {
-            salary: { kind: 'number', min: 0, max: 10000000 },
-            bonus: { kind: 'number', min: 0, max: 24 },
-            pen: { kind: 'number', min: 0, max: 6 },
-            dep: { kind: 'int', min: 0, max: 3 },
-            exp: { kind: 'number', min: 0, max: 100000000 },
-            mode: { kind: 'enum', allowed: ['single', 'compare'] },
-            s2: { kind: 'number', min: 0, max: 10000000 },
-            b2: { kind: 'number', min: 0, max: 24 },
-            p2: { kind: 'number', min: 0, max: 6 },
-            d2: { kind: 'int', min: 0, max: 3 },
-        });
+        const p = readShareParams(window.location.search, SALARY_SHARE_SPEC);
         if (p.salary !== undefined || p.mode !== undefined) {
             if (p.salary !== undefined && p.salary > 0) salary.value = p.salary;
             if (p.bonus !== undefined) bonus.value = p.bonus;

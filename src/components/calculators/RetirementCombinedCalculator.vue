@@ -134,6 +134,23 @@
             </li>
           </ul>
 
+          <!-- 最小動作：改一個數字，缺口變多少（不排序、不推銷） -->
+          <section class="mt-6 border-t border-paper-300 pt-5" aria-label="最小動作">
+            <h3 class="text-sm font-semibold text-ink-700">{{ result.monthlyGap > 0 ? '改一個數字，缺口變多少' : '想再多一點緩衝，可以這樣' }}</h3>
+            <p class="mt-1 text-xs leading-relaxed text-ink-400">每一列只改一個數字重算，代價一起寫。不排序、沒有推薦，自己看哪個做得到。</p>
+            <div v-for="action in minimalActions" :key="action.id" class="border-b border-[#E3DCCB]/70 py-3 last:border-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p class="text-sm font-semibold text-ink-700">{{ action.title }}</p>
+                <p v-if="action.applicable && result.monthlyGap > 0" class="whitespace-nowrap text-sm font-bold text-ink-800 tabular-nums">缺口 {{ fmtMoney(action.gapBefore) }} → {{ fmtMoney(action.gapAfter) }}<span class="ml-1 font-semibold text-ink-500">（縮小 {{ fmtMoney(action.shrink) }}）</span></p>
+                <p v-else-if="action.applicable" class="whitespace-nowrap text-sm font-bold text-ink-800 tabular-nums">緩衝再多 {{ fmtMoney(action.buffer) }}/月</p>
+                <p v-else class="text-sm font-semibold text-ink-400">不適用</p>
+              </div>
+              <p class="mt-1 text-xs leading-relaxed text-ink-500">{{ action.applicable ? action.detailLine : action.reason }}</p>
+              <p v-if="action.applicable" class="mt-0.5 text-xs leading-relaxed text-ink-400">代價：{{ action.costLine }}</p>
+              <a v-if="action.applicable" :href="action.href" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-brand-700 underline-offset-4 hover:underline">用這個數字去工具看 →</a>
+            </div>
+          </section>
+
           <SnapshotButton
             tool-name="退休金合併試算"
             :href="restoreHref"
@@ -277,8 +294,10 @@
 import { computed, onMounted, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import ResultExplainShare from '../ResultExplainShare.vue';
-import { calculateRetirementCombined } from '../../utils/calculators/retirementCombined';
+import { buildRetirementWarnings, calculateRetirementCombined } from '../../utils/calculators/retirementCombined';
 import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { RETIREMENT_COMBINED_SHARE_SPEC } from '../../utils/shareSpecs';
+import { computeMinimalActions } from '../../utils/timeline';
 
 const currentAge = ref(45);
 const retirementAge = ref(65);
@@ -296,22 +315,7 @@ const annualReturnRate = ref(4);
 const continueWorking = ref(true);
 
 onMounted(() => {
-  const p = readShareParams(window.location.search, {
-    age: { kind: 'int', min: 0, max: 100 },
-    ret: { kind: 'int', min: 0, max: 100 },
-    liy: { kind: 'number', min: 0, max: 60 },
-    avg: { kind: 'number', min: 0, max: 1000000 },
-    claim: { kind: 'int', min: 60, max: 70 },
-    wage: { kind: 'number', min: 0, max: 10000000 },
-    lsy: { kind: 'number', min: 0, max: 60 },
-    self: { kind: 'number', min: 0, max: 6 },
-    bal: { kind: 'number', min: 0, max: 100000000 },
-    npy: { kind: 'number', min: 0, max: 40 },
-    npa: { kind: 'bool' },
-    target: { kind: 'number', min: 0, max: 10000000 },
-    roi: { kind: 'number', min: 0, max: 20 },
-    work: { kind: 'bool' },
-  });
+  const p = readShareParams(window.location.search, RETIREMENT_COMBINED_SHARE_SPEC);
   if (p.age !== undefined) currentAge.value = Number(p.age);
   if (p.ret !== undefined) retirementAge.value = Number(p.ret);
   if (p.liy !== undefined) laborInsuranceYears.value = Number(p.liy);
@@ -333,7 +337,7 @@ const num = (value: unknown) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const result = computed(() => calculateRetirementCombined({
+const engineInput = computed(() => ({
   currentAge: num(currentAge.value),
   retirementAge: num(retirementAge.value),
   laborInsuranceYears: num(laborInsuranceYears.value),
@@ -349,6 +353,9 @@ const result = computed(() => calculateRetirementCombined({
   annualReturnRate: num(annualReturnRate.value),
   continueWorking: continueWorking.value,
 }));
+const result = computed(() => calculateRetirementCombined(engineInput.value));
+// 最小動作（階段三）：與 /track 時間軸同一套引擎變體，不排序、不推銷、每列寫代價
+const minimalActions = computed(() => computeMinimalActions(engineInput.value, result.value));
 
 const fmtMoney = (value: number) => `$${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('zh-TW')}`;
 const fmtYears = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(1)}`;
@@ -359,21 +366,7 @@ const fmtAdjustment = (value: number) => {
 const share = (value: number) => result.value.totalMonthly > 0 ? Math.max(0, value / result.value.totalMonthly * 100) : 0;
 const compositionLabel = computed(() => `三筆組成：勞保年金 ${fmtMoney(result.value.laborInsurance.monthly)}、勞退月領 ${fmtMoney(result.value.laborSavings.monthly)}、國民年金 ${fmtMoney(result.value.nationalPension.monthly)}`);
 
-const warnings = computed(() => {
-  const list: string[] = [];
-  const flags = result.value.flags;
-  if (flags.retirementAgeNotAfterCurrentAge) list.push('預計退休年齡不晚於目前年齡，已用目前年齡計算；每月缺口需以現有資產支應。');
-  if (flags.laborSalaryCapped) list.push('平均月投保薪資已按上限 45,800 元計算，填更高不會增加勞保年金。');
-  if (flags.laborCombinedEligibility) list.push('勞保年資併計國保才滿 15 年，勞保年金須年滿 65 歲請領，且不適用提前減給／延後增給。');
-  else if (flags.laborClaimAgeAdjusted) list.push(`勞保年金請領年齡已調整為 ${result.value.laborInsurance.appliedClaimAge} 歲（須離職退保後請領，增減給以法定年齡 ${result.value.laborInsurance.statutoryAge} 歲為基準）。`);
-  if (flags.laborNotEligible) list.push('勞保推估年資併計國保仍未滿 15 年，勞保改以 65 歲老年一次金估算，不計入月領合計。');
-  if (flags.laborSavingsMonthlyNotEligible) list.push('勞退提繳年資未滿 15 年，60 歲後只能一次領專戶金額，月領合計未計入。');
-  if (flags.nationalBOnlyDueLaborPension) list.push('你同時領勞保老年年金，國民年金依法按 B 式計算，不能選 A 式。');
-  if (flags.nationalBOnlyDueAIneligible) list.push('你勾選不符合國保 A 式資格，國民年金按 B 式計算。');
-  if (flags.retirementBefore65) list.push('合計是各筆都開始領之後的每月金額：勞退 60 歲起、國保 65 歲起，退休到請領之間的過渡期需另備資金。');
-  if (flags.needsLumpSum) list.push(`已達預計退休年齡，每月缺口需一次準備約 ${fmtMoney(result.value.requiredCapital)} 資本，或以現有資產支應。`);
-  return list;
-});
+const warnings = computed(() => buildRetirementWarnings(result.value));
 
 const restoreHref = computed(() => buildShareUrl('/tools/retirement-combined-calculator', [
   { key: 'age', value: num(currentAge.value) },

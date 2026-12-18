@@ -319,3 +319,23 @@ export function calculateRetirementCombined(input: RetirementCombinedInput) {
     },
   };
 }
+
+/** 警示句（工具頁與 /track 時間軸共用同一套文案，不另寫一套）。 */
+export function buildRetirementWarnings(
+  result: ReturnType<typeof calculateRetirementCombined>,
+): string[] {
+  const fmtMoney = (value: number) => `$${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('zh-TW')}`;
+  const list: string[] = [];
+  const flags = result.flags;
+  if (flags.retirementAgeNotAfterCurrentAge) list.push('預計退休年齡不晚於目前年齡，已用目前年齡計算；每月缺口需以現有資產支應。');
+  if (flags.laborSalaryCapped) list.push('平均月投保薪資已按上限 45,800 元計算，填更高不會增加勞保年金。');
+  if (flags.laborCombinedEligibility) list.push('勞保年資併計國保才滿 15 年，勞保年金須年滿 65 歲請領，且不適用提前減給／延後增給。');
+  else if (flags.laborClaimAgeAdjusted) list.push(`勞保年金請領年齡已調整為 ${result.laborInsurance.appliedClaimAge} 歲（須離職退保後請領，增減給以法定年齡 ${result.laborInsurance.statutoryAge} 歲為基準）。`);
+  if (flags.laborNotEligible) list.push('勞保推估年資併計國保仍未滿 15 年，勞保改以 65 歲老年一次金估算，不計入月領合計。');
+  if (flags.laborSavingsMonthlyNotEligible) list.push('勞退提繳年資未滿 15 年，60 歲後只能一次領專戶金額，月領合計未計入。');
+  if (flags.nationalBOnlyDueLaborPension) list.push('你同時領勞保老年年金，國民年金依法按 B 式計算，不能選 A 式。');
+  if (flags.nationalBOnlyDueAIneligible) list.push('你勾選不符合國保 A 式資格，國民年金按 B 式計算。');
+  if (flags.retirementBefore65) list.push('合計是各筆都開始領之後的每月金額：勞退 60 歲起、國保 65 歲起，退休到請領之間的過渡期需另備資金。');
+  if (flags.needsLumpSum) list.push(`已達預計退休年齡，每月缺口需一次準備約 ${fmtMoney(result.requiredCapital)} 資本，或以現有資產支應。`);
+  return list;
+}
