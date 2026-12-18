@@ -141,8 +141,8 @@ const relatedToolsSchema = JSON.stringify({
                 </div>
             </details>
             <slot name="tool" />
-            <slot name="after-tool" />
             <SaveResultBar toolName={cleanTitle} toolPath={currentPath} />
+            <slot name="after-tool" />
             {nextStep && (
                 <nav aria-label="下一步" class="mt-8 border-t border-[#E3DCCB] pt-5">
                     <p class="book-kicker">接著算</p>

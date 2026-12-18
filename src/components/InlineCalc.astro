@@ -61,6 +61,12 @@ const REGISTRY: Record<string, {
 const cfg = REGISTRY[type];
 if (!cfg) throw new Error(`InlineCalc: unknown type "${type}"，請先在 InlineCalc.astro REGISTRY 註冊`);
 const start = defaultValue ?? cfg.defaultValue;
+const initialToolHref =
+  type === 'child-allowance'
+    ? `/tools/childcare-benefit-calculator?children=${Math.min(3, Math.max(1, start))}`
+    : type === 'nhi-2027'
+      ? `/tools/insurance-calculator?salary=${Math.max(0, start)}`
+      : cfg.toolHref;
 
 // 伺服器端先算好預設結果：沒 JS 也看得到數字，搜尋引擎也讀得到。
 let resultMain = '';
@@ -81,7 +87,7 @@ const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={cfg.toolHref.split('?')[0]} data-grades26={grades26} data-grades27={grades27} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{cfg.hint}</p>
   {type === 'child-allowance' ? (
@@ -104,7 +110,7 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
   <p class="inline-calc-note">{cfg.note}</p>
   <div class="inline-calc-actions">
     <button type="button" class="inline-calc-save" data-save-btn>存下這次試算</button>
-    <a class="inline-calc-tool" data-tool-link href={cfg.toolHref}>{cfg.toolLabel}</a>
+    <a class="inline-calc-tool" data-tool-link href={initialToolHref}>{cfg.toolLabel}</a>
   </div>
   <p class="inline-calc-saved" data-save-note hidden>已存到<a href="/track">我的試算</a>，只存在這台裝置。</p>
 </section>
@@ -147,6 +153,7 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
             { label: '明細', value: (sub.textContent || '').trim().slice(0, 60) }
           ];
           var toolName = root.getAttribute('data-save-name');
+          var targetHref = (toolLink && toolLink.getAttribute('href')) || root.getAttribute('data-tool-href');
           try {
             var raw = localStorage.getItem('taicalc-snapshots-v1');
             var list = raw ? JSON.parse(raw) : [];
@@ -157,7 +164,7 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
                 JSON.stringify((s.metrics || []).slice(0, 6).map(function (m) { return [String(m.label), String(m.value)]; })) === sig;
             });
             if (!dup) {
-              list.unshift({ toolName: toolName, href: root.getAttribute('data-tool-href'), date: new Date().toISOString(), metrics: metrics });
+              list.unshift({ toolName: toolName, href: targetHref, date: new Date().toISOString(), metrics: metrics });
               localStorage.setItem('taicalc-snapshots-v1', JSON.stringify(list.slice(0, 30)));
             }
             saveBtn.textContent = dup ? '這筆已經存過了 ✓' : '已存下 ✓';
@@ -221,6 +228,8 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
             var total = n * 5000 + childcare[n - 1];
             main.textContent = '每月 ' + fmt(total) + ' 元';
             sub.textContent = '成長津貼 ' + fmt(n * 5000) + ' 元＋育兒津貼 ' + fmt(childcare[n - 1]) + ' 元，一年 ' + fmt(total * 12) + ' 元';
+            if (toolLink) toolLink.href = '/tools/childcare-benefit-calculator?children=' + n;
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
             interact();
           });
         });

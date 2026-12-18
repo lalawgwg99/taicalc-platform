@@ -1,21 +1,26 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { homeToolGroups, toolCatalog } from '../../data/toolCatalog';
+import { homeSearchSynonyms } from '../../data/homeSearchSynonyms';
 import CategoryIcon, { type CategoryIconName } from '../../components/CategoryIcon.astro';
 
 const title = '全部工具';
-const description = 'TaiCalc 全部生活計算工具一覽：薪資、房貸、買車、稅務與生活成本試算，資料年度與來源清楚標示。';
-const keywords = '台灣計算機,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本';
-
-// 展示工具＝toolCatalog 扣掉海外刷卡（已搬 FunGo365）；訂閱管家已不在 catalog。
 const OVERSEAS_HREF = '/tools/overseas-card-calculator';
 const displayTools = toolCatalog.filter((tool) => tool.href !== OVERSEAS_HREF);
 const displayGroups = homeToolGroups.map((group) => ({
     ...group,
     hrefs: group.hrefs.filter((href) => href !== OVERSEAS_HREF),
 }));
+const listedToolsCount = displayGroups.reduce(
+    (sum, group) => sum + group.hrefs.length + (group.extraLinks?.length ?? 0),
+    0,
+);
+const description = `TaiCalc 全部 ${listedToolsCount} 支台灣生活計算工具一覽：薪資、房貸、買車、稅務與生活成本試算，資料年度與來源清楚標示。`;
+const keywords = '台灣計算機,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本';
+
 const toolByHref = new Map(toolCatalog.map((tool) => [tool.href, tool]));
 const shortLabel = (label: string) => label.split(' | ')[0].split(' (')[0];
+const synonymsJson = JSON.stringify(homeSearchSynonyms);
 const itemListSchema = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -33,7 +38,7 @@ const itemListSchema = JSON.stringify({
     .book-tools { background: #FDFCF8; color: #1C1B1A; }
     .book-col { max-width: 72rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
     @media (min-width: 768px) { .book-col { padding-left: 1.5rem; padding-right: 1.5rem; } }
-    .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #A58436; }
+    .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #8C6A2E; }
     .book-h1 {
         margin-top: .8rem;
         font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
@@ -43,7 +48,102 @@ const itemListSchema = JSON.stringify({
         line-height: 1.25;
     }
     .book-sub { margin-top: .8rem; color: #5C665D; font-size: .98rem; line-height: 1.85; }
-    .book-group[id] { margin-top: 3rem; scroll-margin-top: 8.5rem; }
+
+    /* 搜尋與分類篩選列 */
+    .tools-controls {
+        margin-top: 1.5rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid #E3DCCB;
+        display: flex;
+        flex-direction: column;
+        gap: .9rem;
+    }
+    .tools-search-row {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        max-width: 30rem;
+        background: #FFFFFF;
+        border: 1.5px solid #1D4B34;
+        border-radius: 3px;
+        padding: 0 .85rem;
+    }
+    .tools-search-row:focus-within { border-color: #023727; }
+    .tools-search-row svg { color: #8A948B; flex-shrink: 0; }
+    .tools-search-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        background: transparent;
+        border: 0;
+        outline: none;
+        font-size: 1rem;
+        color: #1A1815;
+    }
+    .tools-search-input::placeholder { color: #9AA39B; }
+    .tools-search-clear {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        background: transparent;
+        border: 0;
+        color: #6B756C;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    .tools-search-clear.hidden { display: none; }
+    .tools-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem .5rem;
+    }
+    .tools-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 .85rem;
+        font-size: .875rem;
+        font-weight: 600;
+        color: #5C665D;
+        background: transparent;
+        border: 1px solid #E3DCCB;
+        border-radius: 0;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+    }
+    .tools-filter-btn:hover { color: #161511; border-color: #1D4B34; }
+    .tools-filter-btn[aria-pressed="true"] {
+        background: #1D4B34;
+        border-color: #1D4B34;
+        color: #FFFFFF;
+    }
+    .tools-status {
+        font-size: .85rem;
+        color: #5C665D;
+    }
+    .tools-empty {
+        margin-top: 2rem;
+        padding: 2rem 0;
+        border-top: 1px solid #E3DCCB;
+        color: #5C665D;
+    }
+    .tools-empty.hidden { display: none; }
+
+    /* 桌機雙欄目錄，與首頁一致，消除 1104px 單欄標題與說明間距 */
+    @media (min-width: 1024px) {
+        .book-dir-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 3.5rem;
+            align-items: start;
+        }
+    }
+    .book-group { margin-top: 2.5rem; scroll-margin-top: 8.5rem; }
+    .book-group.hidden { display: none; }
     .book-group-head { display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
     .book-group-icon {
         display: inline-flex;
@@ -57,19 +157,17 @@ const itemListSchema = JSON.stringify({
         flex-shrink: 0;
     }
     .book-group-meta { display: flex; align-items: baseline; gap: .65rem; flex-wrap: wrap; }
-    .book-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #A58436; }
+    .book-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #8C6A2E; }
     .book-group-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #161511; }
     .book-group-desc { color: #5C665D; font-size: .86rem; }
     .book-list { margin-top: 1.15rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
-    .book-tool { display: block; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-list li.hidden { display: none; }
+    .book-tool { display: flex; align-items: baseline; gap: 1rem; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-tool-body { flex: 1; min-width: 0; }
+    .book-tool-arrow { margin-left: auto; color: #1D4B34; font-weight: 700; flex-shrink: 0; }
     .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
     .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
     .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #6B756C; }
-    @media (min-width: 768px) {
-        .book-tool { display: flex; align-items: baseline; gap: 1.5rem; }
-        .book-tool-title { flex-shrink: 0; }
-        .book-tool-desc { margin-top: 0; margin-left: auto; text-align: right; max-width: 55%; }
-    }
 </style>
 
 <style is:global>
@@ -78,32 +176,86 @@ const itemListSchema = JSON.stringify({
 
 <Layout title={title} description={description} keywords={keywords} fullWidth hideAssistant>
     <script type="application/ld+json" set:html={itemListSchema} slot="head" />
-    <div class="book-tools">
+    <div class="book-tools" id="tools-directory" data-synonyms={synonymsJson}>
         <div class="book-col" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
             <p class="book-kicker">INDEX · 全部工具都在這裡</p>
             <h1 class="book-h1">全部工具</h1>
-            <p class="book-sub">{displayTools.length} 支工具，照情境分 7 組，點進去填幾個數字就知道答案。</p>
+            <p class="book-sub">{listedToolsCount} 支工具，照情境分 7 組，點進去填幾個數字就知道答案。</p>
 
+            <div class="tools-controls">
+                <div class="tools-search-row">
+                    <svg class="pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input
+                        id="tools-search-input"
+                        type="search"
+                        autocomplete="off"
+                        aria-label="搜尋工具名稱或關鍵字"
+                        placeholder="輸入關鍵字篩選，例如：薪水、房貸、育兒、電費"
+                        class="tools-search-input"
+                    />
+                    <button type="button" id="tools-search-clear" class="tools-search-clear hidden" aria-label="清除搜尋文字">✕</button>
+                </div>
+
+                <div class="tools-filter-bar" role="group" aria-label="依分類篩選工具">
+                    <button type="button" class="tools-filter-btn" data-cat-filter="all" aria-pressed="true">
+                        全部（{listedToolsCount}）
+                    </button>
+                    {displayGroups.map((group) => {
+                        const count = group.hrefs.length + (group.extraLinks?.length ?? 0);
+                        return (
+                            <button type="button" class="tools-filter-btn" data-cat-filter={group.slug} aria-pressed="false">
+                                {group.title}（{count}）
+                            </button>
+                        );
+                    })}
+                </div>
+                <p id="tools-filter-status" class="tools-status" aria-live="polite">
+                    目前顯示全部 {listedToolsCount} 支工具
+                </p>
+            </div>
+
+            <div class="book-dir-grid" id="tools-grid">
             {displayGroups.map((group, groupIndex) => (
-                <section id={`cat-${groupIndex + 1}`} class="book-group" aria-label={group.title}>
+                <section id={`cat-${group.slug}`} class="book-group" data-group-slug={group.slug} aria-label={group.title}>
                     <div class="book-group-head">
                         <span class="book-group-icon">
                             <CategoryIcon name={group.icon as CategoryIconName} size={22} />
                         </span>
                         <div class="book-group-meta">
                             <span class="book-num">{String(groupIndex + 1).padStart(2, '0')}</span>
-                            <h3 class="book-group-title">{group.title}</h3>
+                            <h2 class="book-group-title">{group.title}</h2>
                             <p class="book-group-desc">{group.desc}</p>
                         </div>
                     </div>
                     <ul class="book-list">
                         {group.hrefs.map((href) => {
                             const tool = toolByHref.get(href);
+                            if (!tool) return null;
+                            const searchText = [tool.label, tool.desc, tool.category, ...(tool.tags ?? []), ...(tool.audience ?? [])].join(' ').toLowerCase();
                             return (
-                                <li>
+                                <li data-tool-item data-tool-href={tool.href} data-search-text={searchText}>
                                     <a href={tool.href} class="book-tool">
-                                        <span class="book-tool-title">{shortLabel(tool.label)}</span>
-                                        <span class="book-tool-desc">{tool.desc}</span>
+                                        <span class="book-tool-body">
+                                            <span class="book-tool-title">{shortLabel(tool.label)}</span>
+                                            <span class="book-tool-desc">{tool.desc}</span>
+                                        </span>
+                                        <span class="book-tool-arrow" aria-hidden="true">→</span>
+                                    </a>
+                                </li>
+                            );
+                        })}
+                        {(group.extraLinks ?? []).map((link) => {
+                            const searchText = [link.label, link.desc, group.title, '買房', '持有成本', '養房', '房屋稅', '地價稅', '管理費'].join(' ').toLowerCase();
+                            return (
+                                <li data-tool-item data-tool-href={link.href} data-search-text={searchText}>
+                                    <a href={link.href} class="book-tool">
+                                        <span class="book-tool-body">
+                                            <span class="book-tool-title">{link.label}</span>
+                                            <span class="book-tool-desc">{link.desc}</span>
+                                        </span>
+                                        <span class="book-tool-arrow" aria-hidden="true">→</span>
                                     </a>
                                 </li>
                             );
@@ -111,6 +263,100 @@ const itemListSchema = JSON.stringify({
                     </ul>
                 </section>
             ))}
+            </div>
+
+            <div id="tools-empty" class="tools-empty hidden">
+                <p class="text-[15px] font-semibold text-ink-700">找不到符合的工具</p>
+                <p class="mt-1 text-sm">換個關鍵字試試（例如：薪水、房貸、退休、電費），或點「全部」看所有工具。</p>
+            </div>
         </div>
     </div>
 </Layout>
+
+<script>
+const root = document.getElementById('tools-directory');
+const searchInput = document.getElementById('tools-search-input') as HTMLInputElement | null;
+const clearBtn = document.getElementById('tools-search-clear');
+const statusEl = document.getElementById('tools-filter-status');
+const emptyEl = document.getElementById('tools-empty');
+const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'));
+const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group-slug]'));
+const synonyms = JSON.parse(root?.dataset.synonyms || '[]') as Array<{ keywords: string[]; hrefs: string[] }>;
+
+let activeCat = 'all';
+
+const matchingSynonymHrefs = (q: string): Set<string> => {
+    const matched = new Set<string>();
+    if (!q) return matched;
+    for (const entry of synonyms) {
+        const hit = entry.keywords.some((kw) => {
+            const k = kw.toLowerCase();
+            return k.includes(q) || q.includes(k);
+        });
+        if (hit) entry.hrefs.forEach((href) => matched.add(href));
+    }
+    return matched;
+};
+
+const applyFilter = () => {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    clearBtn?.classList.toggle('hidden', !q);
+    const synHrefs = matchingSynonymHrefs(q);
+    let visibleCount = 0;
+
+    groups.forEach((group) => {
+        const slug = group.dataset.groupSlug || '';
+        const catMatch = activeCat === 'all' || slug === activeCat;
+        const items = Array.from(group.querySelectorAll<HTMLElement>('[data-tool-item]'));
+        let groupVisible = 0;
+
+        items.forEach((item) => {
+            const text = item.dataset.searchText || '';
+            const href = item.dataset.toolHref || '';
+            const queryMatch = !q || text.includes(q) || synHrefs.has(href);
+            const show = catMatch && queryMatch;
+            item.classList.toggle('hidden', !show);
+            if (show) {
+                groupVisible++;
+                visibleCount++;
+            }
+        });
+
+        group.classList.toggle('hidden', groupVisible === 0);
+    });
+
+    emptyEl?.classList.toggle('hidden', visibleCount > 0);
+    if (statusEl) {
+        if (!q && activeCat === 'all') {
+            statusEl.textContent = `目前顯示全部 ${visibleCount} 支工具`;
+        } else {
+            statusEl.textContent = `找到 ${visibleCount} 支符合的工具`;
+        }
+    }
+};
+
+filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        activeCat = btn.dataset.catFilter || 'all';
+        filterBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        applyFilter();
+    });
+});
+
+searchInput?.addEventListener('input', applyFilter);
+searchInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        const firstVisible = document.querySelector<HTMLAnchorElement>('[data-tool-item]:not(.hidden) a');
+        if (firstVisible) {
+            event.preventDefault();
+            window.location.href = firstVisible.href;
+        }
+    }
+});
+clearBtn?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    applyFilter();
+    searchInput.focus();
+});
+</script>

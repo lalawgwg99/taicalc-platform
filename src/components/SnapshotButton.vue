@@ -1,96 +1,130 @@
 <template>
-  <span class="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+  <div class="snapshot-bar">
     <button
       type="button"
       @click="save"
       :disabled="saved"
-      class="inline-flex min-h-[44px] items-center justify-center gap-1.5 text-sm font-semibold text-[#1D4B34] underline-offset-4 transition hover:underline disabled:cursor-default disabled:opacity-70"
+      class="snapshot-btn"
     >
-      <svg v-if="!saved" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      {{ saveFailed ? '儲存失敗（瀏覽器阻擋儲存）' : saved ? '已儲存 ✓' : '存下這次試算' }}
+      <svg v-if="!saved" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>{{ saveFailed ? '存不了（瀏覽器擋了儲存）' : saved ? '已儲存 ✓' : '存下這次試算' }}</span>
     </button>
-    <a
-      v-if="hasStored"
-      href="/track"
-      class="text-xs font-medium text-ink-400 underline-offset-4 transition hover:text-brand-700 hover:underline"
-    >我的試算 →</a>
-  </span>
+    <a href="/track" class="snapshot-link">我的試算 →</a>
+    <span class="snapshot-note">只存在這台裝置，不用帳號</span>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
+import {
+  addSavedResult,
+  loadSavedResults,
+  savedSignature,
+  toRelativeToolHref,
+} from '../utils/savedResults';
 
 const props = defineProps<{
   toolName: string;
   metrics: Array<{ label: string; value: string }>;
+  /** 點回工具還原輸入的路徑（含查詢參數）；未傳時使用目前網址 */
+  href?: string;
+  /** 本次試算的輸入條件摘要 */
+  inputSummary?: string;
 }>();
 
 const saved = ref(false);
 const saveFailed = ref(false);
-// 只要 localStorage 裡有這個工具的任何一筆紀錄，就顯示「查看已存試算 →」
-const hasStored = ref(false);
 
-const KEY = 'taicalc-snapshots-v1';
-const MAX = 30;
+const cleanSummary = () => (props.inputSummary || '').replace(/\s+/g, ' ').trim().slice(0, 140);
 
-const signature = (metrics: Array<{ label: string; value: string }>) =>
-  JSON.stringify((metrics || []).slice(0, 6).map((m) => [String(m.label), String(m.value)]));
-
-const readStored = (): Array<{ toolName: string; metrics: Array<{ label: string; value: string }> }> => {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-};
-
-// 重整後依 localStorage 還原：同一工具、同一組試算數字已存過，就顯示「已儲存 ✓」
-// 而不是永遠跳回未存；數字一改就恢復可存狀態。
 const restoreFromStored = () => {
-  const list = readStored();
-  hasStored.value = list.some((s) => s.toolName === props.toolName);
+  const list = loadSavedResults();
+  const sig = savedSignature(props.metrics || []);
+  const summary = cleanSummary();
   saved.value = list.some(
-    (s) => s.toolName === props.toolName && signature(s.metrics || []) === signature(props.metrics),
+    (s) =>
+      s.toolName === props.toolName &&
+      savedSignature(s.metrics || []) === sig &&
+      (s.summary || '').replace(/\s+/g, ' ').trim().slice(0, 140) === summary,
   );
 };
 
 onMounted(restoreFromStored);
 
-// 數字變了＝不是同一筆已存試算，恢復成可存狀態
+// 數字或輸入條件變了＝不是同一筆已存試算，恢復成可存狀態
 watch(
-  () => props.metrics,
-  () => {
-    const list = readStored();
-    hasStored.value = list.some((s) => s.toolName === props.toolName);
-    saved.value = list.some(
-      (s) => s.toolName === props.toolName && signature(s.metrics || []) === signature(props.metrics),
-    );
-  },
+  () => [props.metrics, props.inputSummary, props.href],
+  restoreFromStored,
   { deep: true },
 );
 
 const save = () => {
-  try {
-    const arr = readStored();
-    arr.unshift({
-      toolName: props.toolName,
-      href: window.location.pathname,
-      date: new Date().toISOString(),
-      metrics: props.metrics.slice(0, 6).map((m) => ({
-        label: String(m.label).slice(0, 20),
-        value: String(m.value).slice(0, 30),
-      })),
-    });
-    localStorage.setItem(KEY, JSON.stringify(arr.slice(0, MAX)));
-  } catch {
-    // localStorage 不可用（無痕模式／空間滿）時不再顯示假成功
+  const targetHref =
+    toRelativeToolHref(props.href) ||
+    (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : undefined);
+  const result = addSavedResult({
+    toolName: props.toolName,
+    href: targetHref,
+    summary: props.inputSummary,
+    metrics: props.metrics,
+  });
+  if (result === 'failed') {
     saveFailed.value = true;
     window.setTimeout(() => { saveFailed.value = false; }, 2500);
     return;
   }
   saved.value = true;
-  hasStored.value = true;
+  try {
+    (window as any).taicalcTrackEvent?.('save_result', {
+      tool_path: typeof window !== 'undefined' ? window.location.pathname : '',
+    });
+  } catch { /* 量測失敗不擋存檔 */ }
 };
 </script>
+
+<style scoped>
+.snapshot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #E3DCCB;
+  text-align: left;
+}
+.snapshot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  background: #1D4B34;
+  border: 1px solid #1D4B34;
+  border-radius: 0;
+  cursor: pointer;
+}
+.snapshot-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+.snapshot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1D4B34;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.snapshot-note {
+  font-size: 0.82rem;
+  color: #5C665D;
+}
+</style>

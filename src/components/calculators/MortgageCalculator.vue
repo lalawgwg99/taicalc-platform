@@ -175,13 +175,6 @@
                 <p class="mt-3 text-[11px] leading-5 text-ink-400">提醒：第二戶以上、高價住宅與公司法人房貸，依央行規定不得有寬限期（2026-09-18 起，第二戶最高 7 成仍無寬限期）。實際月付以銀行攤還表為準。</p>
             </div>
 
-            <div class="mt-5 flex justify-center">
-                <SnapshotButton
-                    tool-name="房貸試算"
-                    :metrics="snapshotMetrics"
-                />
-            </div>
-
             <figure class="mt-4 border-t border-[#E3DCCB] pt-4" role="img" :aria-label="mortgageBreakdownLabel">
                 <figcaption class="mb-3 flex items-end justify-between gap-3">
                     <span><strong class="block text-xs">總額裡面多少是本金、多少是利息</strong><small class="mt-0.5 block text-[11px] text-ink-400">一眼看出利息吃掉多少</small></span>
@@ -215,6 +208,13 @@
                     </div>
                 </div>
             </div>
+
+            <SnapshotButton
+                tool-name="房貸試算"
+                :href="restoreHref"
+                :input-summary="inputSummary"
+                :metrics="snapshotMetrics"
+            />
             </div>
         </div>
         </div>
@@ -595,6 +595,30 @@ const shareCopied = ref(false)
 const copyFailed = ref(false)
 const cardStatus = ref('')
 
+const restoreHref = computed(() => {
+    const p = new URLSearchParams({
+        tab: 'calc',
+        amount: String(effectiveAmountWan.value ?? 0),
+        years: String(effectiveYears.value ?? 0),
+        grace: String(effectiveGraceYears.value),
+        r1: String(typeof rate1.value === 'number' && Number.isFinite(rate1.value) ? rate1.value : 0),
+        ys: youthStepMode.value ? '1' : '0',
+    })
+    return `/tools/mortgage-calculator?${p.toString()}`
+})
+
+const inputSummary = computed(() => {
+    const parts = [
+        `貸款 ${fmt(effectiveAmountWan.value ?? 0)} 萬`,
+        `${effectiveYears.value ?? 0} 年期`,
+        youthStepMode.value
+            ? `青安3.0 利率 ${fmtRate(effectiveRate1.value)}% 起`
+            : `利率 ${fmtRate(effectiveRate1.value)}%`,
+    ]
+    if (effectiveGraceYears.value > 0) parts.push(`寬限 ${effectiveGraceYears.value} 年`)
+    return parts.join('・')
+})
+
 const buildShareURL = () => {
     if (typeof window === 'undefined') return ''
     const p = new URLSearchParams({
@@ -761,14 +785,20 @@ onMounted(() => {
         const p = new URLSearchParams(window.location.search)
         if (p.has('amount'))  amountWan.value    = parseFloat(p.get('amount')) || amountWan.value
         if (p.has('years'))   years.value        = parseInt(p.get('years'))    || years.value
-        if (p.has('grace'))   graceYears.value   = parseInt(p.get('grace'))    ?? graceYears.value
-        if (p.has('r1'))      rate1.value        = parseFloat(p.get('r1'))     || rate1.value
+        if (p.has('grace')) {
+            const g = parseInt(p.get('grace'))
+            if (Number.isFinite(g) && g >= 0) graceYears.value = g
+        }
+        if (p.has('r1')) {
+            const r = parseFloat(p.get('r1'))
+            if (Number.isFinite(r) && r >= 0) rate1.value = r
+        }
         // 二段式已於青安3.0取消：舊分享連結的 r2/ts/sm 參數不再讀取，強制單一利率
         twoStageMode.value = false
         // 青安退場階梯：ys 參數優先；舊連結無 ys 時，利率恰為 1.775 視為青安階梯
         youthStepMode.value = p.has('ys') ? p.get('ys') === '1' : rate1.value === 1.775
         // 有 URL 參數時不再讀 localStorage，直接返回
-        if (p.has('amount') || p.has('r1')) {
+        if (p.has('amount') || p.has('years') || p.has('r1')) {
             syncPresetFromFields()
             if (typeof amountWan.value === 'number' && amountWan.value > 0) setSharedLoanAmountWan(amountWan.value)
             return
