@@ -19,7 +19,7 @@ export const toolLastUpdated: Record<string, string> = {
   '/tools/debt-snowball-avalanche-calculator': '2026-12-10',
   '/tools/labor-insurance-pension-calculator': '2026-12-07',
   '/tools/national-pension-calculator': '2026-12-10',
-  '/tools/retirement-combined-calculator': '2026-12-07',
+  '/tools/retirement-combined-calculator': '2026-12-18',
   '/tools/retirement-planning': '2026-12-17',
   '/tools/estate-gift-tax-calculator': '2026-12-04',
   '/tools/parental-benefit-calculator': '2026-12-17',

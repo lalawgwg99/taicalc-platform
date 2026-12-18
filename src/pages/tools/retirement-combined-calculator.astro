@@ -2,6 +2,7 @@
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import { toolLastUpdated } from '../../data/toolLastUpdated';
 import RetirementCombinedCalculator from '../../components/calculators/RetirementCombinedCalculator.vue';
+import ScenarioCompare from '../../components/calculators/ScenarioCompare.vue';
 import IntentPanel from '../../components/IntentPanel.astro';
 import YiwenPromo from '../../components/YiwenPromo.astro';
 
@@ -61,6 +62,10 @@ const faqs = [
     source="retirement-combined"
     partnerTitle="退休保障服務"
   />
+
+  <div slot="after-tool">
+    <ScenarioCompare client:visible />
+  </div>
 
     <div slot="after-tool">
     <YiwenPromo tool="retirement" href="https://yiwen64.com/liunian.html" lead="退休數字有了，2027 的節奏呢？" cta="易問流年命書免費預覽 →" />

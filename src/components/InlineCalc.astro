@@ -56,6 +56,17 @@ const REGISTRY: Record<string, {
     saveName: '育兒津貼試算（文章內嵌）',
     note: '成長津貼每人每月 5,000 元（2027 年上路規劃）；育兒津貼第 1 胎 5,000、第 2 胎 6,000、第 3 胎以上 7,000 元。托育補助與實際資格以公告為準。',
   },
+  'pension-early-late': {
+    title: '先算你自己的：60 歲領和 70 歲領差多少',
+    hint: '輸入平均月投保薪資（加保期間最高的 60 個月平均，上限 45,800 元），馬上看提早領與延後領每月差多少，不用跳頁。',
+    inputLabel: '平均月投保薪資',
+    unit: '元',
+    defaultValue: 45800,
+    toolHref: '/tools/retirement-combined-calculator',
+    toolLabel: '改年資、出生年次算完整對照 →',
+    saveName: '勞保年金提早領延後領對照（文章內嵌）',
+    note: '假設民國 51 年以後出生（法定 65 歲）、65 歲時年資 35 年、繼續工作到請領：60 歲年資 30 年減給 20%，70 歲年資 40 年增給 20%。平均投保薪資不變、未計物價調整，實際以勞保局核定為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -82,6 +93,14 @@ if (type === 'nhi-2027') {
   const total = start * 5000 + childcare;
   resultMain = `每月 ${total.toLocaleString('zh-TW')} 元`;
   resultSub = `成長津貼 ${(start * 5000).toLocaleString('zh-TW')} 元＋育兒津貼 ${childcare.toLocaleString('zh-TW')} 元，一年 ${(total * 12).toLocaleString('zh-TW')} 元`;
+} else if (type === 'pension-early-late') {
+  const avg = Math.min(45800, Math.max(0, start));
+  const monthly = (years: number, adj: number) =>
+    Math.round(Math.max(avg * years * 0.00775 + 3000, avg * years * 0.0155) * (1 + adj));
+  const early = monthly(30, -0.2);
+  const late = monthly(40, 0.2);
+  resultMain = `每月差 ${(late - early).toLocaleString('zh-TW')} 元`;
+  resultSub = `60 歲領每月 ${early.toLocaleString('zh-TW')} 元（減給 20%），70 歲領每月 ${late.toLocaleString('zh-TW')} 元（增給 20%）；65 歲領每月 ${monthly(35, 0).toLocaleString('zh-TW')} 元`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -215,6 +234,24 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
           main.textContent = diff === 0 ? '每月不變' : '每月' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元';
           sub.textContent = '本人健保費 ' + fmt(premium(a)) + ' 元 → ' + fmt(premium(b)) + ' 元（投保金額 ' + fmt(a) + ' → ' + fmt(b) + ' 元）';
           if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=' + salary;
+          interact();
+        });
+      } else if (type === 'pension-early-late') {
+        var input2 = root.querySelector('.inline-calc-input');
+        input2.addEventListener('input', function () {
+          var avg = Math.min(45800, Math.max(0, Number(input2.value) || 0));
+          if (avg <= 0) {
+            main.textContent = '輸入平均月投保薪資看差多少';
+            sub.textContent = '還沒填，先填你的平均月投保薪資。';
+            interact();
+            return;
+          }
+          var monthly = function (years, adj) {
+            return Math.round(Math.max(avg * years * 0.00775 + 3000, avg * years * 0.0155) * (1 + adj));
+          };
+          var early = monthly(30, -0.2), late = monthly(40, 0.2);
+          main.textContent = '每月差 ' + fmt(late - early) + ' 元';
+          sub.textContent = '60 歲領每月 ' + fmt(early) + ' 元（減給 20%），70 歲領每月 ' + fmt(late) + ' 元（增給 20%）；65 歲領每月 ' + fmt(monthly(35, 0)) + ' 元';
           interact();
         });
       } else if (type === 'child-allowance') {
