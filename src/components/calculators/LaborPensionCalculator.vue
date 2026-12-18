@@ -16,6 +16,9 @@
                 v-model.number="salary"
                 class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 text-lg font-serif font-semibold focus:outline-none focus:border-[#A58436]"
               />
+              <div class="quick-chips" role="group" aria-label="月薪快速選">
+                <button v-for="v in [30900, 40000, 50000, 60000]" :key="v" type="button" class="quick-chip" :aria-pressed="salary === v" @click="salary = v">{{ v.toLocaleString() }}</button>
+              </div>
               <p class="text-xs text-ink-400 mt-1.5 leading-relaxed">
                 提繳工資 {{ hasValidSalary ? '$' + monthlyWageGrade.toLocaleString() + ' 元' : '—（先填月薪）' }}。
               </p>
@@ -53,8 +56,9 @@
           </div>
         </section>
 
-        <section class="calculator-card">
-          <h2 class="text-sm font-bold text-ink-600 mb-4 flex items-center gap-2">
+        <details class="calculator-card advanced-fold">
+          <summary>進階：自提、報酬率與節稅</summary>
+          <h2 class="text-sm font-bold text-ink-600 mb-4 mt-3 flex items-center gap-2">
             投資與節稅
           </h2>
           <div class="space-y-4">
@@ -121,7 +125,7 @@
               </select>
             </div>
           </div>
-        </section>
+        </details>
       </div>
 
       <!-- 右側：結果與圖表 -->
@@ -133,7 +137,7 @@
               <p class="text-xs text-ink-400 uppercase tracking-wider mb-1">
                 退休時大約存到 ({{ years }} 年後)
               </p>
-              <p class="receipt-main-value">
+              <p class="receipt-main-value" data-mobile-result="退休時大約存到">
                 <span class="text-2xl text-ink-400 mr-1">$</span>{{ totalAmount.toLocaleString() }}
               </p>
             </div>

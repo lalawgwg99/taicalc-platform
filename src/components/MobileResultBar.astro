@@ -1,0 +1,100 @@
+---
+/**
+ * 手機吸底結果條（2026-12-18 長頁優化）：薪資頁已有專屬吸底條，
+ * 其餘工具頁由 ToolLayout 掛這支共用版——自動讀計算區第一個主結果
+ * （receipt-main-value / stat-value-lg / result-value / money-value），
+ * 答案常駐底部，點了捲到明細。桌機右欄 sticky 已看得到，不顯示。
+ */
+interface Props { toolName: string }
+const { toolName } = Astro.props;
+---
+<button type="button" class="mobile-result-bar mobile-result-bar--shared" data-mobile-result-bar hidden aria-label="看試算結果明細">
+    <span class="mrb-label" data-mrb-label>{toolName}結果</span>
+    <strong class="mrb-value" data-mrb-value aria-live="polite"></strong>
+    <span class="mrb-more">看明細 ↓</span>
+</button>
+
+<style>
+    .mobile-result-bar--shared { display: none; }
+    @media (max-width: 1023px) {
+        .mobile-result-bar--shared:not([hidden]) {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+            display: flex; align-items: center; gap: .75rem;
+            min-height: 56px; width: 100%;
+            padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom));
+            background: #161511; color: #FDFCF8; border: 0; text-align: left; cursor: pointer;
+        }
+        .mrb-label { font-size: .85rem; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw; }
+        .mrb-value { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .mrb-more { margin-left: auto; font-size: .85rem; color: #D8C98A; white-space: nowrap; }
+    }
+    @media print { .mobile-result-bar--shared { display: none !important; } }
+</style>
+
+<script>
+    const bar = document.querySelector<HTMLElement>('[data-mobile-result-bar]');
+    const panel = document.getElementById('calculator-panel');
+    if (bar && panel) {
+        const labelEl = bar.querySelector<HTMLElement>('[data-mrb-label]');
+        const valueEl = bar.querySelector<HTMLElement>('[data-mrb-value]');
+        let target: HTMLElement | null = null;
+        let lastText = '';
+
+        const findResult = (): HTMLElement | null => {
+            // data-mobile-result 標記的主結果優先（避免抓到寬限跳升等次要大數字）
+            const candidates = panel.querySelectorAll<HTMLElement>(
+                '[data-mobile-result], .receipt-main-value, .stat-value-lg, .result-value, .money-value'
+            );
+            for (const el of candidates) {
+                const rect = el.getBoundingClientRect();
+                const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                // 只認看得見、含數字的主結果；收合 details 裡的 offsetParent 為 null 自動排除
+                if (rect.height > 0 && /\d/.test(text) && text.length <= 32) return el;
+            }
+            return null;
+        };
+
+        const findLabel = (el: HTMLElement): string => {
+            if (el.dataset.mobileResult) return el.dataset.mobileResult;
+            const card = el.closest('.receipt-card, .calc-result-col, aside, section, div');
+            const label = card?.querySelector<HTMLElement>('.receipt-main-label, .stat-label');
+            const text = (label?.textContent || '').replace(/\s+/g, ' ').trim();
+            if (text) return text;
+            // 退而求其次：結果上方最近的短標籤文字
+            let node: Element | null = el;
+            for (let i = 0; i < 4 && node; i++) {
+                node = node.parentElement;
+                const prev = node?.previousElementSibling;
+                const t = (prev?.textContent || '').replace(/\s+/g, ' ').trim();
+                if (t && t.length <= 18 && !/\d{3}/.test(t)) return t;
+            }
+            return labelEl?.textContent || '試算結果';
+        };
+
+        const sync = () => {
+            const el = findResult();
+            if (!el || !valueEl || !labelEl) return;
+            const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            target = el;
+            if (text === lastText && !bar.hidden) return;
+            lastText = text;
+            valueEl.textContent = text;
+            labelEl.textContent = findLabel(el);
+            bar.hidden = false;
+        };
+
+        bar.addEventListener('click', () => {
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // Vue 掛載後才有結果；之後輸入即時更新。只觀察計算區、不觀察吸底條本身，避免自我觸發。
+        sync();
+        let queued = false;
+        const observer = new MutationObserver(() => {
+            if (queued) return;
+            queued = true;
+            window.setTimeout(() => { queued = false; sync(); }, 120);
+        });
+        observer.observe(panel, { subtree: true, childList: true, characterData: true });
+    }
+</script>

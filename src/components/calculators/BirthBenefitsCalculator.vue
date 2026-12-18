@@ -8,6 +8,9 @@
           <label for="bb-salary" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">媽媽月薪（稅前，NT$）</label>
           <input id="bb-salary" type="text" inputmode="decimal" v-model.number="salary"
             class="w-full bg-paper-50 border border-ink-100 rounded-lg py-3 px-4 text-ink-800 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
+          <div class="quick-chips" role="group" aria-label="媽媽月薪快速選">
+            <button v-for="v in [30900, 40000, 50000, 60000]" :key="v" type="button" class="quick-chip" :aria-pressed="salary === v" @click="salary = v">{{ v.toLocaleString() }}</button>
+          </div>
           <p class="mt-1.5 text-[11px] text-ink-400">
             對應投保級距 ${{ fmt(resolved.averageSalary) }}，生育給付和留停津貼用這個級距算。
             <span v-if="resolved.capped" class="font-medium text-[#B3261E]">投保薪資上限 45,800 元，已按上限計算。</span>
@@ -83,7 +86,7 @@
       <div class="calculator-subcard md:p-6" aria-live="polite">
         <div class="text-center mb-6">
           <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">三筆錢合計</p>
-          <p class="receipt-main-value">
+          <p class="receipt-main-value" data-mobile-result="三筆錢合計">
             <span class="text-2xl text-ink-400 align-top mr-1">$</span>{{ fmt(result.grandTotal) }}
           </p>
           <p class="mt-2 text-xs text-ink-400">生育給付＋產假薪水＋留停津貼，一次看完</p>

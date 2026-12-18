@@ -66,7 +66,7 @@
       <div class="flex items-end justify-between mb-6 pb-6 border-b border-paper-100">
         <div>
           <p class="text-xs text-ink-400 font-semibold uppercase tracking-wider mb-1">預估電費（每月）</p>
-          <p aria-live="polite"
+          <p aria-live="polite" data-mobile-result="預估電費（每月）"
             class="receipt-main-value text-4xl sm:text-5xl font-bold tracking-tight whitespace-nowrap"
           >
             <span class="text-2xl text-ink-400 mr-1">$</span>{{ totalCost.toLocaleString() }}

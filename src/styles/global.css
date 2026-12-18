@@ -2861,3 +2861,21 @@ a.v2-card:hover {
     border-radius: 0 !important;
     padding: 0 !important;
 }
+
+/* 手機長頁優化（2026-12-18）：快速選項鈕（方角、觸控 44px）＋進階收合 */
+.book-tool .quick-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.book-tool .quick-chip {
+    min-height: 44px; padding: .35rem .85rem; border: 1px solid #C9C2B0; border-radius: 3px;
+    background: transparent; color: #1D4B34; font-size: .875rem; font-weight: 600; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+.book-tool .quick-chip:hover, .book-tool .quick-chip[aria-pressed="true"] { background: #174A38; border-color: #174A38; color: #F3ECD9; }
+.book-tool .advanced-fold { border-top: 1px solid #E3DCCB; margin-top: 1rem; padding-top: .25rem; }
+.book-tool .advanced-fold > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    min-height: 44px; cursor: pointer; list-style: none;
+    font-size: .9rem; font-weight: 600; color: #1C1B1A;
+}
+.book-tool .advanced-fold > summary::-webkit-details-marker { display: none; }
+.book-tool .advanced-fold > summary::after { content: "＋"; color: #A58436; font-weight: 700; }
+.book-tool .advanced-fold[open] > summary::after { content: "－"; }

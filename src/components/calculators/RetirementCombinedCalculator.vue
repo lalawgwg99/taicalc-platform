@@ -19,7 +19,7 @@
           <p class="text-sm font-medium text-ink-500">三筆合計每月可領</p>
           <p class="mt-1 text-xs text-ink-400">勞保年金＋勞退月領＋國民年金，都開始領之後的每月金額</p>
           <div aria-live="polite" class="mt-3">
-            <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums">{{ fmtMoney(result.totalMonthly) }}</span>
+            <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums" data-mobile-result="三筆合計每月可領">{{ fmtMoney(result.totalMonthly) }}</span>
             <span class="ml-1 text-sm text-ink-500">/ 月</span>
           </div>
           <p class="mt-2 text-sm text-ink-500">
@@ -204,6 +204,9 @@
             <div>
               <label for="rc-target" class="calculator-label">目標每月生活費（元）</label>
               <input id="rc-target" v-model.number="targetMonthlyExpense" type="number" min="0" step="1000" class="input-clean min-h-[44px]" />
+              <div class="quick-chips" role="group" aria-label="目標生活費快速選">
+                <button v-for="v in [30000, 40000, 50000]" :key="v" type="button" class="quick-chip" :aria-pressed="targetMonthlyExpense === v" @click="targetMonthlyExpense = v">{{ v.toLocaleString() }}</button>
+              </div>
             </div>
             <div>
               <label for="rc-return" class="calculator-label">預估年報酬率（%）</label>
@@ -228,6 +231,9 @@
             <div>
               <label for="rc-claim-age" class="calculator-label">勞保年金請領年齡（歲）</label>
               <input id="rc-claim-age" v-model.number="laborPensionClaimAge" type="number" min="60" max="70" step="1" class="input-clean min-h-[44px]" />
+              <div class="quick-chips" role="group" aria-label="請領年齡快速選">
+                <button v-for="v in [60, 65, 70]" :key="v" type="button" class="quick-chip" :aria-pressed="laborPensionClaimAge === v" @click="laborPensionClaimAge = v">{{ v }} 歲領</button>
+              </div>
               <p class="mt-1.5 text-xs leading-relaxed text-ink-400">以法定年齡為基準，每提前 1 年減給 4%、延後增給 4%，最多 ±20%；須離職退保後請領。</p>
             </div>
           </div>

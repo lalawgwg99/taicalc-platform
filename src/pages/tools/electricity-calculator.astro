@@ -175,11 +175,11 @@ const faqs = [
             </div>
         </section>
 
-        <section class="ec-section" aria-label="換機省多少">
-            <h2 class="ec-h2">換機省多少？老家電換 1 級能效</h2>
+        <details class="ec-section ec-collapse" aria-label="換機省多少">
+            <summary class="ec-summary">換機省多少？老家電換 1 級能效<span class="ec-summary-hint">點開看</span></summary>
             <p class="ec-lead">舊冰箱、舊冷氣換成 1 級能效新機，一年省多少電費？輸入兩台能源效率標示的年耗電量，立刻算出年省金額，節能補助與貨物稅退稅另外列給你看。還沒決定買幾噸，先到<a href="/tools/aircon-sizing-calculator">冷氣選購試算</a>用坪數定級距與補助後淨價。</p>
             <ApplianceReplacementSavings client:visible />
-        </section>
+        </details>
 
         <details class="ec-section ec-collapse" id="price-freeze" aria-label="電價審議追蹤">
             <summary class="ec-summary">電價凍漲追蹤（12/16 決議 115 年下半年不調整；立院主決議凍漲至 2028/1/31）<span class="ec-summary-hint">點開看進展</span></summary>
@@ -205,8 +205,8 @@ const faqs = [
             </table></div>
         </details>
 
-        <section class="ec-section" aria-label="五種家庭實際案例">
-            <h2 class="ec-h2">五種家庭的實際電費</h2>
+        <details class="ec-section ec-collapse" aria-label="五種家庭實際案例">
+            <summary class="ec-summary">五種家庭的實際電費<span class="ec-summary-hint">點開看</span></summary>
             <p class="ec-lead">直接看數字最有感，皆以台電 2025-10-01 住宅費率試算：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
@@ -226,10 +226,10 @@ const faqs = [
                 </tbody>
             </table></div>
             <p class="text-xs text-ink-400 mt-2">台電多為雙月抄表，實際帳單約為上表 × 2。同樣度數直接比較：夏月費率較貴，度數越高差距越大。</p>
-        </section>
+        </details>
 
-        <section class="ec-section" id="summer-compare" aria-label="夏月 vs 非夏月">
-            <h2 class="ec-h2">夏月 vs 非夏月</h2>
+        <details class="ec-section ec-collapse" id="summer-compare" aria-label="夏月 vs 非夏月">
+            <summary class="ec-summary">夏月 vs 非夏月<span class="ec-summary-hint">點開看</span></summary>
             <p class="ec-lead">6～9 月適用較貴的夏月費率。同樣度數，夏天就是比較貴——直接比較看看差多少：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
@@ -250,10 +250,10 @@ const faqs = [
             </table></div>
             <p class="text-xs text-ink-400 mt-2">以台電 2025-10-01 住宅費率逐級計價：每級距金額計至角（小數 1 位）、總額四捨五入至元；度數越高、夏月貴的差距越大。下方互動比較器可輸入自己的度數即時對照。</p>
             <ElectricityCompare client:visible />
-        </section>
+        </details>
 
-        <section class="ec-section" aria-label="級距拆解與租屋對照">
-            <h2 class="ec-h2">300／500／800 度怎麼算出來的？級距拆解</h2>
+        <details class="ec-section ec-collapse" aria-label="級距拆解與租屋對照">
+            <summary class="ec-summary">300／500／800 度怎麼算出來的？級距拆解<span class="ec-summary-hint">點開看</span></summary>
             <p class="ec-lead">台電累進費率是「逐段計價」：前 120 度用最便宜的單價，超過的度數才用下一段單價，不是全部度數用最高段單價。以非夏月 500 度為例：120 度 × 1.78 元＋210 度 × 2.26 元＋170 度 × 3.13 元＝1,220 元（各級距金額計至角、總額四捨五入至元）。三種常見度數的完整拆解：</p>
             <div class="ec-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
@@ -296,28 +296,28 @@ const faqs = [
                 </tbody>
             </table></div>
             <p class="text-xs text-ink-400 mt-2">「一年多付」以非夏月費率 × 12 個月概算，實際含夏月 4 個月差距略小。2024 年 7 月起租賃電費新制：房東收取的每度電價不得超過該期「每度平均電價」，超收部分房客可請求返還；上限怎麼算、怎麼舉證，見下方常見問題與<a href="/blog/2026-rental-electricity-rate-legal-guide" class="underline underline-offset-2">租屋電費一度收多少才合法</a>。</p>
-        </section>
+        </details>
 
-        <section class="ec-section" aria-label="帳單對不起來">
-            <h2 class="ec-h2">帳單對不起來？先看這三件事</h2>
+        <details class="ec-section ec-collapse" aria-label="帳單對不起來">
+            <summary class="ec-summary">帳單對不起來？先看這三件事<span class="ec-summary-hint">點開看</span></summary>
             <p class="ec-lead"><strong>一、計費期間跨夏月與非夏月。</strong>台電按日數比例分攤：整期度數分別用夏月與非夏月單價各算一次，再依兩段日數占全期日數的比例加權。範例：計費期間 9 月 11 日至 11 月 9 日共 60 天、用電 620 度（雙月級距加倍），其中夏月 20 天、非夏月 40 天；全按夏月算 1,396 元、全按非夏月算 1,286 元，加權電費＝1,396×20/60＋1,286×40/60≈1,323 元。比「全用非夏月估」多 37 元，因為有 20 天是夏月費率。台電電費計至角、總額四捨五入至元，本範例以此計。看帳單要看計費期間，不是繳費月份。</p>
             <p class="ec-lead"><strong>二、帳單含公設分攤。</strong>大樓電梯、走道燈、抽水馬達等公共設施有獨立電表，電費先按公設電表自己的級距算出總額，再分攤金額加到各戶帳單，不會併入自家用電度數、也不影響自家級距。範例：公設電表一期用電 1,500 度（非夏月雙月級距）電費 4,664 元，20 戶均攤每戶約 233 元；自家用電 600 度流動電費 1,241 元，應繳金額＝1,241＋233＝1,474 元。公設電表用電量大、適用較高級距，單價比自家貴，是分攤金額偏高的原因之一；分攤方式（按戶均攤或依持分比例）由管委會決定。</p>
             <p class="ec-lead"><strong>三、每月超過 500 度，不在凍漲範圍。</strong>立院主決議的凍漲範圍是住宅每月 500 度以下；每月 600 度非夏月 1,644 元、夏月 1,909 元，超過 500 度的部分按現行累進費率計價；12/16 審議會決議 115 年下半年電價不調整，這部分費率也照舊。用電量大的家庭先看上方「比家電」找出吃電怪獸。</p>
-        </section>
+        </details>
 
-        <section class="ec-section" aria-label="比家電">
-            <h2 class="ec-h2">比家電：誰是吃電怪獸？</h2>
+        <details class="ec-section ec-collapse" aria-label="比家電">
+            <summary class="ec-summary">比家電：誰是吃電怪獸？<span class="ec-summary-hint">點開看</span></summary>
             <p class="ec-lead">看不懂能源效率標示？選家電類型，照著黃色指引找到標示上的數字，3 台家電直接比年電費：</p>
             <ApplianceEnergyCompare client:visible />
-        </section>
+        </details>
     </div>
 
-    <section slot="after-tool" class="ec-section" aria-label="冬天電費常見問題">
-        <h2 class="ec-h2">冬天電費常見問題</h2>
+    <details slot="after-tool" class="ec-section ec-collapse" aria-label="冬天電費常見問題">
+        <summary class="ec-summary">冬天電費常見問題<span class="ec-summary-hint">點開看</span></summary>
         <p class="ec-lead"><strong>電暖器速答：</strong>1,200W 每天開 8 小時、每月 288 度，以每月用電 300 度的家庭估算實際多付約 973 元；每天 4 小時約多付 425 元。</p>
         <p class="ec-lead"><strong>除濕機速答：</strong>一級機智慧模式 24 小時開機，每月約多 71 度、多花 196 元；老舊 350W 機全速約多 252 度、820 元。「開機 24 小時」不等於全速 24 小時。</p>
         <p class="text-xs text-ink-400 mt-2">完整試算見下方常見問題「電暖器開一個月多少電費？」與「除濕機開一整天（24 小時），一個月多少電費？」；機型對照與暖氣比較見<a href="/blog/2026-dehumidifier-winter-electricity-cost-guide" class="underline underline-offset-2">除濕機開一整天電費多少（附暖氣對照）</a>。</p>
-    </section>
+    </details>
 
     <style>
         .ec-hero { background: transparent; border-bottom: 1px solid #E3DCCB; border-radius: 0; padding: 0 0 1.5rem; margin-bottom: 2rem; text-align: left; color: #1C1B1A; box-shadow: none; }
@@ -327,7 +327,7 @@ const faqs = [
         .ec-hero-unit { font-size: 1rem; font-weight: 600; color: #5C665D; }
         .ec-hero-note { font-size: 0.9rem; color: #5C665D; line-height: 1.8; margin: 0.9rem 0 0; max-width: 34rem; }
         .ec-section { margin-bottom: 2.25rem; }
-        .ec-summary { cursor: pointer; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.2rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; list-style: none; }
+        .ec-summary { display: flex; align-items: center; flex-wrap: wrap; min-height: 44px; cursor: pointer; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.2rem; font-weight: 700; color: #25231F; margin: 0 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E3DCCB; list-style: none; }
         .ec-summary::-webkit-details-marker { display: none; }
         .ec-summary::marker { content: ''; }
         .ec-summary-hint { font-size: 0.8rem; font-weight: 600; color: #78716c; margin-left: 0.5rem; }
@@ -341,6 +341,11 @@ const faqs = [
         .ec-tablewrap th:last-child, .ec-tablewrap td:last-child { padding-right: 1rem; }
         @media (min-width: 1024px) {
             .ec-hero-big { font-size: 3rem; }
+        }
+        @media (max-width: 767px) {
+            .ec-hero { padding-bottom: 1rem; margin-bottom: 1.25rem; }
+            .ec-hero-note { line-height: 1.65; margin-top: .6rem; }
+            .ec-section { margin-bottom: 1.1rem; }
         }
     </style>
 

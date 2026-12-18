@@ -19,7 +19,7 @@ const statusClass = {
 ---
 
 <Layout title={title} description={description} keywords={keywords}>
-    <div class="mx-auto max-w-6xl px-4 py-8 lg:px-0">
+    <div class="mx-auto max-w-6xl px-4 py-5 md:py-8 lg:px-0">
         <nav class="mb-4 text-xs text-ink-400">
             <a href="/" class="hover:text-ink-700">TaiCalc</a> › <span class="text-ink-600">年度必算清單</span>
         </nav>
@@ -42,10 +42,16 @@ const statusClass = {
         </div>
         <p data-action-msg class="mt-2 hidden text-sm leading-6" role="status"></p>
 
-        <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,720px)_320px] lg:gap-12">
-            <div>
+        <nav class="annual-anchors" aria-label="六件事快速跳轉">
+            {ANNUAL_CHECKLIST.map((item, i) => (
+                <a href={`#${item.id}`}>{String(i + 1).padStart(2, '0')} {item.title}</a>
+            ))}
+        </nav>
+
+        <div class="mt-5 grid gap-10 md:mt-8 lg:grid-cols-[minmax(0,720px)_320px] lg:gap-12">
+            <div class="annual-list">
                 {ANNUAL_CHECKLIST.map((item, i) => (
-                    <article class="border-t border-[#E3DCCB] py-6 first:border-t-0 first:pt-0" id={item.id}>
+                    <article class="annual-card border-t border-[#E3DCCB] py-6 first:border-t-0 first:pt-0" id={item.id}>
                         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span class="text-sm font-bold text-ink-400 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                             <h2 class="text-[20px] font-bold leading-snug text-ink-800">{item.title}</h2>
@@ -117,6 +123,32 @@ const statusClass = {
         <noscript><p class="mt-4 text-sm leading-6 text-ink-500">複製清單與加入行事曆需要 JavaScript；清單內容與工具連結不用開啟也能看。</p></noscript>
     </div>
 </Layout>
+
+<style>
+    .annual-anchors { display: none; }
+    @media (max-width: 767px) {
+        .annual-anchors {
+            display: flex; gap: 1.1rem; overflow-x: auto; scrollbar-width: none;
+            margin: 1.1rem -1rem 0; padding: 0 1rem; border-bottom: 1px solid #E3DCCB;
+        }
+        .annual-anchors::-webkit-scrollbar { display: none; }
+        .annual-anchors a {
+            display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
+            font-size: 14px; font-weight: 600; color: #1D4B34; text-decoration: none;
+        }
+        .annual-list {
+            display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory;
+            scrollbar-width: none; margin-left: -1rem; margin-right: -1rem; padding: .25rem 1rem .6rem;
+        }
+        .annual-list::-webkit-scrollbar { display: none; }
+        .annual-card {
+            flex: 0 0 86%; max-width: 21rem; scroll-snap-align: start;
+            background: #F6F0E4; border-top: 2px solid #A58436 !important;
+            padding: 1rem !important; scroll-margin-top: 6rem;
+        }
+        .annual-list > p { flex: 0 0 86%; max-width: 21rem; scroll-snap-align: start; padding-top: 1rem; }
+    }
+</style>
 
 <script>
 import { ANNUAL_CHECKLIST, buildAnnualChecklistCopyText } from '../data/annualChecklist';

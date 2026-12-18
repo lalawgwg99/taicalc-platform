@@ -383,6 +383,36 @@ const toolListSchema = JSON.stringify({
     .book-cat-links a { color: #F6F0E4; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .35rem; text-decoration: none; }
     .book-cat-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .book-cat-links .book-dot { color: rgba(246, 240, 228, .45); }
+
+    /* 手機長頁優化（2026-12-18）：當季/分類/新聞/文章橫滑一列，段距收緊；桌機不動 */
+    @media (max-width: 767px) {
+        .book-hero { padding: 1.1rem 0 1.4rem; }
+        .book-sub { margin-top: .7rem; line-height: 1.7; }
+        .book-search { margin-top: 1.1rem; }
+        .book-answer { margin-top: 1.1rem; padding: 1.15rem 1rem; }
+        .book-answer p { line-height: 1.65; }
+        .book-section { padding: 1.6rem 0; }
+        .book-group[id] { margin-top: 1.9rem; }
+        .book-group:first-of-type { margin-top: 1.4rem; }
+        .book-faq summary { padding: .85rem 0; min-height: 44px; }
+        .book-footer-note { padding: 1.9rem 0 2.2rem; }
+        /* 橫滑列：滑看下一張，不直向堆高 */
+        .book-seasonal, .book-list, .book-news-list, .book-posts {
+            display: flex; gap: .75rem; overflow-x: auto; border-top: 0;
+            scroll-snap-type: x mandatory; scrollbar-width: none;
+            margin-left: -1rem; margin-right: -1rem; padding: .25rem 1rem .6rem;
+        }
+        .book-seasonal::-webkit-scrollbar, .book-list::-webkit-scrollbar,
+        .book-news-list::-webkit-scrollbar, .book-posts::-webkit-scrollbar { display: none; }
+        .book-seasonal li, .book-list li, .book-news-item, .book-post {
+            flex: 0 0 80%; max-width: 20rem; scroll-snap-align: start;
+            background: #F6F0E4; border-top: 2px solid #A58436; padding: .95rem 1rem;
+        }
+        .book-season-row, .book-tool { border-bottom: 0; padding: 0; height: auto; }
+        .book-news-item { border-bottom: 0; }
+        .book-post { border-top: 2px solid #A58436; }
+        .book-post img { aspect-ratio: 16 / 8; }
+    }
 </style>
 
 <style is:global>

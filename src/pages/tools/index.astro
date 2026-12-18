@@ -168,6 +168,21 @@ const itemListSchema = JSON.stringify({
     .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
     .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
     .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #6B756C; }
+
+    /* 手機長頁優化（2026-12-18）：分類工具橫滑、篩選列橫滑；桌機不動 */
+    @media (max-width: 767px) {
+        .tools-filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -1rem; margin-right: -1rem; padding: 0 1rem .25rem; }
+        .tools-filter-bar::-webkit-scrollbar { display: none; }
+        .book-group { margin-top: 1.7rem; }
+        .book-list {
+            display: flex; gap: .75rem; overflow-x: auto; border-top: 0;
+            scroll-snap-type: x mandatory; scrollbar-width: none;
+            margin-left: -1rem; margin-right: -1rem; padding: .25rem 1rem .6rem;
+        }
+        .book-list::-webkit-scrollbar { display: none; }
+        .book-list li { flex: 0 0 80%; max-width: 20rem; scroll-snap-align: start; background: #F6F0E4; border-top: 2px solid #A58436; padding: .95rem 1rem; }
+        .book-tool { border-bottom: 0; padding: 0; }
+    }
 </style>
 
 <style is:global>
@@ -177,7 +192,7 @@ const itemListSchema = JSON.stringify({
 <Layout title={title} description={description} keywords={keywords} fullWidth hideAssistant>
     <script type="application/ld+json" set:html={itemListSchema} slot="head" />
     <div class="book-tools" id="tools-directory" data-synonyms={synonymsJson}>
-        <div class="book-col" style="padding-top: 2.5rem; padding-bottom: 3.5rem;">
+        <div class="book-col pt-6 pb-10 md:pt-10 md:pb-14">
             <p class="book-kicker">INDEX · 全部工具都在這裡</p>
             <h1 class="book-h1">全部工具</h1>
             <p class="book-sub">{listedToolsCount} 支工具，照情境分 7 組，點進去填幾個數字就知道答案。</p>

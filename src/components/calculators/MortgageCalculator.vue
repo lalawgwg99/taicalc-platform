@@ -15,6 +15,9 @@
                 <label for="fld-2093a6d1" class="block text-xs font-medium text-ink-400 mb-1.5">貸款總額（萬）</label>
                 <ThousandsInput v-model="amountWan" id="fld-2093a6d1" aria-label="貸款總額" placeholder="1000"
                     input-class="input-clean text-xl font-semibold tabular-nums" />
+                <div class="quick-chips" role="group" aria-label="貸款總額快速選">
+                    <button v-for="v in [600, 800, 1000, 1200, 1500]" :key="v" type="button" class="quick-chip" :aria-pressed="amountWan === v" @click="amountWan = v">{{ v.toLocaleString() }} 萬</button>
+                </div>
                 <p v-if="amountError" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ amountError }}</p>
                 <p v-else-if="amountCapNote" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ amountCapNote }}</p>
             </div>
@@ -23,6 +26,9 @@
                     <label for="fld-cb5e11e0" class="block text-xs font-medium text-ink-400 mb-1.5">貸款年限</label>
                     <input id="fld-cb5e11e0" type="text" inputmode="decimal" v-model.number="years" v-sync-change aria-label="貸款年限"
                         class="input-clean font-semibold">
+                    <div class="quick-chips" role="group" aria-label="貸款年限快速選">
+                        <button v-for="v in [20, 30, 40]" :key="v" type="button" class="quick-chip" :aria-pressed="years === v" @click="years = v">{{ v }} 年</button>
+                    </div>
                     <p v-if="yearsError" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ yearsError }}</p>
                     <p v-else-if="yearsCapNote" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ yearsCapNote }}</p>
                 </div>
@@ -121,7 +127,7 @@
             <div v-if="results.segments.length > 1" class="space-y-2.5">
                 <div v-for="(seg, i) in results.segments" :key="seg.fromMonth" class="flex items-baseline justify-between gap-3">
                     <p class="text-xs text-ink-400">{{ segmentLabel(seg) }}<span class="text-ink-500"> · {{ fmtRate(seg.rate) }}%</span></p>
-                    <p :class="['tabular-nums whitespace-nowrap', i === 0 ? 'stat-value-md text-azure' : 'text-base font-semibold text-ink-700']">$ {{ fmt(seg.pay) }}</p>
+                    <p :class="['tabular-nums whitespace-nowrap', i === 0 ? 'stat-value-md text-azure' : 'text-base font-semibold text-ink-700']" :data-mobile-result="i === 0 ? '每個月要繳' : null">$ {{ fmt(seg.pay) }}</p>
                 </div>
                 <p class="text-[11px] text-ink-400">寬限期內只繳利息；利率退場當年，月付按剩餘本金與剩餘期數重算。</p>
             </div>
@@ -130,7 +136,7 @@
             <div v-else-if="effectiveGraceYears > 0" class="text-center">
                 <div class="mb-4">
                     <p class="text-xs text-ink-400 mb-1">寬限期內（{{ effectiveGraceYears }} 年）</p>
-                    <p class="stat-value-lg text-[#075985]" aria-live="polite">$ {{ fmt(results.gracePay) }}</p>
+                    <p class="stat-value-lg text-[#075985]" aria-live="polite" data-mobile-result="寬限期內每月繳">$ {{ fmt(results.gracePay) }}</p>
                 </div>
                 <div class="h-px bg-paper-300 w-24 mx-auto my-4"></div>
                 <div>
@@ -141,7 +147,7 @@
 
             <!-- 無寬限期 -->
             <div v-else class="text-center">
-                <p class="stat-value-lg text-[#075985]" aria-live="polite">${{ fmt(results.basePay) }}</p>
+                <p class="stat-value-lg text-[#075985]" aria-live="polite" data-mobile-result="每個月要繳">${{ fmt(results.basePay) }}</p>
             </div>
 
             <!-- 摘要統計 -->

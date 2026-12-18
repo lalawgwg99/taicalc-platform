@@ -4,6 +4,7 @@ import { platformGovernance, type SourceLink } from '../data/regulatoryMetadata'
 import { getNextStep, getRelatedTools, normalizeToolPath } from '../data/toolCatalog';
 import { defaultToolHelp, toolHelp } from '../data/toolHelp';
 import SaveResultBar from '../components/SaveResultBar.astro';
+import MobileResultBar from '../components/MobileResultBar.astro';
 import { geoAnswers } from '../data/geoAnswers';
 import { articlesForTool } from '../data/relatedContent';
 import { getCollection } from 'astro:content';
@@ -126,8 +127,8 @@ const relatedToolsSchema = JSON.stringify({
     <script type="application/ld+json" set:html={relatedToolsSchema} slot="head" />
     <div class="book-tool mx-auto max-w-[80rem] px-4 pb-24 md:px-6 md:pb-16">
         <header class="border-b border-[#E3DCCB]">
-            <div class={compactHero ? 'pt-6 pb-7 md:pt-8 md:pb-8' : 'pt-6 pb-8 md:pt-10 md:pb-10'}>
-                <div class="mb-4 flex items-center justify-between gap-3">
+            <div class={compactHero ? 'pt-3 pb-5 md:pt-8 md:pb-8' : 'pt-3 pb-5 md:pt-10 md:pb-10'}>
+                <div class="mb-1 flex items-center justify-between gap-3 md:mb-4">
                     <a href="/" class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-ink-400 hover:text-brand-700 transition-colors group">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:-translate-x-0.5 transition-transform">
                             <path d="M19 12H5M12 19l-7-7 7-7"/>
@@ -148,8 +149,8 @@ const relatedToolsSchema = JSON.stringify({
             </div>
         </header>
 
-        <section id="calculator-panel" class="mb-12 max-w-none pt-6" aria-label="計算器">
-            <details class="mb-5 px-1">
+        <section id="calculator-panel" class="mb-8 max-w-none pt-3 md:mb-12 md:pt-6" aria-label="計算器">
+            <details class="mb-2 px-1 md:mb-5">
                 <summary class="flex min-h-[44px] cursor-pointer items-center text-[13px] font-semibold text-ink-500 hover:text-ink-700">第一次用？先看怎麼填（30 秒）</summary>
                 <div class="mt-3 grid gap-x-8 gap-y-2 border-l-2 border-[#E3DCCB] pl-4 text-[13px] leading-6 text-ink-500 sm:grid-cols-3">
                     {currentHelp.map((help, index) => <p><strong class="text-ink-700">{index + 1}.</strong> {help}</p>)}
@@ -158,19 +159,27 @@ const relatedToolsSchema = JSON.stringify({
             <slot name="tool" />
             <SaveResultBar toolName={cleanTitle} toolPath={currentPath} />
             <slot name="after-tool" />
+            <div class="tool-more" data-tool-more>
+            <div class="tool-more-tabs" role="tablist" aria-label="算完之後">
+                <button type="button" role="tab" data-more-tab="next" aria-selected="true">接著算</button>
+                {relatedArticles.length > 0 && <button type="button" role="tab" data-more-tab="articles" aria-selected="false">相關專欄</button>}
+                <button type="button" role="tab" data-more-tab="source" aria-selected="false">算法與來源</button>
+                {faqs.length > 0 && <a href="#tool-faq" class="tool-more-faq-link">常問 ↓</a>}
+            </div>
+            <div data-more-panel="next" class="tool-more-panel is-active">
             {nextStep && (
-                <nav aria-label="下一步" class="mt-8 border-t border-[#E3DCCB] pt-5">
+                <nav aria-label="下一步" class="mt-5 border-t border-[#E3DCCB] pt-4 md:mt-8 md:pt-5">
                     <p class="book-kicker">接著算</p>
                     <p class="mt-2 text-[15px] leading-7 text-ink-700">{nextStep.text}{' '}
                         <a href={nextStep.href} data-next-step class="inline-flex min-h-[44px] items-center font-semibold text-[#1D4B34] underline decoration-[#1D4B34]/40 underline-offset-4 hover:decoration-[#1D4B34]">{nextStep.label} →</a>
                     </p>
                 </nav>
             )}
-            <nav aria-label="相關工具" class="after-tool-content mt-8 border-t border-[#E3DCCB] pt-5">
+            <nav aria-label="相關工具" class="after-tool-content mt-5 border-t border-[#E3DCCB] pt-4 md:mt-8 md:pt-5">
                 <p class="book-kicker">順便一起算</p>
-                <div class="mt-2">
+                <div class="hscroll-list mt-2">
                     {immediateTools.map((tool) => (
-                        <a href={tool.href} data-next-tool class="group flex items-baseline justify-between gap-3 border-b border-[#E3DCCB] py-3">
+                        <a href={tool.href} data-next-tool class="hscroll-card group flex items-baseline justify-between gap-3 border-b border-[#E3DCCB] py-3">
                             <span class="min-w-0">
                                 <strong class="block text-[15px] font-semibold text-ink-700">{tool.label}</strong>
                                 <small class="mt-1 block text-[13px] leading-5 text-ink-500">{tool.desc}</small>
@@ -180,22 +189,24 @@ const relatedToolsSchema = JSON.stringify({
                     ))}
                 </div>
             </nav>
+            </div>
             {relatedArticles.length > 0 && (
-                <nav aria-label="相關專欄" class="after-tool-content mt-8 border-t border-[#E3DCCB] pt-5">
+            <div data-more-panel="articles" class="tool-more-panel">
+                <nav aria-label="相關專欄" class="after-tool-content mt-5 border-t border-[#E3DCCB] pt-4 md:mt-8 md:pt-5">
                     <p class="book-kicker">相關專欄</p>
-                    <div class="mt-2 grid gap-x-8 sm:grid-cols-2">
+                    <div class="hscroll-list mt-2 sm:grid sm:grid-cols-2 sm:gap-x-8">
                         {relatedArticles.map((post) => (
-                            <a href={`/blog/${post.id}`} class="group flex items-baseline justify-between gap-3 border-b border-[#E3DCCB] py-3">
+                            <a href={`/blog/${post.id}`} class="hscroll-card group flex items-baseline justify-between gap-3 border-b border-[#E3DCCB] py-3">
                                 <span class="min-w-0 text-[14px] font-medium leading-6 text-ink-700">{post.title}</span>
                                 <span aria-hidden="true" class="shrink-0 text-[#1D4B34] transition group-hover:translate-x-0.5">→</span>
                             </a>
                         ))}
                     </div>
                 </nav>
+            </div>
             )}
-        </section>
-
-        <section class="max-w-4xl mb-12">
+            <div data-more-panel="source" class="tool-more-panel">
+        <section class="max-w-4xl mb-6 mt-5 md:mb-12 md:mt-8">
             <details class="border-t border-[#E3DCCB] pt-5">
                 <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold text-ink-700">
                     <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-[#A58436]"></i>數字從哪來</span>
@@ -215,16 +226,19 @@ const relatedToolsSchema = JSON.stringify({
             </details>
         </section>
 
-        <details id="guide-panel" class="mb-12 max-w-4xl border-t border-[#E3DCCB] pt-5">
+        <details id="guide-panel" class="mb-6 max-w-4xl border-t border-[#E3DCCB] pt-4 md:mb-12 md:pt-5">
             <summary class="flex min-h-[44px] cursor-pointer items-center text-[15px] font-semibold text-ink-700">算法和規定</summary>
             <article class="prose prose-gray mt-5 text-sm">
                 <slot name="article" />
             </article>
         </details>
+            </div>
+            </div>
+        </section>
 
         {faqs.length > 0 && (
-            <section class="mb-16 max-w-4xl">
-                <div class="mb-6 border-t border-[#E3DCCB] pt-10">
+            <section id="tool-faq" class="mb-10 max-w-4xl scroll-mt-24 md:mb-16">
+                <div class="mb-3 border-t border-[#E3DCCB] pt-6 md:mb-6 md:pt-10">
                     <p class="book-kicker">先講清楚</p>
                     <h2 class="book-h2">大家常問的</h2>
                 </div>
@@ -243,6 +257,7 @@ const relatedToolsSchema = JSON.stringify({
         )}
 
     </div>
+    {currentPath !== '/tools/salary-calculator' && <MobileResultBar toolName={cleanTitle} />}
 </Layout>
 
 <script is:inline defer src="/tool-watchdog.js"></script>
@@ -339,6 +354,23 @@ if (calculatorPanel) {
         observer.observe(calculatorPanel, { subtree: true, childList: true, characterData: true });
 
 }
+
+// 算完之後分段頁籤（手機一次一區；桌機 CSS 全部顯示，JS 只切 is-active）
+const moreRoot = document.querySelector<HTMLElement>('[data-tool-more]');
+if (moreRoot) {
+    const tabs = Array.from(moreRoot.querySelectorAll<HTMLButtonElement>('[data-more-tab]'));
+    const panels = Array.from(moreRoot.querySelectorAll<HTMLElement>('[data-more-panel]'));
+    const activate = (key: string) => {
+        tabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.moreTab === key)));
+        panels.forEach((panel) => panel.classList.toggle('is-active', panel.dataset.morePanel === key));
+    };
+    tabs.forEach((tab) => tab.addEventListener('click', () => activate(tab.dataset.moreTab || 'next')));
+    if (window.location.hash === '#guide-panel') {
+        activate('source');
+        const guide = document.getElementById('guide-panel') as HTMLDetailsElement | null;
+        if (guide) guide.open = true;
+    }
+}
 </script>
 
 <style is:global>
@@ -346,6 +378,42 @@ if (calculatorPanel) {
 .geo-answer strong { color: #1D4B34; }
 /* 工具頁底色跟首頁一樣走暖白，與書式內容銜接 */
 body.bg-paper-100 { background-color: #FDFCF8; }
+/* 手機長頁優化（2026-12-18）：次要區頁籤一次一區、相關橫滑、結論句收緊 */
+.tool-more-tabs { display: none; }
+@media (max-width: 767px) {
+    .geo-answer { margin-top: 10px; font-size: 14.5px; line-height: 1.7; padding-left: 12px; }
+    .book-tool .book-h1 { margin-top: .5rem; }
+    .book-tool .book-sub { margin-top: .4rem; font-size: .95rem; line-height: 1.6; }
+    .book-tool .book-faq summary { padding: .85rem 0; min-height: 44px; }
+    .tool-more { margin-top: 1.75rem; }
+    .tool-more-tabs {
+        display: flex; gap: 1.25rem; align-items: stretch;
+        border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none;
+    }
+    .tool-more-tabs::-webkit-scrollbar { display: none; }
+    .tool-more-tabs button, .tool-more-faq-link {
+        min-height: 44px; padding: .25rem 0; background: none; border: 0;
+        border-bottom: 2px solid transparent; border-radius: 0;
+        font-size: 15px; font-weight: 500; color: #5C665D; white-space: nowrap;
+        display: inline-flex; align-items: center; text-decoration: none; cursor: pointer;
+    }
+    .tool-more-tabs button[aria-selected="true"] { color: #1C1B1A; font-weight: 700; border-bottom-color: #A58436; }
+    .tool-more-panel { display: none; }
+    .tool-more-panel.is-active { display: block; }
+    .hscroll-list {
+        display: flex; gap: .75rem; overflow-x: auto; padding-bottom: .5rem;
+        scroll-snap-type: x mandatory; scrollbar-width: none;
+        margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem;
+    }
+    .hscroll-list::-webkit-scrollbar { display: none; }
+    .hscroll-card {
+        flex: 0 0 78%; max-width: 19rem; scroll-snap-align: start;
+        background: #F6F0E4; border-bottom: 0 !important; border-top: 2px solid #A58436;
+        padding: .9rem 1rem !important; min-height: 44px;
+    }
+}
+@media print { .tool-more { display: none !important; } }
+
 
 @media print {
     body.print-tool-report {

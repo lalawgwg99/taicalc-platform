@@ -14,7 +14,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
 
 // SEO Data
 const title = `${post.data.title}｜TaiCalc 專欄`;
@@ -94,7 +95,8 @@ const sameClusterPosts = relatedPosts(
     {faqSchema && <script is:inline type="application/ld+json" set:html={faqSchema} slot="head" />}
     <script is:inline type="application/ld+json" set:html={breadcrumbSchema} slot="head" />
     <!-- Breadcrumb -->
-    <div class="article-breadcrumb text-sm text-ink-400 mb-8 flex items-center gap-2">
+    <div class="reading-progress" aria-hidden="true"><i data-reading-progress></i></div>
+    <div class="article-breadcrumb text-sm text-ink-400 mb-4 flex items-center gap-2 md:mb-8">
         <a href="/" class="hover:text-ink-700 transition-colors">首頁</a>
         <span>/</span>
         <a href="/blog" class="hover:text-ink-700 transition-colors">專欄文章</a>
@@ -104,20 +106,25 @@ const sameClusterPosts = relatedPosts(
 
     <article class="editorial-article max-w-3xl mx-auto">
         <!-- Header -->
-        <header class="editorial-article-header mb-10 text-center">
-            <div class="flex items-center justify-center gap-2 mb-4">
+        <header class="editorial-article-header mb-5 text-center md:mb-10">
+            <div class="flex items-center justify-center gap-2 mb-3 md:mb-4">
                 <span class="px-3 py-1 bg-brand-50 text-brand text-xs font-bold rounded-full border border-brand-200">
                     {post.data.category}
                 </span>
                 <time class="text-sm text-ink-400">{post.data.date}</time>
             </div>
-            <h1 class="text-[26px] sm:text-3xl md:text-4xl font-bold text-ink-700 tracking-tight leading-tight mb-6">
+            <h1 class="text-[26px] sm:text-3xl md:text-4xl font-bold text-ink-700 tracking-tight leading-tight mb-4 md:mb-6">
                 {post.data.title}
             </h1>
             <p class="article-lead">{post.data.excerpt}</p>
+            {post.data.inlineCalc && (
+                <div class="article-inline-front text-left">
+                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} />
+                </div>
+            )}
             
             <!-- Tags -->
-            <div class="flex flex-wrap justify-center gap-2 mb-8">
+            <div class="flex flex-wrap justify-center gap-2 mb-4 md:mb-8">
                 {post.data.tags.map((tag: string) => (
                     <span class="text-xs text-ink-400 bg-paper-200 border border-paper-300 px-2 py-1 rounded-md">#{tag}</span>
                 ))}
@@ -125,16 +132,19 @@ const sameClusterPosts = relatedPosts(
 
             <!-- Cover Image -->
             {post.data.coverImage && (
-                <div class="rounded-2xl overflow-hidden shadow-lg mb-8">
-                    <img src={post.data.coverImage.replace(/\.(png|jpe?g)$/i, '.webp')} alt={post.data.title} width="1024" height="1024" fetchpriority="high" class="w-full h-auto object-cover" />
+                <div class="article-cover rounded-2xl overflow-hidden shadow-lg mb-5 md:mb-8">
+                    <img src={post.data.coverImage.replace(/\.(png|jpe?g)$/i, '.webp')} alt={post.data.title} width="1024" height="1024" loading="lazy" decoding="async" class="w-full h-auto object-cover" />
                 </div>
             )}
         </header>
 
         <!-- Content (MDX/Markdown) -->
-        <div class="article-paper prose prose-light prose-lg max-w-none mx-auto bg-white px-5 py-7 sm:p-8 md:p-12 rounded-none sm:rounded-2xl shadow-none sm:shadow-sm border-x-0 sm:border-x border-y border-paper-100">
-            {post.data.inlineCalc && (
-                <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} />
+        <div class="article-paper prose prose-light prose-lg max-w-none mx-auto bg-white px-5 py-5 sm:p-8 md:p-12 rounded-none sm:rounded-2xl shadow-none sm:shadow-sm border-x-0 sm:border-x border-y border-paper-100">
+            {toc.length >= 3 && (
+                <nav class="article-toc" aria-label="本文目錄">
+                    <span class="article-toc-label">目錄</span>
+                    {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+                </nav>
             )}
             {post.data.figure && (
                 <DataFigure title={post.data.figure.title} caption={post.data.figure.caption} items={post.data.figure.items} source={post.data.figure.source} />
@@ -192,7 +202,51 @@ const sameClusterPosts = relatedPosts(
     </article>
 </Layout>
 
+<script is:inline>
+    (function () {
+        var bar = document.querySelector('[data-reading-progress]');
+        var ticking = false;
+        function update() {
+            ticking = false;
+            if (!bar) return;
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            bar.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
+        }
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+        document.querySelectorAll('.article-paper img').forEach(function (img) {
+            if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
+            img.setAttribute('decoding', 'async');
+        });
+    })();
+</script>
+
 <style is:global>
+
+    /* 手機長頁優化（2026-12-18）：閱讀進度、目錄錨點橫滑、封面收小、段距收緊 */
+    .reading-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: transparent; }
+    .reading-progress i { display: block; height: 100%; width: 0; background: #A58436; }
+    .article-toc {
+        display: flex; gap: 1.1rem; align-items: stretch; overflow-x: auto; scrollbar-width: none;
+        border-bottom: 1px solid #E3DCCB; margin-bottom: 1.4rem;
+        position: sticky; top: 0; background: #FFFFFF; z-index: 20;
+    }
+    .article-toc::-webkit-scrollbar { display: none; }
+    .article-toc-label { display: inline-flex; align-items: center; font-size: .8rem; font-weight: 700; letter-spacing: .12em; color: #8C6A2E; white-space: nowrap; }
+    .article-toc a {
+        display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap;
+        font-size: .9rem; font-weight: 600; color: #1D4B34; text-decoration: none !important;
+    }
+    .article-inline-front { margin-bottom: 1.25rem; }
+    @media (max-width: 767px) {
+        .article-lead { margin-bottom: 1.1rem; line-height: 1.75; }
+        .article-cover img { max-height: 190px; }
+        .prose-light h2 { margin-top: 1.6rem; scroll-margin-top: 4rem; }
+        .prose-light p { margin-bottom: 1rem; }
+        .article-faq summary { min-height: 44px; padding: .9rem 0; }
+    }
     .article-lead { max-width: 42rem; margin: 0 auto 1.75rem; text-align: left; font-size: 1rem; line-height: 1.85; color: #39362F; border-left: 2px solid #A58436; padding-left: 14px; }
     .article-faq { border-top: 1px solid #E3DCCB; }
     .article-faq:last-of-type { border-bottom: 1px solid #E3DCCB; }

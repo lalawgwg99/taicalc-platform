@@ -22,6 +22,9 @@
                     <div>
                         <label for="salaryA" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（NT$）</label>
                         <input id="salaryA" type="text" inputmode="decimal" v-model.number="salary" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
+                        <div class="quick-chips" role="group" aria-label="月薪快速選">
+                            <button v-for="v in [30900, 40000, 50000, 60000]" :key="v" type="button" class="quick-chip" :aria-pressed="salary === v" @click="salary = v">{{ v.toLocaleString() }}</button>
+                        </div>
                     </div>
                     <div>
                         <label for="bonusA" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金（月數）</label>

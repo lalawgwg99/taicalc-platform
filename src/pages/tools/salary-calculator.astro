@@ -115,6 +115,8 @@ const faqs = [
     <div slot="after-tool" id="salary-2027" class="card-surface mt-6 p-5">
         <h3 class="text-lg font-bold text-ink-800 mb-2">116 年實拿對照：沒加薪，每月少 40～46 元</h3>
         <p class="text-sm text-ink-600 leading-relaxed mb-3">結論先講：2027 年 1 月 1 日起最低工資月薪 30,900 元，實拿 29,617 元。月薪不變的人，勞保費率 12.5% 升到 13%，每月實拿少 40～46 元（月薪 4 萬少 40 元、4.5 萬以上少 46 元）。下表八個級距逐筆實算，勞保普通事故與就保分開四捨五入；健保 57 級分級表正式公告未發布，健保欄以衛福部 2026 年 12 月 1 日預告草案暫估，公告後更新、以健保署公告為準，草案內容見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>。實拿未計年度綜合所得稅結算。</p>
+        <details class="advanced-fold">
+            <summary>116 年八級距對照表與雇主總成本（點開看）</summary>
         <DataFigure compact title="2027 年月薪不同，每月實拿多少" caption="無勞退自提、未計年度所得稅；健保先用 57 級草案暫估，正式公告後更新。" source="數字與下方對照表同一套試算。" items={[{label:'月薪 30,900 元',value:29617,display:'29,617 元'},{label:'月薪 40,000 元',value:38336,display:'38,336 元'},{label:'月薪 50,000 元',value:48024,display:'48,024 元'},{label:'月薪 60,000 元',value:57866,display:'57,866 元'}]} />
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
@@ -167,6 +169,7 @@ const faqs = [
             </table>
         </div>
         <p class="text-xs text-ink-500 leading-relaxed mt-3">月薪 45,000 元起勞保費同為 1,191 元，因為勞保投保薪資已到頂（上限 45,800 元）。實拿差以同月薪比較：月薪 40,000 元少 40 元、45,000 元以上少 46 元，差額全來自勞保費率 12.5%→13%；月薪 30,900 元因健保投保金額由 31,800 元降為 30,900 元（健保少 14 元、勞保多 9 元），實拿反而多 5 元。就業保險投保薪資上限，勞動部已於 2026 年 12 月 3 日預告分級表草案訂為 50,600 元（正式公告後 2027/1/1 生效），上表暫以現行上限 45,800 元計算；若草案照案實施，月薪 50,600 元以上者就保費每月再多 9 元（實拿差變 −55 元），公告後本表更新。勞保 10 級全表見<a href="/blog/2027-labor-insurance-grade-table-10-levels-guide" class="underline underline-offset-2">2027 勞保投保薪資分級表剩 10 級</a>；詳細的 2026 vs 2027 逐筆對照，見<a href="/blog/2027-salary-take-home-labor-insurance-13-percent-guide" class="underline underline-offset-2">2027 月薪 3 萬到 6 萬實拿對照</a>；最低工資族的 2026 vs 2027 對照，見<a href="/blog/2027-minimum-wage-take-home-guide" class="underline underline-offset-2">2027 最低工資 30,900 元實拿試算</a>。</p>
+        </details>
     </div>
 
     <div slot="after-tool">

@@ -17,6 +17,10 @@
                 <label for="fld-452f2a5a" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金總額（元）</label>
                 <input id="fld-452f2a5a" type="text" inputmode="decimal" v-model.number="bonus" aria-label="年終獎金總額" placeholder="輸入獎金總額"
                     class="input-clean text-lg font-semibold tabular-nums">
+                <div class="quick-chips" role="group" aria-label="年終總額快速選">
+                    <button v-for="v in [90500, 90501, 100000, 200000]" :key="v" type="button" class="quick-chip" :aria-pressed="bonus === v" @click="bonus = v">{{ v.toLocaleString() }}</button>
+                </div>
+                <p class="mt-1.5 text-[11px] text-ink-400">90,500 與 90,501 差 1 元，預扣稅差 4,525 元，點兩顆比比看。</p>
             </div>
             <div v-else class="grid grid-cols-2 gap-3">
                 <div>
@@ -36,6 +40,9 @@
                 <input id="fld-00d1059e" type="text" inputmode="decimal" v-model.number="insuredAmount" aria-label="健保投保金額" placeholder="輸入投保金額"
                     class="input-clean font-semibold tabular-nums">
             </div>
+            <details class="advanced-fold">
+            <summary>進階：其他獎金、在職月數與規則說明</summary>
+            <div class="mt-3 space-y-3">
             <div>
                 <label for="fld-other-bonus" class="block text-xs font-medium text-ink-400 mb-1.5">今年已領其他獎金（元）</label>
                 <input id="fld-other-bonus" type="text" inputmode="decimal" v-model.number="otherBonus" aria-label="今年已領其他獎金" placeholder="0"
@@ -50,6 +57,8 @@
             <p class="text-[11px] text-ink-400">在職月數預設 12（全額）；年中到職或離職按在職比例領年終者，填實際在職月數，年終按月數 ÷ 12 比例計算後再扣稅與補充保費。年終總額填全年額；公司已按比例發放者，在職月數填 12、總額填實際發放額，不要重複折算。</p>
             <p class="text-[11px] text-ink-400">三節、績效、分紅等今年已領的獎金都算在內；補充保費按全年累計超過投保金額 4 倍的部分扣 2.11%，不是只看這次年終。</p>
             <p class="text-[11px] text-ink-400">115 年度（2026）起扣點為 90,501 元；全年獎金超過當月投保金額 4 倍，超過部分扣 2.11% 補充保費。</p>
+            </div>
+            </details>
         </div>
 
         </div>
