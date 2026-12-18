@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+    ANNUAL_CHECKLIST,
+    ANNUAL_CHECKLIST_PARAM_VERSION,
+    ANNUAL_PENDING_SUMMARY,
+} from '../data/annualChecklist';
+
+const title = "2027 年度必算清單｜今年有變的 6 件事 | TaiCalc";
+const description = "2027 年跟錢有關的 6 件事一次對帳：綜所稅申報、最低工資 30,900、勞保費率 13%、健保級距待公告、年終預扣、勞退提繳級距。每筆寫清跟去年差在哪、對你影響多少、去哪支工具算，可複製清單、加入行事曆。";
+const keywords = "2027年度必算清單,最低工資30900,勞保費率13%,健保級距待公告,綜所稅申報2027,年終獎金預扣,勞退自提";
+
+const statusLabel = { announced: '已公告', pending: '待公告', unchanged: '今年未變' } as const;
+const statusClass = {
+    announced: 'text-[#1D4B34]',
+    pending: 'text-[#7A5C1E]',
+    unchanged: 'text-ink-500',
+} as const;
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+    <div class="mx-auto max-w-6xl px-4 py-8 lg:px-0">
+        <nav class="mb-4 text-xs text-ink-400">
+            <a href="/" class="hover:text-ink-700">TaiCalc</a> › <span class="text-ink-600">年度必算清單</span>
+        </nav>
+
+        <h1 class="text-[26px] font-bold leading-tight md:text-3xl">2027 年度必算清單</h1>
+        <p class="mt-2 max-w-3xl text-[15px] leading-7 text-ink-600">
+            今年有變的 6 件事，一年看一次就好。每筆先講跟去年差在哪，再講對你影響多少，最後連到對應工具自己算。
+        </p>
+        <p class="mt-3 max-w-3xl bg-[#F6F0E4] px-4 py-3 text-sm leading-6 text-ink-700">
+            {ANNUAL_PENDING_SUMMARY}
+        </p>
+
+        <div class="mt-5 flex flex-wrap gap-3 lg:hidden">
+            <button type="button" data-copy-checklist class="inline-flex min-h-[44px] items-center bg-[#1D4B34] px-5 text-sm font-bold text-white">
+                複製整份清單
+            </button>
+            <button type="button" data-ics-all class="inline-flex min-h-[44px] items-center border border-[#1D4B34] px-5 text-sm font-bold text-[#1D4B34]">
+                全部加入行事曆
+            </button>
+        </div>
+        <p data-action-msg class="mt-2 hidden text-sm leading-6" role="status"></p>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,720px)_320px] lg:gap-12">
+            <div>
+                {ANNUAL_CHECKLIST.map((item, i) => (
+                    <article class="border-t border-[#E3DCCB] py-6 first:border-t-0 first:pt-0" id={item.id}>
+                        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <span class="text-sm font-bold text-ink-400 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                            <h2 class="text-[20px] font-bold leading-snug text-ink-800">{item.title}</h2>
+                            <span class={`text-xs font-bold tracking-[.08em] ${statusClass[item.status]}`}>{statusLabel[item.status]}</span>
+                        </div>
+                        <p class="mt-1 text-sm font-semibold text-[#7A5C1E]">{item.whenLine}</p>
+                        <p class="mt-3 text-[15px] leading-7 text-ink-600">
+                            <strong class="text-ink-800">今年變什麼：</strong>{item.changeLine}
+                        </p>
+                        <p class="mt-2 text-[15px] leading-7 text-ink-600">
+                            <strong class="text-ink-800">對你的影響：</strong>{item.impactLine}
+                        </p>
+                        {item.pendingNote && (
+                            <p class="mt-2 text-sm leading-6 text-[#7A5C1E]">待公告：{item.pendingNote}</p>
+                        )}
+                        <p class="mt-2 text-xs leading-5 text-ink-400">
+                            出處：{item.sourceHref
+                                ? <a href={item.sourceHref} target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-ink-600">{item.sourceLabel}</a>
+                                : item.sourceLabel}
+                        </p>
+                        <div class="mt-1 flex flex-wrap items-center gap-x-6">
+                            <a href={item.toolHref} class="inline-flex min-h-[44px] items-center text-sm font-bold text-[#1D4B34] underline underline-offset-4">
+                                {item.toolLabel} →
+                            </a>
+                            {item.ics && (
+                                <button type="button" data-ics-item={item.id} class="inline-flex min-h-[44px] items-center text-sm font-semibold text-ink-600 underline underline-offset-4">
+                                    加入行事曆提醒
+                                </button>
+                            )}
+                            {item.status === 'pending' && (
+                                <a href="/track#reminder-signup" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-ink-600 underline underline-offset-4">
+                                    留 email 等公告通知 →
+                                </a>
+                            )}
+                        </div>
+                    </article>
+                ))}
+
+                <p class="border-t border-[#E3DCCB] pt-5 text-sm leading-6 text-ink-500">
+                    家電汰舊換新補助（2026 年 12 月 31 日截止）與勞工紓困貸款（2027 年 1 月 4 日截止）這兩個近期限，
+                    在<a href="/track" class="font-semibold text-[#1D4B34] underline underline-offset-4">我的試算</a>的期限區；
+                    按「全部加入行事曆」會連同這兩筆一起加入，報稅那筆不會重複。
+                </p>
+            </div>
+
+            <aside class="hidden lg:block">
+                <div class="sticky top-24 border-l border-[#E3DCCB] pl-8">
+                    <h2 class="text-base font-bold text-ink-800">把清單帶走</h2>
+                    <p class="mt-2 text-sm leading-6 text-ink-500">
+                        複製成純文字貼到筆記或訊息裡；或把有日期的幾筆一次加入行事曆，生效前 7 天、截止前 3 天與前一天會提醒。不用註冊，檔案在你的裝置上直接產生。
+                    </p>
+                    <div class="mt-4 flex flex-col items-start gap-3">
+                        <button type="button" data-copy-checklist class="inline-flex min-h-[44px] items-center bg-[#1D4B34] px-5 text-sm font-bold text-white">
+                            複製整份清單
+                        </button>
+                        <button type="button" data-ics-all class="inline-flex min-h-[44px] items-center border border-[#1D4B34] px-5 text-sm font-bold text-[#1D4B34]">
+                            全部加入行事曆
+                        </button>
+                        <a href="/track#reminder-signup" class="inline-flex min-h-[44px] items-center text-sm font-bold text-[#1D4B34] underline underline-offset-4">
+                            留 email 等待公告通知 →
+                        </a>
+                    </div>
+                    <p class="mt-5 text-xs leading-5 text-ink-400">
+                        參數版本 {ANNUAL_CHECKLIST_PARAM_VERSION}。待公告的項目公告後更新這一頁，試算裡的暫估數字也會跟著換。
+                    </p>
+                </div>
+            </aside>
+        </div>
+        <noscript><p class="mt-4 text-sm leading-6 text-ink-500">複製清單與加入行事曆需要 JavaScript；清單內容與工具連結不用開啟也能看。</p></noscript>
+    </div>
+</Layout>
+
+<script>
+import { ANNUAL_CHECKLIST, buildAnnualChecklistCopyText } from '../data/annualChecklist';
+import { DEADLINES, buildIcsBundle, type IcsItem } from '../utils/deadlines';
+import { copyTextWithFallback } from '../utils/clipboard';
+
+const msg = document.querySelector<HTMLElement>('[data-action-msg]');
+let msgTimer = 0;
+const showMsg = (text: string, isError = false) => {
+    if (!msg) return;
+    msg.textContent = text;
+    msg.className = `mt-2 text-sm leading-6 ${isError ? 'text-red-600' : 'text-[#1D4B34]'}`;
+    window.clearTimeout(msgTimer);
+    msgTimer = window.setTimeout(() => msg.classList.add('hidden'), 4000);
+};
+
+const track = (name: string, params: Record<string, number> = {}) => {
+    try {
+        (window as any).taicalcTrackEvent?.(name, params);
+    } catch { /* 量測失敗不擋操作 */ }
+};
+
+const downloadIcs = (items: IcsItem[], filename: string) => {
+    const blob = new Blob([buildIcsBundle(items)], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    track('annual_ics_download', { count: items.length });
+    showMsg('行事曆檔已下載，打開後存進你的行事曆就會提醒。');
+};
+
+document.querySelectorAll<HTMLButtonElement>('[data-copy-checklist]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+        const ok = await copyTextWithFallback(buildAnnualChecklistCopyText());
+        if (ok) track('annual_checklist_copy');
+        showMsg(
+            ok ? '已複製整份清單，貼到筆記或訊息裡就可以。' : '複製失敗，請長按選取這一頁的文字手動複製。',
+            !ok,
+        );
+    });
+});
+
+// 全部加入：清單有日期的筆＋既有期限（家電補助、紓困貸款）；報稅同 id 只進一筆。
+const allIcsItems = (): IcsItem[] => {
+    const fromChecklist = ANNUAL_CHECKLIST.flatMap((item) => (item.ics ? [item.ics] : []));
+    const fromDeadlines = DEADLINES.map((d) => ({ ...d, kind: 'deadline' as const }));
+    const seen = new Set<string>();
+    return [...fromChecklist, ...fromDeadlines].filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+    });
+};
+
+document.querySelectorAll<HTMLButtonElement>('[data-ics-all]').forEach((btn) => {
+    btn.addEventListener('click', () => downloadIcs(allIcsItems(), 'taicalc-annual-checklist-2027.ics'));
+});
+
+document.querySelectorAll<HTMLButtonElement>('[data-ics-item]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const item = ANNUAL_CHECKLIST.find((i) => i.id === btn.dataset.icsItem);
+        if (!item?.ics) return;
+        downloadIcs([item.ics], `taicalc-${item.ics.id}.ics`);
+    });
+});
+</script>

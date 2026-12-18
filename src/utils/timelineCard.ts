@@ -42,12 +42,20 @@ export interface TimelineCardLayout {
  */
 export function layoutTimelineCard(nodes: TimelineCardNode[]): TimelineCardLayout {
   const count = Math.max(1, nodes.length);
-  const headerH = 300;
-  const footerH = 360;
+  let headerH = 300;
+  let footerH = 360;
   let rowHeight = 240;
   let height = headerH + rowHeight * count + footerH;
   if (height > TIMELINE_CARD_MAX_HEIGHT) {
     rowHeight = Math.max(150, Math.floor((TIMELINE_CARD_MAX_HEIGHT - headerH - footerH) / count));
+    height = headerH + rowHeight * count + footerH;
+  }
+  if (height > TIMELINE_CARD_MAX_HEIGHT) {
+    // 列高已到下限 150 仍超高（節點很多時）：縮頁首／頁尾留白，不裁字、不壓列高。
+    const excess = height - TIMELINE_CARD_MAX_HEIGHT;
+    const headerCut = Math.min(Math.ceil(excess / 2), headerH - 240);
+    headerH -= headerCut;
+    footerH -= excess - headerCut;
     height = headerH + rowHeight * count + footerH;
   }
   const dotYs = nodes.map((_, i) => headerH + rowHeight * i + 56);

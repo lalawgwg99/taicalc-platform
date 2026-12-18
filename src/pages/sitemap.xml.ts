@@ -73,6 +73,7 @@ export const GET: APIRoute = async () => {
     { path: '/news/2026-oil-electricity-price-freeze-before-lunar-new-year', priority: '0.6', changefreq: 'monthly', lastmod: '2026-12-11' },
     { path: '/news/2027-new-rules-minimum-wage-labor-insurance', priority: '0.6', changefreq: 'monthly', lastmod: '2026-12-10' },
     { path: '/tax-season', priority: '0.8', changefreq: 'monthly' },
+    { path: '/annual-checklist', priority: '0.8', changefreq: 'monthly', lastmod: '2026-12-18' },
     { path: '/housing-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/car-toolbox', priority: '0.8', changefreq: 'monthly' },
     { path: '/parenting-toolbox', priority: '0.8', changefreq: 'monthly' },
