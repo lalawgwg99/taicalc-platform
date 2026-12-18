@@ -1,10 +1,17 @@
 <template>
-  <div class="fixed bottom-5 right-5 z-30 flex flex-col items-end gap-3">
+  <div
+    class="fixed flex flex-col items-end gap-2.5 transition-all duration-200"
+    :class="[
+      open ? 'z-50' : 'z-30',
+      minimized ? 'right-0' : 'right-3 sm:right-5',
+      hasBottomBar ? 'bottom-[4.5rem] lg:bottom-5' : 'bottom-4 sm:bottom-5',
+    ]"
+  >
     <!-- 聊天面板 -->
     <transition name="pop">
       <div
         v-if="open"
-        class="w-[calc(100vw-2.5rem)] max-w-[380px] h-[min(480px,60vh)] bg-paper-50 border border-ink-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+        class="mr-3 sm:mr-0 w-[calc(100vw-1.5rem)] max-w-[380px] h-[min(460px,58vh)] bg-paper-50 border border-ink-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         role="dialog"
         aria-label="小算 AI 助手"
       >
@@ -90,7 +97,7 @@
     <!-- 首次提示泡泡 -->
     <transition name="fade">
       <button
-        v-if="!open && showHint"
+        v-if="!open && !minimized && showHint"
         @click="openChat"
         class="bg-white border border-ink-100 shadow-lg rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm text-ink-700 text-left max-w-[220px] hover:shadow-xl transition-shadow"
       >
@@ -98,24 +105,52 @@
       </button>
     </transition>
 
-    <!-- 懸浮按鈕 -->
+    <!-- 收合狀態：靠右側邊緣的小標籤，不遮擋數字與按鈕 -->
     <button
-      @click="openChat"
-      :aria-label="open ? '關閉 AI 助手' : '開啟 AI 助手'"
-      class="w-14 h-14 rounded-full bg-brand-700 text-white shadow-xl flex items-center justify-center text-2xl transition-transform hover:scale-105 active:scale-95"
+      v-if="minimized && !open"
+      type="button"
+      @click="expandLauncher"
+      aria-label="展開 AI 助手按鈕"
+      title="展開小算助手"
+      class="flex min-h-[44px] items-center gap-1 rounded-l-full bg-brand-700/90 pl-2.5 pr-2 text-xs font-semibold text-white shadow-md backdrop-blur-sm transition hover:bg-brand-700"
     >
-      <transition name="fade" mode="out-in">
-        <svg v-if="!open" key="chat" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <svg v-else key="close" width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </transition>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>問</span>
     </button>
+
+    <!-- 展開狀態：精簡浮動鈕＋可收合鈕 -->
+    <div v-else class="flex items-center gap-1.5">
+      <button
+        v-if="!open"
+        type="button"
+        @click="minimizeLauncher"
+        aria-label="收合 AI 助手按鈕"
+        title="收合到側邊"
+        class="flex h-11 w-8 items-center justify-center rounded-full border border-ink-200 bg-white/95 text-ink-500 shadow-sm transition hover:text-ink-800"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <button
+        type="button"
+        @click="toggleChat"
+        :aria-label="open ? '關閉 AI 助手' : '開啟 AI 助手'"
+        class="h-11 w-11 sm:h-12 sm:w-12 rounded-full bg-brand-700/95 text-white shadow-lg flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+      >
+        <transition name="fade" mode="out-in">
+          <svg v-if="!open" key="chat" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <svg v-else key="close" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </transition>
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted } from 'vue';
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 
 const open = ref(false);
+const minimized = ref(false);
+const hasBottomBar = ref(false);
 const input = ref('');
 const loading = ref(false);
 const error = ref('');
@@ -127,13 +162,48 @@ const showHint = ref(false);
 const quickAsks = ['冷氣電費怎麼省？', '房貸怎麼算？', '0050 定期定額好嗎？'];
 
 const API = 'https://ai.taicalc.com/api/ai';
+const MINIMIZE_KEY = 'taicalc-assistant-minimized';
 let lastUserMsg = '';
+let barObserver = null;
 
 function openChat() {
+  minimized.value = false;
   open.value = true;
   showHint.value = false;
   try { localStorage.setItem('taicalc-assistant-seen', '1'); } catch {}
   scrollDown();
+}
+
+function toggleChat() {
+  if (open.value) {
+    open.value = false;
+  } else {
+    openChat();
+  }
+}
+
+function minimizeLauncher() {
+  open.value = false;
+  showHint.value = false;
+  minimized.value = true;
+  try { sessionStorage.setItem(MINIMIZE_KEY, '1'); } catch {}
+}
+
+function expandLauncher() {
+  minimized.value = false;
+  try { sessionStorage.removeItem(MINIMIZE_KEY); } catch {}
+  openChat();
+}
+
+function syncBottomBar() {
+  if (typeof document === 'undefined') return;
+  const bar = document.querySelector('.mobile-result-bar');
+  if (!bar) {
+    hasBottomBar.value = false;
+    return;
+  }
+  const style = window.getComputedStyle(bar);
+  hasBottomBar.value = style.display !== 'none' && style.visibility !== 'hidden';
 }
 
 function scrollDown() {
@@ -182,12 +252,31 @@ async function retry() {
 
 onMounted(() => {
   try {
+    // 手機小螢幕預設收合在右側邊緣小標籤，不遮擋數字、下拉選單與底部列；使用者可一鍵展開
+    const stored = sessionStorage.getItem(MINIMIZE_KEY);
+    if (stored === '1') {
+      minimized.value = true;
+    } else if (stored === null && window.matchMedia('(max-width: 767px)').matches) {
+      minimized.value = true;
+    }
     // 首次提示泡泡只在桌面顯示，手機版不擋工具區
-    if (window.matchMedia('(min-width: 768px)').matches && !localStorage.getItem('taicalc-assistant-seen')) {
-      setTimeout(() => { if (!open.value) showHint.value = true; }, 2500);
+    if (window.matchMedia('(min-width: 768px)').matches && !minimized.value && !localStorage.getItem('taicalc-assistant-seen')) {
+      setTimeout(() => { if (!open.value && !minimized.value) showHint.value = true; }, 2500);
       setTimeout(() => { showHint.value = false; }, 12000);
     }
   } catch {}
+
+  syncBottomBar();
+  window.addEventListener('resize', syncBottomBar, { passive: true });
+  if (typeof MutationObserver !== 'undefined') {
+    barObserver = new MutationObserver(syncBottomBar);
+    barObserver.observe(document.body, { childList: true, subtree: true });
+  }
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', syncBottomBar);
+  barObserver?.disconnect();
 });
 </script>
 

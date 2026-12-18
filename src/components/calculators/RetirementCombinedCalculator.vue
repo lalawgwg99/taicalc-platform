@@ -1,8 +1,20 @@
 <template>
   <div class="calculator-shell">
+    <!-- 手機頂部精簡摘要：不佔滿兩屏，馬上能開始填數字 -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2 border-y border-[#E3DCCB] py-3 lg:hidden" aria-live="polite">
+      <div class="min-w-0">
+        <p class="text-xs font-medium text-ink-500">三筆合計每月可領</p>
+        <p class="mt-0.5 text-2xl font-bold leading-tight text-ink-800 tabular-nums whitespace-nowrap">{{ fmtMoney(result.totalMonthly) }}<span class="ml-1 text-xs font-normal text-ink-500">/ 月</span></p>
+        <p class="text-xs text-ink-500">
+          每月缺口 <strong class="tabular-nums whitespace-nowrap" :class="result.monthlyGap > 0 ? 'text-amber-700' : 'text-brand-700'">{{ fmtMoney(result.monthlyGap) }}</strong>
+        </p>
+      </div>
+      <a href="#rc-full-result" class="inline-flex min-h-[44px] shrink-0 items-center text-sm font-bold text-[#1D4B34] underline underline-offset-4">看完整明細 ↓</a>
+    </div>
+
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12">
-      <!-- 結果：手機置頂，主數字一頁一焦點 -->
-      <aside class="order-1 lg:order-2">
+      <!-- 結果：手機排在輸入後面（頂部已有精簡摘要），桌機右欄固定跟隨 -->
+      <aside id="rc-full-result" class="order-2 lg:order-2">
         <div class="lg:sticky lg:top-6">
           <p class="text-sm font-medium text-ink-500">三筆合計每月可領</p>
           <p class="mt-1 text-xs text-ink-400">勞保年金＋勞退月領＋國民年金，都開始領之後的每月金額</p>
@@ -122,6 +134,13 @@
             </li>
           </ul>
 
+          <SnapshotButton
+            tool-name="退休金合併試算"
+            :href="restoreHref"
+            :input-summary="inputSummary"
+            :metrics="snapshotMetrics"
+          />
+
           <!-- NestEgg CTA -->
           <div class="mt-6 border-t border-paper-300 pt-5">
             <p class="text-sm font-semibold text-ink-700">想把存款、投資與通膨一起算？</p>
@@ -129,15 +148,12 @@
             <a href="/nestegg" class="btn-primary mt-3 min-h-[44px] w-full sm:w-auto">用 NestEgg 看逐年現金流</a>
           </div>
 
-          <div class="mt-5">
-            <SnapshotButton tool-name="退休金合併試算" :metrics="snapshotMetrics" />
-          </div>
           <p class="mt-4 text-xs leading-relaxed text-ink-400">試算依 2026 年現行制度與官方參數，實際給付以勞保局核定為準；報酬率為情境假設，非收益保證。</p>
         </div>
       </aside>
 
-      <!-- 輸入 -->
-      <div class="order-2 lg:order-1">
+      <!-- 輸入：手機優先顯示（摘要緊跟輸入），桌機左欄 -->
+      <div class="order-1 lg:order-1">
         <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成自己的。勞保與勞退年資填「目前已累積」{{ continueWorking ? '，系統自動加計到退休年齡（假設持續工作）' : '，以目前年資計算，不再加計' }}。</p>
         <div class="mt-4 flex items-start gap-3">
           <input id="rc-continue-working" v-model="continueWorking" type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-[#1D4B34]" />
@@ -248,9 +264,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { calculateRetirementCombined } from '../../utils/calculators/retirementCombined';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 
 const currentAge = ref(45);
 const retirementAge = ref(65);
@@ -266,6 +283,39 @@ const nationalPensionAEligible = ref(true);
 const targetMonthlyExpense = ref(50000);
 const annualReturnRate = ref(4);
 const continueWorking = ref(true);
+
+onMounted(() => {
+  const p = readShareParams(window.location.search, {
+    age: { kind: 'int', min: 0, max: 100 },
+    ret: { kind: 'int', min: 0, max: 100 },
+    liy: { kind: 'number', min: 0, max: 60 },
+    avg: { kind: 'number', min: 0, max: 1000000 },
+    claim: { kind: 'int', min: 60, max: 70 },
+    wage: { kind: 'number', min: 0, max: 10000000 },
+    lsy: { kind: 'number', min: 0, max: 60 },
+    self: { kind: 'number', min: 0, max: 6 },
+    bal: { kind: 'number', min: 0, max: 100000000 },
+    npy: { kind: 'number', min: 0, max: 40 },
+    npa: { kind: 'bool' },
+    target: { kind: 'number', min: 0, max: 10000000 },
+    roi: { kind: 'number', min: 0, max: 20 },
+    work: { kind: 'bool' },
+  });
+  if (p.age !== undefined) currentAge.value = Number(p.age);
+  if (p.ret !== undefined) retirementAge.value = Number(p.ret);
+  if (p.liy !== undefined) laborInsuranceYears.value = Number(p.liy);
+  if (p.avg !== undefined) averageInsuredSalary.value = Number(p.avg);
+  if (p.claim !== undefined) laborPensionClaimAge.value = Number(p.claim);
+  if (p.wage !== undefined) laborSavingsMonthlyWage.value = Number(p.wage);
+  if (p.lsy !== undefined) laborSavingsYears.value = Number(p.lsy);
+  if (p.self !== undefined) selfRate.value = Number(p.self);
+  if (p.bal !== undefined) laborSavingsCurrentBalance.value = Number(p.bal);
+  if (p.npy !== undefined) nationalPensionYears.value = Number(p.npy);
+  if (p.npa !== undefined) nationalPensionAEligible.value = Boolean(p.npa);
+  if (p.target !== undefined) targetMonthlyExpense.value = Number(p.target);
+  if (p.roi !== undefined) annualReturnRate.value = Number(p.roi);
+  if (p.work !== undefined) continueWorking.value = Boolean(p.work);
+});
 
 const num = (value: unknown) => {
   const parsed = Number(value);
@@ -313,6 +363,27 @@ const warnings = computed(() => {
   if (flags.needsLumpSum) list.push(`已達預計退休年齡，每月缺口需一次準備約 ${fmtMoney(result.value.requiredCapital)} 資本，或以現有資產支應。`);
   return list;
 });
+
+const restoreHref = computed(() => buildShareUrl('/tools/retirement-combined-calculator', [
+  { key: 'age', value: num(currentAge.value) },
+  { key: 'ret', value: num(retirementAge.value) },
+  { key: 'liy', value: num(laborInsuranceYears.value) },
+  { key: 'avg', value: Math.round(num(averageInsuredSalary.value)) },
+  { key: 'claim', value: num(laborPensionClaimAge.value) },
+  { key: 'wage', value: Math.round(num(laborSavingsMonthlyWage.value)) },
+  { key: 'lsy', value: num(laborSavingsYears.value) },
+  { key: 'self', value: num(selfRate.value) },
+  { key: 'bal', value: Math.round(num(laborSavingsCurrentBalance.value)) },
+  { key: 'npy', value: num(nationalPensionYears.value) },
+  { key: 'npa', value: nationalPensionAEligible.value ? 1 : 0 },
+  { key: 'target', value: Math.round(num(targetMonthlyExpense.value)) },
+  { key: 'roi', value: num(annualReturnRate.value) },
+  { key: 'work', value: continueWorking.value ? 1 : 0 },
+], { origin: '' }));
+
+const inputSummary = computed(() =>
+  `${num(currentAge.value)}→${num(retirementAge.value)} 歲・月薪 ${fmtMoney(num(laborSavingsMonthlyWage.value))}・自提 ${num(selfRate.value)}%・勞保 ${fmtYears(num(laborInsuranceYears.value))} 年・目標 ${fmtMoney(num(targetMonthlyExpense.value))}/月`
+);
 
 const snapshotMetrics = computed(() => [
   { label: '合計月領', value: fmtMoney(result.value.totalMonthly) },

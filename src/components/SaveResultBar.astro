@@ -1,8 +1,8 @@
 ---
-// 全工具通用「存下這次試算」列（掛在 ToolLayout 結果區下方）。
-// 做法：按下時從結果區擷取關鍵數字行，存 localStorage（不需帳號、不上傳），
+// 全工具通用「存下這次試算」列（掛在 ToolLayout 結果區下方、推廣與補充區塊之前）。
+// 做法：按下時從可見結果區擷取關鍵數字行，存 localStorage（不需帳號、不上傳），
 // 在 /track「我的試算」列出、可刪除、可點回工具。
-// 已有專屬 SnapshotButton 的計算機（數字由元件直接給，更準）自動隱藏本列，不重複出現兩個存檔鈕。
+// 已有專屬 SnapshotButton 的計算機（數字與還原連結由元件直接給，更準）自動隱藏本列，不重複出現兩個存檔鈕。
 interface Props {
   toolName: string;
   toolPath: string;
@@ -42,56 +42,105 @@ const { toolName, toolPath } = Astro.props;
 <script>
   import { addSavedResult } from '../utils/savedResults';
 
+  const isVisible = (el: HTMLElement): boolean => {
+    if (el.closest('[hidden]')) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  };
+
   document.querySelectorAll<HTMLElement>('[data-save-result-bar]').forEach((bar) => {
     const panel = document.getElementById('calculator-panel');
     const btn = bar.querySelector<HTMLButtonElement>('[data-save-result-btn]');
     const label = bar.querySelector<HTMLElement>('[data-save-result-label]');
     if (!panel || !btn || !label) return;
 
-    // 已有專屬存檔鈕（SnapshotButton）的工具不重複顯示
-    const hasOwnSaveButton = () =>
-      Array.from(panel.querySelectorAll('button')).some(
-        (b) => !bar.contains(b) && /存下這次試算|已儲存/.test(b.textContent || ''),
+    // 已有可見的專屬存檔鈕（SnapshotButton）的工具／分頁不重複顯示
+    const hasVisibleOwnSaveButton = () =>
+      Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).some(
+        (b) => !bar.contains(b) && isVisible(b) && /存下這次試算|已儲存/.test(b.textContent || ''),
       );
-    if (hasOwnSaveButton()) return;
-    bar.hidden = false;
-    // Vue 水合後才出現的專屬存檔鈕也擋得住
-    const guard = new MutationObserver(() => {
-      if (hasOwnSaveButton()) { bar.hidden = true; guard.disconnect(); }
-    });
-    guard.observe(panel, { subtree: true, childList: true });
-    window.setTimeout(() => guard.disconnect(), 4000);
+
+    const syncVisibility = () => {
+      bar.hidden = hasVisibleOwnSaveButton();
+    };
+
+    syncVisibility();
+    // Vue 水合或切換分頁時即時同步顯示狀態
+    const guard = new MutationObserver(syncVisibility);
+    guard.observe(panel, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
 
     const scrapeMetrics = () => {
-      const blocks = panel.querySelectorAll<HTMLElement>(
-        '.calc-result-col, .result-card, .result-main-card, .result-value',
-      );
-      // 結果區多為「標籤一行、數字一行」，配對存才看得懂存了什麼
+      const blocks = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          '.calc-result-col, .receipt-card, .result-card, .result-main-card, .summary-strip, [aria-live="polite"], .result-value',
+        ),
+      ).filter((el) => !bar.contains(el) && isVisible(el));
+
       const metrics: { label: string; value: string }[] = [];
-      const seen = new Set<string>();
+      const seenValues = new Set<string>();
+      const seenLabels = new Set<string>();
+
+      const pushMetric = (rawLabel: string, rawValue: string) => {
+        if (metrics.length >= 4) return;
+        const val = rawValue.replace(/\s+/g, ' ').trim();
+        let lbl = rawLabel.replace(/\s+/g, ' ').trim();
+        if (!val || !/\d/.test(val) || val.length > 48) return;
+        if (/存下這次試算|分享|複製|下載|列印|圖卡|→/.test(val)) return;
+        if (!lbl || lbl === val || lbl.length > 28) {
+          lbl = metrics.length === 0 ? '主要結果' : `項目 ${metrics.length + 1}`;
+        }
+        if (seenValues.has(val) || seenLabels.has(lbl)) return;
+        seenValues.add(val);
+        seenLabels.add(lbl);
+        metrics.push({ label: lbl, value: val });
+      };
+
+      // 1. 優先抓主數字（.receipt-main-value / .stat-value-lg / .result-value）
       blocks.forEach((block) => {
-        if (bar.contains(block) || metrics.length >= 4) return;
-        const lines = (block.innerText || '')
-          .split('\n')
-          .map((raw) => raw.replace(/\s+/g, ' ').trim())
-          .filter(Boolean);
-        lines.forEach((line, i) => {
-          if (metrics.length >= 4) return;
-          if (!/\d/.test(line) || line.length > 40) return;
-          if (/存下這次試算|分享|複製|下載|列印|圖卡|→/.test(line)) return;
-          const prev = lines[i - 1] || '';
-          const label =
-            prev && prev.length <= 20 && !/\d/.test(prev) && !/複製|分享|圖卡/.test(prev)
-              ? prev
-              : metrics.length === 0
-                ? '主要結果'
-                : '明細';
-          const key = `${label}|${line}`;
-          if (seen.has(key)) return;
-          seen.add(key);
-          metrics.push({ label, value: line });
+        if (metrics.length >= 4) return;
+        const mainEls = block.querySelectorAll<HTMLElement>('.receipt-main-value, .stat-value-lg, .result-value');
+        mainEls.forEach((el) => {
+          if (!isVisible(el)) return;
+          const prevText = el.previousElementSibling?.textContent?.trim() || '';
+          const parentTitle = el.closest('.receipt-card, section, div')?.querySelector('.receipt-title, .stat-label')?.textContent?.trim() || '';
+          pushMetric(prevText && prevText.length <= 24 ? prevText : parentTitle || '主要結果', el.textContent || '');
         });
       });
+
+      // 2. 抓結構化 <dt>/<dd> 配對（不會因標籤含數字而錯標成「明細」）
+      blocks.forEach((block) => {
+        if (metrics.length >= 4) return;
+        block.querySelectorAll('dt').forEach((dt) => {
+          const dd = dt.nextElementSibling;
+          if (dd && dd.tagName === 'DD' && isVisible(dd as HTMLElement)) {
+            pushMetric(dt.textContent || '', dd.textContent || '');
+          }
+        });
+      });
+
+      // 3. 補抓其餘「標籤一行、數字一行」文字
+      if (metrics.length < 4) {
+        blocks.forEach((block) => {
+          if (metrics.length >= 4) return;
+          const lines = (block.innerText || '')
+            .split('\n')
+            .map((raw) => raw.replace(/\s+/g, ' ').trim())
+            .filter(Boolean);
+          lines.forEach((line, i) => {
+            if (metrics.length >= 4) return;
+            if (!/\d/.test(line) || line.length > 40) return;
+            if (/存下這次試算|分享|複製|下載|列印|圖卡|→/.test(line)) return;
+            const prev = lines[i - 1] || '';
+            const lbl =
+              prev && prev.length <= 22 && !/複製|分享|圖卡|存下這次試算/.test(prev)
+                ? prev
+                : metrics.length === 0
+                  ? '主要結果'
+                  : `項目 ${metrics.length + 1}`;
+            pushMetric(lbl, line);
+          });
+        });
+      }
       return metrics;
     };
 
@@ -104,9 +153,10 @@ const { toolName, toolPath } = Astro.props;
         resetTimer = window.setTimeout(() => { label.textContent = '存下這次試算'; }, 2500);
         return;
       }
+      const currentHref = `${bar.dataset.toolPath || window.location.pathname}${window.location.search}`;
       const result = addSavedResult({
         toolName: bar.dataset.toolName || document.title,
-        href: bar.dataset.toolPath || window.location.pathname,
+        href: currentHref,
         metrics,
       });
       if (result === 'failed') {
@@ -115,7 +165,7 @@ const { toolName, toolPath } = Astro.props;
         resetTimer = window.setTimeout(() => { label.textContent = '存下這次試算'; }, 2500);
         return;
       }
-      label.textContent = result === 'exists' ? '這筆已經存過了 ✓' : '已存到我的試算 ✓';
+      label.textContent = result === 'exists' ? '這筆已經存過了 ✓' : '已儲存 ✓';
       btn.disabled = true;
       try {
         (window as any).taicalcTrackEvent?.('save_result', { tool_path: bar.dataset.toolPath });

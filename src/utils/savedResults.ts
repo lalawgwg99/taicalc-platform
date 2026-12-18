@@ -10,8 +10,10 @@ export interface SavedMetric {
 
 export interface SavedResult {
   toolName: string;
-  /** 點回工具的路徑（舊紀錄可能沒有） */
+  /** 點回工具的路徑（可帶查詢參數以還原輸入；舊紀錄可能沒有） */
   href?: string;
+  /** 本次試算的輸入條件摘要（例如：月薪 $50,000・年終 2 個月） */
+  summary?: string;
   date: string;
   metrics: SavedMetric[];
 }
@@ -26,8 +28,31 @@ const defaultStorage = (): StorageLike | null => {
   }
 };
 
+/** 將完整 URL 或相對路徑正規化為安全的站內相對路徑（保留 query string） */
+export const toRelativeToolHref = (href?: string): string | undefined => {
+  if (!href || typeof href !== 'string') return undefined;
+  const trimmed = href.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed;
+  }
+  try {
+    const u = new URL(trimmed);
+    return `${u.pathname}${u.search}`;
+  } catch {
+    return undefined;
+  }
+};
+
+const cleanText = (v: unknown, maxLen: number): string =>
+  String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+
 export const savedSignature = (metrics: SavedMetric[]): string =>
-  JSON.stringify((metrics || []).slice(0, 6).map((m) => [String(m.label), String(m.value)]));
+  JSON.stringify(
+    (metrics || [])
+      .slice(0, 6)
+      .map((m) => [cleanText(m.label, 32), cleanText(m.value, 60)]),
+  );
 
 export const loadSavedResults = (storage: StorageLike | null = defaultStorage()): SavedResult[] => {
   if (!storage) return [];
@@ -42,27 +67,40 @@ export const loadSavedResults = (storage: StorageLike | null = defaultStorage())
 
 export type AddSavedResult = 'saved' | 'exists' | 'failed';
 
-/** 存一筆；同一工具同一組數字已存過回 'exists' 不重複存；儲存被擋回 'failed' 不假裝成功。 */
+/** 存一筆；同一工具同一組數字與條件已存過回 'exists' 不重複存；儲存被擋回 'failed' 不假裝成功。 */
 export const addSavedResult = (
-  entry: { toolName: string; href?: string; metrics: SavedMetric[] },
+  entry: { toolName: string; href?: string; summary?: string; metrics: SavedMetric[] },
   storage: StorageLike | null = defaultStorage(),
   now: Date = new Date(),
 ): AddSavedResult => {
   if (!storage) return 'failed';
-  const metrics = (entry.metrics || []).slice(0, 6).map((m) => ({
-    label: String(m.label).slice(0, 24),
-    value: String(m.value).slice(0, 60),
-  }));
+  const metrics = (entry.metrics || [])
+    .slice(0, 6)
+    .map((m) => ({
+      label: cleanText(m.label, 32),
+      value: cleanText(m.value, 60),
+    }))
+    .filter((m) => m.label || m.value);
+  const summary = entry.summary ? cleanText(entry.summary, 140) : undefined;
+  const href = toRelativeToolHref(entry.href);
   const list = loadSavedResults(storage);
+  const sig = savedSignature(metrics);
   const dup = list.some(
-    (s) => s.toolName === entry.toolName && savedSignature(s.metrics || []) === savedSignature(metrics),
+    (s) =>
+      s.toolName === entry.toolName &&
+      savedSignature(s.metrics || []) === sig &&
+      cleanText(s.summary || '', 140) === (summary || ''),
   );
   if (dup) return 'exists';
   try {
-    const next: SavedResult[] = [
-      { toolName: entry.toolName, href: entry.href, date: now.toISOString(), metrics },
-      ...list,
-    ].slice(0, SAVED_RESULTS_MAX);
+    const record: SavedResult = {
+      toolName: cleanText(entry.toolName, 60),
+      ...(href ? { href } : {}),
+      ...(summary ? { summary } : {}),
+      date: now.toISOString(),
+      metrics,
+    };
+    const next: SavedResult[] = [record, ...list].slice(0, SAVED_RESULTS_MAX);
     storage.setItem(SAVED_RESULTS_KEY, JSON.stringify(next));
   } catch {
     return 'failed';

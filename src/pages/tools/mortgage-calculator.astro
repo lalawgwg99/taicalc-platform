@@ -146,12 +146,15 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
             <button type="button" data-modebtn="refinance" role="tab" aria-selected="false">轉貸試算</button>
         </div>
         <div data-modepanel="new">
-        <div class="tool-tabs" role="tablist" aria-label="房貸功能切換">
-            <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">房貸試算</button>
-            <button type="button" data-tabbtn="term" role="tab" aria-selected="false">30年 vs 40年</button>
-            <button type="button" data-tabbtn="qingan" role="tab" aria-selected="false">青安 vs 一般</button>
-            <button type="button" data-tabbtn="owncost" role="tab" aria-selected="false">持有成本</button>
-            <button type="button" data-tabbtn="rentbuy" role="tab" aria-selected="false">租 vs 買</button>
+        <div class="tool-tabs-wrap" data-tabs-wrap>
+            <div class="tool-tabs" role="tablist" aria-label="房貸功能切換" data-tabs-scroll>
+                <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">房貸試算</button>
+                <button type="button" data-tabbtn="term" role="tab" aria-selected="false">30年 vs 40年</button>
+                <button type="button" data-tabbtn="qingan" role="tab" aria-selected="false">青安 vs 一般</button>
+                <button type="button" data-tabbtn="owncost" role="tab" aria-selected="false">持有成本</button>
+                <button type="button" data-tabbtn="rentbuy" role="tab" aria-selected="false">租 vs 買</button>
+            </div>
+            <span class="tool-tabs-hint" data-tabs-hint aria-hidden="true">滑動 →</span>
         </div>
         <div data-tabpanel="calc" role="tabpanel">
             <MortgageCalculator client:load></MortgageCalculator>
@@ -197,12 +200,24 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
             var modePanels = Array.prototype.slice.call(document.querySelectorAll('[data-modepanel]'));
             var btns = Array.prototype.slice.call(document.querySelectorAll('[data-tabbtn]'));
             var panels = Array.prototype.slice.call(document.querySelectorAll('[data-tabpanel]'));
+            var scrollBox = document.querySelector('[data-tabs-scroll]');
+            var scrollHint = document.querySelector('[data-tabs-hint]');
+            function syncScrollHint() {
+                if (!scrollBox || !scrollHint) return;
+                var canScrollRight = scrollBox.scrollWidth - scrollBox.clientWidth - scrollBox.scrollLeft > 6;
+                scrollHint.hidden = !canScrollRight;
+            }
+            if (scrollBox) {
+                scrollBox.addEventListener('scroll', syncScrollHint, { passive: true });
+                window.addEventListener('resize', syncScrollHint, { passive: true });
+            }
             if (!btns.length) return;
             function activateMode(mode) {
                 modeBtns.forEach(function (b) {
                     b.setAttribute('aria-selected', b.getAttribute('data-modebtn') === mode ? 'true' : 'false');
                 });
                 modePanels.forEach(function (p) { p.hidden = p.getAttribute('data-modepanel') !== mode; });
+                setTimeout(syncScrollHint, 30);
             }
             function activate(name) {
                 btns.forEach(function (b) {
@@ -213,6 +228,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
                 panels.forEach(function (p) { p.hidden = p.getAttribute('data-tabpanel') !== name; });
                 // 通知比較分頁重新讀取共用貸款總額（三個分頁是各自掛載的 Vue 島）
                 try { window.dispatchEvent(new CustomEvent('taicalc:mortgage-tab', { detail: { tab: name } })); } catch (e) {}
+                setTimeout(syncScrollHint, 30);
             }
             modeBtns.forEach(function (b) {
                 b.addEventListener('click', function () {
@@ -252,11 +268,29 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
     </div>
     
     <style>
-        .tool-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #E3DCCB; overflow-x: auto; scrollbar-width: none; }
+        .tool-tabs-wrap { position: relative; margin-bottom: 1rem; }
+        .tool-tabs-wrap .tool-tabs { margin-bottom: 0; padding-right: 3.2rem; }
+        .tool-tabs-hint {
+            position: absolute; right: 0; top: 0; bottom: 1px;
+            display: inline-flex; align-items: center; padding-left: 1.25rem; padding-right: 0.15rem;
+            font-size: 0.72rem; font-weight: 700; color: #8C6A2E; pointer-events: none;
+            background: linear-gradient(90deg, rgba(253, 252, 248, 0) 0%, #FDFCF8 38%);
+        }
+        .tool-tabs-hint[hidden] { display: none; }
+        .tool-tabs {
+            display: flex; flex-wrap: nowrap; gap: 0.25rem; margin-bottom: 1rem;
+            border-bottom: 1px solid #E3DCCB; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        }
+        .tool-tabs::-webkit-scrollbar { display: none; }
         .tool-tabs [data-tabbtn], .tool-tabs [data-modebtn] { white-space: nowrap; flex-shrink: 0;
-            padding: 0.75rem 1.1rem; min-height: 44px; font-size: 0.875rem; font-weight: 600;
+            padding: 0.65rem 0.7rem; min-height: 44px; font-size: 0.8125rem; font-weight: 600;
             color: #78716c; background: transparent; border: none; cursor: pointer;
-            border-bottom: 2px solid transparent; margin-bottom: -2px;
+            border-bottom: 2px solid transparent; margin-bottom: -1px;
+        }
+        @media (min-width: 640px) {
+            .tool-tabs { gap: 0.5rem; }
+            .tool-tabs-wrap .tool-tabs { padding-right: 0; }
+            .tool-tabs [data-tabbtn], .tool-tabs [data-modebtn] { padding: 0.75rem 1.1rem; font-size: 0.875rem; margin-bottom: -2px; }
         }
         .tool-tabs [data-tabbtn][aria-selected="true"], .tool-tabs [data-modebtn][aria-selected="true"] { color: #1C1B1A; border-bottom-color: #A58436; }
         .tool-tabs [data-tabbtn]:hover, .tool-tabs [data-modebtn]:hover { color: #44403c; }

@@ -255,6 +255,18 @@ const summary = computed(() =>
 
 onMounted(() => {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const childrenParam = Number(params.get('children'));
+    if (Number.isInteger(childrenParam) && childrenParam >= 1 && childrenParam <= 3) {
+      version.value = 'plan2027';
+      children.value = Array.from({ length: childrenParam }, (_, index) => ({
+        ageYears: 0,
+        birthOrder: index + 1,
+        care0to2: 'self',
+        kindergarten: 'public',
+      }));
+      return;
+    }
     const saved = localStorage.getItem('taicalc_childcare_benefit_inputs');
     if (!saved) return;
     const data = JSON.parse(saved);

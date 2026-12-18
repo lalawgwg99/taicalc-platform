@@ -97,6 +97,12 @@
                 <span v-if="suppFee > 0"><span class="text-[#A58436] font-bold">■</span> 補充保費 ${{ fmt(suppFee) }}</span>
             </p>
         </div>
+        <SnapshotButton
+            tool-name="年終獎金試算"
+            :href="restoreHref"
+            :input-summary="inputSummary"
+            :metrics="snapshotMetrics"
+        />
         </div>
         </div>
 
@@ -136,6 +142,7 @@ import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summar
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import ResultCardShare from '../ResultCardShare.vue';
+import SnapshotButton from '../SnapshotButton.vue';
 import {
   WITHHOLD_THRESHOLD,
   calculateNetBonus,
@@ -251,7 +258,7 @@ const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
 
 // ── 結果分享（共用模組 shareLink）─────────────────────────────────
 // 全部是數字，連結很短，7 個欄位全帶；沒有姓名電話。
-const shareUrl = computed(() => buildShareUrl('/tools/year-end-bonus-calculator', [
+const shareEntries = computed(() => [
   { key: 'mode', value: inputMode.value },
   { key: 'bonus', value: Math.round(bonus.value || 0) },
   { key: 'salary', value: Math.round(monthlySalary.value || 0) },
@@ -259,7 +266,27 @@ const shareUrl = computed(() => buildShareUrl('/tools/year-end-bonus-calculator'
   { key: 'ins', value: Math.round(insuredAmount.value || 0) },
   { key: 'other', value: Math.round(otherBonus.value || 0) },
   { key: 'svc', value: serviceMonths.value || 0 },
-]));
+]);
+const shareUrl = computed(() => buildShareUrl('/tools/year-end-bonus-calculator', shareEntries.value));
+const restoreHref = computed(() => buildShareUrl('/tools/year-end-bonus-calculator', shareEntries.value, { origin: '' }));
+const inputSummary = computed(() => {
+  const parts = [];
+  if (inputMode.value === 'monthly') {
+    parts.push(`月薪 $${fmt(monthlySalary.value)} × ${bonusMonths.value} 個月`);
+  } else {
+    parts.push(`年終總額 $${fmt(grossBonus.value)}`);
+  }
+  parts.push(`投保 $${fmt(insuredAmount.value)}`);
+  if (otherBonus.value > 0) parts.push(`已領獎金 $${fmt(otherBonus.value)}`);
+  if (prorated.value) parts.push(`在職 ${serviceMonths.value}/12 月`);
+  return parts.join('・');
+});
+const snapshotMetrics = computed(() => [
+  { label: '實拿年終', value: `$${fmt(netBonus.value)}` },
+  { label: prorated.value ? `換算年終（${serviceMonths.value}/12）` : '年終總額', value: `$${fmt(effectiveBonus.value)}` },
+  { label: '預扣所得稅 (5%)', value: withholdingTax.value > 0 ? `−$${fmt(withholdingTax.value)}` : '$0' },
+  { label: '補充保費 (2.11%)', value: suppFee.value > 0 ? `−$${fmt(suppFee.value)}` : '$0' },
+]);
 const resultText = computed(() =>
   `【年終獎金試算】年終總額 $${fmt(grossBonus.value)}${prorated.value ? `（在職 ${serviceMonths.value}/12，換算 $${fmt(effectiveBonus.value)}）` : ''}，預扣稅 $${fmt(withholdingTax.value)}、補充保費 $${fmt(suppFee.value)}，實拿 $${fmt(netBonus.value)}。`
 );

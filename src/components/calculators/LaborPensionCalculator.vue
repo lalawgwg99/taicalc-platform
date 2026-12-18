@@ -190,17 +190,39 @@
 
                 <div class="grid grid-cols-2 gap-4 mb-2">
                     <div class="border-t border-[#E3DCCB] pt-3 text-center">
-                        <p class="text-xs text-ink-400 mb-1">自己總共提撥</p>
-                        <p class="text-base font-bold text-ink-600 whitespace-nowrap">${{ (selfMonthlyContribution * 12 * (years + pastYearsClamped)).toLocaleString() }}</p>
+                        <p class="text-xs text-ink-400 mb-1">
+                            {{ pastYearsClamped > 0 ? `自己總共提撥（共 ${totalYears} 年）` : `自己總共提撥（未來 ${years} 年）` }}
+                        </p>
+                        <p class="text-base font-bold text-ink-600 whitespace-nowrap">${{ totalSelfContribution.toLocaleString() }}</p>
+                        <p v-if="pastYearsClamped > 0" class="mt-1 text-[11px] leading-snug text-ink-400">
+                            過去估計 <span class="whitespace-nowrap">${{ pastSelfContributionEstimate.toLocaleString() }}</span><br />
+                            未來 {{ years }} 年 <span class="whitespace-nowrap">${{ futureSelfContribution.toLocaleString() }}</span>
+                        </p>
                     </div>
                     <div class="border-t border-[#E3DCCB] pt-3 text-center">
-                        <p class="text-xs text-ink-400 mb-1">總共省下的稅</p>
-                        <p class="text-base font-bold text-[#1D4B34] whitespace-nowrap">+${{ (taxSavingYearly * (years + pastYearsClamped)).toLocaleString() }}</p>
+                        <p class="text-xs text-ink-400 mb-1">
+                            {{ pastYearsClamped > 0 ? `總共省下的稅（共 ${totalYears} 年）` : `總共省下的稅（未來 ${years} 年）` }}
+                        </p>
+                        <p class="text-base font-bold text-[#1D4B34] whitespace-nowrap">+${{ totalTaxSaving.toLocaleString() }}</p>
+                        <p v-if="pastYearsClamped > 0" class="mt-1 text-[11px] leading-snug text-ink-400">
+                            過去估計 <span class="whitespace-nowrap">+${{ pastTaxSavingEstimate.toLocaleString() }}</span><br />
+                            未來 {{ years }} 年 <span class="whitespace-nowrap">+${{ futureTaxSaving.toLocaleString() }}</span>
+                        </p>
                     </div>
                 </div>
+                <p v-if="pastYearsClamped > 0" class="mt-2 text-[11px] leading-relaxed text-ink-400 text-center">
+                    過去 {{ pastYearsClamped }} 年以目前提繳工資、自提 {{ selfRate }}% 與稅率 {{ taxRate }}% 同口徑概算；若過去未自提，請看「未來 {{ years }} 年」數字。
+                </p>
             </div>
           </section>
         </div>
+
+        <SnapshotButton
+          tool-name="勞退試算"
+          :href="restoreHref"
+          :input-summary="inputSummary"
+          :metrics="snapshotMetrics"
+        />
 
         <!-- 說明 -->
         <div class="border-l-2 border-[#A58436] pl-4 py-1 text-xs text-ink-400 space-y-2 leading-relaxed">
@@ -244,6 +266,9 @@ import {
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 import Decimal from 'decimal.js';
 import { getPensionGrade } from '../../utils/calculators/pensionGrade';
+import { calculateLaborPensionTaxSaving } from '../../utils/calculators/laborPension';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import SnapshotButton from '../SnapshotButton.vue';
 
 const salary = ref(45000);
 const currentAge = ref(30);
@@ -294,8 +319,23 @@ const employerMonthlyContribution = computed(() => new Decimal(monthlyWageGrade.
 const selfMonthlyContribution = computed(() => new Decimal(monthlyWageGrade.value).mul(new Decimal(selfRateSafe.value).div(100)).round().toNumber());
 const totalMonthlyContribution = computed(() => new Decimal(employerMonthlyContribution.value).plus(selfMonthlyContribution.value).toNumber());
 
-// Tax Saving
-const taxSavingYearly = computed(() => new Decimal(selfMonthlyContribution.value).mul(12).mul(new Decimal(taxRateSafe.value).div(100)).round().toNumber());
+// Tax Saving：與「自己總共提撥」同口徑（過去估計＋未來），並拆出過去估計與未來年數
+const taxSavingResult = computed(() => calculateLaborPensionTaxSaving({
+  salary: safeNum(salary.value),
+  currentAge: safeNum(currentAge.value, 0),
+  retireAge: safeNum(retireAge.value, 0),
+  pastYears: pastYearsClamped.value,
+  selfRate: selfRateSafe.value,
+  taxRate: taxRateSafe.value,
+}));
+const totalYears = computed(() => taxSavingResult.value.totalYears);
+const pastSelfContributionEstimate = computed(() => taxSavingResult.value.pastSelfContributionEstimate);
+const futureSelfContribution = computed(() => taxSavingResult.value.futureSelfContribution);
+const totalSelfContribution = computed(() => taxSavingResult.value.totalSelfContribution);
+const taxSavingYearly = computed(() => taxSavingResult.value.taxSavingYearly);
+const pastTaxSavingEstimate = computed(() => taxSavingResult.value.pastTaxSavingEstimate);
+const futureTaxSaving = computed(() => taxSavingResult.value.futureTaxSaving);
+const totalTaxSaving = computed(() => taxSavingResult.value.totalTaxSaving);
 
 // Projection
 const calculateProjection = () => {
@@ -441,19 +481,55 @@ watch(pastYears, (val) => {
     if (val > 60) pastYears.value = 60
 })
 
-watch([salary, currentAge, retireAge, selfRate, roi, taxRate], updateChart, { deep: true });
+watch([salary, currentAge, retireAge, pastYears, selfRate, roi, taxRate], updateChart, { deep: true });
 
 // 月薪從空恢復有效時，canvas 剛掛載，下一 tick 再重建圖表
 watch(hasValidSalary, (valid) => {
   if (valid) nextTick(() => updateChart());
 });
 
+const restoreHref = computed(() => buildShareUrl('/tools/labor-pension-calculator', [
+  { key: 'tab', value: 'calc' },
+  { key: 'salary', value: Math.round(Number(salary.value) || 0) },
+  { key: 'age', value: Number(currentAge.value) || 0 },
+  { key: 'ret', value: Number(retireAge.value) || 0 },
+  { key: 'past', value: pastYearsClamped.value },
+  { key: 'self', value: Number(selfRate.value) || 0 },
+  { key: 'roi', value: Number(roi.value) || 0 },
+  { key: 'tax', value: Number(taxRate.value) || 0 },
+], { origin: '' }));
+
+const inputSummary = computed(() =>
+  `月薪 $${Math.round(Number(salary.value) || 0).toLocaleString()}・${currentAge.value}→${retireAge.value} 歲・已提繳 ${pastYearsClamped.value} 年・自提 ${selfRate.value}%・報酬 ${roi.value}%・稅率 ${taxRate.value}%`
+);
+
+const snapshotMetrics = computed(() => [
+  { label: `退休專戶（${years.value}年後）`, value: `$${totalAmount.value.toLocaleString()}` },
+  { label: '每月可領（領20年）', value: `$${monthlyPension.value.toLocaleString()}` },
+  { label: '每年少繳的稅', value: `$${taxSavingYearly.value.toLocaleString()}` },
+  pastYearsClamped.value > 0
+    ? { label: `總省稅（含過去估計${totalYears.value}年）`, value: `+$${totalTaxSaving.value.toLocaleString()}` }
+    : { label: `總共省下的稅（未來${years.value}年）`, value: `+$${totalTaxSaving.value.toLocaleString()}` },
+]);
+
 onMounted(() => {
-  // 從薪資／勞健保頁帶月薪參數跳轉進來（?salary=），範圍內才套用
-  const salaryParam = Number(new URLSearchParams(window.location.search).get('salary'));
-  if (Number.isFinite(salaryParam) && salaryParam > 0 && salaryParam <= 10000000) {
-    salary.value = salaryParam;
-  }
+  // 從薪資／勞健保頁或 /track 帶參數跳轉進來，範圍內才套用
+  const p = readShareParams(window.location.search, {
+    salary: { kind: 'number', min: 1, max: 10000000 },
+    age: { kind: 'int', min: 15, max: 90 },
+    ret: { kind: 'int', min: 20, max: 100 },
+    past: { kind: 'number', min: 0, max: 60 },
+    self: { kind: 'number', min: 0, max: 6 },
+    roi: { kind: 'number', min: 0, max: 20 },
+    tax: { kind: 'enum', allowed: ['5', '12', '20', '30', '40'] },
+  });
+  if (p.salary !== undefined) salary.value = Number(p.salary);
+  if (p.age !== undefined) currentAge.value = Number(p.age);
+  if (p.ret !== undefined) retireAge.value = Number(p.ret);
+  if (p.past !== undefined) pastYears.value = Number(p.past);
+  if (p.self !== undefined) selfRate.value = Number(p.self);
+  if (p.roi !== undefined) roi.value = Number(p.roi);
+  if (p.tax !== undefined) taxRate.value = Number(p.tax);
   setTimeout(updateChart, 200);
 });
 </script>

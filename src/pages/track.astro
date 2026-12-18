@@ -110,11 +110,24 @@ const fmtDeadline = (date: string) => {
                 </button>
             </div>
             <p id="subscribe-msg" class="mt-2 hidden text-sm leading-6" role="status"></p>
-            <p class="mt-2 text-sm leading-6 text-ink-500">
-                信箱 App 打不開？直接寄信到
-                <a href="mailto:mumu9988@muse.ai?subject=%E8%A8%82%E9%96%B1%E6%9C%9F%E9%99%90%E6%8F%90%E9%86%92" class="font-semibold text-[#1D4B34] underline underline-offset-4">mumu9988@muse.ai</a>
-                ，主旨寫「訂閱期限提醒」也可以。
-            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-500">
+                <span>信箱 App 打不開？直接複製寄出：</span>
+                <button
+                    id="copy-email-btn"
+                    type="button"
+                    class="inline-flex min-h-[44px] items-center font-semibold text-[#1D4B34] underline underline-offset-4"
+                >
+                    複製信箱（mumu9988@muse.ai）
+                </button>
+                <button
+                    id="copy-mail-body-btn"
+                    type="button"
+                    class="inline-flex min-h-[44px] items-center font-semibold text-[#1D4B34] underline underline-offset-4"
+                >
+                    複製登記信內容
+                </button>
+            </div>
+            <p id="copy-mail-msg" class="mt-1 hidden text-xs text-[#1D4B34]" role="status"></p>
         </section>
     </div>
 </Layout>
@@ -122,6 +135,7 @@ const fmtDeadline = (date: string) => {
 <script>
 import { DEADLINES, buildIcs, daysUntil } from '../utils/deadlines';
 import { loadSavedResults, removeSavedResult } from '../utils/savedResults';
+import { copyTextWithFallback } from '../utils/clipboard';
 
 const escapeHtml = (v: unknown) => String(v ?? '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c] as string));
 
@@ -148,22 +162,30 @@ const render = () => {
     box.innerHTML = list.map((s, i) => {
         const metrics = Array.isArray(s.metrics) ? s.metrics.map((m) =>
             `<div class="flex items-baseline justify-between gap-3 py-1.5 border-b border-[#E3DCCB]/70 last:border-0">
-                <span class="shrink-0 text-sm text-ink-500">${escapeHtml(m.label)}</span>
-                <span class="text-right text-[15px] font-semibold text-ink-700 tabular-nums">${escapeHtml(m.value)}</span>
+                <span class="min-w-0 text-sm text-ink-500">${escapeHtml(m.label)}</span>
+                <span class="shrink-0 whitespace-nowrap text-right text-[15px] font-semibold text-ink-700 tabular-nums">${escapeHtml(m.value)}</span>
             </div>`
         ).join('') : '';
         const name = s.href
             ? `<a href="${escapeHtml(s.href)}" class="inline-flex min-h-[44px] items-center text-[15px] font-bold text-[#1D4B34] underline underline-offset-4">${escapeHtml(s.toolName)}</a>`
             : `<span class="inline-flex min-h-[44px] items-center text-[15px] font-bold text-ink-700">${escapeHtml(s.toolName)}</span>`;
+        const summaryHtml = s.summary
+            ? `<p class="mb-2 text-xs leading-5 text-ink-500">輸入條件：${escapeHtml(s.summary)}</p>`
+            : '';
+        const restoreHtml = s.href
+            ? `<div class="mt-1"><a href="${escapeHtml(s.href)}" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4B34] underline underline-offset-4">點回工具還原這次試算 →</a></div>`
+            : '';
         return `<div class="border-t border-[#E3DCCB] py-3">
             <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     ${name}
-                    <span class="ml-2 text-xs text-ink-400">${escapeHtml(fmtDate(s.date))} 存下</span>
+                    <span class="ml-2 text-xs text-ink-400 whitespace-nowrap">${escapeHtml(fmtDate(s.date))} 存下</span>
                 </div>
                 <button type="button" data-del="${i}" aria-label="刪除這筆試算" class="inline-flex min-h-[44px] shrink-0 items-center px-2 text-sm text-ink-400 hover:text-red-600">刪除</button>
             </div>
+            ${summaryHtml}
             <div>${metrics}</div>
+            ${restoreHtml}
         </div>`;
     }).join('');
 
@@ -233,10 +255,40 @@ document.querySelectorAll<HTMLButtonElement>('[data-ics-btn]').forEach((btn) => 
     });
 });
 
-// email 登記：mailto 誠實管道，寄出才算登記，不假裝訂閱成功
+// email 登記：mailto 誠實管道＋一鍵複製信箱與內文備案
+const REMINDER_EMAIL = 'mumu9988@muse.ai';
+const buildReminderBody = (email: string) =>
+    `我想收到 TaiCalc 的新制與期限提醒。\n我的 email：${email || '（請填你的 email）'}\n（回信寫「退訂」即可取消）`;
+
 const subBtn = document.getElementById('subscribe-btn');
 const subInput = document.getElementById('subscribe-email') as HTMLInputElement | null;
 const subMsg = document.getElementById('subscribe-msg');
+const copyEmailBtn = document.getElementById('copy-email-btn');
+const copyMailBodyBtn = document.getElementById('copy-mail-body-btn');
+const copyMailMsg = document.getElementById('copy-mail-msg');
+
+let copyMsgTimer = 0;
+const showCopyStatus = (text: string, isError = false) => {
+    if (!copyMailMsg) return;
+    copyMailMsg.textContent = text;
+    copyMailMsg.className = `mt-1 text-xs ${isError ? 'text-red-600' : 'text-[#1D4B34]'}`;
+    copyMailMsg.classList.remove('hidden');
+    window.clearTimeout(copyMsgTimer);
+    copyMsgTimer = window.setTimeout(() => copyMailMsg.classList.add('hidden'), 3500);
+};
+
+copyEmailBtn?.addEventListener('click', async () => {
+    const ok = await copyTextWithFallback(REMINDER_EMAIL);
+    showCopyStatus(ok ? `已複製信箱 ${REMINDER_EMAIL}，直接貼到你的信箱寄信即可。` : `複製失敗，請手動複製：${REMINDER_EMAIL}`, !ok);
+});
+
+copyMailBodyBtn?.addEventListener('click', async () => {
+    const email = subInput?.value.trim() || '';
+    const fullText = `收件人：${REMINDER_EMAIL}\n主旨：訂閱期限提醒\n\n${buildReminderBody(email)}`;
+    const ok = await copyTextWithFallback(fullText);
+    showCopyStatus(ok ? '已複製信件主旨與內文，貼到你的信箱寄出即可。' : '複製失敗，請手動寄信到 mumu9988@muse.ai，主旨寫「訂閱期限提醒」。', !ok);
+});
+
 subBtn?.addEventListener('click', () => {
     if (!subInput || !subMsg) return;
     const email = subInput.value.trim();
@@ -248,10 +300,10 @@ subBtn?.addEventListener('click', () => {
         return;
     }
     const subject = encodeURIComponent('訂閱期限提醒');
-    const body = encodeURIComponent(`我想收到 TaiCalc 的新制與期限提醒。\n我的 email：${email}\n（回信寫「退訂」即可取消）`);
-    subMsg.textContent = '正在打開你的信箱 App——把那封信寄出，登記就完成了。沒跳出來的話，用下面直接寄信的方式也可以。';
+    const body = encodeURIComponent(buildReminderBody(email));
+    subMsg.textContent = '正在打開你的信箱 App——把那封信寄出，登記就完成了。沒跳出來的話，直接按下面「複製信箱」或「複製登記信內容」手動寄出也可以。';
     subMsg.className = 'mt-2 text-sm leading-6 text-[#1D4B34]';
-    window.location.href = `mailto:mumu9988@muse.ai?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${REMINDER_EMAIL}?subject=${subject}&body=${body}`;
     try {
         (window as any).taicalcTrackEvent?.('subscribe_mailto_open');
     } catch { /* 量測失敗不擋登記 */ }

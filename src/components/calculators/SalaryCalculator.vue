@@ -129,19 +129,8 @@
                 <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
                 <p class="text-[11px] text-ink-400 mt-2">你填的數字只存在這台裝置上，不會上傳。</p>
 
-                <div class="flex justify-center">
-                    <SnapshotButton
-                        tool-name="薪資實拿試算"
-                        :metrics="[
-                            { label: '每月實拿', value: '$' + monthlyNet.toLocaleString() },
-                            { label: '整年總共', value: '$' + yearlyNet.toLocaleString() },
-                            { label: '每月可存', value: '$' + Math.round(monthlyDisposable).toLocaleString() },
-                        ]"
-                    />
-                </div>
-
                 <!-- 甜甜圈圖 -->
-                <div class="h-44 relative mb-5">
+                <div class="h-44 relative mb-5 mt-4">
                     <canvas ref="donutChartRef" role="img" aria-label="薪資組成圖"></canvas>
                 </div>
 
@@ -168,6 +157,17 @@
                 <p v-if="salary > 0 && salary < MINIMUM_WAGE" class="text-[11px] font-medium text-red-700 mt-2">月薪低於基本工資 {{ MINIMUM_WAGE.toLocaleString() }} 元：保費以最低投保級距計算，實拿可能低於月薪；部分工時投保級距不同，請以投保單位申報為準。</p>
                 <p v-if="!(salary > 0)" class="text-[11px] font-medium text-red-700 mt-2">月薪填 0 時保費以 0 顯示；實際投保以最低級距 {{ MINIMUM_WAGE.toLocaleString() }} 元起算，請填實際月薪試算。</p>
                 <p class="text-[11px] text-ink-400 mt-2">每月實拿為扣勞健保後、未扣年度所得稅、不含年終；勞保以投保薪資 $ {{ res.laborGrade.toLocaleString() }} 計、健保以投保金額 $ {{ res.healthGrade.toLocaleString() }} 計<span v-if="res.healthDependents > 0">（本人＋眷屬 {{ res.healthDependents }} 人，每人 $ {{ res.healthPerPerson.toLocaleString() }}）</span>、勞退自提按提繳工資 $ {{ res.pensionBasis.toLocaleString() }} 計（級距制，故與月薪不一定相同）。</p>
+
+                <SnapshotButton
+                    tool-name="薪資實拿試算"
+                    :href="restoreHref"
+                    :input-summary="inputSummary"
+                    :metrics="[
+                        { label: '每月實拿', value: '$' + monthlyNet.toLocaleString() },
+                        { label: '整年總共', value: '$' + yearlyNet.toLocaleString() },
+                        { label: '每月可存', value: '$' + Math.round(monthlyDisposable).toLocaleString() },
+                    ]"
+                />
             </div>
 
             <!-- 同齡薪資中位數對照（一行，不做排行榜） -->
@@ -908,6 +908,34 @@ const shareUrl = computed(() => {
   }
   return buildShareUrl('/tools/salary-calculator', entries);
 });
+const restoreHref = computed(() => {
+  const entries = [
+    { key: 'salary', value: Math.round(salary.value || 0) },
+    { key: 'bonus', value: bonus.value || 0 },
+    { key: 'pen', value: pension.value || 0 },
+    { key: 'dep', value: healthDependents.value || 0 },
+    { key: 'exp', value: Math.round(monthlyExpense.value || 0) },
+  ];
+  if (mode.value === 'compare') {
+    entries.push(
+      { key: 'mode', value: 'compare' },
+      { key: 's2', value: Math.round(salaryB.value || 0) },
+      { key: 'b2', value: bonusB.value || 0 },
+      { key: 'p2', value: pensionB.value || 0 },
+      { key: 'd2', value: healthDependentsB.value || 0 },
+    );
+  }
+  return buildShareUrl('/tools/salary-calculator', entries, { origin: '' });
+});
+const inputSummary = computed(() => {
+  const parts = [
+    `月薪 $${Math.round(salary.value || 0).toLocaleString()}`,
+    `年終 ${bonus.value || 0} 個月`,
+    `自提 ${pension.value || 0}%`,
+  ];
+  if (healthDependents.value > 0) parts.push(`健保眷屬 ${healthDependents.value} 人`);
+  return parts.join('・');
+});
 const resultText = computed(() => {
   if (mode.value === 'compare') {
     return `【薪資實拿試算】A（現職）月薪 $${(salary.value || 0).toLocaleString()}，每月實拿 $${monthlyNet.value.toLocaleString()}；B（新 Offer）月薪 $${(salaryB.value || 0).toLocaleString()}，每月實拿 $${monthlyNetB.value.toLocaleString()}。B 每月${monthlyNetB.value >= monthlyNet.value ? '多拿' : '少拿'} $${Math.abs(monthlyNetB.value - monthlyNet.value).toLocaleString()}。`;
@@ -1041,6 +1069,7 @@ onMounted(() => {
             bonus: { kind: 'number', min: 0, max: 24 },
             pen: { kind: 'number', min: 0, max: 6 },
             dep: { kind: 'int', min: 0, max: 3 },
+            exp: { kind: 'number', min: 0, max: 100000000 },
             mode: { kind: 'enum', allowed: ['single', 'compare'] },
             s2: { kind: 'number', min: 0, max: 10000000 },
             b2: { kind: 'number', min: 0, max: 24 },
@@ -1052,6 +1081,7 @@ onMounted(() => {
             if (p.bonus !== undefined) bonus.value = p.bonus;
             if (p.pen !== undefined) pension.value = p.pen;
             if (p.dep !== undefined) healthDependents.value = p.dep;
+            if (p.exp !== undefined) monthlyExpense.value = p.exp;
             if (p.mode !== undefined) mode.value = p.mode;
             if (p.s2 !== undefined && p.s2 > 0) salaryB.value = p.s2;
             if (p.b2 !== undefined) bonusB.value = p.b2;

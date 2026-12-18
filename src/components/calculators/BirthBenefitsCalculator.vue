@@ -123,6 +123,12 @@
         <div class="mt-5">
           <ResultCardShare :card="cardData" filename="taicalc-birth-benefits.png" tool="birth-benefits" />
         </div>
+        <SnapshotButton
+          tool-name="生小孩三筆錢"
+          :href="restoreHref"
+          :input-summary="inputSummary"
+          :metrics="snapshotMetrics"
+        />
         <p class="mt-4 text-xs leading-5 text-ink-400">金額為試算，實際以勞保局核定與公司工資計算為準。產假薪水以月薪÷30×產假日數估算。</p>
       </div>
       </div>
@@ -134,8 +140,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import ResultCardShare from '../ResultCardShare.vue';
+import SnapshotButton from '../SnapshotButton.vue';
 import { calculateBirthBenefits } from '../../utils/calculators/birthBenefits';
 import { resolveAverageInsuredSalary } from '../../utils/calculators/parentalLeaveBenefit';
+import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 
 const salary = ref(45800);
 const spouseSalary = ref(36300);
@@ -147,9 +155,24 @@ const spouseMonths = ref(6);
 const bothParents = ref(false);
 
 onMounted(() => {
-  const q = new URLSearchParams(window.location.search);
-  const s = Number(q.get('salary'));
-  if (s > 0) salary.value = s;
+  const p = readShareParams(window.location.search, {
+    salary: { kind: 'number', min: 1, max: 10000000 },
+    babies: { kind: 'int', min: 1, max: 3 },
+    sys: { kind: 'enum', allowed: ['2026', '2027'] },
+    tenure: { kind: 'bool' },
+    sm: { kind: 'int', min: 0, max: 6 },
+    both: { kind: 'bool' },
+    sps: { kind: 'number', min: 0, max: 10000000 },
+    spm: { kind: 'int', min: 1, max: 6 },
+  });
+  if (p.salary !== undefined) salary.value = Number(p.salary);
+  if (p.babies !== undefined) babies.value = Number(p.babies);
+  if (p.sys !== undefined) system.value = String(p.sys);
+  if (p.tenure !== undefined) tenure.value = Boolean(p.tenure);
+  if (p.sm !== undefined) selfMonths.value = Number(p.sm);
+  if (p.both !== undefined) bothParents.value = Boolean(p.both);
+  if (p.sps !== undefined) spouseSalary.value = Number(p.sps);
+  if (p.spm !== undefined) spouseMonths.value = Number(p.spm);
 });
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
@@ -169,6 +192,49 @@ const result = computed(() => calculateBirthBenefits({
     ? { averageInsuredSalary: spouseResolved.value.averageSalary, months: spouseMonths.value }
     : null,
 }));
+
+const restoreHref = computed(() => {
+  const entries = [
+    { key: 'salary', value: Math.round(num(salary.value)) },
+    { key: 'babies', value: babies.value },
+    { key: 'sys', value: system.value },
+    { key: 'tenure', value: tenure.value ? 1 : 0 },
+    { key: 'sm', value: selfMonths.value },
+    { key: 'both', value: bothParents.value ? 1 : 0 },
+  ];
+  if (bothParents.value) {
+    entries.push(
+      { key: 'sps', value: Math.round(num(spouseSalary.value)) },
+      { key: 'spm', value: spouseMonths.value },
+    );
+  }
+  return buildShareUrl('/tools/birth-benefits-calculator', entries, { origin: '' });
+});
+
+const inputSummary = computed(() => {
+  const babyText = babies.value === 1 ? '單胎' : babies.value === 2 ? '雙胞胎' : '三胞胎';
+  const sysText = system.value === '2027' ? '2027新制14週' : '2026年8週';
+  const parts = [
+    `媽媽月薪 $${fmt(salary.value)}`,
+    babyText,
+    `${sysText}${tenure.value ? '全薪' : '半薪'}`,
+    `媽媽留停 ${selfMonths.value} 月`,
+  ];
+  if (bothParents.value) {
+    parts.push(`配偶月薪 $${fmt(spouseSalary.value)}・留停 ${spouseMonths.value} 月`);
+  }
+  return parts.join('・');
+});
+
+const snapshotMetrics = computed(() => [
+  { label: '三筆錢合計', value: `$${fmt(result.value.grandTotal)}` },
+  { label: '生育給付＋補助', value: `$${fmt(result.value.birthTotal)}` },
+  { label: `產假薪水（${result.value.maternityWeeks}週）`, value: `$${fmt(result.value.maternityPay)}` },
+  {
+    label: bothParents.value ? '雙親留停津貼' : `留停津貼（${result.value.leaveMonths}月）`,
+    value: `$${fmt(result.value.leaveTotal + result.value.spouseLeaveTotal)}`,
+  },
+]);
 
 const cardData = computed(() => ({
   toolName: '生小孩三筆錢',
