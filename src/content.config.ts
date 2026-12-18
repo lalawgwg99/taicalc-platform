@@ -32,6 +32,8 @@ const blogCollection = defineCollection({
         }).optional(),
         unlisted: z.boolean().optional(),
         faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
+        // 可見 FAQ（不產 FAQPage schema）：FAQ 標記不擴張，只補讀者看得到的問答
+        visibleFaqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
         figure: z.object({
             title: z.string(),
             caption: z.string(),

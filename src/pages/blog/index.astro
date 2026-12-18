@@ -26,9 +26,20 @@ const categoryColor: Record<string, string> = {
     '生活': 'text-violet-600 bg-violet-50',
     '生活計算': 'text-violet-600 bg-violet-50',
 };
+const blogListSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'TaiCalc 專欄文章',
+    numberOfItems: posts.length,
+    itemListElement: posts.slice(0, 20).map((post, index) => ({
+        '@type': 'ListItem', position: index + 1,
+        name: post.data.title, url: `https://taicalc.com/blog/${post.id}`,
+    })),
+});
 ---
 
 <Layout title={title} description={description}>
+    <script is:inline type="application/ld+json" set:html={blogListSchema} slot="head" />
     <section class="editorial-blog py-12 md:py-16 max-w-4xl mx-auto" aria-label="專欄文章">
         <header class="editorial-blog-header reveal" data-reveal>
             <div>

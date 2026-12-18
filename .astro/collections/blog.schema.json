@@ -68,6 +68,24 @@
         ]
       }
     },
+    "visibleFaqs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "a": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "q",
+          "a"
+        ]
+      }
+    },
     "figure": {
       "type": "object",
       "properties": {

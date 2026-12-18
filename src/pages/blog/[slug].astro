@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import DataFigure from '../../components/DataFigure.astro';
 import InlineCalc from '../../components/InlineCalc.astro';
 import { getCollection, render } from 'astro:content';
+import { relatedPosts } from '../../data/relatedContent';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -32,9 +33,13 @@ const articleSchema = JSON.stringify({
     "dateModified": post.data.updated ?? post.data.date,
     "mainEntityOfPage": articleURL.href,
     "image": coverImageURL,
+    "inLanguage": "zh-TW",
+    "articleSection": post.data.category,
+    "keywords": post.data.tags.join(','),
     "author": {
         "@type": "Organization",
-        "name": post.data.author
+        "name": post.data.author,
+        "url": "https://taicalc.com/about"
     },
     "publisher": {
         "@type": "Organization",
@@ -65,11 +70,29 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
         }
     }))
 }) : null;
+const breadcrumbSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "TaiCalc", "item": "https://taicalc.com/" },
+        { "@type": "ListItem", "position": 2, "name": "專欄文章", "item": "https://taicalc.com/blog" },
+        { "@type": "ListItem", "position": 3, "name": post.data.title, "item": articleURL.href }
+    ]
+});
+const sameClusterPosts = relatedPosts(
+    (await getCollection('blog')).map((p) => ({
+        id: p.id, title: p.data.title, category: p.data.category, date: p.data.date,
+        body: p.body ?? '', noindex: p.data.noindex, unlisted: p.data.unlisted,
+    })),
+    post.id,
+    3,
+);
 ---
 
 <Layout title={title} description={description} keywords={keywords} ogImage={coverImageURL} type="article" robots={post.data.noindex ? "noindex, follow" : undefined}>
     <script is:inline type="application/ld+json" set:html={articleSchema} slot="head" />
     {faqSchema && <script is:inline type="application/ld+json" set:html={faqSchema} slot="head" />}
+    <script is:inline type="application/ld+json" set:html={breadcrumbSchema} slot="head" />
     <!-- Breadcrumb -->
     <div class="article-breadcrumb text-sm text-ink-400 mb-8 flex items-center gap-2">
         <a href="/" class="hover:text-ink-700 transition-colors">首頁</a>
@@ -91,6 +114,7 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
             <h1 class="text-[26px] sm:text-3xl md:text-4xl font-bold text-ink-700 tracking-tight leading-tight mb-6">
                 {post.data.title}
             </h1>
+            <p class="article-lead">{post.data.excerpt}</p>
             
             <!-- Tags -->
             <div class="flex flex-wrap justify-center gap-2 mb-8">
@@ -130,7 +154,34 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
                     ))}
                 </section>
             )}
+            {post.data.visibleFaqs?.length > 0 && (
+                <section class="article-faq-section">
+                    <h2>常見問題</h2>
+                    {post.data.visibleFaqs.map((faq: { q: string; a: string }) => (
+                        <details class="article-faq group">
+                            <summary>
+                                <span>{faq.q}</span>
+                                <span class="article-faq-icon transition-transform group-open:rotate-45">＋</span>
+                            </summary>
+                            <div set:html={faqAnswerHtml(faq.a)} />
+                        </details>
+                    ))}
+                </section>
+            )}
         </div>
+        {sameClusterPosts.length > 0 && (
+            <nav aria-label="同主題文章" class="mx-auto mt-10 max-w-3xl">
+                <p class="text-xs font-semibold tracking-[.12em] text-[#7A5C1E]">同主題接著看</p>
+                <div class="mt-2">
+                    {sameClusterPosts.map((p) => (
+                        <a href={`/blog/${p.id}`} class="flex items-baseline justify-between gap-3 border-b border-[#E3DCCB] py-3">
+                            <span class="min-w-0 text-[15px] font-medium leading-6 text-ink-700">{p.title}</span>
+                            <span aria-hidden="true" class="shrink-0 text-[#1D4B34]">→</span>
+                        </a>
+                    ))}
+                </div>
+            </nav>
+        )}
         
         <!-- Back Button -->
         <div class="mt-12 text-center">
@@ -142,6 +193,7 @@ const faqSchema = post.data.faqs?.length ? JSON.stringify({
 </Layout>
 
 <style is:global>
+    .article-lead { max-width: 42rem; margin: 0 auto 1.75rem; text-align: left; font-size: 1rem; line-height: 1.85; color: #39362F; border-left: 2px solid #A58436; padding-left: 14px; }
     .article-faq { border-top: 1px solid #E3DCCB; }
     .article-faq:last-of-type { border-bottom: 1px solid #E3DCCB; }
     .article-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; cursor: pointer; list-style: none; font-size: .95rem; font-weight: 600; color: #1C1B1A; }
