@@ -65,6 +65,7 @@ const faqs = [
         </div>
         <div data-modepanel="ipo" role="tabpanel" hidden>
             <IpoLotteryCalculator client:visible />
+            <details class="advanced-fold mt-8"><summary>抽籤期望值怎麼讀（點開看）</summary>
             <div class="prose prose-gray max-w-none mt-8 text-sm">
                 <h2>同一種抽籤，兩種結局：漢測 vs 巨虹</h2>
                 <p>2026 年 9 月，台股同時上演抽籤的天堂與地獄。漢測（7856）承銷價 2,250 元，合格件中籤率僅 0.29%，9 月 22 日掛牌首日收 4,730 元，抽中一張現賺約 248 萬。同一個月，巨虹（8084）承銷價 45.6 元，股價連 2 日跌停至 33.1 元，抽中一張現賠 1.25 萬，現增案隨後破局，中籤人依法加計利息返還股款。</p>
@@ -76,8 +77,9 @@ const faqs = [
                     <li><strong>只抽一家：</strong> 同種股票每人僅能向一家券商申購，重複申購即不合格；申購後不能撤回，中籤後不能放棄。</li>
                     <li><strong>破發你扛不扛得住：</strong> 把預期賣出價填成低於承銷價試一次，看中籤損益是多少。如果那個數字讓你睡不著，這檔就別抽。</li>
                 </ul>
-                <p class="note-box">免責聲明：本工具僅為機率試算，不構成投資建議。期望值依使用者自填的中籤率與預期賣出價計算，掛牌價可能高於或低於承銷價，實際損益以成交價與券商收費為準；申購規則以各券商與證交所公告為準。</p>
-            </div>
+                <p class="note-box">免責聲明：本工具僅為機率試算，不構成投資建議。期望值依使用者自填的中籤率與預期賣出價計算，掛牌價可能高於或低於承銷價，實際損益以成交價與券商收費為準；申購規則以各券商與證交所公告為準。</p>            </div>
+
+            </details>
         </div>
         <script is:inline>
             (function () {
@@ -124,8 +126,8 @@ const faqs = [
         <AffiliateSlotSection
             section="stock_result_next"
             toolId="stock-calculator"
-            heading="算完損益，先把投資方法補齊"
-            intro="手續費和稅算清楚只是第一步，長期報酬更看投入紀律。以下為合作推廣連結：試算本身完全免費，點不點都不影響試算結果與數字。"
+            heading="投資書單（合作連結）"
+            intro=""
             slots={[
                 { partnerId: 'book-etf-investing', title: '《阿甘投資法（執行篇）》（Readmoo）', desc: '不看盤、不選股、不挑買點，用指數化投資執行定期定額。', offerType: 'book', href: 'https://moo.im/a/5lqrJL' },
                 { partnerId: 'book-finance-start', title: '《持續買進》（Readmoo）', desc: '存錢與致富的實證方法：先排好預算與緊急預備金，再談持續買進。', offerType: 'book', href: 'https://moo.im/a/dzCLMZ' },

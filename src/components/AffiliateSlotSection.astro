@@ -22,7 +22,7 @@ const { section, toolId, heading, intro, slots, disclosure } = Astro.props;
 ---
 
 <h2>{heading}</h2>
-<p>{intro}</p>
+{intro && <p>{intro}</p>}
 <div class="grid gap-3 sm:grid-cols-2" data-affiliate-section={section}>
     {slots.map((slot) => (
         <a href={slot.href} rel="sponsored nofollow noopener" target="_blank" class="block text-left border-t border-[#E3DCCB] pt-4 transition-all" data-partner-id={slot.partnerId} data-partner-placement={section} data-offer-type={slot.offerType} data-partner-status="active">

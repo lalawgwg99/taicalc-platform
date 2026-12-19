@@ -52,7 +52,6 @@ const faqs = [
 
 <ToolLayout kicker="持有股數和每股配息填進去，扣補充保費後實領多少、年化配息率多少。" title={title} description={description} keywords={keywords} category="存錢投資與還債" faqs={faqs} lastUpdated={toolLastUpdated['/tools/etf-dividend-calculator']}>
     <div slot="tool">
-        <p class="text-sm text-ink-600 mb-3">0050 一張領 <strong class="text-ink-800">1,600 元</strong>（2026 全年每單位配 1.6 元：1 月 1.0 元＋7 月 0.6 元）。輸入股數與每單位配息，立刻算實拿。</p>
         <div class="tool-tabs" role="tablist" aria-label="ETF 功能切換">
             <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">配息試算</button>
             <button type="button" data-tabbtn="etfvs" role="tab" aria-selected="false">三檔比較</button>
@@ -114,9 +113,9 @@ const faqs = [
                 </tbody>
             </table>
         </div>
-        <DataFigure compact title="0050 持有越多，全年實領差多少" caption="2026 年全年每單位配 1.6 元；100 張兩次單次都達 2 萬元門檻，已扣補充保費。" source="下一期金額以元大投信公告為準。" items={[{label:'持有 1 張',value:1600,display:'1,600 元'},{label:'持有 10 張',value:16000,display:'16,000 元'},{label:'持有 100 張',value:156624,display:'156,624 元'}]} />
         <p class="text-xs text-ink-500 leading-relaxed mt-3">1 張、10 張單次配息未達 20,000 元門檻，不扣補充保費；100 張兩次單次都達門檻，扣補充保費共 3,376 元（100,000×2.11%＝2,110 元、60,000×2.11%＝1,266 元），全年實領 156,624 元。下一期預計 2027 年 1 月除息，金額待元大投信公告。5 張、20 張、50 張的完整對照見<a href="/blog/2026-0050-dividend-calculator-guide" class="underline underline-offset-2">2026 0050 配息怎麼算</a>。</p>
-        <h3 class="text-sm font-medium text-ink-600 mt-5 mb-2">12 月除息行事曆：12/16 除息檔</h3>
+        <details class="advanced-fold">
+            <summary>12 月除息行事曆：12/16 除息檔（點開看）</summary>
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
                 <thead>
@@ -136,6 +135,7 @@ const faqs = [
             </table>
         </div>
         <p class="text-xs text-ink-500 leading-relaxed mt-3">想參與 12 月這波配息，最晚 12/15 收盤前持有。上表三檔的實際配息金額將於 12/14 正式公布，現為投信期前公告的預估值。配息不是報酬保證，除息後股價會同步下修，實際以各投信公告為準。個股方面，台積電（2330）12/10 除息、每股配 7 元（一張領 7,000 元），12/9 為最後買進日，2027/1/7 發放（台積電公告）。</p>
+        </details>
     </div>
 
     <style>
@@ -154,7 +154,7 @@ const faqs = [
             section="etf_result_next"
             toolId="etf-dividend-calculator"
             heading="定期定額之前，先把觀念補齊"
-            intro="配息與總報酬的差別搞懂了，再決定張數不遲。以下為合作推廣連結：試算本身完全免費，點不點都不影響試算結果與數字。"
+            intro="配息與總報酬的差別搞懂了，再決定張數不遲。"
             slots={[
                 { partnerId: 'book-etf-investing', title: '《阿甘投資法（執行篇）》（Readmoo）', desc: '不看盤、不選股、不挑買點，用指數化投資執行定期定額。', offerType: 'book', href: 'https://moo.im/a/5lqrJL' },
                 { partnerId: 'book-finance-start', title: '《持續買進》（Readmoo）', desc: '存錢與致富的實證方法：先排好預算與緊急預備金，再談持續買進。', offerType: 'book', href: 'https://moo.im/a/dzCLMZ' },

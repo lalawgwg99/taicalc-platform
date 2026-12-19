@@ -14,14 +14,14 @@ const tools = [
     {
         href: "/care/institution-subsidy",
         label: "住宿式機構補助試算",
-        desc: "政府每月最高補助 15,000 元，一年最高 18 萬，不看你賺多少。扣掉補助，每月還要自己出多少",
-        big: "15,000 元/月",
+        desc: "政府每月最高補助 15,000 元，一年最高 18 萬。月費 45,000 元扣掉補助，自己出 30,000 元",
+        big: "30,000 元/月自付範例",
     },
     {
         href: "/care/home-vs-institution",
         label: "在家還是住機構",
-        desc: "補助、尿布耗材、家人請假少賺的錢都算進去，兩邊每月差多少，比給你看",
-        big: "19,048 元/月補助範例",
+        desc: "CMS 4 級一般戶額度用滿，自己出 3,907 元，政府出 19,048 元。耗材與家人請假也算進去比",
+        big: "3,907 元/月自付範例",
     },
 ];
 
@@ -35,15 +35,9 @@ const compare = [
     { href: "/care/institution-subsidy", label: "住機構", note: "月費 45,000 扣掉補助 15,000", amount: "30,000", bar: 100, color: "#A58436" },
 ];
 
-const articles = [
-    { href: "/care/foreign-caregiver", label: "外籍看護每月要花多少" },
-    { href: "/care/institution-subsidy", label: "住宿機構補助怎麼申請" },
-    { href: "/care/home-vs-institution", label: "在家照顧 vs 住機構總成本" },
-];
-
 const assistiveDevices = [
-    { href: "https://shopee.tw/product/5585436/18290504700", label: "便盆椅／沐浴椅", desc: "恆伸鋁合金可收合，可架在傳統馬桶上，洗澡如廁一張搞定" },
-    { href: "https://shopee.tw/product/5818161/9698419699", label: "馬桶增高器", desc: "光星 NOVA 有扶手、高度三段可調，起身坐下膝蓋少出力" },
+    { href: "https://shopee.tw/product/5585436/18290504700", label: "便盆椅／沐浴椅", desc: "恆伸鋁合金可收合，可架在傳統馬桶上" },
+    { href: "https://shopee.tw/product/5818161/9698419699", label: "馬桶增高器", desc: "光星 NOVA 有扶手、高度三段可調" },
     { href: "https://shopee.tw/product/5585436/1710542952", label: "單支拐杖（鋁製）", desc: "光星鋁合金拐杖，高度可調，台灣製" },
     { href: "https://shopee.tw/product/101928539/2277232749", label: "助行器", desc: "恆伸鋁合金ㄇ型助行器，可折疊收合" },
     { href: "https://shopee.tw/product/5585436/64132475", label: "輪椅", desc: "康揚鋁合金輪椅飛揚 100，居家外出都適用" },
@@ -53,23 +47,24 @@ const assistiveDevices = [
 <Layout title={title} description={description} fullWidth>
     <div class="mx-auto max-w-[80rem] px-4 md:px-6 pb-24">
         <header class="pt-10 md:pt-16 pb-8 border-b border-[#E3DCCB]">
-            <p class="text-[0.8rem] font-bold tracking-[0.22em] text-[#A58436] mb-3">長照專區</p>
             <h1 class="font-serif text-[2rem] md:text-[2.75rem] font-bold leading-tight text-[#161511]">
-                家裡有人需要照顧，<br />先把錢算清楚
+                三種照顧方式，<br />每月自己要出多少
             </h1>
             <p class="mt-4 text-[0.95rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
-                在家照顧、住機構、請外籍看護，三種方式每月要花多少錢，這頁先給你一個底。
                 還沒評估過，先打 1966 申請評估，前 5 分鐘免費。
-                評估會給一個等級，叫 CMS，數字越大，代表需要幫忙的地方越多，補助也越多。
-                負責評估和安排服務的單位叫照管中心，之後很多事都要跟他們聯絡。
             </p>
+            <details class="mt-3 max-w-[42rem]">
+                <summary class="flex min-h-[44px] cursor-pointer items-center text-[0.9rem] font-semibold text-[#1D4B34]">第一次申請，先看這裡</summary>
+                <p class="mt-1 text-[0.9rem] leading-[1.9] text-[#5C665D]">
+                    評估會給一個等級，叫 CMS，數字越大，代表需要幫忙的地方越多，補助也越多。
+                    負責評估和安排服務的單位叫照管中心，之後很多事都要跟他們聯絡。
+                </p>
+            </details>
         </header>
 
         <section class="py-10 border-b border-[#E3DCCB]" aria-label="三種照顧方式每月自付對照">
-            <h2 class="font-serif text-[1.375rem] md:text-[1.625rem] font-bold text-[#161511]">三種方式，每月自己要出多少</h2>
             <p class="mt-2 text-[0.95rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
-                先看一個範例：CMS 4 級、一般戶。長條越長，每月自己出的錢越多。
-                這只是讓你有個底，你家的數字點進去算。
+                範例：CMS 4 級、一般戶、額度用滿。點任一列算你家的。
             </p>
             <div class="mt-8 space-y-7">
                 {compare.map((row) => (
@@ -86,11 +81,14 @@ const assistiveDevices = [
                     </a>
                 ))}
             </div>
-            <p class="mt-6 text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
-                在家照顧的 3,907 元是把補助額度用滿時自己出的那份，政府另外幫你出 19,048 元；
-                尿布耗材、家人請假少賺的錢還沒算進去。住機構的月費 45,000 元是平均參考值，
-                每家機構不一樣，簽約前先問清楚。外籍看護不含吃住，第一年另有一次性的仲介費。
-            </p>
+            <details class="mt-6 max-w-[42rem]">
+                <summary class="flex min-h-[44px] cursor-pointer items-center text-[0.9rem] font-semibold text-[#1D4B34]">這些數字怎麼算／沒算進去的</summary>
+                <p class="mt-1 text-[0.85rem] leading-[1.9] text-[#5C665D]">
+                    在家照顧的 3,907 元是把補助額度用滿時自己出的那份，政府另外幫你出 19,048 元；
+                    尿布耗材、家人請假少賺的錢還沒算進去。住機構的月費 45,000 元是平均參考值，
+                    每家機構不一樣，簽約前先問清楚。外籍看護不含吃住，第一年另有一次性的仲介費。
+                </p>
+            </details>
         </section>
 
         <section class="py-10" aria-label="長照試算工具">
@@ -107,9 +105,6 @@ const assistiveDevices = [
 
         <section class="py-4" aria-label="照顧之後每月要用的工具">
             <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-2">照顧開始之後，每月要用的</h2>
-            <p class="text-[0.9rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
-                錢算清楚只是第一步。發薪給看護、跟兄弟姊妹分攤費用，這兩件每月都會遇到，下面兩個免費工具幫你算好、寫清楚。
-            </p>
             <ul class="mt-2">
                 <li class="border-b border-[#E3DCCB]">
                     <a href="https://carepilot1966.com/tools/family-split?utm_source=taicalc&utm_medium=care&utm_campaign=family-split" class="flex min-h-[44px] items-center justify-between gap-4 py-4 transition-colors group">
@@ -132,19 +127,8 @@ const assistiveDevices = [
             </ul>
         </section>
 
-        <section class="py-4" aria-label="長照文章">
-            <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-4">先看懂，再決定</h2>
-            <ul>
-                {articles.map((article) => (
-                    <li class="border-b border-[#E3DCCB]">
-                        <a href={article.href} class="flex min-h-[44px] items-center justify-between gap-4 py-3 text-[0.95rem] font-medium text-[#1C1B1A] hover:text-[#1D4B34] transition-colors">
-                            {article.label}
-                            <span aria-hidden="true">→</span>
-                        </a>
-                    </li>
-                ))}
-            </ul>
-            <p class="mt-8 text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
+        <section class="py-4" aria-label="數字依據">
+            <p class="text-[0.85rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
                 這裡的數字照《長期照顧服務申請及給付辦法》和衛生福利部的公告算。
                 「部分負擔」就是自己要出的那一份，小數點後直接捨去。
                 每個家庭的情況不同，最後補助多少，以照管中心核定的為準。

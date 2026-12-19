@@ -72,8 +72,7 @@ const faqs = [
             <StudentLoanCalculator client:load />
         </section>
 
-        <section class="sl-section" id="scenarios" aria-label="三種常見申貸情境">
-            <h2 class="sl-h2">三種常見申貸情境</h2>
+        <details class="sl-section advanced-fold" id="scenarios"><summary>三種常見申貸情境（點開看）</summary>
             <p class="sl-lead">皆以 8 學期／96 期、年利率 0.775% 試算，括號內是舊制 1.775% 的月付：</p>
             <div class="sl-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
@@ -91,12 +90,11 @@ const faqs = [
                 </tbody>
             </table></div>
             <p class="text-xs text-ink-400 mt-2">月付四捨五入至元，總利息＝月付×期數−本金。學期數不同、期數跟著變，月付與總利息用上方計算機填自己的數字最準。</p>
-        </section>
+        </details>
 
-        <section class="sl-section" id="new-system" aria-label="新制說明">
-            <h2 class="sl-h2">新制說明（2026/8/1 起已施行）</h2>
+        <details class="sl-section advanced-fold" id="new-system"><summary>新制說明（2026/8/1 起已施行）（點開看）</summary>
             <p class="sl-lead">行政院 2026/5/27 宣布「學貸利息再調降」，2026/8/1 起實施三件事：<strong>在學期間一律免利息</strong>（政府全額負擔）、<strong>寬限期從 1 年延長為 2 年</strong>、<strong>學生負擔利率從 1.775% 降到 0.775%</strong>（政府多補貼 1%）。2025 年 6 月及 114 學年度第 1、2 學期畢業者適用 2 年寬限期；更早畢業、已經開始還款者維持原來的 1 年寬限期，利率同樣降到 0.775%。法源：就學貸款辦法（115/6/10 修正發布、115/8/1 施行）第 11 條。</p>
-        </section>
+        </details>
     </div>
 
     <style>

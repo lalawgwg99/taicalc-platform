@@ -70,16 +70,16 @@ const sources = [
 ];
 ---
 
-<ToolLayout kicker="跑單收入扣掉油錢、保養和折舊，每月真正入袋多少、時薪多少。（勞健保自付不在本工具內，工會投保保費另計。）" title={title} description={description} keywords={keywords} category="領薪水與工作" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/delivery-income-calculator']}>
+<ToolLayout kicker="跑單收入扣掉油錢、保養和折舊，每月真正入袋多少、時薪多少。" title={title} description={description} keywords={keywords} category="領薪水與工作" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/delivery-income-calculator']}>
     <DeliveryIncomeCalculator client:load slot="tool" />
 
     <div slot="after-tool">
-        <DataFigure compact title="跑越多，淨時薪越高一點" caption="每月估計淨收入；假設每服務小時 400 元、保險折舊每月 1,500 元。專職已打八折（173 小時→138 小時）。" source="用本頁計算機公式實算，明細見下方「算法和規定」速查表。" items={[{label:'假日兼職 40 小時（淨時薪約 333 元）',value:13307,display:'約 13,307 元'},{label:'下班兼職 60 小時（淨時薪約 345 元）',value:20710,display:'約 20,710 元'},{label:'專職衝刺 138 小時（淨時薪約 359 元）',value:49584,display:'約 49,584 元'}]} />
+        <DataFigure compact title="跑越多，淨時薪越高一點" caption="每月估計淨收入；假設每服務小時 400 元、保險折舊每月 1,500 元。專職已打八折（173 小時→138 小時）。" source="明細見下方「算法和規定」速查表。" items={[{label:'假日兼職 40 小時（淨時薪約 333 元）',value:13307,display:'約 13,307 元'},{label:'下班兼職 60 小時（淨時薪約 345 元）',value:20710,display:'約 20,710 元'},{label:'專職衝刺 138 小時（淨時薪約 359 元）',value:49584,display:'約 49,584 元'}]} />
         <AffiliateSlotSection
             section="delivery_result_next"
             toolId="delivery-income-calculator"
-            heading="跑單裝備先備好，少跑一趟維修"
-            intro="手機支架鬆掉、導航看不清，都是跑單時最煩的小事。以下為合作推廣連結：試算本身完全免費，點不點都不影響試算結果與數字。"
+            heading="跑單裝備（合作連結）"
+            intro=""
             slots={[
                 { partnerId: 'coupang-delivery-gear', title: '酷澎：機車手機支架', desc: '點進去後在酷澎搜尋「機車手機支架」比價，挑防震、好拆裝的款式；規格與價格以賣場頁面為準。', offerType: 'gear', href: 'https://affone.site/track/clicks/9197/c627c2bc9b0727d9fc82ec23d62e9e44256645c863b2a0f90e61bb0271401de3c021e7e5593c99616c?t=https%253A%252F%252Fwww.tw.coupang.com%252Fsearch%253Fq%253D%25E6%25A9%259F%25E8%25BB%258A%25E6%2589%258B%25E6%25A9%259F%25E6%2594%25AF%25E6%259E%25B6' },
             ]}

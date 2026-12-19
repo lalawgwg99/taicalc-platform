@@ -43,13 +43,11 @@ const blogListSchema = JSON.stringify({
     <section class="editorial-blog py-12 md:py-16 max-w-4xl mx-auto" aria-label="專欄文章">
         <header class="editorial-blog-header reveal" data-reveal>
             <div>
-                <p class="editorial-kicker">專欄文章</p>
-                <h1>TaiCalc<br />生活與財務</h1>
+                <h1>專欄文章</h1>
             </div>
             <div class="editorial-blog-count">
                 <strong>{posts.length}</strong>
                 <span>篇文章</span>
-                <p>薪資、稅務、居住與退休。</p>
             </div>
         </header>
 
@@ -79,7 +77,7 @@ const blogListSchema = JSON.stringify({
                     </button>
                 ))}
             </div>
-            <p id="blog-filter-status" class="blog-filter-status" aria-live="polite">
+            <p id="blog-filter-status" class="sr-only" aria-live="polite">
                 目前顯示全部 {posts.length} 篇文章
             </p>
         </div>

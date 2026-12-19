@@ -55,7 +55,7 @@ const seasonal = [
         href: '/tools/year-end-bonus-calculator',
         name: '年終獎金試算',
         desc: '公司先扣掉稅和健保費，你實際拿到多少',
-        feel: '年終 90,501 元會先被扣 4,525 元，90,500 元免預扣所得稅——就差 1 元。',
+        feel: '',
     },
     {
         href: '/tools/electricity-calculator',
@@ -73,13 +73,13 @@ const seasonal = [
         href: '/tools/split-calculator',
         name: '分帳計算機',
         desc: '誰先付了多少填進去，算好誰該轉給誰，直接貼到 LINE',
-        feel: '6 人聚餐 4,620 元，每人 770 元。',
+        feel: '',
     },
     {
         href: '/tools/retirement-combined-calculator',
         name: '退休金合併試算',
         desc: '勞保、勞退、國保三筆加起來，退休後每月有多少、還差多少',
-        feel: '一筆一筆看都覺得還可以，加起來才知道到底夠不夠。',
+        feel: '',
     },
     {
         href: '/tools/etf-dividend-calculator',
@@ -428,7 +428,7 @@ const toolListSchema = JSON.stringify({
         <div class="book-col">
           <div class="book-hero-grid">
             <div>
-            <p class="book-kicker">台灣生活計算工具 · {listedToolsCount} 支 · {platformGovernance.dataYear}</p>
+            <p class="book-kicker">{listedToolsCount} 支工具 · {platformGovernance.dataYear} 規定</p>
             <h1 class="book-h1">
                 這筆錢到底多少？<br />先算給你看。
             </h1>
@@ -458,7 +458,7 @@ const toolListSchema = JSON.stringify({
             <div class="book-answer">
                 <p class="book-answer-lab">年終季先看這筆</p>
                 <p class="book-answer-big">差 1 元，扣 4,525 元</p>
-                <p>年終領 90,501 元，公司先預扣所得稅 4,525 元；領 90,500 元免預扣所得稅。你的年終會被扣多少？</p>
+                <p>年終領 90,501 元，公司先預扣所得稅 4,525 元；領 90,500 元免預扣所得稅。</p>
                 <a href="/tools/year-end-bonus-calculator" class="book-answer-cta" data-sfx="tap">算我的年終 →</a>
             </div>
             </div>
@@ -479,9 +479,7 @@ const toolListSchema = JSON.stringify({
 
     <section id="seasonal" class="book-section">
         <div class="book-col">
-            <p class="book-kicker">這個月大家在算</p>
-            <h2 class="book-h2" style="margin-top: .6rem;">最近最常用這 6 支</h2>
-            <p class="book-sec-note" style="margin-top: .4rem;">12 月先算年終；明年（116 年）新規定上路前，也先看一眼。</p>
+            <h2 class="book-h2">12–1 月先算這 6 支</h2>
             <ol class="book-seasonal">
                 {seasonal.map((item, i) => (
                     <li>
@@ -490,7 +488,7 @@ const toolListSchema = JSON.stringify({
                             <span class="book-season-body">
                                 <span class="book-season-title">{item.name}</span>
                                 <span class="book-season-desc" style="display: block;">{item.desc}</span>
-                                <span class="book-season-feel" style="display: block;">{item.feel}</span>
+                                {item.feel && <span class="book-season-feel" style="display: block;">{item.feel}</span>}
                             </span>
                             <span class="book-season-arrow" aria-hidden="true">→</span>
                         </a>
@@ -502,8 +500,7 @@ const toolListSchema = JSON.stringify({
 
     <section id="tools" class="book-section">
         <div class="book-col">
-            <p class="book-kicker">照生活情境找</p>
-            <h2 class="book-h2" style="margin-top: .6rem;">全部工具都在這裡</h2>
+            <h2 class="book-h2">依情境找工具</h2>
 
             <div class="book-dir-grid">
             {displayGroups.map((group, groupIndex) => (
@@ -549,17 +546,16 @@ const toolListSchema = JSON.stringify({
             ))}
 
             </div>
-            <a href="/tools" class="book-all-tools">看全部工具 →</a>
+            <a href="/tools" class="book-all-tools">搜尋／篩選全部工具 →</a>
         </div>
     </section>
     <section id="news" class="book-section reveal" data-reveal>
         <div class="book-col">
             <div class="book-sec-head">
                 <div>
-                    <p class="book-kicker">跟錢有關的新聞</p>
-                    <h2 class="book-h2">最近有什麼新規定</h2>
+                    <h2 class="book-h2">新規定與新聞</h2>
                 </div>
-                <p class="book-sec-note">每天更新 · {homeNews.updatedAt}</p>
+                <p class="book-sec-note">更新於 {homeNews.updatedAt}</p>
             </div>
             <div class="book-news-list">
                 {homeNews.items.map((n) => (
@@ -588,8 +584,7 @@ const toolListSchema = JSON.stringify({
         <div class="book-col">
             <div class="book-sec-head">
                 <div>
-                    <p class="book-kicker">慢慢看</p>
-                    <h2 class="book-h2">最近寫的文章</h2>
+                    <h2 class="book-h2">最新文章</h2>
                 </div>
                 <a href="/blog" class="book-more-link">看全部文章 →</a>
             </div>
@@ -612,8 +607,7 @@ const toolListSchema = JSON.stringify({
 
     <section class="book-section reveal" data-reveal>
         <div class="book-col book-col-narrow">
-            <p class="book-kicker">先講清楚</p>
-            <h2 class="book-h2">大家常問的</h2>
+            <h2 class="book-h2">常見問題</h2>
             <div style="margin-top: 1.6rem;">
                 {homeFaqs.map((faq) => (
                     <details class="book-faq group">
@@ -629,11 +623,6 @@ const toolListSchema = JSON.stringify({
 
     <section id="footer-note" class="book-footer-note">
         <div class="book-col">
-            <p class="book-kicker">講一句實在的</p>
-            <h2>先算清楚，心裡就有底。</h2>
-            <p>
-                TaiCalc 幫台灣人算生活裡的帳：薪水拿到多少、電費繳多少、房貸每月多少、退休夠不夠。每支工具的算法都對過官方公告，算出來多少就寫多少，不湊整數。你填的數字只留在自己的裝置上。
-            </p>
             <p class="book-proofread">
                 算法最後核對 {platformGovernance.updatedAt}，依據財政部、勞動部等官方公告。發現算錯了，<a href="mailto:mumu9988@muse.ai">寫信告訴我們 →</a>
             </p>

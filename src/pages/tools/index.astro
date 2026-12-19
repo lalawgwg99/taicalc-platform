@@ -193,9 +193,8 @@ const itemListSchema = JSON.stringify({
     <script type="application/ld+json" set:html={itemListSchema} slot="head" />
     <div class="book-tools" id="tools-directory" data-synonyms={synonymsJson}>
         <div class="book-col pt-6 pb-10 md:pt-10 md:pb-14">
-            <p class="book-kicker">INDEX · 全部工具都在這裡</p>
             <h1 class="book-h1">全部工具</h1>
-            <p class="book-sub">{listedToolsCount} 支工具，照情境分 7 組，點進去填幾個數字就知道答案。</p>
+            <p class="book-sub">照情境分 {displayGroups.length} 組，或直接搜尋。</p>
 
             <div class="tools-controls">
                 <div class="tools-search-row">
@@ -226,7 +225,7 @@ const itemListSchema = JSON.stringify({
                         );
                     })}
                 </div>
-                <p id="tools-filter-status" class="tools-status" aria-live="polite">
+                <p id="tools-filter-status" class="sr-only" aria-live="polite">
                     目前顯示全部 {listedToolsCount} 支工具
                 </p>
             </div>
@@ -241,7 +240,6 @@ const itemListSchema = JSON.stringify({
                         <div class="book-group-meta">
                             <span class="book-num">{String(groupIndex + 1).padStart(2, '0')}</span>
                             <h2 class="book-group-title">{group.title}</h2>
-                            <p class="book-group-desc">{group.desc}</p>
                         </div>
                     </div>
                     <ul class="book-list">

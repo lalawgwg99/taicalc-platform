@@ -21,17 +21,14 @@ const fmtDeadline = (date: string) => {
 
         <h1 class="text-[26px] font-bold leading-tight md:text-3xl">我的試算</h1>
         <p class="mt-2 text-[15px] leading-7 text-ink-600">
-            你在工具頁按「存下這次試算」，數字就會留在這裡。下面先看你的退休缺口時間軸，存檔明細在後面。
-        </p>
-        <p class="mt-1 text-sm leading-6 text-ink-500">
-            資料只存在這台裝置的瀏覽器裡，不會上傳到任何伺服器，不用註冊帳號。換裝置或清除瀏覽資料，紀錄就會不見。
+            存下的試算只存在這台裝置，不上傳；換裝置或清除瀏覽資料，紀錄就會不見。
         </p>
         </div>
 
         <section id="timeline" class="mt-6 md:mt-8" aria-label="退休缺口時間軸">
             <h2 class="text-[22px] font-bold leading-tight text-ink-800">退休缺口時間軸</h2>
             <p class="mt-1 max-w-3xl text-sm leading-6 text-ink-500">
-                用你存下的薪資與退休合併試算重算：現在實拿、每月可存、距退休幾年、退休後每月領多少、離目標還差多少。點節點連結回工具帶著原參數微調，存下新的一筆這裡自動更新。
+                用存下的薪資與退休試算重算。點節點回工具調整，存新的一筆自動更新。
             </p>
             <div id="timeline-root" class="mt-6"></div>
             <noscript><p class="mt-4 text-sm leading-6 text-ink-500">時間軸需要 JavaScript 讀取這台裝置上的存檔；開啟後重新整理即可。</p></noscript>
@@ -51,7 +48,7 @@ const fmtDeadline = (date: string) => {
 
         <div class="mt-6 border-t border-[#E3DCCB] pt-5 md:mt-8 md:pt-6">
             <h2 class="text-lg font-bold">AI 財務體檢</h2>
-            <p class="mt-1 text-sm leading-6 text-ink-500">AI 會看你存下的紀錄，幫你看出變化、給一個小建議。結果僅供參考，不是投資建議。按下才會把紀錄送去分析，平常不會上傳。</p>
+            <p class="mt-1 text-sm leading-6 text-ink-500">按下後，存下的紀錄會送去分析；平常不上傳。結果不是投資建議。</p>
             <button
                 id="health-check-btn"
                 type="button"
@@ -67,9 +64,9 @@ const fmtDeadline = (date: string) => {
         </div>
 
         <section class="mt-7 border-t border-[#E3DCCB] pt-5 md:mt-10 md:pt-6" aria-label="重要期限提醒">
-            <h2 class="text-lg font-bold">重要期限，別錯過</h2>
+            <h2 class="text-lg font-bold">重要期限</h2>
             <p class="mt-1 text-sm leading-6 text-ink-500">
-                按「加入行事曆」會下載一個提醒檔（.ics），打開後存進你的行事曆，截止前 3 天和前一天會各提醒一次。不用註冊，檔案在你的裝置上直接產生。
+                加入行事曆後，截止前 3 天與前 1 天各提醒一次。
                 今年制度有變的 6 件事（最低工資、勞保費率、健保待公告等）整理在<a href="/annual-checklist" class="font-semibold text-[#1D4B34] underline underline-offset-4">2027 年度必算清單</a>。
             </p>
             <div class="deadline-list">
@@ -103,7 +100,7 @@ const fmtDeadline = (date: string) => {
         <section id="reminder-signup" class="mt-7 border-t border-[#E3DCCB] pt-5 md:mt-10 md:pt-6" aria-label="期限提醒登記">
             <h2 class="text-lg font-bold">新制與期限，用 email 提醒你</h2>
             <p class="mt-1 text-sm leading-6 text-ink-500">
-                最低工資、勞健保級距、補助與報稅期限有變動時寄一封信提醒。做法很老實：填好 email 按登記，會打開你的信箱 App，<strong class="text-ink-700">把信寄出才算登記完成</strong>；之後由人工整理名單寄送，不賣名單、不寄廣告，回信寫「退訂」就不再寄。
+                最低工資、勞健保級距、補助與報稅期限有變動時寄信提醒。填 email 按登記後會打開信箱 App，<strong class="text-ink-700">寄出才算登記完成</strong>。人工寄送、不賣名單，回信寫「退訂」即停止。
             </p>
             <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label class="sr-only" for="subscribe-email">你的 email</label>
@@ -131,7 +128,7 @@ const fmtDeadline = (date: string) => {
                     type="button"
                     class="inline-flex min-h-[44px] items-center font-semibold text-[#1D4B34] underline underline-offset-4"
                 >
-                    複製信箱（mumu9988@muse.ai）
+                    複製聯絡信箱
                 </button>
                 <button
                     id="copy-mail-body-btn"

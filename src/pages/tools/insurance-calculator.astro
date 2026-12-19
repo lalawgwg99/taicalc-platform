@@ -86,6 +86,8 @@ const faqs = [
     <div slot="after-tool" id="insurance-2027" class="card-surface mt-6 p-5">
         <h3 class="text-lg font-bold text-ink-800 mb-2">116 年保費對照：月薪 4 萬多繳 40 元、5 萬多繳 46 元</h3>
         <p class="text-sm text-ink-600 leading-relaxed mb-3">結論先講：2027 年 1 月 1 日起勞保費率 12.5% 升到 13%（已公告），月薪不變的人每月多繳 40～46 元，老闆同步多付。下表八個級距逐筆實算（一般受僱勞工、無眷屬）；健保 57 級分級表正式公告未發布，健保欄以衛福部預告草案暫估，公告後更新。輸入你的月薪，上方計算區會即時逐項對照。</p>
+        <details class="advanced-fold">
+            <summary>116 年八級距對照表與勞保分級表（點開看）</summary>
         <DataFigure compact title="沒加薪，2027 年每月保費多多少" caption="一般受僱勞工、無眷屬；差額來自勞保費率 12.5% 升到 13%。健保先用草案暫估。" source="逐級數字見下方對照表。" items={[{label:'月薪 40,000 元',value:40,display:'多 40 元'},{label:'月薪 45,000 元',value:46,display:'多 46 元'},{label:'月薪 50,000 元',value:46,display:'多 46 元'},{label:'月薪 60,000 元',value:46,display:'多 46 元'}]} />
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
@@ -136,6 +138,7 @@ const faqs = [
             </table>
         </div>
         <p class="text-xs text-ink-500 leading-relaxed mt-3">就業保險投保薪資上限 50,600 元為勞動部 2026 年 12 月 3 日預告草案，正式公告後 2027 年 1 月 1 日生效；照案實施時月薪 50,600 元以上就保費每月再多約 9 元，上表暫以現行上限 45,800 元計算。健保草案逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>；實拿差多少見<a href="/tools/salary-calculator#salary-2027" class="underline underline-offset-2">薪資頁 116 年實拿對照</a>。</p>
+        </details>
     </div>
 
     <div slot="article">

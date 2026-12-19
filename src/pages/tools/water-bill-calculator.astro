@@ -90,7 +90,7 @@ const faqs = [
 
         <section class="wb-section" id="households" aria-label="五種家庭實際水費">
             <h2 class="wb-h2">五種家庭的實際水費</h2>
-            <p class="wb-lead">直接看數字最有感，皆以台水、20mm 水表、兩個月抄表試算：</p>
+            <p class="wb-lead">皆以台水、20mm 水表、兩個月抄表試算：</p>
             <div class="wb-tablewrap"><table class="w-full text-sm border-collapse">
                 <thead>
                     <tr class="border-b border-paper-300 text-left text-ink-400">
@@ -108,7 +108,7 @@ const faqs = [
                     <tr><td class="py-2 pr-3 whitespace-nowrap">用水大戶</td><td class="py-2 pr-3 whitespace-nowrap">110 度</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">1,782 元</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 891 元</td></tr>
                 </tbody>
             </table></div>
-            <p class="text-xs text-ink-400 mt-2">以上含污水下水道使用費 5 元／度、清除處理費 0 元；你家縣市代徵單價不同，總額會差一點，用上方計算機填自己的單價最準。110 度那列的用水費 1,107.75 元與台水官網範例完全一致。</p>
+            <p class="text-xs text-ink-400 mt-2">以上含污水下水道使用費 5 元／度、清除處理費 0 元；你家縣市代徵單價不同，總額會差一點，用上方計算機填自己的單價最準。</p>
         </section>
 
         <details class="wb-section wb-collapse" id="price-review" aria-label="水價研議追蹤">
@@ -117,12 +117,12 @@ const faqs = [
         </details>
     </div>
 
-    <section slot="after-tool" class="wb-section" aria-label="帳單對不起來">
-        <h2 class="wb-h2">帳單對不起來？先看這三件事</h2>
+    <details slot="after-tool" class="wb-section advanced-fold" aria-label="帳單對不起來">
+        <summary>帳單對不起來？先看這三件事（點開看）</summary>
         <p class="wb-lead"><strong>一、帳單是兩個月的。</strong>台水、北水一般用戶兩個月抄表一次，帳單一次收兩個月：用水費級距加倍、基本費收兩個月。拿一期總額除以 2 才是平均每月，別拿一期總額跟每月估的數字比。</p>
         <p class="wb-lead"><strong>二、代徵費佔了不少。</strong>以一期 40 度、台水 20mm 為例：用水費 336 元、基本費 71.4 元、回饋費 16 元、污水下水道 200 元，合計 623 元——代徵的污水費就佔了快三分之一。沒接污水下水道的用戶沒有這筆，總額會少很多。</p>
         <p class="wb-lead"><strong>三、度數跨段，單價跟著跳。</strong>水費是逐段累進，不是全部度數用最高段單價。以台水每月 51 度為例：前 50 度按第一至三段計價，只有第 51 度用 12.075 元。度數剛好卡在段界（每月 10／30／50 度）時，多 1 度就進下一段，本頁試算結果會直接提醒你。</p>
-    </section>
+    </details>
 
     <style>
         .wb-chips { position: sticky; top: 78px; z-index: 20; display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 0.75rem 0; margin-bottom: 1.5rem; border-bottom: 1px solid #E3DCCB; scrollbar-width: none; }

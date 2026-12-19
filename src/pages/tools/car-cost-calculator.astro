@@ -35,7 +35,8 @@ const faqs = [
     </div>
     <div data-modepanel="loan" role="tabpanel" hidden>
       <CarLoanCalculator client:visible />
-      <div class="prose prose-gray max-w-none mt-8 text-sm">
+      <details class="advanced-fold mt-8"><summary>車貸怎麼算（點開看）</summary>
+            <div class="prose prose-gray max-w-none mt-8 text-sm">
         <h2>月付怎麼算：先扣頭期，再攤還</h2>
         <p>車貸的貸款金額＝車價−頭期款，還款多採本息攤還：月付＝貸款金額×月利率×(1＋月利率)^期數÷[(1＋月利率)^期數−1]，月利率＝年利率÷12。車價 80 萬元、頭期 16 萬元（2 成）、年利率 4.5%、60 期：貸 64 萬元，月付約 11,932 元，總利息約 75,892 元，買車總支出（頭期＋全部還款）約 875,892 元——比全額現金多付的就是那 75,892 元利息。期數是月付最有感的槓桿：同樣條件拉長到 84 期，月付降到約 8,896 元，總利息卻變成約 107,273 元，多付約 3.1 萬元。決定期數前，先把總利息那一欄看完。</p>
         <h2>頭期款：多付直接省利息</h2>
@@ -52,8 +53,9 @@ const faqs = [
           <li>開辦費以撥付時內扣方式計入 APR；若費用另行支付，APR 數字略有差異，量級相同。提前清償違約金未計入，依契約確認。</li>
           <li>試算未含保險、稅費、領牌規費等購車雜支；完整持有成本見養車總成本模式。</li>
           <li>試算結果為成本估計，不構成貸款建議；實際利率、成數與核貸結果依個人信用條件、車輛鑑價與金融機構審核為準。</li>
-        </ul>
-      </div>
+        </ul>      </div>
+
+            </details>
     </div>
     <script is:inline>
       (function () {
