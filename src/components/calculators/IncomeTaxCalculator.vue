@@ -101,10 +101,10 @@
       </div>
 
       <div class="flex flex-wrap gap-x-5 gap-y-2">
-        <label class="flex items-center gap-2 text-xs text-ink-500 cursor-pointer">
+        <label class="flex min-h-[44px] items-center gap-2 text-xs text-ink-500 cursor-pointer">
           <input type="checkbox" v-model="selfAge70" class="w-4 h-4" /> 本人年滿 70 歲
         </label>
-        <label v-if="filingStatus === 'married'" class="flex items-center gap-2 text-xs text-ink-500 cursor-pointer">
+        <label v-if="filingStatus === 'married'" class="flex min-h-[44px] items-center gap-2 text-xs text-ink-500 cursor-pointer">
           <input type="checkbox" v-model="spouseAge70" class="w-4 h-4" /> 配偶年滿 70 歲
         </label>
       </div>
@@ -550,3 +550,8 @@ onMounted(() => {
   } catch {}
 });
 </script>
+
+<style scoped>
+/* 超大所得時主結果數字可斷行，避免 390px 橫向溢出；正常金額仍一行顯示 */
+.stat-value-lg { white-space: normal; overflow-wrap: anywhere; }
+</style>

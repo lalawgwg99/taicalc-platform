@@ -282,7 +282,7 @@
             <p class="text-sm font-medium text-ink-500">5 月補退稅預估（依較省算法）</p>
             <div class="mt-2 space-y-1.5">
               <div class="flex items-baseline justify-between gap-3"><span class="text-sm text-ink-600">應納稅額</span><span class="whitespace-nowrap text-base font-semibold text-ink-800 tabular-nums">{{ fmtMoney(result.payableTax) }}</span></div>
-              <div class="flex items-baseline justify-between gap-3"><span class="text-sm text-ink-600">已扣繳</span><span class="whitespace-nowrap text-base font-semibold text-ink-800 tabular-nums">{{ fmtMoney(withholdingTax) }}</span></div>
+              <div class="flex items-baseline justify-between gap-3"><span class="text-sm text-ink-600">已扣繳</span><span class="whitespace-nowrap text-base font-semibold text-ink-800 tabular-nums">{{ fmtMoney(safeWithholding) }}</span></div>
             </div>
             <p class="mt-3">
               <span class="text-sm font-semibold" :class="result.settlementKind === 'refund' ? 'text-brand-700' : 'text-ink-700'">{{ settlementLabel }}</span>
@@ -362,6 +362,8 @@ const dependents = ref(0);
 const salaryIncome = ref(0);
 const otherIncome = ref(0);
 const withholdingTax = ref(0);
+// 已扣繳不可為負：打字可越過 min=0，計算與顯示一律箝制為 ≥0
+const safeWithholding = computed(() => Math.max(0, Number(withholdingTax.value) || 0));
 const singlePayment = ref(100000);
 const nhiExempt = ref(false);
 const selectedYear = ref('all');
@@ -417,7 +419,7 @@ const result = computed(() => calculateFreelanceTax({
   dependents: Number(dependents.value) || 0,
   salaryIncome: Number(salaryIncome.value) || 0,
   otherIncome: Number(otherIncome.value) || 0,
-  withholdingTax: Number(withholdingTax.value) || 0,
+  withholdingTax: safeWithholding.value,
 }));
 
 const hasIncome = computed(() => (Number(manualIncome.value) || 0) > 0);

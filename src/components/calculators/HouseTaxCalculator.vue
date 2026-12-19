@@ -6,7 +6,7 @@ import { vSyncChange } from '../../utils/vueSyncChange';
 
 const formatTWD = (n: number) => 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
 
-type CityGroup = 'metro' | 'nonmetro';
+type CityGroup = 'metro' | 'tainan' | 'nonmetro';
 type Usage = 'self' | 'single' | 'rental' | 'nonowner';
 
 const ASSESSED_CAP = 1000000000;
@@ -45,10 +45,14 @@ const usages: { value: Usage; label: string }[] = [
   { value: 'nonowner', label: '非自住' },
 ];
 
-// 其他住家用差別稅率：財政部公告範本，六都（直轄市組）與臺北市政府公告一致。
+// 其他住家用差別稅率：臺北、新北、桃園、臺中、高雄依財政部直轄市組基準
+// （2 戶內 3.2%、3～4 戶 3.8%、5～6 戶 4.2%、7 戶以上 4.8%）；
+// 臺南市依臺南市房屋稅徵收率自治條例（114/7/1 施行）第 3 條：
+// 2 戶以內 2.6%、3～4 戶 3.8%、5～6 戶 4.2%、7 戶以上 4.8%，與其他五都不同，須分開計算。
+// 其他縣市（含新竹縣、新竹市）依財政部非直轄市組基準：1 戶 2.6%、2～4 戶 3.2%、5～6 戶 3.8%、7 戶以上 4.8%。
 function nonownerRate(g: CityGroup, count: number): number {
-  if (g === 'metro') {
-    if (count <= 2) return 3.2;
+  if (g === 'metro' || g === 'tainan') {
+    if (count <= 2) return g === 'tainan' ? 2.6 : 3.2;
     if (count <= 4) return 3.8;
     if (count <= 6) return 4.2;
     return 4.8;
@@ -81,7 +85,7 @@ const singleTax = computed(() => Math.round(safeAssessed.value * 1.0 / 100));
 const extraVsSelf = computed(() => tax.value - selfTax.value);
 
 const usageLabel = computed(() => usages.find((u) => u.value === usage.value)?.label ?? '');
-const groupLabel = computed(() => group.value === 'metro' ? '直轄市（六都）' : '其他縣市（非直轄市組）');
+const groupLabel = computed(() => group.value === 'metro' ? '臺北／新北／桃園／臺中／高雄' : group.value === 'tainan' ? '臺南市' : '其他縣市（非直轄市組）');
 
 // 要件只留重點：短句條列，不寫成段落
 const notes = computed((): string[] => {
@@ -124,10 +128,11 @@ const notes = computed((): string[] => {
         <div class="field">
           <span>房屋所在縣市</span>
           <div class="flex flex-wrap gap-2" role="group" aria-label="縣市組別">
-            <button type="button" class="seg-btn" :class="{ 'seg-btn-active': group === 'metro' }" @click="group = 'metro'">六都</button>
+            <button type="button" class="seg-btn" :class="{ 'seg-btn-active': group === 'metro' }" @click="group = 'metro'">臺北／新北／桃園／臺中／高雄</button>
+            <button type="button" class="seg-btn" :class="{ 'seg-btn-active': group === 'tainan' }" @click="group = 'tainan'">臺南市</button>
             <button type="button" class="seg-btn" :class="{ 'seg-btn-active': group === 'nonmetro' }" @click="group = 'nonmetro'">其他縣市</button>
           </div>
-          <small>六都：臺北、新北、桃園、臺中、臺南、高雄</small>
+          <small>臺南市非自住 2 戶以內為 2.6%，與其他五都的 3.2% 不同，分開計算。</small>
         </div>
         <div class="field" style="grid-column: 1 / -1;">
           <span>使用類別</span>
@@ -176,7 +181,7 @@ const notes = computed((): string[] => {
       </div>
 
       <p class="mt-4 text-sm leading-6 text-[var(--color-muted)]">
-        稅率依財政部差別稅率範本（房屋稅 2.0，113/7/1 施行）；各縣市實際徵收率以自治條例為準，稅額以稅單為準。資料 2026-10。
+        稅率依財政部差別稅率基準（房屋稅 2.0，113/7/1 施行）與臺南市房屋稅徵收率自治條例（114/7/1 施行）；金門、連江等縣市另有規定，各縣市實際徵收率以自治條例為準，稅額以稅單為準。資料 2026-12。
       </p>
     </section>
   </div>

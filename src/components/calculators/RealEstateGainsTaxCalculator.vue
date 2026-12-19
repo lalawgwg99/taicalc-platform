@@ -70,10 +70,10 @@
         <template v-else>
         <div class="text-center mb-6">
           <p class="text-xs text-ink-400 font-bold uppercase tracking-wider mb-2">預估應納稅額</p>
-          <p class="receipt-main-value whitespace-nowrap">
+          <p class="receipt-main-value">
             <span class="text-2xl text-ink-400 align-top mr-1">$</span>{{ fmt(result.tax) }}
           </p>
-          <p class="mt-2 text-xs text-ink-400 whitespace-nowrap">課稅所得 ${{ fmt(result.taxableIncome) }}</p>
+          <p class="mt-2 text-xs text-ink-400">課稅所得 ${{ fmt(result.taxableIncome) }}</p>
           <p class="mt-1 text-xs text-ink-400">適用稅率 {{ rateLabel }}</p>
         </div>
 
@@ -186,3 +186,9 @@ const result = computed(() => calculateGainsTax({
 }));
 const rateLabel = computed(() => result.value.selfUseApplied ? '自用優惠 10%（400 萬以下免稅）' : `${(result.value.rate * 100).toFixed(0)}%`);
 </script>
+
+<style scoped>
+/* 超大金額時結果數字可斷行，避免 390px 橫向溢出；正常金額仍一行顯示 */
+.receipt-main-value, .calculator-subcard p { overflow-wrap: anywhere; }
+.receipt-main-value { white-space: normal; }
+</style>
