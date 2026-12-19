@@ -41,6 +41,9 @@
         },
         "defaultValue": {
           "type": "number"
+        },
+        "defaultValue2": {
+          "type": "number"
         }
       },
       "required": [

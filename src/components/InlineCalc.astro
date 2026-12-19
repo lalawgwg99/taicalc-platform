@@ -11,13 +11,16 @@
 import {
   HEALTH_INSURANCE_GRADES,
   HEALTH_INSURANCE_GRADES_2027_DRAFT,
+  SUPPLEMENTARY_HEALTH_RATE,
 } from '../data/calculators/taiwanInsurance';
 
 interface Props {
   type: string;
   defaultValue?: number;
+  // 雙輸入類型（如 etf-dividend 的每股配息）才用，見 REGISTRY 的 second
+  defaultValue2?: number;
 }
-const { type, defaultValue } = Astro.props;
+const { type, defaultValue, defaultValue2 } = Astro.props;
 
 const premium = (grade: number) => Math.round(grade * 0.0517 * 0.3);
 const gradeOf = (salary: number, table: readonly number[]) =>
@@ -33,6 +36,9 @@ const REGISTRY: Record<string, {
   toolLabel: string;
   saveName: string;
   note: string;
+  step?: string;
+  // 第二個輸入（選填）：目前只有 etf-dividend 用（每股配息）
+  second?: { inputLabel: string; unit: string; defaultValue: number; step: string };
 }> = {
   'nhi-2027': {
     title: '先算你自己的：2027 年健保費變多少',
@@ -78,17 +84,33 @@ const REGISTRY: Record<string, {
     saveName: '勞保年金提早領延後領對照（文章內嵌）',
     note: '假設民國 51 年以後出生（法定 65 歲）、65 歲時年資 35 年、繼續工作到請領：60 歲年資 30 年減給 20%，70 歲年資 40 年增給 20%。平均投保薪資不變、未計物價調整，實際以勞保局核定為準。',
   },
+  'etf-dividend': {
+    title: '先算你自己的：這次配息實領多少',
+    hint: '輸入持有股數（1 張＝1,000 股）和這次每股配息，馬上看扣完二代健保補充保費後實領多少，不用跳頁。預設是 10 張、每股配 1.0 元（0050 2026 年上半年）；下半年每股 0.6 元，把第二格改成 0.6 就好。',
+    inputLabel: '持有股數',
+    unit: '股',
+    defaultValue: 10000,
+    step: '1000',
+    second: { inputLabel: '這次每股配息', unit: '元', defaultValue: 1, step: '0.01' },
+    toolHref: '/tools/etf-dividend-calculator?sh=10000&dps=1&freq=2',
+    toolLabel: '連一年配息與配息率一起算 →',
+    saveName: 'ETF 配息試算（文章內嵌）',
+    note: '這裡算單次配息：單次達 20,000 元（含）整筆扣 2.11% 補充保費（計費上限 1,000 萬元），未達不扣；以整筆都是股利所得（54C）估算，實際只扣 54C 那一塊，資本利得與收益平準金不扣，看配息通知書組成。完整版的一年金額假設每次配一樣多，0050 上下半年金額不同，全年實領把兩次分別算再加總。',
+  },
 };
 
 const cfg = REGISTRY[type];
 if (!cfg) throw new Error(`InlineCalc: unknown type "${type}"，請先在 InlineCalc.astro REGISTRY 註冊`);
 const start = defaultValue ?? cfg.defaultValue;
+const start2 = defaultValue2 ?? cfg.second?.defaultValue ?? 0;
 const initialToolHref =
   type === 'child-allowance'
     ? `/tools/childcare-benefit-calculator?children=${Math.min(3, Math.max(1, start))}`
     : type === 'nhi-2027'
       ? `/tools/insurance-calculator?salary=${Math.max(0, start)}`
-      : cfg.toolHref;
+      : type === 'etf-dividend'
+        ? `/tools/etf-dividend-calculator?sh=${Math.max(0, start)}&dps=${Math.max(0, start2)}&freq=2`
+        : cfg.toolHref;
 
 // 伺服器端先算好預設結果：沒 JS 也看得到數字，搜尋引擎也讀得到。
 let resultMain = '';
@@ -117,12 +139,22 @@ if (type === 'nhi-2027') {
   const late = monthly(40, 0.2);
   resultMain = `每月差 ${(late - early).toLocaleString('zh-TW')} 元`;
   resultSub = `60 歲領每月 ${early.toLocaleString('zh-TW')} 元（減給 20%），70 歲領每月 ${late.toLocaleString('zh-TW')} 元（增給 20%）；65 歲領每月 ${monthly(35, 0).toLocaleString('zh-TW')} 元`;
+} else if (type === 'etf-dividend') {
+  // 與工具頁 EtfDividendCalculator.vue 同公式：單次滿 2 萬整筆扣 2.11%，計費上限 1,000 萬
+  const shares = Math.min(100000000, Math.max(0, start));
+  const dps = Math.min(1000, Math.max(0, start2));
+  const total = Math.round(shares * dps);
+  const fee = total >= 20000 ? Math.round(Math.min(total, 10000000) * SUPPLEMENTARY_HEALTH_RATE) : 0;
+  resultMain = `實領 ${(total - fee).toLocaleString('zh-TW')} 元`;
+  resultSub = fee > 0
+    ? `配息 ${total.toLocaleString('zh-TW')} 元，扣補充保費 ${fee.toLocaleString('zh-TW')} 元（單次達 20,000 元，整筆扣 2.11%）`
+    : `配息 ${total.toLocaleString('zh-TW')} 元，未達單次 20,000 元門檻，補充保費 0 元`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{cfg.hint}</p>
   {type === 'child-allowance' ? (
@@ -132,13 +164,24 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
       ))}
     </div>
   ) : (
-    <label class="inline-calc-field">
-      <span>{cfg.inputLabel}</span>
-      <span class="inline-calc-inputwrap">
-        <input class="inline-calc-input" type="number" inputmode="numeric" min="0" step="1000" value={start} />
-        <span class="inline-calc-unit">{cfg.unit}</span>
-      </span>
-    </label>
+    <div class="inline-calc-fields">
+      <label class="inline-calc-field">
+        <span>{cfg.inputLabel}</span>
+        <span class="inline-calc-inputwrap">
+          <input class="inline-calc-input" type="number" inputmode="decimal" min="0" step={cfg.step ?? '1000'} value={start} />
+          <span class="inline-calc-unit">{cfg.unit}</span>
+        </span>
+      </label>
+      {cfg.second && (
+        <label class="inline-calc-field">
+          <span>{cfg.second.inputLabel}</span>
+          <span class="inline-calc-inputwrap">
+            <input class="inline-calc-input" data-second-input type="number" inputmode="decimal" min="0" step={cfg.second.step} value={start2} />
+            <span class="inline-calc-unit">{cfg.second.unit}</span>
+          </span>
+        </label>
+      )}
+    </div>
   )}
   <p class="inline-calc-result" data-result-main>{resultMain}</p>
   <p class="inline-calc-sub" data-result-sub>{resultSub}</p>
@@ -154,6 +197,7 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
   .inline-calc { background: #F6F0E4; padding: 1.25rem 1rem; margin: 0 0 2rem; }
   .inline-calc-title { font-size: 1.25rem; font-weight: 700; color: #0E0E0C; margin: 0 0 .4rem; }
   .inline-calc-hint { font-size: .95rem; line-height: 1.7; color: #39362F; margin: 0 0 1rem; }
+  .inline-calc-fields { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
   .inline-calc-field { display: flex; align-items: center; gap: .75rem; font-weight: 600; color: #1C1B1A; flex-wrap: wrap; }
   .inline-calc-inputwrap { display: inline-flex; align-items: center; gap: .4rem; }
   .inline-calc-input { width: 9rem; min-height: 44px; font-size: 1.1rem; padding: .4rem .6rem; border: 1px solid #1D4B34; border-radius: 0; background: #fff; color: #0E0E0C; }
@@ -285,6 +329,30 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
           sub.textContent = '比現在每月多約 ' + fmt(raised - now) + ' 元；2026 年 7 月至 12 月差額約 ' + fmt((raised - now) * 6) + ' 元，12 月 28 日至 31 日補發（已領加發生活補助者會先扣抵）';
           interact();
         });
+      } else if (type === 'etf-dividend') {
+        var sharesInput = root.querySelector('.inline-calc-input');
+        var dpsInput = root.querySelector('[data-second-input]');
+        var updateEtf = function () {
+          // 與工具頁同公式與同上限：股數上限 1 億、每股配息上限 1,000
+          var shares = Math.min(100000000, Math.max(0, Number(sharesInput.value) || 0));
+          var dps = Math.min(1000, Math.max(0, Number(dpsInput.value) || 0));
+          if (shares <= 0 || dps <= 0) {
+            main.textContent = '輸入股數和每股配息';
+            sub.textContent = '還沒填完，先填持有股數和這次每股配息。';
+          } else {
+            var total = Math.round(shares * dps);
+            var fee = total >= 20000 ? Math.round(Math.min(total, 10000000) * Number(root.getAttribute('data-supp-rate'))) : 0;
+            main.textContent = '實領 ' + fmt(total - fee) + ' 元';
+            sub.textContent = fee > 0
+              ? '配息 ' + fmt(total) + ' 元，扣補充保費 ' + fmt(fee) + ' 元（單次達 20,000 元，整筆扣 2.11%）'
+              : '配息 ' + fmt(total) + ' 元，未達單次 20,000 元門檻，補充保費 0 元';
+          }
+          if (toolLink) toolLink.href = '/tools/etf-dividend-calculator?sh=' + shares + '&dps=' + dps + '&freq=2';
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        };
+        sharesInput.addEventListener('input', updateEtf);
+        dpsInput.addEventListener('input', updateEtf);
       } else if (type === 'child-allowance') {
         var childcare = [5000, 11000, 18000];
         root.querySelectorAll('.inline-calc-choice').forEach(function (btn) {

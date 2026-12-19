@@ -29,6 +29,8 @@ const blogCollection = defineCollection({
         inlineCalc: z.object({
             type: z.string(),
             defaultValue: z.number().optional(),
+            // 雙輸入類型（如 etf-dividend 的每股配息）的第二個預設值
+            defaultValue2: z.number().optional(),
         }).optional(),
         unlisted: z.boolean().optional(),
         faqs: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
