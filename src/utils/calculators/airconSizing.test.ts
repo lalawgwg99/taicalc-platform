@@ -30,6 +30,9 @@ describe('cspfThresholds 2025 分級基準', () => {
     expect(cspfThresholds(4.0)).toEqual({ grade1: 6.23, grade3: 5.16 });
     expect(cspfThresholds(5.0)).toEqual({ grade1: 5.60, grade3: 4.68 });
     expect(cspfThresholds(7.2)).toEqual({ grade1: 5.37, grade3: 4.49 });
+    expect(cspfThresholds(12.0)).toEqual({ grade1: 5.18, grade3: 4.35 });
+    // 高於 14.0kW 另有一帶：1 級 ≥5.03、3 級下限 4.22（附表五）
+    expect(cspfThresholds(20.0)).toEqual({ grade1: 5.03, grade3: 4.22 });
   });
 });
 

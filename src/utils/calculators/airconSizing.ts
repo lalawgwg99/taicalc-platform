@@ -41,7 +41,7 @@ const CSPF_BANDS: Array<[number, number, number]> = [
   [7.1, 5.60, 4.68],
   [10.0, 5.37, 4.49],
   [14.0, 5.18, 4.35],
-  [Infinity, 5.18, 4.35],
+  [Infinity, 5.03, 4.22],
 ];
 
 export type AirconRoomType = 'bedroom' | 'living' | 'open';

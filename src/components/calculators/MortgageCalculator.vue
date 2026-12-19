@@ -178,7 +178,7 @@
                     <li><strong class="text-ink-700">3. 提前還一點本金</strong>——到期前多還本金，到期後月付直接下降；上方「提前還款試算」可以先算省多少利息。</li>
                     <li><strong class="text-ink-700">4. 算收入比</strong>——到期後月付佔家庭月收入 30～40% 以內才安心；超過就先調年限或提高自備款，不要等到期才發現繳不起。</li>
                 </ol>
-                <p class="mt-3 text-[11px] leading-5 text-ink-400">提醒：第二戶以上、高價住宅與公司法人房貸，依央行規定不得有寬限期（2026-09-18 起，第二戶最高 7 成仍無寬限期）。實際月付以銀行攤還表為準。</p>
+                <p class="mt-3 text-[11px] leading-5 text-ink-400">提醒：第二戶以上、高價住宅與公司法人房貸，依央行規定不得有寬限期（2026-12-18 起第二戶取消貸款成數上限，仍無寬限期；實際成數由銀行核貸）。實際月付以銀行攤還表為準。</p>
             </div>
 
             <figure class="mt-4 border-t border-[#E3DCCB] pt-4" role="img" :aria-label="mortgageBreakdownLabel">
