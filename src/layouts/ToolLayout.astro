@@ -107,7 +107,7 @@ const relatedArticles = articlesForTool(
 const relatedToolsSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "ItemList",
-  "name": `${cleanTitle}相關工具`,
+  "name": "順便一起算",
   "itemListElement": relatedTools.map((tool, index) => ({
     "@type": "ListItem",
     "position": index + 1,
