@@ -97,6 +97,19 @@ const REGISTRY: Record<string, {
     saveName: 'ETF 配息試算（文章內嵌）',
     note: '這裡算單次配息：單次達 20,000 元（含）整筆扣 2.11% 補充保費（計費上限 1,000 萬元），未達不扣；以整筆都是股利所得（54C）估算，實際只扣 54C 那一塊，資本利得與收益平準金不扣，看配息通知書組成。完整版的一年金額假設每次配一樣多，0050 上下半年金額不同，全年實領把兩次分別算再加總。',
   },
+  'gift-cross-year': {
+    title: '先算你家的：12 月 31 日前還能免稅送多少',
+    hint: '輸入今年已經送出的金額（夫妻合計就填合計），馬上看今年額度還剩多少、跨年合計能免稅送多少。2026 年每位贈與人免稅額 244 萬元，12 月 31 日前沒用完就歸零；2027 年 1 月 1 日起每人 273 萬元（財政部 2026 年 12 月 1 日公告）。',
+    inputLabel: '今年已贈與合計',
+    unit: '元',
+    defaultValue: 0,
+    step: '10000',
+    second: { inputLabel: '贈與人數（夫妻填 2）', unit: '人', defaultValue: 2, step: '1' },
+    toolHref: '/tools/estate-gift-tax-calculator',
+    toolLabel: '連遺產稅與分年對比一起算 →',
+    saveName: '跨年贈與免稅額度試算（文章內嵌）',
+    note: '免稅額看送的人、一年一份，夫妻各自一份；同一年送給幾個人都要加總。假設夫妻平均分攤已贈與金額；超過免稅額的部分按課稅淨額 10%／15%／20% 累進（級距 2,811 萬／5,621 萬元），與工具頁同公式。超過額度的那次贈與後 30 日內要向戶籍所在地國稅局申報；房地等要登記的財產，即使免稅也要先申報拿證明才能過戶。實際稅額以國稅局核定為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -149,6 +162,18 @@ if (type === 'nhi-2027') {
   resultSub = fee > 0
     ? `配息 ${total.toLocaleString('zh-TW')} 元，扣補充保費 ${fee.toLocaleString('zh-TW')} 元（單次達 20,000 元，整筆扣 2.11%）`
     : `配息 ${total.toLocaleString('zh-TW')} 元，未達單次 20,000 元門檻，補充保費 0 元`;
+}
+else if (type === 'gift-cross-year') {
+  // 與工具頁 calculateEstateTax gift 同公式：2026 免稅額 244 萬、2027 273 萬，
+  // 超額淨額套 10/15/20% 累進（級距 2,811 萬／5,621 萬），夫妻假設平均分攤
+  const donors = Math.min(2, Math.max(1, Math.round(start2) || 1));
+  const given = Math.max(0, start);
+  const remain = Math.max(0, 2440000 * donors - given);
+  const netPer = Math.max(0, given / donors - 2440000);
+  const taxPer = netPer <= 28110000 ? netPer * 0.1 : netPer <= 56210000 ? 2811000 + (netPer - 28110000) * 0.15 : 7026000 + (netPer - 56210000) * 0.2;
+  const tax = Math.round(taxPer * donors);
+  resultMain = remain > 0 ? `還能免稅送 ${remain.toLocaleString('zh-TW')} 元` : `今年已超額，稅約 ${tax.toLocaleString('zh-TW')} 元`;
+  resultSub = `今年額度 ${donors} 人合計 ${(2440000 * donors).toLocaleString('zh-TW')} 元、已送 ${given.toLocaleString('zh-TW')} 元；加上明年 1 月 1 日起每人 273 萬元，跨年合計還能免稅送 ${(remain + 2730000 * donors).toLocaleString('zh-TW')} 元`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -204,6 +229,7 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
   .inline-calc-choices { display: flex; gap: .6rem; flex-wrap: wrap; }
   .inline-calc-choice { min-height: 44px; min-width: 76px; padding: .5rem 1rem; font-size: 1rem; font-weight: 600; border: 1px solid #1D4B34; border-radius: 0; background: #fff; color: #1D4B34; cursor: pointer; }
   .inline-calc-choice[aria-pressed="true"] { background: #1D4B34; color: #fff; }
+  .inline-calc[data-inline-calc="gift-cross-year"] .inline-calc-result { white-space: normal; font-size: 2rem; }
   .inline-calc-result { font-size: 2.5rem; font-weight: 800; line-height: 1.2; color: #1D4B34; margin: 1rem 0 .3rem; white-space: nowrap; }
   .inline-calc-sub { font-size: .95rem; line-height: 1.7; color: #39362F; margin: 0 0 .6rem; }
   .inline-calc-note { font-size: .82rem; line-height: 1.6; color: #5C665D; margin: 0 0 .8rem; }
@@ -353,6 +379,34 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
         };
         sharesInput.addEventListener('input', updateEtf);
         dpsInput.addEventListener('input', updateEtf);
+      } else if (type === 'gift-cross-year') {
+        var givenInput = root.querySelector('.inline-calc-input');
+        var donorsInput = root.querySelector('[data-second-input]');
+        var updateGift = function () {
+          var donors = Math.min(2, Math.max(1, Math.round(Number(donorsInput.value) || 1)));
+          var given = Math.max(0, Number(givenInput.value) || 0);
+          var remain = Math.max(0, 2440000 * donors - given);
+          var netPer = Math.max(0, given / donors - 2440000);
+          var taxPer = netPer <= 28110000 ? netPer * 0.1 : netPer <= 56210000 ? 2811000 + (netPer - 28110000) * 0.15 : 7026000 + (netPer - 56210000) * 0.2;
+          var tax = Math.round(taxPer * donors);
+          var now = new Date();
+          var deadline = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+          var days = Math.round((new Date(now.getFullYear(),11,31) - new Date(now.getFullYear(),now.getMonth(),now.getDate())) / 86400000);
+          var countdown = days > 0 ? '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）' : '';
+          main.textContent = remain > 0 ? '還能免稅送 ' + fmt(remain) + ' 元' : '今年已超額，稅約 ' + fmt(tax) + ' 元';
+          sub.textContent = '今年額度 ' + donors + ' 人合計 ' + fmt(2440000 * donors) + ' 元、已送 ' + fmt(given) + ' 元' + countdown + '；加上明年 1 月 1 日起每人 273 萬元，跨年合計還能免稅送 ' + fmt(remain + 2730000 * donors) + ' 元';
+          interact();
+        };
+        givenInput.addEventListener('input', updateGift);
+        donorsInput.addEventListener('input', updateGift);
+        // 載入先算一次倒數天數（不算互動量測）：直接呼叫但 interact 會記 complete，改手動更新倒數
+        (function () {
+          var now = new Date();
+          var days = Math.round((new Date(now.getFullYear(),11,31) - new Date(now.getFullYear(),now.getMonth(),now.getDate())) / 86400000);
+          if (days > 0 && sub.textContent.indexOf('倒數') === -1) {
+            sub.textContent = sub.textContent.replace('；加上明年', '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）；加上明年');
+          }
+        })();
       } else if (type === 'child-allowance') {
         var childcare = [5000, 11000, 18000];
         root.querySelectorAll('.inline-calc-choice').forEach(function (btn) {
