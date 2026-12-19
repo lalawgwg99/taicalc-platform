@@ -879,8 +879,8 @@ function updateChart() {
       datasets: [{
         data,
         backgroundColor: [
-          '#f87171', '#fb923c', '#fbbf24', '#a3e635', '#34d399', '#22d3ee', '#818cf8', '#a78bfa', '#e879f9', '#f472b6',
-          '#e5e7eb'
+          '#f87171', '#fb923c', '#fbbf24', '#a3e635', '#32C99C', '#22d3ee', '#818cf8', '#a78bfa', '#e879f9', '#f472b6',
+          '#E4EBE6'
         ],
         borderWidth: 0
       }]

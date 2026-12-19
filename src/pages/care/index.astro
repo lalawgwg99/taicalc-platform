@@ -47,7 +47,7 @@ const assistiveDevices = [
 <Layout title={title} description={description} fullWidth>
     <div class="mx-auto max-w-[80rem] px-4 md:px-6 pb-24">
         <header class="pt-10 md:pt-16 pb-8 border-b border-[#E3DCCB]">
-            <h1 class="font-serif text-[2rem] md:text-[2.75rem] font-bold leading-tight text-[#161511]">
+            <h1 class="font-serif text-[2rem] md:text-[2.75rem] font-bold leading-tight text-[#1C1B1A]">
                 三種照顧方式，<br />每月自己要出多少
             </h1>
             <p class="mt-4 text-[0.95rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
@@ -70,12 +70,12 @@ const assistiveDevices = [
                 {compare.map((row) => (
                     <a href={row.href} data-next-tool class="group block">
                         <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                            <span class="text-[1rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">{row.label}
+                            <span class="text-[1rem] font-bold text-[#1C1B1A] group-hover:text-[#1D4B34] transition-colors">{row.label}
                                 <span class="ml-2 text-[0.85rem] font-normal text-[#5C665D]">{row.note}</span>
                             </span>
                             <span class="font-serif text-[2.5rem] leading-none font-bold tabular-nums whitespace-nowrap" style={`color:${row.color}`}>{row.amount}<span class="ml-1 text-[0.9rem] font-sans font-semibold text-[#5C665D]">元/月</span></span>
                         </span>
-                        <span class="mt-2.5 block h-3.5 rounded-full bg-[#EFE9DA]">
+                        <span class="mt-2.5 block h-3.5 rounded-full bg-[#EEE7D7]">
                             <span class="block h-full rounded-full" style={`width:${row.bar}%;background:${row.color}`}></span>
                         </span>
                     </a>
@@ -95,7 +95,7 @@ const assistiveDevices = [
             {tools.map((tool) => (
                 <a href={tool.href} data-next-tool class="group grid md:grid-cols-[1fr_auto] items-baseline gap-1 md:gap-8 py-6 border-b border-[#E3DCCB]">
                     <span>
-                        <span class="block font-serif text-[1.375rem] md:text-[1.625rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">{tool.label}</span>
+                        <span class="block font-serif text-[1.375rem] md:text-[1.625rem] font-bold text-[#1C1B1A] group-hover:text-[#1D4B34] transition-colors">{tool.label}</span>
                         <span class="block mt-1.5 text-[0.9rem] leading-relaxed text-[#5C665D]">{tool.desc}</span>
                     </span>
                     <span class="font-serif text-[1.5rem] md:text-[2rem] font-bold tabular-nums text-[#1D4B34] whitespace-nowrap">{tool.big}</span>
@@ -104,12 +104,12 @@ const assistiveDevices = [
         </section>
 
         <section class="py-4" aria-label="照顧之後每月要用的工具">
-            <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-2">照顧開始之後，每月要用的</h2>
+            <h2 class="font-serif text-[1.375rem] font-bold text-[#1C1B1A] mb-2">照顧開始之後，每月要用的</h2>
             <ul class="mt-2">
                 <li class="border-b border-[#E3DCCB]">
                     <a href="https://carepilot1966.com/tools/family-split?utm_source=taicalc&utm_medium=care&utm_campaign=family-split" class="flex min-h-[44px] items-center justify-between gap-4 py-4 transition-colors group">
                         <span>
-                            <span class="block text-[1rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">照顧費家人分攤</span>
+                            <span class="block text-[1rem] font-bold text-[#1C1B1A] group-hover:text-[#1D4B34] transition-colors">照顧費家人分攤</span>
                             <span class="block mt-0.5 text-[0.85rem] leading-relaxed text-[#5C665D]">兄弟姊妹先講好比例，自動算誰給誰多少，結算表傳家族 LINE 群組</span>
                         </span>
                         <span aria-hidden="true">→</span>
@@ -118,7 +118,7 @@ const assistiveDevices = [
                 <li class="border-b border-[#E3DCCB]">
                     <a href="https://carepilot1966.com/tools/caregiver-payslip?utm_source=taicalc&utm_medium=care&utm_campaign=payslip" class="flex min-h-[44px] items-center justify-between gap-4 py-4 transition-colors group">
                         <span>
-                            <span class="block text-[1rem] font-bold text-[#161511] group-hover:text-[#1D4B34] transition-colors">外籍看護雙語薪資單</span>
+                            <span class="block text-[1rem] font-bold text-[#1C1B1A] group-hover:text-[#1D4B34] transition-colors">外籍看護雙語薪資單</span>
                             <span class="block mt-0.5 text-[0.85rem] leading-relaxed text-[#5C665D]">填月薪和休假天數，產出中文＋印尼／越南／英文薪資單，印出來讓看護簽收</span>
                         </span>
                         <span aria-hidden="true">→</span>
@@ -136,7 +136,7 @@ const assistiveDevices = [
         </section>
 
         <section class="py-4" aria-label="常用輔具">
-            <h2 class="font-serif text-[1.375rem] font-bold text-[#161511] mb-2">常用輔具</h2>
+            <h2 class="font-serif text-[1.375rem] font-bold text-[#1C1B1A] mb-2">常用輔具</h2>
             <p class="text-[0.9rem] leading-[1.9] text-[#5C665D] max-w-[42rem]">
                 輪椅、拐杖這些輔具，政府有補助：第一組三年 40,000 元，一般戶自己出 30%。
                 先申請評估，等照管中心核定可以買哪一項再買，補助才領得到。
@@ -155,7 +155,7 @@ const assistiveDevices = [
                     </li>
                 ))}
             </ul>
-            <p class="mt-4 text-[0.8rem] leading-relaxed text-[#8A928A]">
+            <p class="mt-4 text-[0.8rem] leading-relaxed text-[#8A948B]">
                 以上連結含分潤，你用同樣價格購買，站方獲得小額回饋。
             </p>
         </section>

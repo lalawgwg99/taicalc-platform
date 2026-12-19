@@ -202,17 +202,17 @@ watchInputs(
 .care-hint { display: block; margin-top: 0.25rem; font-size: 0.75rem; color: #9ca3af; line-height: 1.5; }
 .care-chip {
   min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px;
-  border: 1px solid #e5e0d0; background: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  border: 1px solid #E3DCCB; background: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
 .care-chip-active { background: #1d4b34; color: #fff; border-color: #1d4b34; }
 .care-option {
   min-height: 44px; text-align: left; padding: 0.75rem 1rem; border-radius: 0.75rem;
-  border: 1px solid #e5e0d0; background: #fff; font-size: 0.875rem; cursor: pointer; line-height: 1.5;
+  border: 1px solid #E3DCCB; background: #fff; font-size: 0.875rem; cursor: pointer; line-height: 1.5;
 }
-.care-option-active { border-color: #1d4b34; background: #f0fdf4; font-weight: 600; }
+.care-option-active { border-color: #1d4b34; background: #EEF7F1; font-weight: 600; }
 .care-check { display: flex; gap: 0.625rem; align-items: flex-start; cursor: pointer; font-size: 0.875rem; line-height: 1.6; }
 .care-check input { margin-top: 0.25rem; width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
-.care-warn-box { margin-top: 1rem; border-radius: 0.75rem; padding: 1rem; background: #fffbeb; font-size: 0.875rem; line-height: 1.7; }
+.care-warn-box { margin-top: 1rem; border-radius: 0.75rem; padding: 1rem; background: #FFFDF7; font-size: 0.875rem; line-height: 1.7; }
 .care-big { font-size: 2.75rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; margin: 0.25rem 0 0.5rem; }
 .care-big-sm { font-size: 2rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; margin-top: 0.25rem; }
 </style>

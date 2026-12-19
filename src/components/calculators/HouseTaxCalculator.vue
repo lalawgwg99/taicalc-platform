@@ -146,7 +146,7 @@ const notes = computed((): string[] => {
         </label>
       </div>
 
-      <ul class="mt-4 border-l-2 border-[#A58436] pl-4 py-1 text-sm leading-6 text-[#25231F]">
+      <ul class="mt-4 border-l-2 border-[#A58436] pl-4 py-1 text-sm leading-6 text-[#1C1B1A]">
         <li v-for="n in notes" :key="n" class="flex gap-1.5"><span aria-hidden="true">・</span><span>{{ n }}</span></li>
       </ul>
 
@@ -177,7 +177,7 @@ const notes = computed((): string[] => {
         </table>
       </div>
       <div v-else class="mt-4 border-l-2 border-[#A58436] pl-4 py-1">
-        <p class="text-sm font-semibold text-[#25231F]">請先修正上方輸入再試算</p>
+        <p class="text-sm font-semibold text-[#1C1B1A]">請先修正上方輸入再試算</p>
       </div>
 
       <p class="mt-4 text-sm leading-6 text-[var(--color-muted)]">
@@ -197,7 +197,7 @@ const notes = computed((): string[] => {
   justify-content: center;
   min-height: 44px;
   padding: 0.625rem 1rem !important;
-  border: 1px solid #d8d2c2 !important;
+  border: 1px solid #D8D2C0 !important;
   border-radius: 0.75rem !important;
   background: #fffdf7 !important;
   box-shadow: none !important;

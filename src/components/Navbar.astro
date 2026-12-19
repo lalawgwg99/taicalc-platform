@@ -5,17 +5,17 @@ const isActive = (href: string) => {
     return currentPath.startsWith(href);
 };
 ---
-<nav class="site-nav">
-    <div class="site-nav-inner">
+<header class="site-nav">
+    <nav class="site-nav-inner" aria-label="主導覽">
         <a href="/" class="site-logo" aria-label="TaiCalc 台灣生活計算工具 首頁">
             <span class="site-logo-mark" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 40 40" fill="none">
-                    <rect x="2.5" y="2.5" width="15.5" height="15.5" rx="4" stroke="#1F4E3D" stroke-width="2" />
-                    <path d="M10.25 7.25V13.25M7.25 10.25H13.25" stroke="#1F4E3D" stroke-width="1.9" stroke-linecap="round" />
-                    <rect x="22" y="2.5" width="15.5" height="15.5" rx="4" stroke="#1F4E3D" stroke-width="2" />
-                    <path d="M26.75 10.25H32.75" stroke="#1F4E3D" stroke-width="1.9" stroke-linecap="round" />
-                    <rect x="2.5" y="22" width="15.5" height="15.5" rx="4" stroke="#1F4E3D" stroke-width="2" />
-                    <path d="M7.75 27.25L12.75 32.25M12.75 27.25L7.75 32.25" stroke="#1F4E3D" stroke-width="1.9" stroke-linecap="round" />
+                    <rect x="2.5" y="2.5" width="15.5" height="15.5" rx="4" stroke="#1D4B34" stroke-width="2" />
+                    <path d="M10.25 7.25V13.25M7.25 10.25H13.25" stroke="#1D4B34" stroke-width="1.9" stroke-linecap="round" />
+                    <rect x="22" y="2.5" width="15.5" height="15.5" rx="4" stroke="#1D4B34" stroke-width="2" />
+                    <path d="M26.75 10.25H32.75" stroke="#1D4B34" stroke-width="1.9" stroke-linecap="round" />
+                    <rect x="2.5" y="22" width="15.5" height="15.5" rx="4" stroke="#1D4B34" stroke-width="2" />
+                    <path d="M7.75 27.25L12.75 32.25M12.75 27.25L7.75 32.25" stroke="#1D4B34" stroke-width="1.9" stroke-linecap="round" />
                     <rect x="22" y="22" width="15.5" height="15.5" rx="4" fill="#C4922B" />
                     <path d="M26.5 27.8H33M26.5 31.7H33" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
                 </svg>
@@ -45,8 +45,8 @@ const isActive = (href: string) => {
                 <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
             </svg>
         </button>
-    </div>
-</nav>
+    </nav>
+</header>
 
 <div id="mobile-menu" class="site-mobile-menu hidden">
     <div class="site-mobile-menu-inner">

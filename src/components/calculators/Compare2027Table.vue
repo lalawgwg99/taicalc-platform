@@ -222,11 +222,11 @@ const drawShareCard = () =>
     if (!ctx) return reject(new Error('no 2d context'));
 
     const PAPER = '#FDFCF8';
-    const INK = '#161511';
+    const INK = '#1C1B1A';
     const GREEN = '#1D4B34';
     const GOLD = '#A58436';
     const MUTED = '#5C665D';
-    const RED = '#B42318';
+    const RED = '#B3261E';
     const LINE = '#E3DCCB';
     const sans = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
     const serif = '"Noto Serif TC", "Songti TC", serif';
@@ -349,14 +349,14 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
 
 <style scoped>
 .compare-2027 {
-  border-top: 2px solid #161511;
+  border-top: 2px solid #1C1B1A;
   padding-top: 1.5rem;
 }
 .red-flag {
   display: block;
   width: 40px;
   height: 4px;
-  background: #b42318;
+  background: #B3261E;
   margin-bottom: 0.75rem;
 }
 .compare-kicker {
@@ -370,7 +370,7 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
   font-size: 1.625rem;
   font-weight: 700;
   line-height: 1.3;
-  color: #161511;
+  color: #1C1B1A;
   margin: 0;
 }
 .hero-diff {
@@ -394,7 +394,7 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hero-diff-value.is-negative { color: #b42318; }
+.hero-diff-value.is-negative { color: #B3261E; }
 .hero-diff-value small {
   font-size: 1rem;
   font-weight: 400;
@@ -402,12 +402,12 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
 }
 .hero-diff-year {
   font-size: 0.9375rem;
-  color: #161511;
+  color: #1C1B1A;
 }
 .compare-lead {
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: #3f4a41;
+  color: #44403C;
   margin: 0 0 1.5rem;
 }
 .slider-block { margin: 0 0 1.75rem; }
@@ -425,7 +425,7 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
 .slider-value {
   font-size: 1.125rem;
   font-weight: 700;
-  color: #161511;
+  color: #1C1B1A;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -470,16 +470,16 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
 .bar-track {
   display: flex;
   height: 1.375rem;
-  background: #f1ecdd;
+  background: #EEE7D7;
 }
 .bar-fill { height: 100%; transition: width 0.25s ease; }
 .bar-2026 { background: #8a8474; }
 .bar-2027 { background: #1d4b34; }
-.bar-diff { background: #b42318; }
+.bar-diff { background: #B3261E; }
 .bar-value {
   font-size: 0.9375rem;
   font-weight: 700;
-  color: #161511;
+  color: #1C1B1A;
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -505,14 +505,14 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
   text-align: right;
   white-space: nowrap;
   border-bottom: 1px solid #e3dccb;
-  color: #3f4a41;
+  color: #44403C;
   font-weight: 400;
 }
 .compare-table thead th {
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   color: #8a8474;
-  border-bottom: 1px solid #c9c0a8;
+  border-bottom: 1px solid #C9C2B0;
   padding-top: 0;
 }
 .compare-table .col-label {
@@ -532,24 +532,24 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
 .compare-table .row-strong th,
 .compare-table .row-strong td {
   font-weight: 700;
-  color: #161511;
+  color: #1C1B1A;
   font-size: 0.9375rem;
-  border-bottom: 1px solid #c9c0a8;
+  border-bottom: 1px solid #C9C2B0;
 }
 .diff-strong {
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: #b42318;
+  text-decoration-color: #B3261E;
   text-decoration-thickness: 2px;
 }
 .break-even,
 .median-line {
   font-size: 0.9375rem;
   line-height: 1.75;
-  color: #161511;
+  color: #1C1B1A;
   margin: 1.25rem 0 0;
 }
-.median-line { color: #3f4a41; }
+.median-line { color: #44403C; }
 .share-block {
   display: flex;
   flex-wrap: wrap;
@@ -572,19 +572,19 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.share-btn:hover { background: #edf5ef; }
+.share-btn:hover { background: #EEF7F1; }
 .share-btn-main {
   background: #1d4b34;
   color: #fdfcf8;
 }
-.share-btn-main:hover { background: #245f40; }
+.share-btn-main:hover { background: #245740; }
 .share-btn:disabled { opacity: 0.6; cursor: default; }
 .share-note {
   font-size: 0.8125rem;
   color: #5c665d;
   margin: 0.5rem 0 0;
 }
-.share-note-error { color: #b42318; }
+.share-note-error { color: #B3261E; }
 .share-preview { margin-top: 1rem; }
 .share-preview img {
   width: min(100%, 360px);
@@ -601,13 +601,13 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
 .notify-title {
   font-size: 1rem;
   font-weight: 700;
-  color: #161511;
+  color: #1C1B1A;
   margin: 0 0 0.375rem;
 }
 .notify-text {
   font-size: 0.875rem;
   line-height: 1.7;
-  color: #3f4a41;
+  color: #44403C;
   margin: 0 0 0.75rem;
 }
 .notify-btn {
@@ -619,10 +619,10 @@ const wrapText = (ctx, text, x, y, maxWidth, lineHeight, maxLines) => {
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #7a5f22;
+  color: #7A5C1E;
   text-decoration: none;
 }
-.notify-btn:hover { background: #faf5e8; }
+.notify-btn:hover { background: #F6F0E4; }
 .next-links {
   display: flex;
   flex-wrap: wrap;

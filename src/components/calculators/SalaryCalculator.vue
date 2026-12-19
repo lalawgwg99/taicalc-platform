@@ -982,7 +982,7 @@ const updateCharts = () => {
                     data: [monthlyNet.value, laborIns.value, healthIns.value, pensionSelf.value],
                     backgroundColor: [CHART_COLORS.primary, CHART_COLORS.red, '#F97316', CHART_COLORS.amber],
                     borderWidth: 2,
-                    borderColor: '#F5F4F0',
+                    borderColor: '#EEF7F1',
                 }]
             },
             options: {
@@ -1154,7 +1154,7 @@ function clearRememberedInputs() {
 <style scoped>
 .mobile-result-bar{display:none}
 @media (max-width:1023px){
-  .mobile-result-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));background:#161511;color:#FDFCF8;text-decoration:none}
+  .mobile-result-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));background:#1C1B1A;color:#FDFCF8;text-decoration:none}
   .mobile-result-label{font-size:.85rem;letter-spacing:.08em;white-space:nowrap}
   .mobile-result-value{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .mobile-result-more{margin-left:auto;font-size:.85rem;color:#D8C98A;white-space:nowrap}

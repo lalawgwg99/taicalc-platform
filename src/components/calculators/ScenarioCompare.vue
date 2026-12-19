@@ -256,7 +256,7 @@ const barWidth = (v: number, max: number) => (max > 0 ? Math.max(4, Math.round((
 <style scoped>
 .sc { margin: 2.5rem 0; color: #1c1b1a; }
 .sc-title { font-size: 1.625rem; font-weight: 800; line-height: 1.3; margin: 0 0 0.5rem; }
-.sc-lead { font-size: 1rem; line-height: 1.7; color: #3d3a33; margin: 0 0 1.25rem; max-width: 44rem; }
+.sc-lead { font-size: 1rem; line-height: 1.7; color: #39362F; margin: 0 0 1.25rem; max-width: 44rem; }
 .sc-tabs, .sc-toggle { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; }
 .sc-tabs button, .sc-toggle button {
   min-height: 44px; padding: 0.5rem 1rem; font-size: 1rem; font-weight: 700;
@@ -270,10 +270,10 @@ const barWidth = (v: number, max: number) => (max > 0 ? Math.max(4, Math.round((
 .sc-inputs label { display: block; font-weight: 700; font-size: 0.95rem; }
 .sc-inputs input {
   display: block; width: 100%; min-height: 44px; margin-top: 0.35rem;
-  font-size: 1.1rem; padding: 0.4rem 0.6rem; border: 1px solid #6b675c;
+  font-size: 1.1rem; padding: 0.4rem 0.6rem; border: 1px solid #6B6760;
   border-radius: 0; background: #fff; color: #1c1b1a; box-sizing: border-box;
 }
-.sc-hint { display: block; font-weight: 400; font-size: 0.85rem; line-height: 1.6; color: #4a463e; margin-top: 0.3rem; }
+.sc-hint { display: block; font-weight: 400; font-size: 0.85rem; line-height: 1.6; color: #44403C; margin-top: 0.3rem; }
 .sc-linkbtn { min-height: 44px; padding: 0 0.25rem; background: none; border: 0; font-size: 0.85rem; font-weight: 700; color: #1d4b34; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sc-cols3, .sc-cols2 { display: grid; gap: 1.5rem; border-top: 1px solid #d8d2c0; padding-top: 1.25rem; }
 @media (min-width: 720px) {
@@ -281,23 +281,23 @@ const barWidth = (v: number, max: number) => (max > 0 ? Math.max(4, Math.round((
   .sc-cols2 { grid-template-columns: 1fr 1fr; }
 }
 .sc-col-head { font-size: 1rem; font-weight: 800; margin: 0 0 0.4rem; }
-.sc-adj { font-weight: 700; color: #3d3a33; margin-left: 0.5rem; }
+.sc-adj { font-weight: 700; color: #39362F; margin-left: 0.5rem; }
 .sc-big { font-size: 2.5rem; font-weight: 800; line-height: 1.15; margin: 0; white-space: nowrap; }
 .sc-big-sm { font-size: 1.5rem; white-space: normal; }
-.sc-unit { font-size: 0.95rem; font-weight: 600; color: #4a463e; margin-left: 0.35rem; }
-.sc-bar { height: 8px; background: #e8e2d2; margin: 0.6rem 0; }
-.sc-bar span { display: block; height: 100%; background: #3a372f; }
-.sc-sub { font-size: 0.92rem; line-height: 1.7; color: #3d3a33; margin: 0.4rem 0 0; }
+.sc-unit { font-size: 0.95rem; font-weight: 600; color: #44403C; margin-left: 0.35rem; }
+.sc-bar { height: 8px; background: #E3DCCB; margin: 0.6rem 0; }
+.sc-bar span { display: block; height: 100%; background: #39362F; }
+.sc-sub { font-size: 0.92rem; line-height: 1.7; color: #39362F; margin: 0.4rem 0 0; }
 .sc-diffs { margin: 1.5rem 0 0; border-top: 1px solid #d8d2c0; }
-.sc-diffs div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.7rem 0; border-bottom: 1px solid #e8e2d2; }
-.sc-diffs dt { font-size: 1rem; color: #3d3a33; }
+.sc-diffs div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.7rem 0; border-bottom: 1px solid #E3DCCB; }
+.sc-diffs dt { font-size: 1rem; color: #39362F; }
 .sc-diffs dd { font-size: 1.25rem; font-weight: 800; margin: 0; white-space: nowrap; }
 .sc-check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 1rem 0 0; font-size: 0.95rem; line-height: 1.6; cursor: pointer; }
 .sc-check input { width: 24px; height: 24px; margin: 0.15rem 0 0; flex: none; accent-color: #1d4b34; }
-.sc-note { font-size: 0.9rem; line-height: 1.75; color: #3d3a33; margin: 1rem 0 0; max-width: 48rem; }
+.sc-note { font-size: 0.9rem; line-height: 1.75; color: #39362F; margin: 1rem 0 0; max-width: 48rem; }
 .sc-details { margin: 1rem 0 0; }
 .sc-details summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; color: #1d4b34; cursor: pointer; }
-.sc-details p { font-size: 0.92rem; line-height: 1.75; color: #3d3a33; }
+.sc-details p { font-size: 0.92rem; line-height: 1.75; color: #39362F; }
 .sc-details table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin: 0.75rem 0; }
 .sc-details th, .sc-details td { border-bottom: 1px solid #d8d2c0; padding: 0.5rem 0.6rem 0.5rem 0; text-align: left; white-space: nowrap; }
 .sc-details th { font-weight: 800; }

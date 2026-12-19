@@ -309,13 +309,13 @@ watch([version, children], () => {
 .sl-chip-active {
   color: #1D4B34;
   border-color: #1D4B34;
-  background: #F0F7F2;
+  background: #EEF7F1;
 }
 .sl-h2 {
   font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   font-size: 1.625rem;
   font-weight: 700;
-  color: #25231F;
+  color: #1C1B1A;
   margin: 0 0 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #E3DCCB;

@@ -433,7 +433,7 @@ const updateChart = () => {
         {
           label: '只有老闆提撥 (6%)',
           data: projection.value.map((d) => d.balanceBasic),
-          borderColor: '#a8a29e', // ink-300
+          borderColor: '#AAA396', // ink-300
           borderDash: [5, 5],
           borderWidth: 2,
           pointRadius: 0,
@@ -450,9 +450,9 @@ const updateChart = () => {
         legend: { labels: { color: '#57534e', font: { family: 'Inter' }, usePointStyle: true } },
         tooltip: {
           backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          titleColor: '#1c1917',
+          titleColor: '#1C1B1A',
           bodyColor: '#44403c',
-          borderColor: '#e7e5e4',
+          borderColor: '#E4EBE6',
           borderWidth: 1,
           padding: 12,
           displayColors: true,

@@ -158,7 +158,7 @@ const selectAll = (event: FocusEvent) => {
   text-underline-offset: 4px;
 }
 .explain-btn-copy {
-  color: #3d4a3f;
+  color: #44403C;
   font-weight: 600;
 }
 .explain-chevron {
@@ -194,7 +194,7 @@ const selectAll = (event: FocusEvent) => {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.65;
-  color: #2e3a30;
+  color: #39362F;
 }
 .explain-assumptions {
   margin: 0;
@@ -220,9 +220,9 @@ const selectAll = (event: FocusEvent) => {
   padding: 0.75rem;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: #2e3a30;
-  background: #fffdf6;
-  border: 1px solid #c9bfa5;
+  color: #39362F;
+  background: #FFFDF7;
+  border: 1px solid #C9C2B0;
   border-radius: 0;
 }
 @media (max-width: 480px) {

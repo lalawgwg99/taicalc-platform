@@ -232,7 +232,7 @@ watchInputs(
 .care-note { font-size: 0.875rem; line-height: 1.7; color: #6b7280; }
 .care-hint { display: block; margin-top: 0.25rem; font-size: 0.75rem; color: #9ca3af; line-height: 1.5; }
 .care-level {
-  min-height: 44px; border-radius: 0.5rem; border: 1px solid #e5e0d0;
+  min-height: 44px; border-radius: 0.5rem; border: 1px solid #E3DCCB;
   background: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
 .care-chip-active { background: #1d4b34; color: #fff; border-color: #1d4b34; }

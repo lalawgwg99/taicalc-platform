@@ -334,9 +334,9 @@ const updateChart = () => {
         },
         tooltip: {
           backgroundColor: 'rgba(255,255,255,0.96)',
-          titleColor: '#2D2C28',
+          titleColor: '#272620',
           bodyColor: '#6B6760',
-          borderColor: '#D9D6CC',
+          borderColor: '#E3DCCB',
           borderWidth: 1,
           padding: 10,
           callbacks: {

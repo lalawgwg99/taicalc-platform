@@ -308,13 +308,13 @@ watch([totalAmount, semesters, annualRatePct, graduationDate, grace], () => {
 .sl-chip-active {
   color: #1D4B34;
   border-color: #1D4B34;
-  background: #F0F7F2;
+  background: #EEF7F1;
 }
 .sl-h2 {
   font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   font-size: 1.625rem;
   font-weight: 700;
-  color: #25231F;
+  color: #1C1B1A;
   margin: 0 0 0.75rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #E3DCCB;
@@ -325,12 +325,12 @@ watch([totalAmount, semesters, annualRatePct, graduationDate, grace], () => {
   border-top: 2px solid #A58436;
   background: #FDFCF8;
 }
-.sl-relief-name { font-size: 1rem; font-weight: 700; color: #25231F; margin: 0 0 0.5rem; }
+.sl-relief-name { font-size: 1rem; font-weight: 700; color: #1C1B1A; margin: 0 0 0.5rem; }
 .sl-relief-big {
   font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   font-size: 2.5rem;
   font-weight: 700;
-  color: #161511;
+  color: #1C1B1A;
   margin: 0;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -344,7 +344,7 @@ watch([totalAmount, semesters, annualRatePct, graduationDate, grace], () => {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.375rem 0;
-  border-top: 1px solid #EDE8DA;
+  border-top: 1px solid #EEE7D7;
 }
 .sl-relief-rows dt { color: #78716c; flex-shrink: 0; }
 .sl-relief-rows dd { margin: 0; font-weight: 600; color: #44403c; text-align: right; }

@@ -672,7 +672,7 @@ const downloadCard = () => {
     if (!ctx) return
 
     // 背景
-    ctx.fillStyle = '#F7F5F0'
+    ctx.fillStyle = '#EEF7F1'
     ctx.fillRect(0, 0, W, H)
 
     // 橘色左側裝飾條
@@ -690,18 +690,18 @@ const downloadCard = () => {
     ctx.fillText('TaiCalc', 64, 72)
 
     // 標題
-    ctx.fillStyle = '#1A1A1A'
+    ctx.fillStyle = '#1C1B1A'
     ctx.font = 'bold 22px -apple-system, sans-serif'
     ctx.fillText('房貸試算結果', 64, 110)
 
     // 貸款條件
-    ctx.fillStyle = '#5A5A5A'
+    ctx.fillStyle = '#5C665D'
     ctx.font = '13px -apple-system, sans-serif'
     const conditionText = `貸款 ${effectiveAmountWan.value ?? 0} 萬 · ${effectiveYears.value ?? 0} 年期 · ${youthStepMode.value ? `利率 ${fmtRate(effectiveRate1.value)}% 起（退場至 ${fmtRate(effectiveRate1.value + 0.5)}%）` : `利率 ${rate1.value}%`}${effectiveGraceYears.value > 0 ? ` · 寬限 ${effectiveGraceYears.value} 年` : ''}`
     ctx.fillText(conditionText, 64, 136)
 
     // 分隔線
-    ctx.strokeStyle = '#E2DED5'
+    ctx.strokeStyle = '#E3DCCB'
     ctx.lineWidth = 1
     ctx.beginPath()
     ctx.moveTo(64, 154)
@@ -725,14 +725,14 @@ const downloadCard = () => {
         ctx.fillStyle = '#9B9890'
         ctx.font = '12px -apple-system, sans-serif'
         ctx.fillText(`${segmentLabel(lastSeg)}每月繳`, 64, 266)
-        ctx.fillStyle = '#1A1A1A'
+        ctx.fillStyle = '#1C1B1A'
         ctx.font = 'bold 24px -apple-system, sans-serif'
         ctx.fillText(`$ ${fmt(lastSeg.pay)}`, 64, 293)
     } else if (effectiveGraceYears.value > 0) {
         ctx.fillStyle = '#9B9890'
         ctx.font = '12px -apple-system, sans-serif'
         ctx.fillText('寬限期後每月繳', 64, 266)
-        ctx.fillStyle = '#1A1A1A'
+        ctx.fillStyle = '#1C1B1A'
         ctx.font = 'bold 24px -apple-system, sans-serif'
         ctx.fillText(`$ ${fmt(results.value.afterGracePay)}`, 64, 293)
     }
@@ -742,19 +742,19 @@ const downloadCard = () => {
     ctx.fillStyle = '#9B9890'
     ctx.font = '12px -apple-system, sans-serif'
     ctx.fillText('利息總共繳多少', rightX, 184)
-    ctx.fillStyle = '#1A1A1A'
+    ctx.fillStyle = '#1C1B1A'
     ctx.font = 'bold 20px -apple-system, sans-serif'
     ctx.fillText(`$ ${fmt(results.value.totalInterest)}`, rightX, 210)
 
     ctx.fillStyle = '#9B9890'
     ctx.font = '12px -apple-system, sans-serif'
     ctx.fillText('總共要繳', rightX, 240)
-    ctx.fillStyle = '#1A1A1A'
+    ctx.fillStyle = '#1C1B1A'
     ctx.font = 'bold 20px -apple-system, sans-serif'
     ctx.fillText(`$ ${fmt(results.value.totalPayment)}`, rightX, 266)
 
     // 底部網址
-    ctx.fillStyle = '#C4C0B6'
+    ctx.fillStyle = '#C9C2B0'
     ctx.font = '11px -apple-system, sans-serif'
     ctx.fillText('taicalc.com  ·  本地計算，資料不上傳', 64, H - 44)
 

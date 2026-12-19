@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { platformGovernance } from '../data/regulatoryMetadata';
 import { toolCatalog, homeToolGroups } from '../data/toolCatalog';
-import { homeSearchSynonyms } from '../data/homeSearchSynonyms';
 import CategoryIcon, { type CategoryIconName } from '../components/CategoryIcon.astro';
 import homeNews from '../data/homeNews.json';
 import { calculateSalaryBreakdown } from '../utils/calculators/salary';
@@ -19,23 +18,12 @@ const listedToolsCount = displayGroups.reduce(
     (sum, group) => sum + group.hrefs.length + (group.extraLinks?.length ?? 0),
     0,
 );
-const extraSearchItems = displayGroups.flatMap((group) =>
-    (group.extraLinks ?? []).map((link) => ({
-        href: link.href,
-        label: link.label,
-        desc: link.desc,
-        category: group.title,
-        tags: ['買房', '持有成本', '養房', '房屋稅', '地價稅', '管理費'],
-    })),
-);
 const description = `台灣生活計算工具 ${listedToolsCount} 支：薪資實拿、年終扣稅、房貸月付、電費、育兒補助一次算清，2027 新制參數與官方來源清楚標示，免註冊直接用。`;
 const keywords = "台灣計算機,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本";
 
 const toolByHref = new Map(toolCatalog.map((tool) => [tool.href, tool]));
 const shortLabel = (label: string) => label.split(' | ')[0].split(' (')[0];
 
-const toolCatalogJson = JSON.stringify([...displayTools, ...extraSearchItems]);
-const synonymsJson = JSON.stringify(homeSearchSynonyms);
 const allPosts = await getCollection('blog');
 const latestPosts = allPosts
     .filter((post) => !post.data.unlisted)
@@ -149,22 +137,22 @@ const toolListSchema = JSON.stringify({
         .book-hero { padding: 2.75rem 0 3rem; }
         .book-hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 4rem; align-items: end; }
     }
-    .book-answer { margin-top: 1.5rem; background: #174A38; color: #F3ECD9; padding: 1.6rem 1.25rem; }
+    .book-answer { margin-top: 1.5rem; background: #1D4B34; color: #F6F0E4; padding: 1.6rem 1.25rem; }
     @media (max-width: 1023px) { .book-answer { margin-left: -1rem; margin-right: -1rem; } }
     @media (min-width: 1024px) { .book-answer { padding: 2rem; } }
-    .book-answer p { margin-top: .6rem; line-height: 1.8; font-size: .95rem; color: #DFE7DC; }
-    .book-answer .book-answer-lab { margin-top: 0; color: #D9B45C; font-weight: 800; letter-spacing: .12em; font-size: 13px; }
-    .book-answer .book-answer-big { margin-top: .5rem; font-family: "Noto Serif TC", "Songti TC", serif; font-weight: 900; font-size: clamp(2.1rem, 9.5vw, 3.4rem); line-height: 1.15; white-space: nowrap; color: #F3ECD9; }
-    .book-answer-cta { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0 1.3rem; background: #D8C98A; color: #1C2420; font-weight: 900; border-radius: 3px; text-decoration: none; }
+    .book-answer p { margin-top: .6rem; line-height: 1.8; font-size: .95rem; color: #D8E1DB; }
+    .book-answer .book-answer-lab { margin-top: 0; color: #D6B866; font-weight: 800; letter-spacing: .12em; font-size: 13px; }
+    .book-answer .book-answer-big { margin-top: .5rem; font-family: "Noto Serif TC", "Songti TC", serif; font-weight: 900; font-size: clamp(2.1rem, 9.5vw, 3.4rem); line-height: 1.15; white-space: nowrap; color: #F6F0E4; }
+    .book-answer-cta { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0 1.3rem; background: #D8C98A; color: #192E21; font-weight: 900; border-radius: 3px; text-decoration: none; }
     .book-masthead { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-    .book-brand { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #161511; }
+    .book-brand { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #1C1B1A; }
     .book-count { font-size: .8rem; color: #5C665D; white-space: nowrap; }
     .book-kicker { font-size: .8rem; font-weight: 700; letter-spacing: .22em; color: #8C6A2E; }
     .book-h1 {
         margin-top: 1.1rem;
         font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
         font-weight: 700;
-        color: #161511;
+        color: #1C1B1A;
         font-size: clamp(2.5rem, 9.5vw, 3.8rem);
         line-height: 1.2;
         letter-spacing: .01em;
@@ -179,10 +167,10 @@ const toolListSchema = JSON.stringify({
     .book-search-row { display: flex; align-items: center; gap: .6rem; background: #FFFFFF; border: 1.5px solid #1D4B34; border-radius: 3px; padding: 0 .9rem; }
     .book-search-row:focus-within { border-color: #023727; }
     .book-search-row svg { color: #8A948B; flex-shrink: 0; }
-    .book-search-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: .8rem 0; font-size: 1rem; color: #1A1815; }
-    .book-search-input::placeholder { color: #9AA39B; }
+    .book-search-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; padding: .8rem 0; font-size: 1rem; color: #1C1B1A; }
+    .book-search-input::placeholder { color: #91A69A; }
     .book-kbd { flex-shrink: 0; font-size: .9rem; font-weight: 600; color: #8A948B; background: transparent; border: 0; padding: .2rem .4rem; cursor: pointer; }
-    .book-search-clear { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #6B756C; background: transparent; border: 0; cursor: pointer; font-size: 1rem; }
+    .book-search-clear { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #78716C; background: transparent; border: 0; cursor: pointer; font-size: 1rem; }
     .book-search-clear.hidden { display: none; }
     .book-search-clear:hover { color: #1C1B1A; }
     @media (max-width: 639px) { .book-kbd { display: none; } }
@@ -204,7 +192,7 @@ const toolListSchema = JSON.stringify({
     .book-quick { margin-top: .35rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1rem; font-size: 14px; line-height: 1.5; color: #5C665D; }
     .book-quick-label { font-size: 14px; font-weight: 700; letter-spacing: .12em; color: #8C6A2E; margin-right: .55rem; }
     .book-quick-item { display: inline-flex; align-items: center; white-space: nowrap; }
-    .book-quick-item a { display: inline-flex; align-items: center; min-height: 44px; color: #1D4B34; font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #C9A44E; }
+    .book-quick-item a { display: inline-flex; align-items: center; min-height: 44px; color: #1D4B34; font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #C9AA55; }
     .book-quick-item a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .book-dot { color: #C9C2B0; margin: 0 .35rem; }
 
@@ -242,7 +230,7 @@ const toolListSchema = JSON.stringify({
         text-decoration: none;
         transition: color .15s ease, border-color .15s ease;
     }
-    .book-cat-chip:hover { color: #161511; }
+    .book-cat-chip:hover { color: #1C1B1A; }
     .book-cat-chip.is-active {
         color: #1D4B34;
         border-bottom-color: #1D4B34;
@@ -253,7 +241,7 @@ const toolListSchema = JSON.stringify({
     .book-h2 {
         font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
         font-weight: 700;
-        color: #161511;
+        color: #1C1B1A;
         font-size: clamp(1.65rem, 6vw, 2.1rem);
         letter-spacing: .01em;
         text-wrap: balance;
@@ -284,7 +272,7 @@ const toolListSchema = JSON.stringify({
     .book-season-body { flex: 1; min-width: 0; }
     .book-season-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.08rem; color: #1C1B1A; }
     .book-season-row:hover .book-season-title { text-decoration: underline; text-underline-offset: 3px; }
-    .book-season-desc { margin-top: .2rem; font-size: .88rem; line-height: 1.7; color: #6B756C; }
+    .book-season-desc { margin-top: .2rem; font-size: .88rem; line-height: 1.7; color: #78716C; }
     .book-season-feel { margin-top: .35rem; font-size: 13px; line-height: 1.7; color: #1D4B34; }
     .book-season-arrow { color: #8C6A2E; flex-shrink: 0; font-weight: 700; }
 
@@ -313,7 +301,7 @@ const toolListSchema = JSON.stringify({
     }
     .book-group-meta { display: flex; align-items: baseline; gap: .65rem; flex-wrap: wrap; }
     .book-num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: .92rem; color: #8C6A2E; }
-    .book-group-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #161511; }
+    .book-group-title { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: 1.3rem; color: #1C1B1A; }
     .book-group-desc { color: #5C665D; font-size: .86rem; }
     .book-list { margin-top: 1.15rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
     .book-tool { display: flex; align-items: baseline; gap: 1rem; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
@@ -321,7 +309,7 @@ const toolListSchema = JSON.stringify({
     .book-tool-arrow { margin-left: auto; color: #1D4B34; font-weight: 700; flex-shrink: 0; }
     .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
     .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
-    .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #6B756C; }
+    .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #78716C; }
 
     /* 新聞：細線列表（桌機三欄對齊專欄區，避免單欄拉到 1104px） */
     .book-news-list { margin-top: 1.6rem; border-top: 1px solid #E3DCCB; }
@@ -347,7 +335,7 @@ const toolListSchema = JSON.stringify({
     .book-news-meta b { color: #5C665D; font-weight: 600; }
     .book-news-title { display: block; margin-top: .45rem; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 600; font-size: 1.08rem; line-height: 1.6; color: #1C1B1A; }
     .book-news-title:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .book-news-why { margin-top: .4rem; font-size: .86rem; line-height: 1.75; color: #6B756C; }
+    .book-news-why { margin-top: .4rem; font-size: .86rem; line-height: 1.75; color: #78716C; }
     @media (max-width: 767px) {
         .book-news-why { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     }
@@ -362,7 +350,7 @@ const toolListSchema = JSON.stringify({
     .book-post-meta { margin-top: .8rem; font-size: .78rem; color: #8A948B; }
     .book-post-title { margin-top: .45rem; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 600; font-size: 1.05rem; line-height: 1.6; color: #1C1B1A; }
     .book-post:hover .book-post-title { text-decoration: underline; text-underline-offset: 3px; }
-    .book-post-excerpt { margin-top: .4rem; font-size: .86rem; line-height: 1.75; color: #6B756C; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .book-post-excerpt { margin-top: .4rem; font-size: .86rem; line-height: 1.75; color: #78716C; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     /* FAQ：細線列表 */
     .book-faq { border-top: 1px solid #E3DCCB; }
@@ -376,8 +364,8 @@ const toolListSchema = JSON.stringify({
     .book-footer-note { background: var(--green-deep); color: #F6F0E4; padding: 3rem 0 3.5rem; }
     .book-footer-note .book-kicker { color: #D8C98A; }
     .book-footer-note h2 { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; font-size: clamp(1.65rem, 6vw, 2.1rem); line-height: 1.35; margin-top: .6rem; }
-    .book-footer-note p { margin-top: 1rem; font-size: .95rem; line-height: 1.9; color: #D9DECF; max-width: 38rem; }
-    .book-proofread { margin-top: 1.6rem; font-size: .88rem; line-height: 1.8; color: #D9DECF; }
+    .book-footer-note p { margin-top: 1rem; font-size: .95rem; line-height: 1.9; color: #E3DCCB; max-width: 38rem; }
+    .book-proofread { margin-top: 1.6rem; font-size: .88rem; line-height: 1.8; color: #E3DCCB; }
     .book-proofread a { color: #F6F0E4; font-weight: 700; }
     .book-cat-links { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid rgba(246, 240, 228, .25); display: flex; flex-wrap: wrap; gap: .2rem 0; font-size: .88rem; }
     .book-cat-links a { color: #F6F0E4; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .35rem; text-decoration: none; }
@@ -438,7 +426,7 @@ const toolListSchema = JSON.stringify({
             </div>
             <div>
 
-            <div id="tool-discovery" data-tool-catalog={toolCatalogJson} data-synonyms={synonymsJson} class="book-search">
+            <div id="tool-discovery" class="book-search">
                 <div class="book-search-wrap">
                     <div class="book-search-row">
                         <svg class="pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -648,8 +636,7 @@ const searchInput = document.getElementById('tool-search') as HTMLInputElement |
 const searchClearBtn = document.getElementById('search-clear-btn');
 const searchResults = document.getElementById('search-results');
 const searchStatus = document.getElementById('search-status');
-const discovery = document.getElementById('tool-discovery');
-const searchTools = JSON.parse(discovery?.dataset.toolCatalog || '[]') as Array<{
+type SearchTool = {
     href: string;
     label: string;
     desc: string;
@@ -657,12 +644,24 @@ const searchTools = JSON.parse(discovery?.dataset.toolCatalog || '[]') as Array<
     tags?: string[];
     audience?: string[];
     isCore?: boolean;
-}>;
-const synonyms = JSON.parse(discovery?.dataset.synonyms || '[]') as Array<{
-    keywords: string[];
-    hrefs: string[];
-}>;
-const toolByHref = new Map(searchTools.map((tool) => [tool.href, tool]));
+};
+// 搜尋目錄外部 JSON 懶載：聚焦或輸入時才抓，首頁 HTML 不再背 33KB 目錄
+let searchTools: SearchTool[] = [];
+let synonyms: Array<{ keywords: string[]; hrefs: string[] }> = [];
+let toolByHref = new Map<string, SearchTool>();
+let searchDataPromise: Promise<void> | null = null;
+const loadSearchData = () => {
+    searchDataPromise ??= fetch('/api/home-search.json')
+        .then((res) => res.json())
+        .then((data) => {
+            searchTools = data.tools ?? [];
+            synonyms = data.synonyms ?? [];
+            toolByHref = new Map(searchTools.map((tool) => [tool.href, tool]));
+        })
+        .catch(() => { searchDataPromise = null; });
+    return searchDataPromise;
+};
+searchInput?.addEventListener('focus', () => { void loadSearchData(); });
 
 const searchHits = (query: string) => {
     const q = query.toLowerCase();
@@ -691,8 +690,8 @@ const searchHits = (query: string) => {
     return [...synonymTools, ...rest];
 };
 
-searchInput?.addEventListener('input', (e) => {
-    const q = (e.target as HTMLInputElement).value.trim();
+const renderSearch = async () => {
+    const q = searchInput?.value.trim() ?? '';
     searchClearBtn?.classList.toggle('hidden', !q);
     if (!q) {
         searchResults?.classList.add('hidden');
@@ -721,6 +720,14 @@ searchInput?.addEventListener('input', (e) => {
         searchInput?.setAttribute('aria-expanded', 'true');
         if (searchStatus) searchStatus.textContent = hits.length ? `找到 ${hits.length} 個相關工具` : '找不到相關工具';
     }
+};
+
+searchInput?.addEventListener('input', () => {
+    if (!searchTools.length) {
+        void loadSearchData().then(renderSearch);
+        return;
+    }
+    void renderSearch();
 });
 
 document.addEventListener('click', (e) => {

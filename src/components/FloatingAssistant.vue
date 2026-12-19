@@ -314,7 +314,7 @@ onUnmounted(() => {
 .typing { display: inline-flex; gap: 4px; }
 .typing i {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #9aa393; animation: blink 1.2s infinite;
+  background: #9B9890; animation: blink 1.2s infinite;
 }
 .typing i:nth-child(2) { animation-delay: 0.2s; }
 .typing i:nth-child(3) { animation-delay: 0.4s; }
