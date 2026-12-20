@@ -16,6 +16,7 @@ import {
   LABOR_INSURANCE_GRADES_2027,
   calcSplitLaborPremium,
 } from '../data/calculators/taiwanInsurance';
+import { getPensionGrade } from '../utils/calculators/pensionGrade';
 
 interface Props {
   type: string;
@@ -125,6 +126,17 @@ const REGISTRY: Record<string, {
     saveName: '租屋補助試算（文章內嵌）',
     note: '單身青年（成年未滿 40 歲、家庭 1 人、無弱勢身分）第三級基準：台北 3,000 元、新北核心／桃園／新竹／台中市區 2,400 元、台南／高雄市區 2,200 元、其餘地區 2,000 元，再乘 1.2 倍加碼，補貼不超過實際租金。資格還要看所得門檻、合法住宅與無自有住宅，2027 年門檻與同址戶數上限見完整版。',
   },
+  'labor-selfpay': {
+    title: '先算你自己的：自提 6% 每月扣多少、一年省多少稅',
+    hint: '輸入月薪，馬上看自提 6% 每月從薪水扣多少、一年存進專戶多少、省稅約多少，不用跳頁。',
+    inputLabel: '你的月薪',
+    unit: '元',
+    defaultValue: 50000,
+    toolHref: '/tools/labor-pension-calculator?tab=selfpay',
+    toolLabel: '連到 60 歲累積多少一起算 →',
+    saveName: '勞退自提 6% 試算（文章內嵌）',
+    note: '自提以月提繳工資分級表為基數（月薪 5 萬對應 50,600 元，每月自提 3,036 元），不是實領月薪直接乘 6%。省稅以單身、標準扣除額、年薪＝月薪×12 估算，自提金額不計入當年度薪資所得；實際稅額看年終、扶養與列舉扣除，領回時超過退職所得免稅額部分仍課稅。自提的錢原則上 60 歲才能領。',
+  },
   'depreciation': {
     title: '先算你自己的：這台車每年折舊多少',
     hint: '輸入買車或設備的取得成本，馬上看直線法每年、每月提多少折舊，不用跳頁。',
@@ -169,6 +181,19 @@ if (type === 'nhi-2027') {
   const amt = (base: number) => Math.min(rent, Math.round(base * 1.2)).toLocaleString('zh-TW');
   resultMain = `台北每月 ${amt(3000)} 元`;
   resultSub = `單身青年加碼後：新北核心／桃園／新竹／台中市區 ${amt(2400)} 元、台南／高雄市區 ${amt(2200)} 元、其餘地區 ${amt(2000)} 元，一年台北領 ${(Math.min(rent, 3600) * 12).toLocaleString('zh-TW')} 元`;
+} else if (type === 'labor-selfpay') {
+  const salary = Math.max(0, start);
+  const grade = getPensionGrade(salary);
+  const monthly = Math.round(grade * 0.06);
+  const yearly = monthly * 12;
+  // 115 年度單身標準扣除：免稅額 101,000＋標扣 136,000＋薪扣 227,000；級距 61 萬 5%、138 萬 12%、277 萬 20%
+  const taxOf = (income: number) => {
+    const net = Math.max(0, income - 464000);
+    return net <= 610000 ? net * 0.05 : net <= 1380000 ? 30500 + (net - 610000) * 0.12 : net <= 2770000 ? 122900 + (net - 1380000) * 0.2 : 400900 + (net - 2770000) * 0.3;
+  };
+  const saved = Math.round(taxOf(salary * 12) - taxOf(salary * 12 - yearly));
+  resultMain = `每月自提 ${monthly.toLocaleString('zh-TW')} 元`;
+  resultSub = `提繳工資 ${grade.toLocaleString('zh-TW')} 元，一年存進專戶 ${yearly.toLocaleString('zh-TW')} 元，估計一年省稅約 ${saved.toLocaleString('zh-TW')} 元；錢原則上 60 歲才能領`;
 } else if (type === 'depreciation') {
   const cost = Math.max(0, start);
   if (cost > 0 && cost <= 80000) {
@@ -225,9 +250,11 @@ const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
 const laborGrades26 = JSON.stringify(LABOR_INSURANCE_GRADES);
 const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
+import { PENSION_GRADES } from '../utils/calculators/pensionGrade';
+const pensionGrades = JSON.stringify(PENSION_GRADES);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-pension-grades={pensionGrades} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{cfg.hint}</p>
   {type === 'child-allowance' ? (
@@ -472,6 +499,32 @@ const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
           var amt = function (base) { return fmt(Math.min(rent, Math.round(base * 1.2))); };
           main.textContent = '台北每月 ' + amt(3000) + ' 元';
           sub.textContent = '單身青年加碼後：新北核心／桃園／新竹／台中市區 ' + amt(2400) + ' 元、台南／高雄市區 ' + amt(2200) + ' 元、其餘地區 ' + amt(2000) + ' 元，一年台北領 ' + fmt(Math.min(rent, 3600) * 12) + ' 元';
+          interact();
+        });
+      } else if (type === 'labor-selfpay') {
+        var pg = JSON.parse(root.getAttribute('data-pension-grades'));
+        var salaryInput = root.querySelector('.inline-calc-input');
+        salaryInput.addEventListener('input', function () {
+          var salary = Math.max(0, Number(salaryInput.value) || 0);
+          if (salary <= 0) {
+            main.textContent = '輸入月薪看自提多少';
+            sub.textContent = '還沒填，先填你的月薪。';
+            interact();
+            return;
+          }
+          var grade = pg[pg.length - 1];
+          for (var i = 0; i < pg.length; i++) if (pg[i] >= salary) { grade = pg[i]; break; }
+          if (salary < 1500) grade = 1500;
+          var monthly = Math.round(grade * 0.06);
+          var yearly = monthly * 12;
+          var taxOf = function (income) {
+            var net = Math.max(0, income - 464000);
+            return net <= 610000 ? net * 0.05 : net <= 1380000 ? 30500 + (net - 610000) * 0.12 : net <= 2770000 ? 122900 + (net - 1380000) * 0.2 : 400900 + (net - 2770000) * 0.3;
+          };
+          var saved = Math.round(taxOf(salary * 12) - taxOf(salary * 12 - yearly));
+          main.textContent = '每月自提 ' + fmt(monthly) + ' 元';
+          sub.textContent = '提繳工資 ' + fmt(grade) + ' 元，一年存進專戶 ' + fmt(yearly) + ' 元，估計一年省稅約 ' + fmt(saved) + ' 元；錢原則上 60 歲才能領';
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
         });
       } else if (type === 'depreciation') {

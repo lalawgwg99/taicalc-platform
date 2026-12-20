@@ -7,7 +7,7 @@ import CategoryIcon, { type CategoryIconName } from '../components/CategoryIcon.
 import homeNews from '../data/homeNews.json';
 import { calculateSalaryBreakdown } from '../utils/calculators/salary';
 
-const title = "TaiCalc｜台灣生活計算工具";
+const title = "TaiCalc 台灣生活計算工具｜薪資實拿、房貸、電費、退休金試算";
 const OVERSEAS_HREF = '/tools/overseas-card-calculator';
 const displayTools = toolCatalog.filter((tool) => tool.href !== OVERSEAS_HREF);
 const displayGroups = homeToolGroups.map((group) => ({
@@ -18,8 +18,8 @@ const listedToolsCount = displayGroups.reduce(
     (sum, group) => sum + group.hrefs.length + (group.extraLinks?.length ?? 0),
     0,
 );
-const description = `台灣生活計算工具 ${listedToolsCount} 支：薪資實拿、年終扣稅、房貸月付、電費、育兒補助一次算清，2027 新制參數與官方來源清楚標示，免註冊直接用。`;
-const keywords = "台灣計算機,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本";
+const description = `TaiCalc 台灣生活計算工具 ${listedToolsCount} 支：薪資實拿、年終扣稅、房貸月付、電費、育兒補助一次算清，2027 新制參數與官方來源清楚標示，免註冊直接用。`;
+const keywords = "TaiCalc,taicalc,台灣計算機,薪資計算機,電費計算機,退休金試算,買車成本,離職資遣費,債務整合,勞保老年年金,育兒津貼,買房成本";
 
 const toolByHref = new Map(toolCatalog.map((tool) => [tool.href, tool]));
 const shortLabel = (label: string) => label.split(' | ')[0].split(' (')[0];
@@ -416,7 +416,7 @@ const toolListSchema = JSON.stringify({
         <div class="book-col">
           <div class="book-hero-grid">
             <div>
-            <p class="book-kicker">{listedToolsCount} 支工具 · {platformGovernance.dataYear} 規定</p>
+            <p class="book-kicker">TaiCalc · {listedToolsCount} 支工具 · {platformGovernance.dataYear} 規定</p>
             <h1 class="book-h1">
                 這筆錢到底多少？<br />先算給你看。
             </h1>

@@ -16,7 +16,7 @@ const faqs = [
   { q: '2027 年勞保參數有變嗎？這頁算的是哪一版？', a: '已公告的部分：2027 最低工資月薪 30,900 元、勞保費率調升至 13% 上限（勞保 12%＋就保 1%，2027 年 1 月 1 日起）。年金漲幅尚未公告，本工具目前仍用 2026 年參數試算，正式數字以勞保局公告為準。' },
 ];
 ---
-<ToolLayout title="勞保老年年金試算｜一次領與月領比較" description="依平均月投保薪資、勞保年資與請領年齡，試算老年年金並比較一次請領。" keywords="勞保老年年金試算,勞保退休金,一次領月領,退休年齡,平均投保薪資" category="退休規劃" kicker="投保薪資和年資填進去，提早領、延後領、一次領，各差多少。" faqs={faqs} dataVersion="2026.07-bli-v1" dataYear="2026 請領年齡" lastUpdated={toolLastUpdated['/tools/labor-insurance-pension-calculator']} sources={sources}>
+<ToolLayout title="勞保退休金試算計算機｜老年年金月領多少、一次領比較" description="勞保退休金試算：填平均月投保薪資、勞保年資與請領年齡，算老年年金每月領多少，提早領、延後領、一次領差多少。" keywords="勞保退休金試算,退休金計算機,勞保老年年金試算,一次領月領,退休年齡,平均投保薪資" category="退休規劃" kicker="投保薪資和年資填進去，提早領、延後領、一次領，各差多少。" faqs={faqs} dataVersion="2026.07-bli-v1" dataYear="2026 請領年齡" lastUpdated={toolLastUpdated['/tools/labor-insurance-pension-calculator']} sources={sources}>
   <DecisionCalculator type="labor-pension" client:load slot="tool" />
   <IntentPanel
     slot="after-tool"
