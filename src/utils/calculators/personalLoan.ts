@@ -30,7 +30,8 @@ export function solveMonthlyIrr(netProceeds: number, monthlyOutflow: number, mon
 export function calculatePersonalLoan(input: PersonalLoanInput) {
   const amount = fin(input.amount);
   const months = Math.min(MAX_LOAN_MONTHS, Math.max(0, Math.round(fin(input.months))));
-  const annualRate = Math.min(100, fin(input.annualRate));
+  // 年利率上限 16%（民法第 205 條，超過部分約定無效）；input max=16 手打可繞過，引擎端再 clamp
+  const annualRate = Math.min(16, fin(input.annualRate));
   // 開辦費內扣時不得超過貸款金額，否則淨撥付為負、IRR 無解
   const originationFee = Math.min(amount, fin(input.originationFee ?? 0));
   const monthlyFee = fin(input.monthlyFee ?? 0);
@@ -76,10 +77,10 @@ export function calculateConsolidationComparison(
   newMonths: number,
   originationFee: number,
 ) {
-  // 統一 sanitize 後再分派兩邊：利率上限 100%、期數上限 600、費用 fin，
+  // 統一 sanitize 後再分派兩邊：利率上限 16%（民法第 205 條）、期數上限 600、費用 fin，
   // 避免月付（債務整合引擎）與 APR（信貸引擎）用不同基準。
   const months = Math.min(MAX_LOAN_MONTHS, Math.max(0, Math.round(fin(newMonths))));
-  const safeRate = Math.min(100, fin(newRate));
+  const safeRate = Math.min(16, fin(newRate));
   const safeFee = fin(originationFee);
   const result = calculateDebtConsolidation(debts, safeRate, months / 12, safeFee, 0, 0);
   const newLoan = calculatePersonalLoan({

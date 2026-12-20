@@ -156,13 +156,13 @@ describe('calculateConsolidationComparison', () => {
     expect(Number.isFinite(inf.payment)).toBe(true);
   });
 
-  it('整合新利率 150%：月付與 APR 同以 100% 上限為基準', () => {
+  it('整合新利率 150%：月付與 APR 同以 16% 法定上限為基準（2026-12-20 巡檢由 100% 改 16%，與頁面 input max=16 一致）', () => {
     const debts = [{ balance: 100000, payment: 3000, months: 40 }];
     const capped = calculateConsolidationComparison(debts, 150, 36, 0);
-    const at100 = calculateConsolidationComparison(debts, 100, 36, 0);
-    expect(capped.newPayment).toBe(at100.newPayment);
-    expect(capped.newApr).toBe(at100.newApr);
-    expect(capped.newApr).toBeCloseTo(100, 1);
+    const at16 = calculateConsolidationComparison(debts, 16, 36, 0);
+    expect(capped.newPayment).toBe(at16.newPayment);
+    expect(capped.newApr).toBe(at16.newApr);
+    expect(capped.newApr).toBeCloseTo(16, 1);
   });
 
   it('整合期數清空：newTermValid 為 false', () => {
@@ -191,5 +191,23 @@ describe('巡檢回歸 2026-12-16', () => {
     expect(r.hasLoan).toBe(false);
     expect(r.netProceeds).toBe(0);
     expect(r.payment).toBe(0);
+  });
+});
+
+describe('巡檢回歸 2026-12-20 第6組', () => {
+  it('年利率手打超過法定上限 16% 時 clamp 到 16（民法第 205 條）', () => {
+    const r = calculatePersonalLoan({ amount: 100000, annualRate: 99, months: 36 });
+    expect(r.annualRate).toBe(16);
+    const at16 = calculatePersonalLoan({ amount: 100000, annualRate: 16, months: 36 });
+    expect(r.payment).toBe(at16.payment);
+    expect(r.apr).toBe(16);
+  });
+
+  it('整合對照新利率同樣 clamp 到 16', () => {
+    const debts = [{ balance: 100000, payment: 3000, months: 40 }];
+    const over = calculateConsolidationComparison(debts, 99, 36, 0);
+    const at16 = calculateConsolidationComparison(debts, 16, 36, 0);
+    expect(over.newPayment).toBe(at16.newPayment);
+    expect(over.newApr).toBe(at16.newApr);
   });
 });
