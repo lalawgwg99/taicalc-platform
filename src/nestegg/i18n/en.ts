@@ -250,6 +250,7 @@ export const en: Strings = {
     outcomeOk: (age: number) => `Lasts to age ${age}`,
     outcomeDepleted: (age: string) => `Runs short around age ${age}`,
     invalid: "This combination cannot be projected",
+    none: "None",
     footnote: "Linked adjustments: if a scenario's retirement age is later than the labor pension claim age, part-time start age, or long-term care start age, those ages move to the retirement age. Custom future service years are capped at the years remaining to retirement. Extra monthly saving is split across holdings in proportion to current contributions."
   },
   report: {
@@ -303,6 +304,7 @@ export const en: Strings = {
     holdingLine: (name: string, value: string, contrib: string, ret: string, fee: string) => `${name}: value ${value} · monthly contribution ${contrib} · return ${ret} · fee ${fee}`,
     partTimeOn: (monthly: string, start: number, end: number) => `${monthly}/mo · ages ${start}–${end}`,
     partTimeOff: "Not included",
+    none: "None",
     disclaimerTitle: "Disclaimer",
     disclaimerBody: "This report is an educational planning tool based on the assumptions you entered. It does not guarantee returns, predict markets, or constitute investment, insurance, or tax advice. Labor insurance, national pension, and labor pension amounts and eligibility are subject to the Bureau of Labor Insurance; please confirm actual benefits with official sources."
   },
@@ -318,6 +320,8 @@ export const en: Strings = {
     fromAssets: "Top up from savings each month",
     pensionLumpNote: (month: string) => `${month}: labor pension lump sum, split into investments and cash as set.`,
     laborLumpNote: (month: string) => `${month}: labor insurance lump sum, added to cash reserve.`,
+    noIncome: "No pension income",
+    covered: "Covered",
     closing: "“Covered by assets” shows where spending comes from; whether it holds up is in the summary and stress tests above.",
     dateRange: (from: string, to: string) => `${from} – ${to}`,
     sourceLabor: "Labor insurance",
@@ -599,6 +603,11 @@ export const en: Strings = {
     h1GoodMarginal: (age: number) => `Barely lasts to age ${age}, with very little margin`,
     h1Depleted: (age: string) => `Assets run out around age ${age}`,
     h1Gap: (money: string) => `Retirement shortfall: ${money}`,
+    approxMoney: (money: string) => `About ${money}`,
+    exactMoney: (money: string) => `Exact ${money}`,
+    covered: "Covered",
+    noPensionIncome: "No pension income",
+    none: "None",
     overviewSub: (retireAge: number, longevityAge: number, years: string, gapSuffix: string) =>
       `Retire at ${retireAge} · plan to ${longevityAge} · about ${years} years to retirement${gapSuffix}`,
     gapSuffix: (money: string) => ` · still short ${money}`,

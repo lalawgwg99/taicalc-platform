@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useLocale } from "../i18n";
 
@@ -22,6 +22,12 @@ function roundToStep(value: number, step: number): number {
 
 export function Field({ label, value, onChange, suffix, min, max, step = 1, hint }: FieldProps) {
   const { t } = useLocale();
+  // 金額欄（step>=100）顯示千分位 1,000,000，打字中保留原文不干預
+  const grouped = step >= 100;
+  const [draft, setDraft] = useState<string | null>(null);
+  const display = draft ?? (Number.isFinite(value)
+    ? grouped ? Math.round(value).toLocaleString("zh-TW") : String(value)
+    : "");
   const clamp = (next: number): number => {
     let result = next;
     if (min !== undefined) result = Math.max(min, result);
@@ -38,14 +44,19 @@ export function Field({ label, value, onChange, suffix, min, max, step = 1, hint
       <span className="field-control has-stepper">
         <button type="button" className="stepper-button" onClick={(event) => { event.preventDefault(); nudge(-1); }} aria-label={t.common.stepDown(label)} tabIndex={-1}><Minus aria-hidden="true" /></button>
         <input
-          type="number"
+          type={grouped ? "text" : "number"}
           inputMode={step < 1 ? "decimal" : "numeric"}
-          value={Number.isFinite(value) ? value : ""}
+          value={display}
           min={min}
           max={max}
           step={step}
-          onChange={(event) => onChange(event.target.value === "" ? Number.NaN : Number(event.target.value))}
+          onChange={(event) => {
+            const raw = event.target.value.replace(/,/g, "");
+            if (grouped) setDraft(event.target.value);
+            onChange(raw === "" || raw === "-" ? Number.NaN : Number(raw));
+          }}
           onBlur={() => {
+            setDraft(null);
             // 離開欄位時才箝制：打字中不干預（例如退休年齡 min 是現年＋1，逐字箝制會讓人打不出 65），
             // 但離開後超限值不應留存（現年 5 歲、報酬率 100% 照算，2026-11-16 稽核）
             if (Number.isFinite(value)) {

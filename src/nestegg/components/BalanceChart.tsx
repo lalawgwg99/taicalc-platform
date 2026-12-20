@@ -17,20 +17,29 @@ export function BalanceChart({ data, markers = [] }: { data: BalancePoint[]; mar
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(720);
   const height = 280;
-  const margin = { top: 18, right: 18, bottom: 36, left: width < 500 ? 52 : 68 };
+  const margin = { top: 18, right: 18, bottom: 36, left: width < 500 ? 64 : 80 };
   const innerWidth = Math.max(1, width - margin.left - margin.right);
   const innerHeight = height - margin.top - margin.bottom;
   const maxAssets = Math.max(1, ...data.map((point) => point.assets));
   const minAge = data[0]?.age ?? 0;
   const maxAge = data.at(-1)?.age ?? minAge + 1;
+  // Y 軸整齊刻度：步距取 1/2/2.5/5/10 的整數倍
+  const rawStep = maxAssets / 4;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const yStep = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((step) => step >= rawStep) ?? 10 * magnitude;
+  const niceMax = Math.ceil(maxAssets / yStep) * yStep;
   const x = (age: number) => margin.left + ((age - minAge) / Math.max(1, maxAge - minAge)) * innerWidth;
-  const y = (assets: number) => margin.top + innerHeight - (assets / maxAssets) * innerHeight;
+  const y = (assets: number) => margin.top + innerHeight - (assets / niceMax) * innerHeight;
   const path = data.map((point, index) => `${index === 0 ? "M" : "L"}${x(point.age).toFixed(2)},${y(point.assets).toFixed(2)}`).join(" ");
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => ratio * maxAssets);
+  const yTicks = Array.from({ length: Math.round(niceMax / yStep) + 1 }, (_, i) => i * yStep);
+  // X 軸每 5 歲一個刻度，含終點（如 90 歲）
   const xTicks = useMemo(() => {
-    const count = width < 500 ? 4 : 6;
-    return Array.from({ length: count }, (_, index) => minAge + ((maxAge - minAge) * index) / (count - 1));
-  }, [maxAge, minAge, width]);
+    const ticks: number[] = [];
+    for (let age = Math.ceil(minAge / 5) * 5; age <= maxAge; age += 5) ticks.push(age);
+    if (!ticks.length || ticks[0] - minAge >= 3) ticks.unshift(Math.round(minAge));
+    if (ticks.at(-1) !== Math.round(maxAge)) ticks.push(Math.round(maxAge));
+    return [...new Set(ticks)];
+  }, [maxAge, minAge]);
 
   useEffect(() => {
     if (!containerRef.current) return;

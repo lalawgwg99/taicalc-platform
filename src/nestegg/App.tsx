@@ -271,25 +271,20 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <a className="brand" href="/" aria-label={t.app.brandHomeLabel}>
-          <span><ChartNoAxesCombined aria-hidden="true" /></span>
-          <div><strong>{t.app.brandTitle}</strong><small>{t.app.brandSubtitle}</small></div>
-        </a>
-        <nav aria-label={t.app.navLabel}>
+        <nav className="tool-navigation" aria-label={t.app.navLabel}><a href="#retirement" aria-current={page === "retirement" ? "page" : undefined}>{t.app.navRetirement}</a><a href="#investment" aria-current={page === "investment" ? "page" : undefined}>{t.app.navInvestment}</a><a href="#income" aria-current={page === "income" ? "page" : undefined}>{t.app.navIncome}</a><a href="#cashflow" aria-current={page === "cashflow" ? "page" : undefined}>{t.app.navCashflow}</a></nav>
+        <nav className="app-toolbar" aria-label={t.app.navLabel}>
           <a href="/blog/"><BookOpen aria-hidden="true" />{t.app.blog}</a>
           <LanguageSwitcher />
-          {page === "retirement" && <button type="button" className="icon-button" onClick={reset} aria-label={t.app.reset} title={t.app.reset}><RotateCcw aria-hidden="true" /></button>}
-          <button type="button" className="icon-button" onClick={exportData} aria-label={t.app.exportData} title={t.app.exportData}><Download aria-hidden="true" /></button>
-          <label className="icon-button" aria-label={t.app.importData} title={t.app.importData}>
-            <Upload aria-hidden="true" />
+          {page === "retirement" && <button type="button" className="toolbar-button" onClick={reset}><RotateCcw aria-hidden="true" />{t.app.reset}</button>}
+          <button type="button" className="toolbar-button" onClick={exportData}><Download aria-hidden="true" />{t.app.exportData}</button>
+          <label className="toolbar-button">
+            <Upload aria-hidden="true" />{t.app.importData}
             <input type="file" accept="application/json,.json" className="sr-only" aria-hidden="true" tabIndex={-1}
               onChange={(e) => { const f = e.target.files?.[0]; if (f) importData(f); e.target.value = ""; }} />
           </label>
-          <button type="button" className="icon-button" onClick={() => window.print()} aria-label={t.app.print} title={t.app.print}><Printer aria-hidden="true" /></button>
+          <button type="button" className="toolbar-button" onClick={() => window.print()}><Printer aria-hidden="true" />{t.app.print}</button>
         </nav>
       </header>
-
-      <nav className="tool-navigation" aria-label={t.app.navLabel}><a href="#retirement" aria-current={page === "retirement" ? "page" : undefined}>{t.app.navRetirement}</a><a href="#investment" aria-current={page === "investment" ? "page" : undefined}>{t.app.navInvestment}</a><a href="#income" aria-current={page === "income" ? "page" : undefined}>{t.app.navIncome}</a><a href="#cashflow" aria-current={page === "cashflow" ? "page" : undefined}>{t.app.navCashflow}</a></nav>
       {page === "investment" ? <InvestmentPage input={input} onImport={(holdings, contributionGrowthRate) => {
         setComparison(null);
         setInput({ ...input, investment: { ...input.investment, holdings, contributionGrowthRate } });

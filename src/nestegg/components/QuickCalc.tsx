@@ -53,11 +53,7 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
 
   return (
     <div className="quick-calc">
-      <div className="quick-intro">
-        <span className="eyebrow">{q.eyebrow}</span>
-        <h2>{q.title}</h2>
-        <p>{q.intro}</p>
-      </div>
+      <p className="quick-intro-line">{q.intro}</p>
 
       <div className="field-grid two">
         <Field label={q.currentAge} value={quick.currentAge} onChange={(v) => set({ currentAge: v })} suffix={u.age} min={18} max={100} step={1} />

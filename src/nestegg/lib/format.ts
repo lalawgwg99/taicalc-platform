@@ -54,8 +54,7 @@ export function formatMoney(value: number, currency?: string): string {
 export function formatCompactMoney(value: number): string {
   if (!Number.isFinite(value)) return "--";
   if (settings.locale !== "en" && (settings.currency === "TWD" || settings.currency === "CNY")) {
-    if (Math.abs(value) >= 10_000_000) return `${(value / 10_000_000).toFixed(1)} 千萬`;
-    if (Math.abs(value) >= 10_000) return `${Math.round(value / 10_000)} 萬`;
+    if (Math.abs(value) >= 10_000) return `${CURRENCY_SYMBOLS[settings.currency] ?? ""}${Math.round(value / 10_000).toLocaleString("zh-TW")}萬`;
     return `${Math.round(value).toLocaleString("zh-TW")}`;
   }
   if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;

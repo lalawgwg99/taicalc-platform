@@ -185,6 +185,14 @@ function linkify(text) {
   );
 }
 
+let autoCollapsed = false;
+let userMinimized = false;
+function onScrollCollapse() {
+  if (open.value) return;
+  const y = window.scrollY || 0;
+  if (y > 480 && !minimized.value) { minimized.value = true; autoCollapsed = true; showHint.value = false; }
+  else if (y < 140 && minimized.value && autoCollapsed && !userMinimized) { minimized.value = false; autoCollapsed = false; }
+}
 const API = 'https://ai.taicalc.com/api/ai';
 const MINIMIZE_KEY = 'taicalc-assistant-minimized';
 let lastUserMsg = '';
@@ -210,11 +218,15 @@ function minimizeLauncher() {
   open.value = false;
   showHint.value = false;
   minimized.value = true;
+  userMinimized = true;
+  autoCollapsed = false;
   try { sessionStorage.setItem(MINIMIZE_KEY, '1'); } catch {}
 }
 
 function expandLauncher() {
   minimized.value = false;
+  userMinimized = false;
+  autoCollapsed = false;
   try { sessionStorage.removeItem(MINIMIZE_KEY); } catch {}
   openChat();
 }
@@ -286,6 +298,7 @@ onMounted(() => {
     const stored = sessionStorage.getItem(MINIMIZE_KEY);
     if (stored === '1') {
       minimized.value = true;
+      userMinimized = true;
     } else if (stored === null && window.matchMedia('(max-width: 767px)').matches) {
       minimized.value = true;
     }
@@ -298,6 +311,7 @@ onMounted(() => {
 
   syncBottomBar();
   window.addEventListener('resize', syncBottomBar, { passive: true });
+  window.addEventListener('scroll', onScrollCollapse, { passive: true });
   if (typeof MutationObserver !== 'undefined') {
     barObserver = new MutationObserver(syncBottomBar);
     barObserver.observe(document.body, { childList: true, subtree: true });
@@ -306,6 +320,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('resize', syncBottomBar);
+  window.removeEventListener('scroll', onScrollCollapse);
   barObserver?.disconnect();
 });
 </script>

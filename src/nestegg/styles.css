@@ -670,3 +670,57 @@
   .tool-navigation { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
   .tool-navigation::-webkit-scrollbar { display: none; }
 }
+
+/* ---- 2026-12-20 退休規劃頁首屏壓縮＋左欄 sticky＋卡片內容高 ---- */
+.app-header { flex-wrap: wrap; gap: 4px 12px; padding: 4px 0 8px; }
+.app-header .tool-navigation { padding: 0; border-bottom: 0; }
+.app-header .tool-navigation a { padding: 8px 12px; }
+.app-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: auto; }
+.app-toolbar > a, .toolbar-button { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.app-toolbar > a:hover, .toolbar-button:hover { background: var(--soft); color: var(--ink); }
+.app-toolbar svg { width: 16px; height: 16px; }
+.mode-toggle { margin-top: 10px; }
+.quick-calc { padding-top: 14px; padding-bottom: 40px; gap: 12px; }
+.quick-intro-line { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.input-panel { padding-top: 2px; }
+.results-panel { padding-top: 16px; }
+.result-overview { padding-bottom: 16px; }
+.overview-copy h1 { font-size: clamp(24px, 3vw, 32px); margin: 4px 0 6px; }
+.nestegg-app .metric-card, .nestegg-app .cashflow-card { min-height: 0; }
+.nestegg-app .source-row { min-height: 0; padding: 12px 0; }
+.nestegg-app .timeline-detailed article { min-height: 0; }
+.balance-milestones { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+.result-section { margin-top: 28px; padding-top: 20px; }
+.plan-comparison { margin: 20px 0; padding: 16px; }
+.scenario-table th { padding: 8px 12px; }
+.scenario-table td { padding: 8px 12px; }
+.report-yearly-card { padding: 10px 12px; }
+.report-yearly-card .ry-rows { margin-top: 6px; }
+.scenario-compare-outcome { border-top: 1px dashed var(--line); padding-top: 10px; }
+.scenario-compare-outcome dd.ok { color: var(--accent); }
+.scenario-compare-outcome dd.not-ok { color: var(--coral); }
+@media (min-width: 821px) {
+  /* 左欄表單跟著捲：sticky＋內捲，右欄再長左邊不留大面積空白 */
+  .workspace > aside { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+@media (max-width: 820px) {
+  .app-header { padding: 2px 0 6px; }
+  .app-toolbar { margin-left: 0; }
+  .app-toolbar > a, .toolbar-button { padding: 8px 8px; font-size: 12.5px; }
+  .mode-toggle { margin-top: 10px; }
+  .quick-calc { padding-top: 12px; padding-bottom: 36px; }
+  .results-panel { padding-top: 14px; }
+  .overview-copy h1 { font-size: 24px; }
+}
+.app-header .app-toolbar > a { font-size: 13px; }
+@media (max-width: 820px) {
+  .app-header { flex-direction: column; align-items: stretch; }
+  .app-header .tool-navigation { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .app-header .tool-navigation::-webkit-scrollbar { display: none; }
+  .app-header .tool-navigation a { flex: 0 0 auto; white-space: nowrap; }
+  .app-header .app-toolbar > a { font-size: 12.5px; }
+}
+.app-header .tool-navigation a { font-size: 14px; }
+@media (max-width: 820px) {
+  .app-header .tool-navigation a, .app-header .app-toolbar > a { width: auto; }
+}

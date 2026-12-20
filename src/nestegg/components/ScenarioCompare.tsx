@@ -20,13 +20,14 @@ export function ScenarioCompare({ params, outcomes, onParamsChange }: Props) {
     const r = outcome.result;
     if (r.depletedMonth === null) return s.outcomeOk(r.input.profile.longevityAge);
     const age = r.records.find((record) => record.month === r.depletedMonth)?.age;
-    return s.outcomeDepleted(age !== undefined ? age.toFixed(1) : "");
+    return s.outcomeDepleted(age !== undefined ? String(Math.round(age)) : "");
   };
 
   const gapText = (outcome: ScenarioOutcome): string => {
     if (!outcome.result) return "—";
     const summary = summarizeResult(outcome.result);
-    return summary.meetsPlan ? `${s.over} ${formatMoney(summary.surplus)}` : `${s.short} ${formatMoney(summary.gap)}`;
+    const amount = summary.meetsPlan ? summary.surplus : summary.gap;
+    return amount <= 0 ? s.none : summary.meetsPlan ? `${s.over} ${formatMoney(amount)}` : `${s.short} ${formatMoney(amount)}`;
   };
 
   const assetsText = (outcome: ScenarioOutcome): string => {
@@ -50,7 +51,7 @@ export function ScenarioCompare({ params, outcomes, onParamsChange }: Props) {
             {i === 0 ? (
               <dl className="scenario-compare-fixed">
                 <div><dt>{s.retirementAge}</dt><dd>{param.retirementAge}</dd></div>
-                <div><dt>{s.extraMonthly}</dt><dd>{param.extraMonthly}</dd></div>
+                <div><dt>{s.extraMonthly}</dt><dd>{param.extraMonthly > 0 ? formatMoney(param.extraMonthly) : s.none}</dd></div>
                 <div><dt>{s.laborClaimAge}</dt><dd>{param.laborClaimAge}</dd></div>
               </dl>
             ) : (
@@ -64,27 +65,13 @@ export function ScenarioCompare({ params, outcomes, onParamsChange }: Props) {
               </>
             )}
             {outcomes[i].error && <p className="scenario-compare-error" role="alert">{outcomes[i].error}</p>}
+            <dl className="scenario-compare-fixed scenario-compare-outcome">
+              <div><dt>{s.rowAssets}</dt><dd>{assetsText(outcomes[i])}</dd></div>
+              <div><dt>{s.rowGap}</dt><dd>{gapText(outcomes[i])}</dd></div>
+              <div><dt>{s.rowOutcome}</dt><dd className={outcomes[i].result ? (outcomes[i].result!.depletedMonth === null ? "ok" : "not-ok") : undefined}>{outcomeText(outcomes[i])}</dd></div>
+            </dl>
           </div>
         ))}
-      </div>
-
-      <div className="scenario-table-wrap">
-        <table className="scenario-table">
-          <caption className="sr-only">{s.caption}</caption>
-          <thead>
-            <tr><th>{s.colItem}</th>{names.map((name) => <th key={name}>{name}</th>)}</tr>
-          </thead>
-          <tbody>
-            <tr><th>{s.rowAssets}</th>{outcomes.map((o, i) => <td key={i}>{assetsText(o)}</td>)}</tr>
-            <tr><th>{s.rowGap}</th>{outcomes.map((o, i) => <td key={i}>{gapText(o)}</td>)}</tr>
-            <tr>
-              <th>{s.rowOutcome}</th>
-              {outcomes.map((o, i) => (
-                <td key={i} className={o.result ? (o.result.depletedMonth === null ? "ok" : "not-ok") : undefined}>{outcomeText(o)}</td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
       </div>
       <p className="section-footnote">{s.footnote}</p>
     </section>

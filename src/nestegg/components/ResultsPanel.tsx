@@ -62,9 +62,12 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
   const depletedRecord = result.depletedMonth === null ? null : result.records.find((record) => record.month === result.depletedMonth) ?? null;
   // 五國研究共同結論：「錢幾歲用完」是第一指標，放首屏
   const depletedAge = depletedRecord ? depletedRecord.age : result.depletedMonth === null ? null : ageAtMonth(birth, result.depletedMonth);
+  // 圖表起點與摘要卡同一口徑：退休當下資產 summary.available（records[0] 是退休後第一個月結算，不用）
   const chartData = result.records
     .filter((_, index) => index % 12 === 0 || index === result.records.length - 1)
-    .map((record) => ({ age: Number(record.age.toFixed(1)), assets: Math.round(toToday(record.totalRetirementAssetsNominal, record.month)) }));
+    .map((record, index, all) => index === 0
+      ? { age: input.profile.retirementAge, assets: Math.round(summary.available) }
+      : { age: index === all.length - 1 ? input.profile.longevityAge : Number(record.age.toFixed(1)), assets: Math.round(toToday(record.totalRetirementAssetsNominal, record.month)) });
   const laborOn = input.laborInsurance.enabled !== false;
   const pensionOn = input.laborPension.enabled !== false;
   const chartMarkers = [
@@ -94,7 +97,16 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
   const earlyCrashResult = useMemo(() => projectPlan(input, { retirementReturnPath: (monthIndex, normalRate) => monthIndex < 12 ? Math.pow(0.7, 1 / 12) - 1 : monthIndex < 24 ? Math.pow(0.9, 1 / 12) - 1 : normalRate }).depletedMonth, [input]);
   const longevity95 = useMemo(() => input.profile.longevityAge >= 95 ? result : projectPlan({ ...input, profile: { ...input.profile, longevityAge: 95 } }), [input, result]);
   const longevity100 = useMemo(() => input.profile.longevityAge >= 100 ? result : projectPlan({ ...input, profile: { ...input.profile, longevityAge: 100 } }), [input, result]);
-  const fiveYearBalances = result.records.filter(record => (record.month - retirementMonth) % 60 === 0);
+  const fiveYearBalances = (() => {
+    const rows = result.records
+      .filter(record => (record.month - retirementMonth) % 60 === 0)
+      .map((record, index) => ({ age: Math.round(record.age), value: index === 0 ? summary.available : record.portfolioReal + toToday(record.cashReserveNominal, record.month) }));
+    const last = result.records.at(-1);
+    if (last && !rows.some((row) => row.age === input.profile.longevityAge)) {
+      rows.push({ age: input.profile.longevityAge, value: last.portfolioReal + toToday(last.cashReserveNominal, last.month) });
+    }
+    return rows.filter((row, index, all) => all.findIndex((r) => r.age === row.age) === index);
+  })();
   const outcomeText = (depletedMonth: number | null, targetAge: number) => depletedMonth === null ? r.outcomeOk(targetAge) : r.outcomeDepleted(ageAtMonth(birth, depletedMonth).toFixed(0));
   const monteCarlo = useMemo(() => runMonteCarlo(result), [result]);
   const pensionBreakevenAge = useMemo(() => {
@@ -150,7 +162,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
         <div className="overview-copy">
           <span className="eyebrow">{r.eyebrow}</span>
           <h1>{statusGood ? r.h1Good(input.profile.longevityAge) : depletedAge !== null ? r.h1Depleted(depletedAge.toFixed(0)) : r.h1Gap(formatCompactMoney(gapToday))}</h1>
-          <p>{r.overviewSub(input.profile.retirementAge, input.profile.longevityAge, yearsToRetirement.toFixed(1), !statusGood ? r.gapSuffix(formatCompactMoney(gapToday)) : "")}</p>
+          <p>{r.overviewSub(input.profile.retirementAge, input.profile.longevityAge, String(Math.round(yearsToRetirement)), !statusGood ? r.gapSuffix(formatCompactMoney(gapToday)) : "")}</p>
         </div>
         <div className={`status-mark ${statusGood ? "good" : "attention"}`}>
           {statusGood ? <Check aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
@@ -159,15 +171,15 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
       </section>
 
       <div className="metric-grid">
-        <article className="metric-card primary"><span>{r.metricAssets}</span><strong className="result-value">{formatMoney(projectedTotalToday)}</strong><small>{(() => {
+        <article className="metric-card primary"><span>{r.metricAssets}</span><strong className="result-value">{projectedTotalToday >= 10000 ? r.approxMoney(formatCompactMoney(projectedTotalToday)) : formatMoney(projectedTotalToday)}</strong><small>{(() => {
           const lumpToday = toToday(result.lumpPensionAmountAtRetirement, retirementMonth);
-          const base = r.metricAssetsOwn(formatMoney(projectedToday));
+          const base = `${r.exactMoney(formatMoney(projectedTotalToday))}・${r.metricAssetsOwn(formatMoney(projectedToday))}`;
           if (lumpToday > 0) return `${base} ${r.metricAssetsLump(formatMoney(lumpToday))}`;
-          if (input.laborPension.mode === "lump") return `${base}${r.metricAssetsLumpNote(formatMoney(lumpAmountToday), input.laborPension.claimAge)}`;
+          if (input.laborPension.mode === "lump" && lumpAmountToday > 0) return `${base}${r.metricAssetsLumpNote(formatMoney(lumpAmountToday), input.laborPension.claimAge)}`;
           return base;
         })()}</small></article>
-        <article className="metric-card"><span>{r.metricRequired}</span><strong>{formatMoney(requiredToday)}</strong></article>
-        <article className="metric-card"><span>{statusGood ? r.metricOver : r.metricShort}</span><strong>{formatMoney(statusGood ? summary.surplus : gapToday)}</strong></article>
+        <article className="metric-card"><span>{r.metricRequired}</span><strong>{requiredToday >= 10000 ? r.approxMoney(formatCompactMoney(requiredToday)) : formatMoney(requiredToday)}</strong><small>{r.exactMoney(formatMoney(requiredToday))}</small></article>
+        <article className="metric-card"><span>{statusGood ? r.metricOver : r.metricShort}</span><strong>{(statusGood ? summary.surplus : gapToday) <= 0 ? r.none : (statusGood ? summary.surplus : gapToday) >= 10000 ? r.approxMoney(formatCompactMoney(statusGood ? summary.surplus : gapToday)) : formatMoney(statusGood ? summary.surplus : gapToday)}</strong>{(statusGood ? summary.surplus : gapToday) > 0 && <small>{r.exactMoney(formatMoney(statusGood ? summary.surplus : gapToday))}</small>}</article>
       </div>
 
       <p className="result-caution">{statusGood ? r.cautionGood : r.cautionBad} <a href="#retirement-stress">{r.cautionLink}</a></p>
@@ -176,8 +188,8 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
         <div className="result-heading"><div><span>{r.monthlyEyebrow}</span><h2>{r.monthlyTitle}</h2></div><small>{r.monthlyNote}</small></div>
         <div className="cashflow-grid">
           <article className="cashflow-card"><span>{r.monthlyExpense}</span><strong>{formatMoney(retirementExpenseToday)}</strong><small>{retirementRentToday > 0 ? r.monthlyExpenseRent(formatMoney(retirementRentToday)) : ""}{r.monthlyExpenseNote}</small></article>
-          <article className="cashflow-card"><span>{r.monthlyIncome}</span><strong>{formatMoney(recurringIncomeToday)}</strong><small>{r.monthlyIncomeNote}</small></article>
-          <article className="cashflow-card covered"><span>{r.monthlyGap}</span><strong>{monthlyCashflowGapToday > 0 ? formatMoney(monthlyCashflowGapToday) : "$0"}</strong><small>{monthlyCashflowGapToday > 0 ? r.monthlyGapNote : r.monthlyGapCovered}</small></article>
+          <article className="cashflow-card"><span>{r.monthlyIncome}</span><strong>{recurringIncomeToday > 0 ? formatMoney(recurringIncomeToday) : r.noPensionIncome}</strong><small>{r.monthlyIncomeNote}</small></article>
+          <article className="cashflow-card covered"><span>{r.monthlyGap}</span><strong>{monthlyCashflowGapToday > 0 ? formatMoney(monthlyCashflowGapToday) : r.covered}</strong><small>{monthlyCashflowGapToday > 0 ? r.monthlyGapNote : r.monthlyGapCovered}</small></article>
         </div>
         <p className="section-footnote">{r.lumpFootnote}</p>
       </section>
@@ -212,7 +224,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
       <section className="result-section chart-section">
         <div className="result-heading"><div><span>{r.chartEyebrow}</span><h2>{r.chartTitle}</h2></div><small>{r.chartNote}</small></div>
         <BalanceChart data={chartData} markers={chartMarkers} />
-        <div className="balance-milestones">{fiveYearBalances.map((record) => <div key={record.month}><span>{r.milestoneAge(record.age.toFixed(0))}</span><strong>{formatMoney(record.portfolioReal + toToday(record.cashReserveNominal, record.month))}</strong></div>)}</div>
+        <div className="balance-milestones">{fiveYearBalances.map((row) => <div key={row.age}><span>{r.milestoneAge(String(row.age))}</span><strong>{formatMoney(row.value)}</strong></div>)}</div>
       </section>
 
       <section className="result-section stress-section" id="retirement-stress">
@@ -228,11 +240,11 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
       <section className="result-section">
         <div className="result-heading"><div><span>{r.sourcesEyebrow}</span><h2>{r.sourcesTitle}</h2></div></div>
         <div className="source-list">
-          {laborOn && <article className="source-row"><span className="source-icon labor"><Landmark aria-hidden="true" /></span><div><h3>{r.sourceLabor}</h3><p>{r.startedAt(formatMonth(result.laborInsurance.claimMonth))}</p></div><div className="source-value"><strong>{formatMoney(laborValue)}</strong><span>{result.laborInsurance.eligibleByCombinedYears ? r.laborCombined : result.laborInsurance.eligibleForAnnuity ? r.monthlyEstimate : r.lumpEstimate}</span></div></article>}
-          {result.nationalPension.enabled && <article className="source-row"><span className="source-icon national"><ShieldCheck aria-hidden="true" /></span><div><h3>{r.sourceNational}</h3><p>{r.startedAt(formatMonth(result.nationalPension.claimMonth))}</p></div><div className="source-value"><strong>{formatMoney(nationalPensionValue)}</strong><span>{r.nationalFormula(result.nationalPension.formulaUsed)}</span></div></article>}
-          {pensionOn && <article className="source-row"><span className="source-icon pension"><PiggyBank aria-hidden="true" /></span><div><h3>{r.sourcePension}</h3><p>{r.startedAt(formatMonth(result.laborPension.claimMonth))}</p>{input.laborPension.mode === "lump" && <small className="source-note">{r.pensionLumpNote(formatMoney(lumpAmountToday), formatMoney(lumpInvestedToday), formatMoney(lumpCashToday))}</small>}</div><div className="source-value"><strong>{formatMoney(pensionValue)}</strong><span>{input.laborPension.mode === "monthly" ? r.monthlyEstimate : r.lumpEstimate}</span></div></article>}
+          {laborOn && <article className="source-row"><span className="source-icon labor"><Landmark aria-hidden="true" /></span><div><h3>{r.sourceLabor}</h3><p>{r.startedAt(formatMonth(result.laborInsurance.claimMonth))}</p></div><div className="source-value"><strong>{laborValue > 0 ? formatMoney(laborValue) : r.none}</strong><span>{result.laborInsurance.eligibleByCombinedYears ? r.laborCombined : result.laborInsurance.eligibleForAnnuity ? r.monthlyEstimate : r.lumpEstimate}</span></div></article>}
+          {result.nationalPension.enabled && <article className="source-row"><span className="source-icon national"><ShieldCheck aria-hidden="true" /></span><div><h3>{r.sourceNational}</h3><p>{r.startedAt(formatMonth(result.nationalPension.claimMonth))}</p></div><div className="source-value"><strong>{nationalPensionValue > 0 ? formatMoney(nationalPensionValue) : r.none}</strong><span>{r.nationalFormula(result.nationalPension.formulaUsed)}</span></div></article>}
+          {pensionOn && <article className="source-row"><span className="source-icon pension"><PiggyBank aria-hidden="true" /></span><div><h3>{r.sourcePension}</h3><p>{r.startedAt(formatMonth(result.laborPension.claimMonth))}</p>{input.laborPension.mode === "lump" && lumpAmountToday > 0 && <small className="source-note">{r.pensionLumpNote(formatMoney(lumpAmountToday), formatMoney(lumpInvestedToday), formatMoney(lumpCashToday))}</small>}</div><div className="source-value"><strong>{pensionValue > 0 ? formatMoney(pensionValue) : r.none}</strong><span>{input.laborPension.mode === "monthly" ? r.monthlyEstimate : r.lumpEstimate}</span></div></article>}
           <article className="source-row"><span className="source-icon invest"><TrendingUp aria-hidden="true" /></span><div><h3>{r.sourceInvest}</h3><p>{r.investAtRetirement(formatMonth(retirementMonth))}</p></div><div className="source-value"><strong>{formatMoney(projectedToday)}</strong><span>{r.investEstimate}</span></div></article>
-          {input.partTime.enabled && <article className="source-row"><span className="source-icon work"><BriefcaseBusiness aria-hidden="true" /></span><div><h3>{r.sourceWork}</h3><p>{r.workPeriod(input.partTime.startAge, input.partTime.endAge)}</p></div><div className="source-value"><strong>{formatMoney(partTimeValue)}</strong><span>{r.monthlyEstimate}</span></div></article>}
+          {input.partTime.enabled && <article className="source-row"><span className="source-icon work"><BriefcaseBusiness aria-hidden="true" /></span><div><h3>{r.sourceWork}</h3><p>{r.workPeriod(input.partTime.startAge, input.partTime.endAge)}</p></div><div className="source-value"><strong>{partTimeValue > 0 ? formatMoney(partTimeValue) : r.none}</strong><span>{r.monthlyEstimate}</span></div></article>}
         </div>
         {result.investmentHoldings.length > 0 && <details className="holding-results">
           <summary>{r.holdingDetails}</summary>
@@ -250,7 +262,7 @@ export function ResultsPanel({ result, scenarios, onChange, comparison }: Result
         <div className="professional-grid">
           <article><strong>{r.mcTitle}</strong><b>{formatPercent(monteCarlo.successRate, 0)}</b><span>{r.mcDetail(monteCarlo.trials, Math.round(monteCarlo.successRate * monteCarlo.trials))}</span><small>{r.mcNote}</small></article>
           <article><strong>{r.taxTitle}</strong><b>{r.taxAmount(formatMoney(firstMonthTaxToday))}</b><span>{r.taxNote}</span><small>{r.taxFootnote}</small></article>
-          <article><strong>{r.breakevenTitle}</strong><b>{pensionBreakevenAge ? r.breakevenYes(pensionBreakevenAge.toFixed(1)) : r.breakevenNo}</b><span>{r.breakevenNote}</span><small>{r.breakevenFootnote}</small></article>
+          <article><strong>{r.breakevenTitle}</strong><b>{pensionBreakevenAge ? r.breakevenYes(String(Math.round(pensionBreakevenAge))) : r.breakevenNo}</b><span>{r.breakevenNote}</span><small>{r.breakevenFootnote}</small></article>
         </div>
         <div className="historical-range"><strong>{r.rangeTitle}</strong><span>{r.rangeNote}</span></div>
       </section>

@@ -17,6 +17,7 @@ interface Props {
   keywords?: string;
   kicker?: string;
   compactHero?: boolean;
+  slimHero?: boolean;
   dataVersion?: string;
   dataYear?: string;
   lastUpdated?: string;
@@ -31,6 +32,7 @@ const {
   keywords,
   kicker = "填幾個數字，馬上知道答案",
   compactHero = true,
+  slimHero = false,
   dataVersion = platformGovernance.version,
   dataYear = platformGovernance.dataYear,
   lastUpdated = platformGovernance.updatedAt,
@@ -127,7 +129,7 @@ const relatedToolsSchema = JSON.stringify({
     <script type="application/ld+json" set:html={relatedToolsSchema} slot="head" />
     <div class="book-tool mx-auto max-w-[80rem] px-4 pb-24 md:px-6 md:pb-16">
         <header class="border-b border-[#E3DCCB]">
-            <div class={compactHero ? 'pt-3 pb-5 md:pt-8 md:pb-8' : 'pt-3 pb-5 md:pt-10 md:pb-10'}>
+            <div class={slimHero ? 'pt-1 pb-2 md:pt-3 md:pb-3' : compactHero ? 'pt-3 pb-5 md:pt-8 md:pb-8' : 'pt-3 pb-5 md:pt-10 md:pb-10'}>
                 <div class="mb-1 flex items-center justify-between gap-3 md:mb-4">
                     <a href="/" class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-ink-400 hover:text-brand-700 transition-colors group">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:-translate-x-0.5 transition-transform">
@@ -135,12 +137,12 @@ const relatedToolsSchema = JSON.stringify({
                         </svg>
                         所有工具
                     </a>
-                    <span class="text-xs font-semibold tracking-[.12em] text-[#7A5C1E]">{dataYear}</span>
+                    {!slimHero && <span class="text-xs font-semibold tracking-[.12em] text-[#7A5C1E]">{dataYear}</span>}
                 </div>
-                <p class="book-kicker">{category}</p>
+                {!slimHero && <p class="book-kicker">{category}</p>}
                 <h1 class="book-h1">{cleanTitle}</h1>
                 <p class="book-sub">{kicker}</p>
-                {geoAnswer && <p class="geo-answer"><strong>先講結論：</strong>{geoAnswer}</p>}
+                {!slimHero && geoAnswer && <p class="geo-answer"><strong>先講結論：</strong>{geoAnswer}</p>}
                 {!compactHero && (
                     <div class="mt-5">
                         <a href="#calculator-panel" data-sfx="accent" class="book-more-link">開始試算 →</a>
@@ -149,13 +151,13 @@ const relatedToolsSchema = JSON.stringify({
             </div>
         </header>
 
-        <section id="calculator-panel" class="mb-8 max-w-none pt-3 md:mb-12 md:pt-6" aria-label="計算器">
-            <details class="mb-2 px-1 md:mb-5">
+        <section id="calculator-panel" class={slimHero ? "mb-8 max-w-none pt-1 md:mb-12 md:pt-2" : "mb-8 max-w-none pt-3 md:mb-12 md:pt-6"} aria-label="計算器">
+            {!slimHero && <details class="mb-2 px-1 md:mb-5">
                 <summary class="flex min-h-[44px] cursor-pointer items-center text-[13px] font-semibold text-ink-500 hover:text-ink-700">第一次用？先看怎麼填（30 秒）</summary>
                 <div class="mt-3 grid gap-x-8 gap-y-2 border-l-2 border-[#E3DCCB] pl-4 text-[13px] leading-6 text-ink-500 sm:grid-cols-3">
                     {currentHelp.map((help, index) => <p><strong class="text-ink-700">{index + 1}.</strong> {help}</p>)}
                 </div>
-            </details>
+            </details>}
             <slot name="tool" />
             <SaveResultBar toolName={cleanTitle} toolPath={currentPath} />
             <slot name="after-tool" />

@@ -37,12 +37,13 @@ export function ReportSection({ input, params, outcomes }: Props) {
     const result = outcome.result;
     if (result.depletedMonth === null) return r.outcomeOk(result.input.profile.longevityAge);
     const age = result.records.find((record) => record.month === result.depletedMonth)?.age;
-    return r.outcomeDepleted(age !== undefined ? age.toFixed(1) : "");
+    return r.outcomeDepleted(age !== undefined ? String(Math.round(age)) : "");
   };
   const gapText = (outcome: ScenarioOutcome): string => {
     if (!outcome.result) return "—";
     const summary = summarizeResult(outcome.result);
-    return summary.meetsPlan ? `${r.over} ${formatMoney(summary.surplus)}` : `${r.short} ${formatMoney(summary.gap)}`;
+    const amount = summary.meetsPlan ? summary.surplus : summary.gap;
+    return amount <= 0 ? r.none : summary.meetsPlan ? `${r.over} ${formatMoney(amount)}` : `${r.short} ${formatMoney(amount)}`;
   };
   const assetsText = (outcome: ScenarioOutcome): string => {
     if (!outcome.result) return "—";
@@ -95,7 +96,7 @@ export function ReportSection({ input, params, outcomes }: Props) {
           </thead>
           <tbody>
             <tr><th>{r.rowRetirementAge}</th>{params.map((p, i) => <td key={i}>{p.retirementAge}</td>)}</tr>
-            <tr><th>{r.rowExtraMonthly}</th>{params.map((p, i) => <td key={i}>{formatMoney(p.extraMonthly)}</td>)}</tr>
+            <tr><th>{r.rowExtraMonthly}</th>{params.map((p, i) => <td key={i}>{p.extraMonthly > 0 ? formatMoney(p.extraMonthly) : r.none}</td>)}</tr>
             <tr><th>{r.rowClaimAge}</th>{params.map((p, i) => <td key={i}>{p.laborClaimAge}</td>)}</tr>
             <tr><th>{r.rowAssets}</th>{outcomes.map((o, i) => <td key={i}>{assetsText(o)}</td>)}</tr>
             <tr><th>{r.rowGap}</th>{outcomes.map((o, i) => <td key={i}>{gapText(o)}</td>)}</tr>
@@ -121,7 +122,7 @@ export function ReportSection({ input, params, outcomes }: Props) {
               {yearlyRows.map((row) => (
                 <tr key={row.year}>
                   <th>{row.year}</th>
-                  <td>{row.age.toFixed(1)}</td>
+                  <td>{Math.round(row.age)}</td>
                   <td>{formatMoney(row.assetsNominal)}</td>
                   <td>{formatMoney(row.expenseNominal)}</td>
                 </tr>
@@ -136,7 +137,7 @@ export function ReportSection({ input, params, outcomes }: Props) {
         <div className="report-yearly-cards">
           {yearlyRows.map((row) => (
             <div key={row.year} className="report-yearly-card">
-              <div className="ry-head">{r.colYear} {row.year}（{r.colAge} {row.age.toFixed(1)}）</div>
+              <div className="ry-head">{r.colYear} {row.year}（{r.colAge} {Math.round(row.age)}）</div>
               <div className="ry-rows">
                 <div>{r.colAssets}<strong>{formatMoney(row.assetsNominal)}</strong></div>
                 <div>{r.colExpense}<strong>{formatMoney(row.expenseNominal)}</strong></div>

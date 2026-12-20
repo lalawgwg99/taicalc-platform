@@ -248,6 +248,7 @@ export const zhTW = {
     outcomeOk: (age: number) => `可支應到 ${age} 歲`,
     outcomeDepleted: (age: string) => `約 ${age} 歲開始不足`,
     invalid: "這個組合目前無法試算",
+    none: "無",
     footnote: "連動調整：情境的退休年齡若晚於勞退請領、兼職開始或長照開始年齡，這些年齡會自動延到退休年齡；自訂年資若超過到退休的年數，會截到退休當年。每月多存按各筆持倉目前投入比例分配。"
   },
   report: {
@@ -301,6 +302,7 @@ export const zhTW = {
     holdingLine: (name: string, value: string, contrib: string, ret: string, fee: string) => `${name}：現值 ${value}・每月投入 ${contrib}・報酬 ${ret}・費用 ${fee}`,
     partTimeOn: (monthly: string, start: number, end: number) => `${monthly}／月・${start}–${end} 歲`,
     partTimeOff: "未加入",
+    none: "無",
     disclaimerTitle: "免責聲明",
     disclaimerBody: "本報告書為教育試算工具，依你填寫的假設計算，不保證報酬、不預測市場，不構成投資、保險或稅務建議。勞保、國保、勞退金額與資格以勞保局核定為準；實際給付請以官方資料確認。"
   },
@@ -316,6 +318,8 @@ export const zhTW = {
     fromAssets: "每月要從存款補",
     pensionLumpNote: (month: string) => `${month} 領取勞退一次金，按設定分入投資與保留現金。`,
     laborLumpNote: (month: string) => `${month} 領取勞保一次金，加入保留現金。`,
+    noIncome: "無年金收入",
+    covered: "已涵蓋",
     closing: "「每月要從存款補」只是說明生活費從哪裡出；錢夠不夠付完，請看上方總結和壞情況測試。",
     dateRange: (from: string, to: string) => `${from}～${to}`,
     sourceLabor: "勞保",
@@ -596,7 +600,12 @@ export const zhTW = {
     h1Good: (age: number) => `目前準備可支應到 ${age} 歲`,
     h1GoodMarginal: (age: number) => `勉強可支應到 ${age} 歲，但餘裕很小`,
     h1Depleted: (age: string) => `資產約 ${age} 歲會用完`,
-    h1Gap: (money: string) => `退休準備還差 ${money} 元`,
+    h1Gap: (money: string) => `退休準備還差 ${money}`,
+    approxMoney: (money: string) => `約 ${money}`,
+    exactMoney: (money: string) => `精確 ${money}`,
+    covered: "已涵蓋",
+    noPensionIncome: "無年金收入",
+    none: "無",
     overviewSub: (retireAge: number, longevityAge: number, years: string, gapSuffix: string) =>
       `${retireAge} 歲退休・規劃到 ${longevityAge} 歲・距離退休約 ${years} 年${gapSuffix}`,
     gapSuffix: (money: string) => `・距離目標還差 ${money}`,
