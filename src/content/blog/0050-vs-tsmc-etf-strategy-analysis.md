@@ -2,7 +2,7 @@
 title: "只買 0050 還是 All in 台積電？5 年回測數據告訴你殘酷真相"
 excerpt: "許多人都在問：既然 0050 裡有一半都是台積電，那乾脆直接買台積電不是賺更多？本文用真實歷史數據回測，透過報酬率、最大回撤與風險波動，分析這兩種策略的致命差異。"
 date: "2026-01-08"
-category: "退休理財"
+category: "退休與保障"
 tags: ["ETF","0050","台積電","存股","資產配置"]
 coverImage: "/images/articles/investment-chart-analysis.png"
 author: "TaiCalc 編輯部"

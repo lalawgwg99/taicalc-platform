@@ -4,6 +4,7 @@ import DataFigure from '../../components/DataFigure.astro';
 import InlineCalc from '../../components/InlineCalc.astro';
 import { getCollection, render } from 'astro:content';
 import { relatedPosts } from '../../data/relatedContent';
+import { SHOW_BLOG_COVERS, blogCoverPath } from '../../data/blogCovers';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -24,7 +25,9 @@ const keywords = post.data.tags.join(',');
 const articleURL = new URL(`/blog/${post.id}`, Astro.site);
 const coverImageURL = post.data.coverImage
     ? new URL(post.data.coverImage, Astro.site).href
-    : 'https://taicalc.com/og-image-v2.png';
+    : SHOW_BLOG_COVERS
+        ? new URL(blogCoverPath(post.id), Astro.site).href
+        : 'https://taicalc.com/og-image-v2.png';
 const articleSchema = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",

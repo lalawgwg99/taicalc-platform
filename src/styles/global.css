@@ -1845,9 +1845,11 @@ h1, h2, h3, h4, h5, h6 {
 /* Editorial archive and articles */
 .editorial-blog-header {
     display: grid;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-    padding: 1.5rem;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+    padding: 1rem 1.1rem;
     border: 3px solid var(--ledger-line);
     background:
         linear-gradient(rgba(23, 23, 20, .03) 1px, transparent 1px),
@@ -1864,24 +1866,25 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .editorial-blog-header h1 {
-    margin-top: .9rem;
+    margin-top: 0;
     color: var(--ledger-ink);
-    font-size: clamp(2.4rem, 7vw, 4.8rem);
+    font-size: clamp(1.9rem, 6vw, 4.2rem);
     font-weight: 900;
     line-height: .98;
     letter-spacing: -.07em;
 }
 
 .editorial-blog-count {
-    align-self: stretch;
-    padding: 1rem;
+    align-self: center;
+    padding: .55rem .8rem;
+    text-align: center;
     border: 2px solid var(--ledger-line);
     background: var(--ledger-yellow);
 }
 
 .editorial-blog-count strong {
     display: block;
-    font: 800 3.2rem/1 "Space Grotesk", sans-serif;
+    font: 800 1.9rem/1 "Space Grotesk", sans-serif;
 }
 
 .editorial-blog-count span { font-size: .8rem; font-weight: 800; }
@@ -1950,7 +1953,17 @@ h1, h2, h3, h4, h5, h6 {
 .article-paper th { background: #F2C230 !important; color: var(--ledger-ink) !important; }
 
 @media (min-width: 700px) {
-    .editorial-blog-header { grid-template-columns: 1.4fr .6fr; padding: 2rem; }
+    .editorial-blog-header { grid-template-columns: 1.4fr .6fr; padding: 1.6rem 2rem; }
+    .editorial-blog-count { align-self: stretch; padding: 1rem; }
+    .editorial-blog-count strong { font-size: 3.2rem; }
+}
+.editorial-story:has(.editorial-story-cover) {
+    grid-template-columns: 2.2rem 96px minmax(0, 1fr) 1.25rem;
+}
+@media (min-width: 700px) {
+    .editorial-story:has(.editorial-story-cover) {
+        grid-template-columns: 2.2rem 160px minmax(0, 1fr) 1.25rem;
+    }
 }
 
 /* ── TaiCalc 設計系統 v2：帳本語彙（2026.09） ─────────────────── */

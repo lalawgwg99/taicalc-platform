@@ -1,13 +1,20 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import { blogHotRank } from '../../data/blogHot';
+import { SHOW_BLOG_COVERS, blogCoverPath } from '../../data/blogCovers';
 
 const title = "TaiCalc 專欄｜財務 · 稅務 · 退休規劃";
 const description = "TaiCalc 財經專欄，提供薪資稅務、買房規劃、FIRE 退休等實用攻略。";
 
+// 預設熱門在前（GA 流量排序，見 src/data/blogHot.ts），其餘依日期新到舊；可切「最新」。
 const posts = (await getCollection('blog'))
     .filter((post) => !post.data.unlisted)
-    .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+    .sort((a, b) => {
+        const rankDiff = blogHotRank(a.id) - blogHotRank(b.id);
+        if (rankDiff !== 0) return rankDiff;
+        return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
+    });
 
 const categoryCounts = new Map<string, number>();
 for (const post of posts) {
@@ -18,9 +25,9 @@ const categories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[
 
 const categoryColor: Record<string, string> = {
     '薪資與稅務': 'text-brand-600 bg-brand-50',
-    '居住與房產': 'text-amber-600 bg-amber-50',
     '房產居家': 'text-amber-600 bg-amber-50',
-    '投資與退休': 'text-azure bg-azure-50',
+    '退休與保障': 'text-azure bg-azure-50',
+    '投資理財': 'text-azure bg-azure-50',
     '財務教學': 'text-azure bg-azure-50',
     '家庭與育兒': 'text-emerald-700 bg-emerald-50',
     '生活': 'text-violet-600 bg-violet-50',
@@ -40,7 +47,7 @@ const blogListSchema = JSON.stringify({
 
 <Layout title={title} description={description}>
     <script is:inline type="application/ld+json" set:html={blogListSchema} slot="head" />
-    <section class="editorial-blog py-12 md:py-16 max-w-4xl mx-auto" aria-label="專欄文章">
+    <section class="editorial-blog py-6 md:py-12 max-w-4xl mx-auto px-4" aria-label="專欄文章">
         <header class="editorial-blog-header reveal" data-reveal>
             <div>
                 <h1>專欄文章</h1>
@@ -77,6 +84,10 @@ const blogListSchema = JSON.stringify({
                     </button>
                 ))}
             </div>
+            <div class="blog-sort-row" role="group" aria-label="文章排序">
+                <button type="button" class="blog-sort-btn" data-blog-sort="hot" aria-pressed="true">熱門</button>
+                <button type="button" class="blog-sort-btn" data-blog-sort="latest" aria-pressed="false">最新</button>
+            </div>
             <p id="blog-filter-status" class="sr-only" aria-live="polite">
                 目前顯示全部 {posts.length} 篇文章
             </p>
@@ -97,8 +108,14 @@ const blogListSchema = JSON.stringify({
                        data-blog-item
                        data-blog-category={cat}
                        data-search-text={searchText}
+                       data-blog-date={post.data.date}
+                       data-blog-hot={blogHotRank(post.id)}
                        class="editorial-story group">
                         <span class="editorial-story-number">{String(index + 1).padStart(2, '0')}</span>
+                        {SHOW_BLOG_COVERS && (
+                            <img src={blogCoverPath(post.id)} alt="" width="1200" height="630"
+                                 loading="lazy" decoding="async" class="editorial-story-cover" />
+                        )}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 mb-1.5">
                                 {cat && <span class={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${colorClass}`}>{cat}</span>}
@@ -173,8 +190,40 @@ const blogListSchema = JSON.stringify({
     }
     .blog-filter-bar {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 0.35rem 0.45rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 0.15rem;
+    }
+    .blog-filter-bar::-webkit-scrollbar { display: none; }
+    .blog-filter-btn { scroll-snap-align: start; flex-shrink: 0; }
+    @media (min-width: 700px) {
+        .blog-filter-bar { flex-wrap: wrap; overflow-x: visible; }
+    }
+    .blog-sort-row { display: flex; gap: 1.25rem; }
+    .blog-sort-btn {
+        min-height: 44px;
+        padding: 0 0.1rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #8A8474;
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+    }
+    .blog-sort-btn[aria-pressed="true"] { color: #1D4B34; border-bottom-color: #F2C230; }
+    .editorial-story-cover {
+        width: 96px;
+        aspect-ratio: 1200 / 630;
+        object-fit: cover;
+        border: 1px solid #9D927E;
+    }
+    @media (min-width: 700px) {
+        .editorial-story-cover { width: 160px; }
     }
     .blog-filter-btn {
         display: inline-flex;
@@ -247,6 +296,39 @@ const applyFilter = () => {
             : `找到 ${visibleCount} 篇符合的文章`;
     }
 };
+
+// 舊分類名（合併前）從 ?cat= 進來時對應到新分類
+const catSynonym: Record<string, string> = { '居住與房產': '房產居家', '退休理財': '退休與保障' };
+const urlCat = new URLSearchParams(window.location.search).get('cat');
+if (urlCat) {
+    const target = catSynonym[urlCat] || urlCat;
+    const btn = catBtns.find((b) => b.dataset.blogCat === target);
+    if (btn) {
+        activeCat = target;
+        catBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        applyFilter();
+    }
+}
+
+const sortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-blog-sort]'));
+const listEl = document.getElementById('blog-post-list');
+sortBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        sortBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        if (!listEl) return;
+        const mode = btn.dataset.blogSort;
+        const sorted = [...items].sort((a, b) => {
+            if (mode === 'latest') return (b.dataset.blogDate || '').localeCompare(a.dataset.blogDate || '');
+            const rankDiff = Number(a.dataset.blogHot) - Number(b.dataset.blogHot);
+            return rankDiff !== 0 ? rankDiff : (b.dataset.blogDate || '').localeCompare(a.dataset.blogDate || '');
+        });
+        sorted.forEach((item, i) => {
+            listEl.appendChild(item);
+            const num = item.querySelector('.editorial-story-number');
+            if (num) num.textContent = String(i + 1).padStart(2, '0');
+        });
+    });
+});
 
 catBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
