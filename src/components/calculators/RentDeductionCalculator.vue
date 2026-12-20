@@ -119,7 +119,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
-import { TAX_BRACKETS, RENT_DEDUCTION_MAX } from '../../data/calculators/taiwanIncomeTax';
+import { calculateRentDeduction } from '../../utils/calculators/rentDeduction';
 
 const monthlyRent = ref(15000);
 const months = ref(12);
@@ -131,24 +131,24 @@ const raisePct = ref(5);
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 
-const marginalRate = computed(() => {
-  if (rateMode.value === 'direct') return directRate.value;
-  const income = Math.max(Number(netIncome.value) || 0, 0);
-  const bracket = TAX_BRACKETS.find((b) => income <= b.max) ?? TAX_BRACKETS[TAX_BRACKETS.length - 1];
-  return bracket.rate;
-});
-
-const excluded = computed(() => marginalRate.value >= 0.2);
-// 逐欄箝制：雙負相乘不得變正；承租月數一年最多 12 個月；月數取整（2.5 個月不應照算，2026-11-16 稽核）
-const clampedMonths = computed(() => Math.min(Math.max(Math.round(Number(months.value) || 0), 0), 12));
-const annualRent = computed(() => Math.max(Number(monthlyRent.value) || 0, 0) * clampedMonths.value);
-const annualSubsidy = computed(() => Math.max(Number(subsidyMonthly.value) || 0, 0) * clampedMonths.value);
-const deductibleBase = computed(() => Math.max(annualRent.value - annualSubsidy.value, 0));
-const deduction = computed(() => Math.min(deductibleBase.value, RENT_DEDUCTION_MAX));
-const taxSaved = computed(() => (excluded.value ? 0 : Math.round(deduction.value * marginalRate.value)));
-const extraRentYear = computed(() => Math.round(annualRent.value * (Math.max(Number(raisePct.value) || 0, 0) / 100)));
-const netBenefit = computed(() => taxSaved.value - extraRentYear.value);
-const breakevenPct = computed(() => (annualRent.value > 0 ? (taxSaved.value / annualRent.value) * 100 : 0));
+const rentResult = computed(() => calculateRentDeduction({
+  monthlyRent: monthlyRent.value,
+  months: months.value,
+  subsidyMonthly: subsidyMonthly.value,
+  rateMode: rateMode.value,
+  directRate: directRate.value,
+  netIncome: netIncome.value,
+  raisePct: raisePct.value,
+}));
+const marginalRate = computed(() => rentResult.value.marginalRate);
+const excluded = computed(() => rentResult.value.excluded);
+const annualRent = computed(() => rentResult.value.annualRent);
+const deductibleBase = computed(() => rentResult.value.deductibleBase);
+const deduction = computed(() => rentResult.value.deduction);
+const taxSaved = computed(() => rentResult.value.taxSaved);
+const extraRentYear = computed(() => rentResult.value.extraRentYear);
+const netBenefit = computed(() => rentResult.value.netBenefit);
+const breakevenPct = computed(() => rentResult.value.breakevenPct);
 
 const snapshotMetrics = computed(() => [
   { label: '年租金', value: `$${fmt(annualRent.value)}` },

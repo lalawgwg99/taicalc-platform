@@ -117,7 +117,8 @@ import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summar
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import ResultCardShare from '../ResultCardShare.vue';
-import { PARAM_YEAR, SUPPLEMENTARY_HEALTH_RATE } from '../../data/calculators/taiwanInsurance';
+import { PARAM_YEAR } from '../../data/calculators/taiwanInsurance';
+import { SUPP_THRESHOLD, calculateEtfDividend } from '../../utils/calculators/etfDividend';
 
 const shares = ref(1000)
 const dividendPerShare = ref(1.5)
@@ -132,33 +133,25 @@ const REMEMBER_KEY = 'etf-dividend';
 const rememberGate = createSaveGate();
 const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯示提示
 
-const SUPP_THRESHOLD = 20000
-// 單次給付計費上限 1,000 萬元：超過的部分不扣，單次補充保費最高 211,000 元
-// （全民健康保險扣取及繳納補充保險費辦法；2026-12-16 巡檢補上，原本無上限會多扣）。
-const SUPP_CAP = 10000000
 // 非數字／負數守衛：輸入 abc 時 v-model.number 會留下字串，不可穿透計算（會出現 NaN%）
 const num = (v) => Number.isFinite(v) ? Math.max(0, v) : 0
 
-const totalDividend = computed(() => Math.round(num(shares.value) * num(dividendPerShare.value)))
-const suppFee = computed(() => totalDividend.value >= SUPP_THRESHOLD ? Math.round(Math.min(totalDividend.value, SUPP_CAP) * SUPPLEMENTARY_HEALTH_RATE) : 0)
-const netDividend = computed(() => totalDividend.value - suppFee.value)
-
-const annualDividend = computed(() => totalDividend.value * (frequency.value || 1))
-const annualSuppFee = computed(() => {
-    // 簡化：以單次門檻逐次判斷
-    let fee = 0
-    for (let i = 0; i < (frequency.value || 1); i++) {
-        if (totalDividend.value >= SUPP_THRESHOLD) fee += Math.round(Math.min(totalDividend.value, SUPP_CAP) * SUPPLEMENTARY_HEALTH_RATE)
-    }
-    return fee
-})
-const annualNet = computed(() => annualDividend.value - annualSuppFee.value)
-const annualYield = computed(() => {
-    const p = num(price.value)
-    if (p <= 0) return null
-    return ((num(dividendPerShare.value) * (frequency.value || 1)) / p * 100).toFixed(2)
-})
-const totalValue = computed(() => Math.round(num(shares.value) * num(price.value)))
+// 計算邏輯在 utils/calculators/etfDividend 純函式（2 萬門檻、1,000 萬計費上限、
+// 補充保費率都在那邊），元件只傳輸入、顯示結果。
+const etfResult = computed(() => calculateEtfDividend({
+    shares: shares.value,
+    dividendPerShare: dividendPerShare.value,
+    frequency: frequency.value,
+    price: price.value,
+}))
+const totalDividend = computed(() => etfResult.value.totalDividend)
+const suppFee = computed(() => etfResult.value.suppFee)
+const netDividend = computed(() => etfResult.value.netDividend)
+const annualDividend = computed(() => etfResult.value.annualDividend)
+const annualSuppFee = computed(() => etfResult.value.annualSuppFee)
+const annualNet = computed(() => etfResult.value.annualNet)
+const annualYield = computed(() => etfResult.value.annualYield)
+const totalValue = computed(() => etfResult.value.totalValue)
 
 const insight = computed(() => {
     const parts = []

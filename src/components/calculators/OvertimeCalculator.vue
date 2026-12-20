@@ -231,6 +231,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { calculateOvertime } from '../../utils/calculators/overtime';
 
 const monthlySalary = ref(45800);
 const monthlyHours = ref(240);
@@ -246,26 +247,6 @@ const holidayHours2 = ref(0);
 
 const weeklyRecords = ref([]);
 
-// 時薪以精確值計算、最後才四捨五入（先四捨五入時薪會系統性差 1~2 元）；顯示用四捨五入值
-const exactHourlyRate = computed(() => {
-    const salary = Math.max(0, Number.isFinite(monthlySalary.value) ? monthlySalary.value : 0);
-    const hours = monthlyHours.value > 0 ? monthlyHours.value : 240;
-    return salary / hours;
-});
-const baseHourlyRate = computed(() => Math.round(exactHourlyRate.value));
-// 各段時數箝制在法定分段上限內（type=text 的 max 屬性無效，須在計算層箝制）
-const clampHours = (v, cap) => Math.min(Math.max(Number(v) || 0, 0), cap);
-// 休息日出勤依實際時數核實計算（勞基法第 24 條第 2 項；2018/3/1 起取消
-// 「未滿 4 小時以 4 小時計」擬制，勞動部修法說明）。倍率：前 2 小時 4/3、
-// 第 3 至 8 小時 5/3、第 9 至 12 小時 8/3。
-const wd1 = computed(() => clampHours(weekdayHours1.value, 2));
-const wd2 = computed(() => clampHours(weekdayHours2.value, 2));
-const rd1 = computed(() => clampHours(restdayHours1.value, 2));
-const rd2 = computed(() => clampHours(restdayHours2.value, 6));
-const rd3 = computed(() => clampHours(restdayHours3.value, 4));
-const hol1 = computed(() => clampHours(holidayHours1.value, 8));
-const hol2 = computed(() => clampHours(holidayHours2.value, 4));
-
 const overtimeTypes = [
     { id: 'weekday', label: '平日', activeClass: 'text-ink-800 border-[#A58436]' },
     { id: 'restday', label: '休息日', activeClass: 'text-ink-800 border-[#A58436]' },
@@ -280,29 +261,23 @@ const typeInfo = {
 
 const currentType = computed(() => typeInfo[selectedType.value]);
 
-const currentOvertimePay = computed(() => {
-    const base = exactHourlyRate.value;
-    if (selectedType.value === 'weekday') {
-        return Math.round(base * (4 / 3) * wd1.value + base * (5 / 3) * wd2.value);
-    } else if (selectedType.value === 'restday') {
-        return Math.round(base * (4 / 3) * rd1.value + base * (5 / 3) * rd2.value + base * (8 / 3) * rd3.value);
-    } else {
-        const regularHolidayPay = hol1.value > 0 ? base * 8 : 0;
-        const extraHours = hol2.value;
-        const extraPay = base * (4 / 3) * Math.min(2, extraHours)
-          + base * (5 / 3) * Math.max(0, extraHours - 2);
-        return Math.round(regularHolidayPay + extraPay);
-    }
-});
-
-const currentHours = computed(() => {
-    if (selectedType.value === 'weekday') return wd1.value + wd2.value;
-    if (selectedType.value === 'restday') return rd1.value + rd2.value + rd3.value;
-    return hol1.value + hol2.value;
-});
-
-const effectiveRate = computed(() => currentHours.value > 0 ? Math.round(currentOvertimePay.value / currentHours.value) : 0);
-const overtimeMultiple = computed(() => currentHours.value > 0 && exactHourlyRate.value > 0 ? (effectiveRate.value / exactHourlyRate.value).toFixed(2) : '—');
+const overtimeResult = computed(() => calculateOvertime({
+    monthlySalary: monthlySalary.value,
+    monthlyHours: monthlyHours.value,
+    type: selectedType.value,
+    weekdayHours1: weekdayHours1.value,
+    weekdayHours2: weekdayHours2.value,
+    restdayHours1: restdayHours1.value,
+    restdayHours2: restdayHours2.value,
+    restdayHours3: restdayHours3.value,
+    holidayHours1: holidayHours1.value,
+    holidayHours2: holidayHours2.value,
+}));
+const baseHourlyRate = computed(() => overtimeResult.value.baseHourlyRate);
+const currentOvertimePay = computed(() => overtimeResult.value.currentOvertimePay);
+const currentHours = computed(() => overtimeResult.value.currentHours);
+const effectiveRate = computed(() => overtimeResult.value.effectiveRate);
+const overtimeMultiple = computed(() => overtimeResult.value.overtimeMultiple);
 
 const addToWeekly = () => {
     if (currentHours.value > 0) {

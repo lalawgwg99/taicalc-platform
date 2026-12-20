@@ -1,33 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
+import { calculateOverseasCardRows, type OverseasDestination } from '../../utils/calculators/overseasCard';
 
 const formatTWD = (n: number) => 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
 
-type Scope = 'global' | 'jp' | 'kr' | 'th';
-interface CardInfo {
-  name: string;
-  bank: string;
-  scopes: Scope[]; // 適用目的地；global 代表不限國家
-  rate: number; // 標題回饋率（%，達成備註條件時）
-  note: string;
-}
-
-// 回饋率資料日期：2026-10-22。取各卡「常態可達」回饋率，限時登錄加碼、新戶加碼不計入。
-const CARDS: CardInfo[] = [
-  { name: 'Richart 卡（玩旅刷）', bank: '台新銀行', scopes: ['global'], rate: 3.3, note: '最高 3.3%：切換「玩旅刷」＋台新帳戶自動扣繳；未扣繳 1.3%' },
-  { name: 'CUBE 卡（趣旅行）', bank: '國泰世華', scopes: ['global'], rate: 3.0, note: 'Level 2（帳戶自扣或 App 繳費）3%；未達 2%' },
-  { name: '賴點卡', bank: '聯邦銀行', scopes: ['global'], rate: 3.0, note: '國外消費 3% 回饋無上限' },
-  { name: 'M 卡（商務卡）', bank: '聯邦銀行', scopes: ['global'], rate: 3.0, note: '國外實體商店 3% 無上限，需電子帳單；歐洲實體不適用' },
-  { name: 'LINE Pay 卡', bank: '中國信託', scopes: ['global'], rate: 2.8, note: '國外實體消費 2.8% 無上限' },
-  { name: '幣倍卡', bank: '永豐銀行', scopes: ['global'], rate: 2.0, note: '國外消費 2% 回饋無上限' },
-  { name: '一卡通聯名卡', bank: '第一銀行', scopes: ['jp', 'kr'], rate: 3.5, note: '日韓實體 3.5% 無上限，需電子帳單＋一銀帳戶自扣' },
-  { name: 'J 卡', bank: '台北富邦', scopes: ['jp', 'kr', 'th'], rate: 3.0, note: '日韓泰一般消費 3% 無上限，需電子帳單或富邦帳戶自扣；其他國家 1%' },
-  { name: '吉鶴卡', bank: '聯邦銀行', scopes: ['jp'], rate: 2.5, note: '日幣消費 2.5% 回饋無上限；綁 QUIC Pay 另加 1.5%，最高 4%' },
-  { name: '熊本熊日圓雙幣卡', bank: '玉山銀行', scopes: ['jp'], rate: 2.5, note: '日本消費 2.5% 回饋無上限' },
-];
-
-const destinations: { value: Scope | 'other'; label: string }[] = [
+const destinations: { value: OverseasDestination; label: string }[] = [
   { value: 'jp', label: '日本' },
   { value: 'kr', label: '韓國' },
   { value: 'th', label: '泰國' },
@@ -35,20 +13,16 @@ const destinations: { value: Scope | 'other'; label: string }[] = [
 ];
 
 const amount = ref(50000);
-const destination = ref<Scope | 'other'>('jp');
+const destination = ref<OverseasDestination>('jp');
 const feeRate = ref(1.5);
 
-const rows = computed(() => CARDS
-  .filter((c) => c.scopes.includes('global') || (destination.value !== 'other' && c.scopes.includes(destination.value as Scope)))
-  .map((c) => {
-    // 金額與費率欄的 min/max 只是 HTML 屬性，打字可越過：計算一律箝制 ≥0，負費率不再灌水淨回饋
-    const amt = Math.max(Number(amount.value) || 0, 0);
-    const fr = Math.max(Number(feeRate.value) || 0, 0);
-    const rebate = Math.round(amt * c.rate / 100);
-    const fee = Math.round(amt * fr / 100);
-    return { ...c, rebate, fee, net: rebate - fee, netRate: c.rate - fr };
-  })
-  .sort((a, b) => b.net - a.net));
+// 卡片資料與計算邏輯在 utils/calculators/overseasCard 純函式
+// （目的地篩選、回饋／手續費四捨五入、淨回饋排序都在那邊）。
+const rows = computed(() => calculateOverseasCardRows({
+  amount: amount.value,
+  destination: destination.value,
+  feeRate: feeRate.value,
+}));
 
 const best = computed(() => rows.value[0]);
 const globalOnly = computed(() => destination.value === 'other');

@@ -3,40 +3,29 @@ import { computed, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import ThousandsInput from '../ThousandsInput.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
+import { calculateHouseTax, houseTaxAmount, nonownerRate, rentalRate } from '../../utils/calculators/houseTax';
+import type { HouseTaxCityGroup, HouseTaxUsage } from '../../utils/calculators/houseTax';
 
 const formatTWD = (n: number) => 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
 
-type CityGroup = 'metro' | 'tainan' | 'nonmetro';
-type Usage = 'self' | 'single' | 'rental' | 'nonowner';
-
-const ASSESSED_CAP = 1000000000;
+type CityGroup = HouseTaxCityGroup;
+type Usage = HouseTaxUsage;
 
 const assessedValue = ref<number | null>(1000000);
 const group = ref<CityGroup>('metro');
 const usage = ref<Usage>('self');
 const households = ref(2);
 
-// 評定現值防呆：0／留空／負數為無效（結果區隱藏、不靜默算 $0）；
-// 超過 10 億只警告、按上限計算、結果照常顯示
-const assessedError = computed(() => {
-  const v = assessedValue.value;
-  if (v === null || v === undefined || v === 0) return '請輸入房屋評定現值';
-  if (v < 0) return '評定現值不可為負數';
-  if (v > ASSESSED_CAP) return '評定現值上限 10 億元，請確認數字';
-  return '';
-});
-const assessedInvalid = computed(
-  () => assessedValue.value === null || assessedValue.value === undefined || assessedValue.value <= 0,
-);
-
-// 輸入欄的 min/max 只是 HTML 屬性，打字可越過：計算一律用箝制值（現值 ≥0 且 ≤10 億、戶數 ≥1 且取整）；
-// 無效現值時內部算 0，但結果區已隱藏、不會把 $0 當成試算結果顯示
-const safeAssessed = computed(() => {
-  const v = assessedValue.value;
-  if (v === null || v === undefined || v <= 0) return 0;
-  return Math.min(v, ASSESSED_CAP);
-});
-const safeCount = computed(() => Math.max(1, Math.round(Number(households.value) || 1)));
+const houseTaxResult = computed(() => calculateHouseTax({
+  assessedValue: assessedValue.value,
+  group: group.value,
+  usage: usage.value,
+  households: households.value,
+}));
+const assessedError = computed(() => houseTaxResult.value.assessedError);
+const assessedInvalid = computed(() => houseTaxResult.value.assessedInvalid);
+const safeAssessed = computed(() => houseTaxResult.value.safeAssessed);
+const safeCount = computed(() => houseTaxResult.value.safeCount);
 
 const usages: { value: Usage; label: string }[] = [
   { value: 'self', label: '自住' },
@@ -45,44 +34,12 @@ const usages: { value: Usage; label: string }[] = [
   { value: 'nonowner', label: '非自住' },
 ];
 
-// 其他住家用差別稅率：臺北、新北、桃園、臺中、高雄依財政部直轄市組基準
-// （2 戶內 3.2%、3～4 戶 3.8%、5～6 戶 4.2%、7 戶以上 4.8%）；
-// 臺南市依臺南市房屋稅徵收率自治條例（114/7/1 施行）第 3 條：
-// 2 戶以內 2.6%、3～4 戶 3.8%、5～6 戶 4.2%、7 戶以上 4.8%，與其他五都不同，須分開計算。
-// 其他縣市（含新竹縣、新竹市）依財政部非直轄市組基準：1 戶 2.6%、2～4 戶 3.2%、5～6 戶 3.8%、7 戶以上 4.8%。
-function nonownerRate(g: CityGroup, count: number): number {
-  if (g === 'metro' || g === 'tainan') {
-    if (count <= 2) return g === 'tainan' ? 2.6 : 3.2;
-    if (count <= 4) return 3.8;
-    if (count <= 6) return 4.2;
-    return 4.8;
-  }
-  if (count <= 1) return 2.6;
-  if (count <= 4) return 3.2;
-  if (count <= 6) return 3.8;
-  return 4.8;
-}
-
-// 出租申報達標／繼承共有：全國同類戶數級距（不分縣市組）。
-function rentalRate(count: number): number {
-  if (count <= 4) return 1.5;
-  if (count <= 6) return 2.0;
-  return 2.4;
-}
-
-const needsCount = computed(() => usage.value === 'rental' || usage.value === 'nonowner');
-
-const rate = computed(() => {
-  if (usage.value === 'self') return 1.2;
-  if (usage.value === 'single') return 1.0;
-  if (usage.value === 'rental') return rentalRate(safeCount.value);
-  return nonownerRate(group.value, safeCount.value);
-});
-
-const tax = computed(() => Math.round(safeAssessed.value * rate.value / 100));
-const selfTax = computed(() => Math.round(safeAssessed.value * 1.2 / 100));
-const singleTax = computed(() => Math.round(safeAssessed.value * 1.0 / 100));
-const extraVsSelf = computed(() => tax.value - selfTax.value);
+const needsCount = computed(() => houseTaxResult.value.needsCount);
+const rate = computed(() => houseTaxResult.value.rate);
+const tax = computed(() => houseTaxResult.value.tax);
+const selfTax = computed(() => houseTaxResult.value.selfTax);
+const singleTax = computed(() => houseTaxResult.value.singleTax);
+const extraVsSelf = computed(() => houseTaxResult.value.extraVsSelf);
 
 const usageLabel = computed(() => usages.find((u) => u.value === usage.value)?.label ?? '');
 const groupLabel = computed(() => group.value === 'metro' ? '臺北／新北／桃園／臺中／高雄' : group.value === 'tainan' ? '臺南市' : '其他縣市（非直轄市組）');
@@ -171,8 +128,8 @@ const notes = computed((): string[] => {
           <tbody>
             <tr :class="{ 'row-total': usage === 'single' }"><td>全國單一自住</td><td>1.0%</td><td>{{ formatTWD(singleTax) }}</td></tr>
             <tr :class="{ 'row-total': usage === 'self' }"><td>自住（3 戶以內）</td><td>1.2%</td><td>{{ formatTWD(selfTax) }}</td></tr>
-            <tr :class="{ 'row-total': usage === 'rental' }"><td>出租達標／繼承共有</td><td>{{ rentalRate(safeCount) }}%</td><td>{{ formatTWD(Math.round(safeAssessed * rentalRate(safeCount) / 100)) }}</td></tr>
-            <tr :class="{ 'row-total': usage === 'nonowner' }"><td>非自住</td><td>{{ nonownerRate(group, safeCount) }}%</td><td>{{ formatTWD(Math.round(safeAssessed * nonownerRate(group, safeCount) / 100)) }}</td></tr>
+            <tr :class="{ 'row-total': usage === 'rental' }"><td>出租達標／繼承共有</td><td>{{ rentalRate(safeCount) }}%</td><td>{{ formatTWD(houseTaxAmount(safeAssessed, rentalRate(safeCount))) }}</td></tr>
+            <tr :class="{ 'row-total': usage === 'nonowner' }"><td>非自住</td><td>{{ nonownerRate(group, safeCount) }}%</td><td>{{ formatTWD(houseTaxAmount(safeAssessed, nonownerRate(group, safeCount))) }}</td></tr>
           </tbody>
         </table>
       </div>

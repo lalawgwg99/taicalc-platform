@@ -416,6 +416,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { STOCK_TYPES, calculateStockBreakeven, calculateStockDca, calculateStockTrade } from '../../utils/calculators/stockTrade';
 
 const mode = ref('profit');
 const showSettings = ref(false);
@@ -448,11 +449,7 @@ const settings = ref({
   minFee: 20,
 });
 
-const stockTypes = [
-  { id: 'common', label: '一般', tax: 0.003 },
-  { id: 'daytrade', label: '當沖', tax: 0.0015 },
-  { id: 'etf', label: 'ETF', tax: 0.001 },
-];
+const stockTypes = STOCK_TYPES;
 const stockType = ref('common');
 
 const buyPrice = ref(100);
@@ -473,106 +470,30 @@ const removeRecord = (i) => dcaRecords.value.splice(i, 1);
 
 const fmt = (n) => (Number.isFinite(n) && n ? n.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '0');
 
-// 輸入守衛（2026-12-16 巡檢）：負數／非數字（abc）／空值一律視為 0，
-// 不可出現買進價 -100 算出 +20 萬獲利、0 股還扣 40 元手續費這類不合理結果。
-const num = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
+// 計算邏輯在 utils/calculators/stockTrade 純函式（負數／非數字守衛、
+// 手續費折扣與最低費、損益兩平迭代都在那邊），元件只傳輸入、顯示結果。
+const tradeSettings = computed(() => ({
+  discount: settings.value.discount,
+  minFee: settings.value.minFee,
+  stockType: stockType.value,
+}));
 
-const userSettings = computed(() => {
-  const d = parseFloat(settings.value.discount);
-  return {
-    // 折扣只接受 0<折<=10（10 折＝無折扣）；空值／0／負數／非數字沿用舊行為視為無折扣
-    discountFactor: d > 0 ? Math.min(d, 10) / 10 : 1,
-    minFee: Math.max(0, parseInt(settings.value.minFee) || 0),
-  };
-});
+const result = computed(() =>
+  calculateStockTrade({
+    buyPrice: buyPrice.value,
+    sellPrice: sellPrice.value,
+    qty: qty.value,
+    cashDividend: cashDividend.value,
+    stockDividend: stockDividend.value,
+    ...tradeSettings.value,
+  }),
+);
 
-const calculateFee = (amount) => {
-  if (!(amount > 0)) return 0; // 沒成交（0 股／0 元）不收最低手續費
-  const rawFee = amount * 0.001425;
-  const discountedFee = Math.floor(rawFee * userSettings.value.discountFactor);
-  return Math.max(userSettings.value.minFee, discountedFee);
-};
+const breakevenPrice = computed(() =>
+  calculateStockBreakeven({ buyPrice: buyPrice.value, qty: qty.value, ...tradeSettings.value }),
+);
 
-const result = computed(() => {
-  const bp = num(buyPrice.value);
-  const sp = num(sellPrice.value);
-  const q = num(qty.value);
-  const taxRate = stockTypes.find((t) => t.id === stockType.value).tax;
-
-  const buyAmt = bp * q;
-  const buyFee = calculateFee(buyAmt);
-  const totalBuyCost = buyAmt + buyFee;
-
-  const totalCashDiv = num(cashDividend.value) * q;
-  const newShares = q * (num(stockDividend.value) / 10);
-
-  const totalQtySold = q + newShares;
-  const realSellAmt = sp * totalQtySold;
-  const realSellFee = calculateFee(realSellAmt);
-  const realSellTax = Math.floor(realSellAmt * taxRate);
-  const realTotalSellRevenue = realSellAmt - realSellFee - realSellTax;
-
-  const realProfit = realTotalSellRevenue - totalBuyCost + totalCashDiv;
-  const realRoi = totalBuyCost > 0 ? (realProfit / totalBuyCost) * 100 : 0;
-
-  return {
-    profit: realProfit,
-    roi: realRoi.toFixed(2),
-    totalBuyCost,
-    totalSellRevenue: realTotalSellRevenue,
-    totalFee: buyFee + realSellFee,
-    tax: realSellTax,
-    totalDividend: totalCashDiv + newShares * sp,
-  };
-});
-
-// 賣多少才不賠：賣出手續費有最低 20 元門檻，小額交易用百分比近似會低估，
-// 改固定點迭代把 calculateFee（含最低手續費與無條件捨去）算進去。
-const breakevenFor = (totalBuyCost, q, taxRate) => {
-  if (!(q > 0)) return 0;
-  const factor = 0.001425 * userSettings.value.discountFactor + taxRate;
-  let price = totalBuyCost / (q * (1 - factor));
-  for (let i = 0; i < 5; i++) {
-    price = (totalBuyCost + calculateFee(price * q)) / (q * (1 - taxRate));
-  }
-  return Math.ceil(price * 100) / 100;
-};
-
-const breakevenPrice = computed(() => {
-  const bp = num(buyPrice.value);
-  const q = num(qty.value);
-  if (q === 0) return 0;
-  const taxRate = stockTypes.find((t) => t.id === stockType.value).tax;
-  const buyAmt = bp * q;
-  const totalBuyCost = buyAmt + calculateFee(buyAmt);
-  return breakevenFor(totalBuyCost, q, taxRate);
-});
-
-const dcaResult = computed(() => {
-  let totalQ = 0;
-  let totalC = 0;
-
-  dcaRecords.value.forEach((r) => {
-    const p = num(Number(r.price));
-    const q = num(Number(r.qty));
-    if (q > 0) {
-      const amt = p * q;
-      const fee = calculateFee(amt);
-      totalQ += q;
-      totalC += amt + fee;
-    }
-  });
-
-  const avg = totalQ > 0 ? totalC / totalQ : 0;
-  const taxRate = stockTypes.find((t) => t.id === stockType.value).tax;
-
-  return {
-    totalQty: totalQ,
-    totalCost: totalC,
-    avgPrice: avg,
-    breakeven: breakevenFor(totalC, totalQ, taxRate),
-  };
-});
+const dcaResult = computed(() => calculateStockDca(dcaRecords.value, tradeSettings.value));
 
 onMounted(() => {
   const savedSettings = localStorage.getItem('taicalc_stock_settings');

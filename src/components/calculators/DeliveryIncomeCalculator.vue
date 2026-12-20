@@ -198,6 +198,7 @@ import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/sh
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
+import { calculateDeliveryIncome } from '../../utils/calculators/deliveryIncome';
 import {
   Chart,
   DoughnutController,
@@ -228,73 +229,39 @@ const remembered = ref(null); // { summary, rateChanged } | null，null＝不顯
 const chartCanvas = ref(null);
 let chartInstance = null;
 
-// Computed
-// 所有輸入箝制為非負有限值：負里程會讓油錢變負成本、淨收入反而墊高（2026-12-07 稽核）
-const nn = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : 0);
-const cBaseIncome = computed(() => nn(baseIncome.value));
-const cIncentive = computed(() => nn(incentive.value));
-const cKilometers = computed(() => nn(kilometers.value));
-const cWorkHours = computed(() => nn(workHours.value));
-const cGasPrice = computed(() => nn(gasPrice.value));
-const cKmPerLiter = computed(() => nn(kmPerLiter.value));
-const cMaintenancePerKm = computed(() => nn(maintenancePerKm.value));
-const cInsuranceMonthly = computed(() => nn(insuranceMonthly.value));
-const grossIncome = computed(() => cBaseIncome.value + cIncentive.value);
-
-const gasCostRaw = computed(() => {
-  if (!cKmPerLiter.value) return 0;
-  return (cKilometers.value / cKmPerLiter.value) * cGasPrice.value;
-});
-const maintenanceTotalRaw = computed(() => cKilometers.value * cMaintenancePerKm.value);
-
-const grossIncomeDisplay = computed(() => Math.round(grossIncome.value).toLocaleString());
-const gasCost = computed(() => Math.round(gasCostRaw.value).toLocaleString());
-const maintenanceTotal = computed(() => Math.round(maintenanceTotalRaw.value).toLocaleString());
-const insuranceMonthlyDisplay = computed(() => Math.round(cInsuranceMonthly.value).toLocaleString());
-
-// 總成本以「各項先四捨五入再加總」計算，確保支出明細逐項加總與總成本、入袋金額完全一致
-// （舊算法先加總未四捨五入值再四捨五入，明細加總會與總成本差 1 元，2026-12-03 實測發現）
-const totalCostRaw = computed(() =>
-  Math.round(gasCostRaw.value) + Math.round(maintenanceTotalRaw.value) + Math.round(cInsuranceMonthly.value)
-);
-const totalCost = computed(() => Math.round(totalCostRaw.value).toLocaleString());
-
-const netIncomeRaw = computed(() => Math.round(grossIncome.value) - totalCostRaw.value);
-const netIncome = computed(() => Math.round(netIncomeRaw.value).toLocaleString());
-// 大字顯示用：負數時「−$」前綴，避免出現「$-3,314」這種 $ 在負號前的寫法
-const netIncomeDisplay = computed(() => Math.round(Math.abs(netIncomeRaw.value)).toLocaleString());
-// 年入袋估算：月入袋 × 12（未計淡旺季與獎勵波動）
-const annualNetDisplay = computed(() => Math.round(Math.abs(netIncomeRaw.value * 12)).toLocaleString());
-
-const hourlyRate = computed(() =>
-  cWorkHours.value > 0 ? Math.round(netIncomeRaw.value / cWorkHours.value) : 0
-);
-const perKm = computed(() =>
-  cKilometers.value > 0 ? Math.round((netIncomeRaw.value / cKilometers.value) * 10) / 10 : 0
-);
-
-const fuelCostRatio = computed(() =>
-  grossIncome.value > 0 ? Math.round((gasCostRaw.value / grossIncome.value) * 100) : 0
-);
-const profitMargin = computed(() =>
-  grossIncome.value > 0 ? Math.round((netIncomeRaw.value / grossIncome.value) * 100) : 0
-);
-
-// 負數顯示統一「−$」前綴與「−」負號，與月入袋/年入袋一致（2026-12-07 實測發現 $-15、-29% 混用）
-const hourlyDisplay = computed(() =>
-  // 工時 0 時時薪未定義，顯示「—」而非 $0（與每公里賺一致，2026-12-17 巡檢第7組實測）
-  cWorkHours.value <= 0 ? '—' : hourlyRate.value < 0 ? `−$${Math.abs(hourlyRate.value)}` : `$${hourlyRate.value}`
-);
-const perKmDisplay = computed(() =>
-  cKilometers.value <= 0 ? '—' : perKm.value < 0 ? `−$${Math.abs(perKm.value)}` : `$${perKm.value}`
-);
-// 收入為 0 時百分比未定義，顯示「—」而非 0%（2026-12-09 實測修正）
-const fuelCostRatioDisplay = computed(() =>
-  grossIncome.value > 0 ? `${fuelCostRatio.value}%` : '—'
-);
-const profitMarginDisplay = computed(() =>
-  grossIncome.value <= 0 ? '—' : profitMargin.value < 0 ? `−${Math.abs(profitMargin.value)}%` : `${profitMargin.value}%`
-);
+// Computed（計算邏輯在 utils/calculators/deliveryIncome.ts 純函式）
+const deliveryResult = computed(() => calculateDeliveryIncome({
+  baseIncome: baseIncome.value,
+  incentive: incentive.value,
+  kilometers: kilometers.value,
+  workHours: workHours.value,
+  gasPrice: gasPrice.value,
+  kmPerLiter: kmPerLiter.value,
+  maintenancePerKm: maintenancePerKm.value,
+  insuranceMonthly: insuranceMonthly.value,
+}));
+const cBaseIncome = computed(() => deliveryResult.value.cBaseIncome);
+const cIncentive = computed(() => deliveryResult.value.cIncentive);
+const cKilometers = computed(() => deliveryResult.value.cKilometers);
+const cWorkHours = computed(() => deliveryResult.value.cWorkHours);
+const cInsuranceMonthly = computed(() => deliveryResult.value.cInsuranceMonthly);
+const grossIncome = computed(() => deliveryResult.value.grossIncome);
+const gasCostRaw = computed(() => deliveryResult.value.gasCostRaw);
+const maintenanceTotalRaw = computed(() => deliveryResult.value.maintenanceTotalRaw);
+const grossIncomeDisplay = computed(() => deliveryResult.value.grossIncomeDisplay);
+const gasCost = computed(() => deliveryResult.value.gasCost);
+const maintenanceTotal = computed(() => deliveryResult.value.maintenanceTotal);
+const insuranceMonthlyDisplay = computed(() => deliveryResult.value.insuranceMonthlyDisplay);
+const totalCostRaw = computed(() => deliveryResult.value.totalCostRaw);
+const totalCost = computed(() => deliveryResult.value.totalCost);
+const netIncomeRaw = computed(() => deliveryResult.value.netIncomeRaw);
+const netIncome = computed(() => deliveryResult.value.netIncome);
+const netIncomeDisplay = computed(() => deliveryResult.value.netIncomeDisplay);
+const annualNetDisplay = computed(() => deliveryResult.value.annualNetDisplay);
+const hourlyDisplay = computed(() => deliveryResult.value.hourlyDisplay);
+const perKmDisplay = computed(() => deliveryResult.value.perKmDisplay);
+const fuelCostRatioDisplay = computed(() => deliveryResult.value.fuelCostRatioDisplay);
+const profitMarginDisplay = computed(() => deliveryResult.value.profitMarginDisplay);
 
 // ── 結果分享（共用模組 shareLink）─────────────────────────────────
 const shareUrl = computed(() => buildShareUrl('/tools/delivery-income-calculator', [

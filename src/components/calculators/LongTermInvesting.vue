@@ -115,6 +115,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
+import { calculateLongTermInvesting, capped, safe } from '../../utils/calculators/longTermInvesting';
 
 const principal = ref(500000), monthly = ref(10000), years = ref(20), returnRate = ref(6), feeRate = ref(0.3), inflation = ref(2), shockYear = ref(5), drawdown = ref(30), selectedPlan = ref('middle');
 const plans = [
@@ -139,68 +140,25 @@ const activeAsset = computed(() => assets.find((item) => item.id === selectedAss
 const holdingValue = computed(() => capped(unitPrice.value, 1e7) * capped(shares.value, 1e9) * (activeAsset.value.currency === 'USD' ? capped(exchangeRate.value, 1000) : 1));
 const applyAsset = () => { unitPrice.value = 0; };
 const useHoldingValue = () => { principal.value = Math.round(holdingValue.value); window.taicalcTrackEvent?.('asset_preset_apply', { asset: selectedAsset.value }); };
-const safe = (n: number) => Math.max(0, Number.isFinite(n) ? n : 0);
-// 上限箝制（2026-12-16 巡檢）：本金填 1e308 會顯示 $∞／$非數值；
-// 費用率填到上萬 % 會讓月報酬率 < -100% 爆炸。金額與費率都給合理上限，
-// 超過按上限計算（與年數上限 60 年同一種處理）。
-const capped = (n: number, max: number) => Math.min(max, safe(n));
-const capPrincipal = () => capped(principal.value, 1e12);
-const capMonthly = () => capped(monthly.value, 1e9);
-const capRate = (n: number) => capped(n, 100);
-// 主流程年數箝制 0–60 年並取整（未箝制時 100,000 年會顯示 $∞、1e9 年凍結分頁）
-const calcYears = computed(() => Math.min(60, Math.max(0, Math.round(Number(years.value) || 0))));
-const futureValue = (rate: number, includeShock = false) => {
-  let value = capPrincipal();
-  const months = calcYears.value * 12;
-  // 年化報酬是有效年利率：月利率用 (1+rate)^(1/12)-1 換算，
-  // 不可用 rate/12（那是名目利率，實際年成長會比標示的年化報酬高，
-  // 且與下方費用 A/B 比較的年複利口徑不一致——2026-12-20 巡檢修復）。
-  const monthlyRate = Math.pow(1 + Math.max(-1, rate), 1 / 12) - 1;
-  for (let month = 1; month <= months; month++) {
-    value = value * (1 + monthlyRate) + capMonthly();
-    if (includeShock && month === Math.min(months, Math.max(1, Math.round(safe(shockYear.value) * 12)))) value *= 1 - Math.min(1, safe(drawdown.value) / 100);
-  }
-  return value;
-};
-const result = computed(() => {
-  const gross = capRate(returnRate.value) / 100;
-  const net = gross - capRate(feeRate.value) / 100;
-  const nominalValue = futureValue(net);
-  const noFeeValue = futureValue(gross);
-  const yearsValue = calcYears.value;
-  const contributions = capPrincipal() + capMonthly() * yearsValue * 12;
-  const monthlyAmount = capMonthly();
-  const months = Math.round(yearsValue * 12);
-  const simpleContributions = Array.from({ length: months }, (_, index) => monthlyAmount * (1 + net * ((months - index - 1) / 12))).reduce((total, value) => total + value, 0);
-  // 單利在淨報酬為負且年數長時會算出負資產（費用率 100% 時 -$2,340 萬），帳戶最低是 0
-  const simpleValue = Math.max(0, capPrincipal() * (1 + net * yearsValue) + simpleContributions);
-  return { netRate: net, nominalValue, contributions, simpleValue, compoundGain: nominalValue - simpleValue, realValue: nominalValue / Math.pow(1 + capRate(inflation.value) / 100, yearsValue), feeImpact: Math.max(0, noFeeValue - nominalValue) };
-});
-const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + capRate(inflation.value) / 100, calcYears.value));
+// 計算邏輯在 utils/calculators/longTermInvesting 純函式（有效年利率月換算、
+// 上限箝制、單利對照、大跌情境、費用 A/B 比較都在那邊），元件只傳輸入、顯示結果。
 const feeA = ref(1.5), feeB = ref(0.25);
-// 費用 A/B 比較與主流程同一口徑：年化報酬為有效年利率，
-// 每月投入用月利率 (1+r)^(1/12)-1 累積（2026-12-20 巡檢統一；
-// 統一後驗證數字：本金 100 萬、月投 1 萬、報酬 7%、30 年、
-// 費率 1.5%／0.25% → A 13,893,208、B 18,265,719、差額 4,372,511）。
-const feeCompareFv = (ratePct: number, yrs: number) => {
-  const r = ratePct / 100;
-  const p = capPrincipal();
-  const m = capMonthly();
-  const lump = p * Math.pow(1 + r, yrs);
-  if (m <= 0) return lump;
-  const rm = Math.pow(1 + Math.max(-1, r), 1 / 12) - 1;
-  const n = Math.round(yrs * 12);
-  const annuity = rm === 0 ? m * n : m * ((Math.pow(1 + rm, n) - 1) / rm);
-  return lump + annuity;
-};
-const compareYears = computed(() => Math.min(50, Math.max(0, Math.round(Number(years.value) || 0))));
+const lt = computed(() => calculateLongTermInvesting({
+  principal: principal.value, monthly: monthly.value, years: years.value,
+  returnRate: returnRate.value, feeRate: feeRate.value, inflation: inflation.value,
+  shockYear: shockYear.value, drawdown: drawdown.value, feeA: feeA.value, feeB: feeB.value,
+}));
+const result = computed(() => lt.value.result);
+const shockResult = computed(() => lt.value.shockResult);
+const compareYears = computed(() => lt.value.compareYears);
 const feeLabel = (v: number | string | null) => (v === null || v === '' || !Number.isFinite(Number(v)) ? '未填' : `${Math.max(0, Number(v))}%`);
-const feeGross = computed(() => feeCompareFv(capRate(returnRate.value), compareYears.value));
-const feeAValue = computed(() => feeCompareFv(capRate(returnRate.value) - capRate(feeA.value), compareYears.value));
-const feeBValue = computed(() => feeCompareFv(capRate(returnRate.value) - capRate(feeB.value), compareYears.value));
-const feeDiffAB = computed(() => feeBValue.value - feeAValue.value);
-const feeDiffAbs = computed(() => Math.abs(feeDiffAB.value));
-const feeHorizonRows = computed(() => [10, 20, 30].map((y) => ({ y, diff: feeCompareFv(capRate(returnRate.value) - capRate(feeB.value), y) - feeCompareFv(capRate(returnRate.value) - capRate(feeA.value), y) })));
+const feeGross = computed(() => lt.value.feeGross);
+const feeAValue = computed(() => lt.value.feeAValue);
+const feeBValue = computed(() => lt.value.feeBValue);
+const feeDiffAB = computed(() => lt.value.feeDiffAB);
+const feeDiffAbs = computed(() => lt.value.feeDiffAbs);
+const feeHorizonRows = computed(() => lt.value.feeHorizonRows);
+
 const money = (value: number) => Number.isFinite(value) ? new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', maximumFractionDigits: 0 }).format(value) : '—';
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
 const metrics = computed(() => [
