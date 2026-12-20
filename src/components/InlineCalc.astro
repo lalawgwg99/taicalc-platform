@@ -148,6 +148,30 @@ const REGISTRY: Record<string, {
     saveName: '折舊試算（文章內嵌）',
     note: '直線法、汽車耐用年數 5 年、殘值以成本÷（5＋1）估算；電腦是 3 年，算法見本文耐用年數表。支出不超過 8 萬元且非整批購置大量器具者，得列當年度費用（營利事業所得稅查核準則第 77-1 條）。實際提列以會計與國稅局核定為準。',
   },
+  'foreign-caregiver': {
+    title: '先算你家的：請外籍看護每月固定支出多少',
+    hint: '輸入約定月薪（家事移工自 2022 年 8 月 10 日起基本月薪 20,000 元），馬上看含加班、就業安定費與健保的每月固定支出，不用跳頁。',
+    inputLabel: '看護月薪',
+    unit: '元',
+    defaultValue: 20000,
+    step: '1000',
+    toolHref: '/care/foreign-caregiver',
+    toolLabel: '連資格自測與第一年總成本一起算 →',
+    saveName: '外籍看護每月成本試算（文章內嵌）',
+    note: '假設休假日出勤 4 天（加班費＝月薪÷30×4）、就業安定費 2,000 元（弱勢條件可免繳）、雇主健保 1,428 元、職災保險約 56 元、意外險月攤約 33 元、仲介服務費月攤約 167 元，不含食宿與一次性仲介費，與完整版同口徑。30 天空窗期取消仍是修法規劃、尚未上路，實際以勞動部公告為準。',
+  },
+  'cash-handout': {
+    title: '先算你家的：普發 1 萬全家領多少',
+    hint: '輸入家裡符合資格的人數，馬上看全家合計領多少，不用跳頁。',
+    inputLabel: '符合資格人數',
+    unit: '人',
+    defaultValue: 4,
+    step: '1',
+    toolHref: '/tools/salary-calculator',
+    toolLabel: '對照月實拿看這筆錢佔幾成 →',
+    saveName: '普發現金家庭總額試算（文章內嵌）',
+    note: '每人 10,000 元（政院版，2,357 億元預算 2026 年 12 月 18 日立法院同意先行動支）；最快 2027 年 1 月 26 日首批入帳，前提是總預算 1 月 5 日前三讀、1 月 20 日前公布，實際日期與領取資格以財政部公告為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -245,6 +269,17 @@ else if (type === 'gift-cross-year') {
   const tax = Math.round(taxPer * donors);
   resultMain = remain > 0 ? `還能免稅送 ${remain.toLocaleString('zh-TW')} 元` : `今年已超額，稅約 ${tax.toLocaleString('zh-TW')} 元`;
   resultSub = `今年額度 ${donors} 人合計 ${(2440000 * donors).toLocaleString('zh-TW')} 元、已送 ${given.toLocaleString('zh-TW')} 元；加上明年 1 月 1 日起每人 273 萬元，跨年合計還能免稅送 ${(remain + 2730000 * donors).toLocaleString('zh-TW')} 元`;
+}
+else if (type === 'foreign-caregiver') {
+  const wage = Math.max(0, start);
+  const overtime = Math.round((wage / 30) * 4);
+  const total = wage + overtime + 2000 + 1428 + 56 + 33 + 167;
+  resultMain = `每月約 ${total.toLocaleString('zh-TW')} 元`;
+  resultSub = `月薪 ${wage.toLocaleString('zh-TW')} 元＋休假出勤 4 天加班費 ${overtime.toLocaleString('zh-TW')} 元＋就業安定費 2,000 元＋雇主健保 1,428 元＋職災約 56 元＋意外險月攤約 33 元＋仲介服務費月攤約 167 元，一年約 ${(total * 12).toLocaleString('zh-TW')} 元（不含食宿與一次性仲介費）`;
+} else if (type === 'cash-handout') {
+  const people = Math.min(20, Math.max(0, Math.round(start)));
+  resultMain = `全家領 ${(people * 10000).toLocaleString('zh-TW')} 元`;
+  resultSub = `${people} 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -486,6 +521,30 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
             sub.textContent = sub.textContent.replace('；加上明年', '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）；加上明年');
           }
         })();
+      } else if (type === 'foreign-caregiver') {
+        var wageInput = root.querySelector('.inline-calc-input');
+        wageInput.addEventListener('input', function () {
+          var wage = Math.max(0, Number(wageInput.value) || 0);
+          if (wage <= 0) {
+            main.textContent = '輸入月薪看每月支出';
+            sub.textContent = '還沒填，先填約定月薪。';
+            interact();
+            return;
+          }
+          var overtime = Math.round((wage / 30) * 4);
+          var total = wage + overtime + 2000 + 1428 + 56 + 33 + 167;
+          main.textContent = '每月約 ' + fmt(total) + ' 元';
+          sub.textContent = '月薪 ' + fmt(wage) + ' 元＋休假出勤 4 天加班費 ' + fmt(overtime) + ' 元＋就業安定費 2,000 元＋雇主健保 1,428 元＋職災約 56 元＋意外險月攤約 33 元＋仲介服務費月攤約 167 元，一年約 ' + fmt(total * 12) + ' 元（不含食宿與一次性仲介費）';
+          interact();
+        });
+      } else if (type === 'cash-handout') {
+        var peopleInput = root.querySelector('.inline-calc-input');
+        peopleInput.addEventListener('input', function () {
+          var people = Math.min(20, Math.max(0, Math.round(Number(peopleInput.value) || 0)));
+          main.textContent = '全家領 ' + fmt(people * 10000) + ' 元';
+          sub.textContent = people + ' 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）';
+          interact();
+        });
       } else if (type === 'rent-subsidy') {
         var rentInput = root.querySelector('.inline-calc-input');
         rentInput.addEventListener('input', function () {
