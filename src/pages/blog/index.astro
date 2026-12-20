@@ -130,11 +130,10 @@ const searchSvg = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
             <!-- 手機熱門大封面橫滑 -->
             <div class="blog-hot-cards" id="blog-hot-cards" aria-label="熱門文章">
                 {hotPosts.slice(0, 3).map((post) => (
-                    <a href={`/blog/${post.id}`} class="blog-hot-card">
+                    <a href={`/blog/${post.id}`} class="blog-hot-card" aria-label={post.data.title}>
                         {SHOW_BLOG_COVERS && (
                             <img src={blogCoverPath(post.id)} alt="" width="1200" height="630" loading="eager" decoding="async" />
                         )}
-                        <span>{post.data.title}</span>
                     </a>
                 ))}
             </div>
@@ -189,7 +188,7 @@ const searchSvg = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
 </Layout>
 
 <style>
-    .blog-shell { max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 5.5rem; }
+    .blog-shell { max-width: 72rem; margin: 0 -4px; padding: 1rem 0 5.5rem; }
     .blog-side { display: none; }
     .blog-head { display: flex; align-items: baseline; gap: .75rem; }
     .blog-head h1 { font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; color: #1C1B1A; }
@@ -229,16 +228,12 @@ const searchSvg = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
     }
     .blog-hot-cards::-webkit-scrollbar { display: none; }
     .blog-hot-cards.hidden { display: none; }
-    .blog-hot-card { flex: 0 0 82%; scroll-snap-align: start; color: #1C1B1A; }
+    .blog-hot-card { flex: 0 0 86%; scroll-snap-align: start; color: #1C1B1A; }
     .blog-hot-card img { width: 100%; aspect-ratio: 1200/630; object-fit: cover; border: 1px solid #9D927E; display: block; }
-    .blog-hot-card span {
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        margin-top: .45rem; font-size: .95rem; font-weight: 800; line-height: 1.45;
-    }
     .blog-list { border-top: 2px solid #272620; }
     .blog-story {
         display: grid; grid-template-columns: 88px minmax(0,1fr); gap: .85rem;
-        padding: .9rem .15rem; border-bottom: 1px solid #C9C0AA; align-items: start; color: #1C1B1A;
+        padding: .9rem 0; border-bottom: 1px solid #C9C0AA; align-items: start; color: #1C1B1A;
     }
     .blog-story:hover { background: rgba(242,194,48,.13); }
     .blog-story.hidden { display: none; }
@@ -272,7 +267,7 @@ const searchSvg = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
     @media (min-width: 1024px) {
         .blog-shell {
             display: grid; grid-template-columns: 264px minmax(0,1fr); gap: 3rem;
-            padding: 2rem 1.5rem 4rem;
+            margin: 0 auto; padding: 2rem 1.5rem 4rem;
         }
         .blog-side {
             display: flex; flex-direction: column; position: sticky; top: 5.5rem;
