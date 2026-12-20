@@ -15,7 +15,7 @@
         <p class="mt-3 text-[11px] leading-5 text-ink-500">這些是方便試算的假設，不是對任何 ETF、股票或市場的預測。</p>
       </div>
       <details class="mt-5 border-t border-[#E3DCCB] pt-4">
-        <summary class="cursor-pointer text-sm font-semibold text-ink-700">進階設定：報酬、費用、通膨與既有持股</summary>
+        <summary class="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-ink-700">進階設定：報酬、費用、通膨與既有持股</summary>
         <p class="mt-2 text-xs leading-5 text-ink-500">若你不確定，保持目前情境即可；所有數字都可日後再調整。</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-3">
           <label>年化報酬假設（%）<input v-model.number="returnRate" type="text" inputmode="decimal" step="0.1" class="input-clean" /></label>
@@ -47,7 +47,7 @@
       </div>
       <div class="mt-5 border-t border-[#E3DCCB] pt-4">
         <p class="text-xs font-semibold text-ink-700">如果中間遇到大跌，會變怎樣</p>
-        <p class="mt-2 text-sm leading-6 text-ink-500">第 {{ shockYear }} 年跌 {{ drawdown }}% 後，照樣每月投，最後大概是 <strong>{{ money(shockResult) }}</strong>。</p>
+        <p class="mt-2 text-sm leading-6 text-ink-500">第 {{ Math.round(safe(shockYear)) }} 年跌 {{ Math.min(100, safe(drawdown)) }}% 後，照樣每月投，最後大概是 <strong>{{ money(shockResult) }}</strong>。</p>
         <div class="mt-3 flex gap-2"><label class="flex-1 text-xs text-ink-400">第幾年跌<input v-model.number="shockYear" type="text" inputmode="decimal" min="1" :max="years" class="mt-1 w-full min-h-[44px] border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-2.5 text-ink-800" /></label><label class="flex-1 text-xs text-ink-400">跌多少 %<input v-model.number="drawdown" type="text" inputmode="decimal" min="0" max="100" class="mt-1 w-full min-h-[44px] border-0 border-b border-[#E3DCCB] rounded-none bg-transparent px-0 py-2.5 text-ink-800" /></label></div>
       </div>
       <div class="mt-5 border-t border-[#E3DCCB] pt-4">
@@ -62,7 +62,7 @@
         <p class="mt-2 text-center text-xs leading-5 text-ink-400">同樣本金、同樣報酬假設，只差費用率 {{ feeLabel(feeA) }} 與 {{ feeLabel(feeB) }}</p>
         <div class="mt-5 grid grid-cols-1 gap-3 border-t border-[#E3DCCB] pt-4 text-center sm:grid-cols-3 sm:gap-4">
           <div>
-            <p class="text-xs text-ink-400">零費用（假設 {{ returnRate }}%）</p>
+            <p class="text-xs text-ink-400">零費用（假設 {{ feeLabel(returnRate) }}）</p>
             <p class="mt-1 whitespace-nowrap text-lg font-bold text-ink-600">{{ money(feeGross) }}</p>
           </div>
           <div>
@@ -152,7 +152,10 @@ const calcYears = computed(() => Math.min(60, Math.max(0, Math.round(Number(year
 const futureValue = (rate: number, includeShock = false) => {
   let value = capPrincipal();
   const months = calcYears.value * 12;
-  const monthlyRate = rate / 12;
+  // 年化報酬是有效年利率：月利率用 (1+rate)^(1/12)-1 換算，
+  // 不可用 rate/12（那是名目利率，實際年成長會比標示的年化報酬高，
+  // 且與下方費用 A/B 比較的年複利口徑不一致——2026-12-20 巡檢修復）。
+  const monthlyRate = Math.pow(1 + Math.max(-1, rate), 1 / 12) - 1;
   for (let month = 1; month <= months; month++) {
     value = value * (1 + monthlyRate) + capMonthly();
     if (includeShock && month === Math.min(months, Math.max(1, Math.round(safe(shockYear.value) * 12)))) value *= 1 - Math.min(1, safe(drawdown.value) / 100);
@@ -169,22 +172,23 @@ const result = computed(() => {
   const monthlyAmount = capMonthly();
   const months = Math.round(yearsValue * 12);
   const simpleContributions = Array.from({ length: months }, (_, index) => monthlyAmount * (1 + net * ((months - index - 1) / 12))).reduce((total, value) => total + value, 0);
-  const simpleValue = capPrincipal() * (1 + net * yearsValue) + simpleContributions;
+  // 單利在淨報酬為負且年數長時會算出負資產（費用率 100% 時 -$2,340 萬），帳戶最低是 0
+  const simpleValue = Math.max(0, capPrincipal() * (1 + net * yearsValue) + simpleContributions);
   return { netRate: net, nominalValue, contributions, simpleValue, compoundGain: nominalValue - simpleValue, realValue: nominalValue / Math.pow(1 + capRate(inflation.value) / 100, yearsValue), feeImpact: Math.max(0, noFeeValue - nominalValue) };
 });
 const shockResult = computed(() => futureValue(result.value.netRate, true) / Math.pow(1 + capRate(inflation.value) / 100, calcYears.value));
 const feeA = ref(1.5), feeB = ref(0.25);
-// 費用 A/B 比較沿用舊基金費用頁的複利邏輯（本金年複利、每月投入月複利），
-// 與本頁主流程的按月複利不同；為保留舊頁已驗證的數字（本金 100 萬、月投 1 萬、
-// 報酬 7%、30 年、費率 1.5%／0.25% → A 14,120,070、B 18,711,033、差額 4,590,963），
-// 比較區不用本頁的 futureValue，另算。
+// 費用 A/B 比較與主流程同一口徑：年化報酬為有效年利率，
+// 每月投入用月利率 (1+r)^(1/12)-1 累積（2026-12-20 巡檢統一；
+// 統一後驗證數字：本金 100 萬、月投 1 萬、報酬 7%、30 年、
+// 費率 1.5%／0.25% → A 13,893,208、B 18,265,719、差額 4,372,511）。
 const feeCompareFv = (ratePct: number, yrs: number) => {
   const r = ratePct / 100;
   const p = capPrincipal();
   const m = capMonthly();
   const lump = p * Math.pow(1 + r, yrs);
   if (m <= 0) return lump;
-  const rm = r / 12;
+  const rm = Math.pow(1 + Math.max(-1, r), 1 / 12) - 1;
   const n = Math.round(yrs * 12);
   const annuity = rm === 0 ? m * n : m * ((Math.pow(1 + rm, n) - 1) / rm);
   return lump + annuity;

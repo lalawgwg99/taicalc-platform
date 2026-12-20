@@ -96,12 +96,12 @@
 
         <div class="flex gap-2">
             <a href="/tools/stock-calculator"
-                class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
+                class="flex-1 flex min-h-[44px] items-center justify-center gap-2 py-2.5 text-sm font-semibold text-[#1D4B34] hover:underline transition-all">
                 算股票買賣損益
                 <span aria-hidden="true">→</span>
             </a>
             <a href="/tools/long-term-investing-calculator"
-                class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-ink-800 hover:underline transition-all">
+                class="flex-1 flex min-h-[44px] items-center justify-center gap-2 py-2.5 text-sm text-ink-600 hover:text-ink-800 hover:underline transition-all">
                 看實質報酬
                 <span aria-hidden="true">→</span>
             </a>
@@ -171,15 +171,16 @@ const insight = computed(() => {
     return parts.join(' ')
 })
 
-const fmt = (n) => n ? Math.round(n).toLocaleString('zh-TW') : '0'
-const fmt2 = (n) => (n || 0).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+// 非數字輸入（abc）不可顯示「非數值」：一律以 0 呈現（2026-12-20 巡檢）
+const fmt = (n) => Number.isFinite(n) && n ? Math.round(n).toLocaleString('zh-TW') : '0'
+const fmt2 = (n) => (Number.isFinite(n) ? n : 0).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 
 // ── 結果分享（共用模組 shareLink）─────────────────────────────────
 const shareUrl = computed(() => buildShareUrl('/tools/etf-dividend-calculator', [
-  { key: 'sh', value: Math.round(shares.value || 0) },
-  { key: 'dps', value: dividendPerShare.value || 0 },
+  { key: 'sh', value: Math.round(num(shares.value)) },
+  { key: 'dps', value: num(dividendPerShare.value) },
   { key: 'freq', value: frequency.value || 1 },
-  { key: 'price', value: price.value || 0 },
+  { key: 'price', value: num(price.value) },
 ]));
 const resultText = computed(() =>
   `【ETF 配息試算】持有 ${fmt(shares.value)} 股、每股配息 $${fmt2(dividendPerShare.value)}，本次配息 $${fmt(totalDividend.value)}、實拿 $${fmt(netDividend.value)}，一年實拿約 $${fmt(annualNet.value)}。`

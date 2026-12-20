@@ -112,11 +112,11 @@
         <div class="flex gap-2 mt-3">
           <button
             @click="buyPrice = stockResult.price; mode = 'profit'"
-            class="flex-1 py-1.5 text-xs font-bold text-[#1D4B34] hover:underline transition-all"
+            class="flex-1 min-h-[44px] py-1.5 text-xs font-bold text-[#1D4B34] hover:underline transition-all"
           >套用為買入價</button>
           <button
             @click="sellPrice = stockResult.price; mode = 'profit'"
-            class="flex-1 py-1.5 text-xs font-bold text-ink-500 hover:underline transition-all"
+            class="flex-1 min-h-[44px] py-1.5 text-xs font-bold text-ink-500 hover:underline transition-all"
           >套用為賣出價</button>
         </div>
       </div>
@@ -205,7 +205,7 @@
           <!-- Dividend Section (Optional) -->
           <div v-show="mode === 'profit'" class="border-t border-[#E3DCCB] pt-4">
             <div
-              class="flex items-center justify-between cursor-pointer mb-3"
+              class="flex min-h-[44px] items-center justify-between cursor-pointer mb-3"
               @click="showDividends = !showDividends"
             >
               <span class="text-sm font-bold text-ink-500 flex items-center gap-2">
@@ -361,7 +361,7 @@
               </div>
               <button
                 @click="removeRecord(idx)"
-                class="mb-1 p-2 text-ink-400 hover:text-red-500"
+                class="mb-1 min-h-[44px] min-w-[44px] p-2 text-ink-400 hover:text-red-500"
                 title="刪除"
               >
                 <svg
@@ -587,6 +587,13 @@ onMounted(() => {
       dcaRecords.value = JSON.parse(savedRecords);
     } catch (e) {}
   }
+});
+
+// 負數輸入直接箝回 0 並顯示修正（與 ETF 配息／股利稅工具一致）：
+// 只在計算層歸零的話，買進價 -100 會顯示 +104,596 獲利，看起來像算錯錢。
+watch([buyPrice, sellPrice, qty, cashDividend, stockDividend], (vals) => {
+  const refs = [buyPrice, sellPrice, qty, cashDividend, stockDividend];
+  vals.forEach((v, i) => { if (typeof v === 'number' && v < 0) refs[i].value = 0; });
 });
 
 watch(
