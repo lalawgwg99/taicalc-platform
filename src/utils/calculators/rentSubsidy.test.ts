@@ -203,3 +203,21 @@ describe('calculateRentSubsidy', () => {
     expect(r.eligible).toBe(true);
   });
 });
+
+describe('116 年度（2027）', () => {
+  it('所得門檻提高：台北每人 62,000 一般家庭 2026 超標、2027 符合', async () => {
+    const { calculateRentSubsidy: calc } = await import('./rentSubsidy');
+    const input = { ...base, familyMonthlyIncome: 124000 };
+    expect(calc(input).incomeOk).toBe(false);
+    const r27 = calc({ ...input, year: 2027 });
+    expect(r27.incomeLimit).toBe(62232);
+    expect(r27.incomeOk).toBe(true);
+    expect(r27.monthlySubsidy).toBe(5000);
+  });
+  it('同址戶數上限：50㎡→7 戶、10 坪(33.06㎡)→4 戶', async () => {
+    const { sameAddressHouseholdCap } = await import('./rentSubsidy');
+    expect(sameAddressHouseholdCap(50)).toBe(7);
+    expect(sameAddressHouseholdCap(33.05785)).toBe(4);
+    expect(sameAddressHouseholdCap(0)).toBe(0);
+  });
+});

@@ -58,9 +58,42 @@
             </div>
           </template>
 
+          <div v-if="result.eligible" class="mt-6 space-y-4 border-t border-paper-300 pt-5">
+            <p class="text-sm font-semibold text-ink-700">反推給你看</p>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-sm text-ink-600">家庭月收入上限（須低於）</span>
+              <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ fmtMoney(result.maxFamilyMonthlyIncome) }}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-sm text-ink-600">月租至少多少才領滿上限</span>
+              <span class="whitespace-nowrap text-lg font-bold text-ink-800 tabular-nums">{{ fmtMoney(result.monthlyCap) }}</span>
+            </div>
+            <p class="text-sm font-semibold text-ink-700">領補貼＋報稅扣租金，兩個一起算</p>
+            <p class="text-xs leading-relaxed text-ink-500">不用二選一：補貼照領，報稅時租金特別扣除額（每戶上限 18 萬元）申報金額先減掉已領補貼。選你的邊際稅率看合計省多少。</p>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="邊際稅率">
+              <button v-for="rate in [0.05, 0.12, 0.2]" :key="rate" type="button" class="min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-semibold transition" :class="taxRate === rate ? 'border-brand-600 bg-brand-600 text-white' : 'border-paper-300 bg-white text-ink-600 hover:border-brand-400'" @click="taxRate = rate">{{ rate * 100 }}%</button>
+            </div>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="text-sm text-ink-600">一年補貼＋省稅合計</span>
+              <span class="whitespace-nowrap text-lg font-bold text-amber-700 tabular-nums">{{ fmtMoney(combinedBenefit) }}</span>
+            </div>
+            <p class="text-xs leading-relaxed text-ink-400">補貼 {{ fmtMoney(result.annualSubsidy) }}＋省稅 {{ fmtMoney(taxSaving) }}（可扣租金 {{ fmtMoney(deductibleRent) }}×{{ taxRate * 100 }}%）。稅率 20% 以上有排富限制、可能不能扣租金，實際以報稅規定為準。</p>
+          </div>
+
+          <div class="mt-6 border-t border-paper-300 pt-5">
+            <p class="text-sm font-semibold text-ink-700">申請文件清單</p>
+            <ul class="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-600">
+              <li>定期租賃契約（承租人＝申請人，載明出租人姓名、地址、租金、期限）</li>
+              <li>本人金融機構帳戶證明（存摺封面）</li>
+              <li>孕有胎兒：1 個月內醫療證明；弱勢身分：證明文件影本</li>
+              <li>線上申請免附申請書；紙本郵寄／臨櫃才要申請書簽名或蓋章</li>
+            </ul>
+            <button type="button" class="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline" @click="downloadIcs">下載申請期限提醒（.ics）→</button>
+          </div>
+
           <div class="mt-6 border-t border-paper-300 pt-5">
             <a href="https://has.nlma.gov.tw/house300e/" target="_blank" rel="noopener" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 underline-offset-4 hover:underline" @click="onApplyClick">前往國土管理署線上申請 →</a>
-            <p class="mt-1 text-xs leading-relaxed text-ink-400">115 年度受理至 2026 年 12 月 31 日下午 5 時，隨到隨辦，計畫 75 萬戶額滿即停止受理。申請不需房東同意，租約也不必附房東身分證字號。</p>
+            <p class="mt-1 text-xs leading-relaxed text-ink-400">{{ year === 2027 ? '116 年度受理 2027 年 1 月 1 日上午 9 時至 12 月 31 日下午 5 時，計畫 74 萬戶；2026 年舊戶多由系統直接帶入，租約消滅 3 個月內補新租約。' : '115 年度受理至 2026 年 12 月 31 日下午 5 時，隨到隨辦，計畫 75 萬戶額滿即停止受理。' }}申請不需房東同意，租約也不必附房東身分證字號。</p>
           </div>
 
           <div class="mt-5 flex flex-wrap gap-x-4 gap-y-1">
@@ -77,7 +110,27 @@
 
       <!-- 輸入 -->
       <div class="order-2 lg:order-1">
-        <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成你的租屋地點與家庭狀況。所得門檻與金額依 2026 年（115 年度）國土管理署作業規定。</p>
+        <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成你的租屋地點與家庭狀況。所得門檻與金額依國土管理署作業規定，2027 年新制已公告可先算。</p>
+
+        <section class="mt-6">
+          <h3 class="calculator-section-title">先快篩：3 題判能不能領</h3>
+          <div class="mt-4 grid gap-3">
+            <label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-paper-300 bg-white px-3 py-2">
+              <input v-model="screenNoHouse" type="checkbox" class="h-5 w-5 shrink-0 accent-brand-600" />
+              <span class="text-sm text-ink-700">家庭成員都沒有自有住宅（父母有房不算）</span>
+            </label>
+            <label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-paper-300 bg-white px-3 py-2">
+              <input v-model="screenNoDuplicate" type="checkbox" class="h-5 w-5 shrink-0 accent-brand-600" />
+              <span class="text-sm text-ink-700">沒有同時領其他政府住宅補貼／社宅補助</span>
+            </label>
+            <p class="text-sm leading-relaxed" :class="screenOk ? 'font-semibold text-brand-700' : 'text-ink-600'">{{ screenOk ? '快篩通過：再往下填所得與租金，馬上看每月領多少。' : '快篩未過：上面兩項與下方「合法住宅」都要符合，才有資格。' }}</p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="申請年度">
+            <button type="button" class="min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-semibold transition" :class="year === 2026 ? 'border-brand-600 bg-brand-600 text-white' : 'border-paper-300 bg-white text-ink-600 hover:border-brand-400'" @click="year = 2026">2026 年申請（115 年度）</button>
+            <button type="button" class="min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-semibold transition" :class="year === 2027 ? 'border-brand-600 bg-brand-600 text-white' : 'border-paper-300 bg-white text-ink-600 hover:border-brand-400'" @click="year = 2027">2027 年申請（116 年度新制）</button>
+          </div>
+          <p v-if="year === 2027" class="mt-2 text-xs leading-relaxed text-ink-400">2027 年所得門檻提高（台北一般家庭每人每月低於 62,232 元），金額與加碼不變；新增同一地址核定戶數上限，分租套房往下算。</p>
+        </section>
 
         <section class="mt-6">
           <h3 class="calculator-section-title">01 租屋地點</h3>
@@ -157,6 +210,12 @@
               </div>
             </div>
 
+            <div v-if="year === 2027">
+              <label for="rs-area" class="calculator-label">同一地址房屋稅籍總面積（平方公尺，分租才填）</label>
+              <input id="rs-area" v-model.number="taxAreaSqm" type="number" min="0" step="1" class="input-clean min-h-[44px]" />
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">2027 年新增：同一地址最高核定 {{ sameAddressCap }} 戶（面積÷6.88 取整數；1 坪約 3.31㎡）。同址申請超過上限、協調不成，整批駁回；2026 年舊戶原租約期間不受限。</p>
+            </div>
+
             <div class="grid gap-3">
               <label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border border-paper-300 bg-white px-3 py-2">
                 <input v-model="socialWeak" type="checkbox" class="h-5 w-5 shrink-0 accent-brand-600" />
@@ -180,6 +239,7 @@ import SnapshotButton from '../SnapshotButton.vue';
 import {
   RENT_SUBSIDY_COUNTIES,
   calculateRentSubsidy,
+  sameAddressHouseholdCap,
   type LowIncomeStatus,
   type NewlywedStatus,
 } from '../../utils/calculators/rentSubsidy';
@@ -198,6 +258,11 @@ const minorChildren = ref(0);
 const newbornAfter2026 = ref(false);
 const socialWeak = ref(false);
 const legalHousing = ref(true);
+const year = ref<2026 | 2027>(2026);
+const screenNoHouse = ref(true);
+const screenNoDuplicate = ref(true);
+const taxRate = ref(0.05);
+const taxAreaSqm = ref(50);
 
 const lowIncomeOptions: { value: LowIncomeStatus; label: string }[] = [
   { value: 'none', label: '無' },
@@ -233,7 +298,11 @@ const num = (value: unknown) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+const screenOk = computed(() => screenNoHouse.value && screenNoDuplicate.value && legalHousing.value);
+const sameAddressCap = computed(() => sameAddressHouseholdCap(num(taxAreaSqm.value)));
+
 const result = computed(() => calculateRentSubsidy({
+  year: year.value,
   countyId: countyId.value,
   zoneIndex: zoneIndex.value,
   familySize: num(familySize.value),
@@ -247,6 +316,25 @@ const result = computed(() => calculateRentSubsidy({
   socialWeak: socialWeak.value,
   legalHousing: legalHousing.value,
 }));
+
+const deductibleRent = computed(() => Math.min(180000, Math.max(0, num(monthlyRent.value) * 12 - result.value.annualSubsidy)));
+const taxSaving = computed(() => Math.round(deductibleRent.value * taxRate.value));
+const combinedBenefit = computed(() => result.value.annualSubsidy + taxSaving.value);
+
+const downloadIcs = () => {
+  const y = year.value;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TaiCalc//rent-subsidy//ZH', 'BEGIN:VEVENT',
+    `UID:rent-subsidy-${y}@taicalc.com`, `DTSTAMP:${y}0101T010000Z`,
+    `DTSTART:${y}0101T010000Z`, `DTEND:${y}0101T020000Z`,
+    `SUMMARY:${y} 年租屋補助申請（300 億租金補貼，隨到隨辦）`,
+    `DESCRIPTION:受理至 ${y} 年 12 月 31 日下午 5 時，額滿即止。線上申請 https://has.nlma.gov.tw/house300e/`,
+    'BEGIN:VALARM', 'TRIGGER:-P3D', 'ACTION:DISPLAY', 'DESCRIPTION:租屋補助申請提醒', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `rent-subsidy-${y}.ics`; a.click();
+  URL.revokeObjectURL(url);
+};
 
 const fmtMoney = (value: number) => `$${Math.round(Number.isFinite(value) ? value : 0).toLocaleString('zh-TW')}`;
 

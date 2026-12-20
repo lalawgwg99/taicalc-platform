@@ -113,6 +113,18 @@ const REGISTRY: Record<string, {
     saveName: '跨年贈與免稅額度試算（文章內嵌）',
     note: '免稅額看送的人、一年一份，夫妻各自一份；同一年送給幾個人都要加總。假設夫妻平均分攤已贈與金額；超過免稅額的部分按課稅淨額 10%／15%／20% 累進（級距 2,811 萬／5,621 萬元），與工具頁同公式。超過額度的那次贈與後 30 日內要向戶籍所在地國稅局申報；房地等要登記的財產，即使免稅也要先申報拿證明才能過戶。實際稅額以國稅局核定為準。',
   },
+  'rent-subsidy': {
+    title: '先算你自己的：單身青年每月領多少',
+    hint: '輸入每月租金，馬上看未滿 40 歲單身青年在各區每月領多少（第三級×1.2 倍加碼，不超過實際租金）。家庭、新婚、育兒金額更高，完整版再選身分。',
+    inputLabel: '每月租金',
+    unit: '元',
+    defaultValue: 15000,
+    step: '500',
+    toolHref: '/tools/rent-subsidy-calculator',
+    toolLabel: '選縣市與身分算完整資格 →',
+    saveName: '租屋補助試算（文章內嵌）',
+    note: '單身青年（成年未滿 40 歲、家庭 1 人、無弱勢身分）第三級基準：台北 3,000 元、新北核心／桃園／新竹／台中市區 2,400 元、台南／高雄市區 2,200 元、其餘地區 2,000 元，再乘 1.2 倍加碼，補貼不超過實際租金。資格還要看所得門檻、合法住宅與無自有住宅，2027 年門檻與同址戶數上限見完整版。',
+  },
   'depreciation': {
     title: '先算你自己的：這台車每年折舊多少',
     hint: '輸入買車或設備的取得成本，馬上看直線法每年、每月提多少折舊，不用跳頁。',
@@ -152,6 +164,11 @@ if (type === 'nhi-2027') {
   const diff = total27 - total26;
   resultMain = diff === 0 ? '實拿每月不變' : `實拿每月${diff > 0 ? '少' : '多'} ${Math.abs(diff).toLocaleString('zh-TW')} 元`;
   resultSub = `勞保自付 ${l26.toLocaleString('zh-TW')} → ${l27.toLocaleString('zh-TW')} 元、本人健保費 ${premium(h26).toLocaleString('zh-TW')} → ${premium(h27).toLocaleString('zh-TW')} 元，合計每月扣 ${total26.toLocaleString('zh-TW')} → ${total27.toLocaleString('zh-TW')} 元`;
+} else if (type === 'rent-subsidy') {
+  const rent = Math.max(0, start);
+  const amt = (base: number) => Math.min(rent, Math.round(base * 1.2)).toLocaleString('zh-TW');
+  resultMain = `台北每月 ${amt(3000)} 元`;
+  resultSub = `單身青年加碼後：新北核心／桃園／新竹／台中市區 ${amt(2400)} 元、台南／高雄市區 ${amt(2200)} 元、其餘地區 ${amt(2000)} 元，一年台北領 ${(Math.min(rent, 3600) * 12).toLocaleString('zh-TW')} 元`;
 } else if (type === 'depreciation') {
   const cost = Math.max(0, start);
   if (cost > 0 && cost <= 80000) {
@@ -442,6 +459,21 @@ const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
             sub.textContent = sub.textContent.replace('；加上明年', '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）；加上明年');
           }
         })();
+      } else if (type === 'rent-subsidy') {
+        var rentInput = root.querySelector('.inline-calc-input');
+        rentInput.addEventListener('input', function () {
+          var rent = Math.max(0, Number(rentInput.value) || 0);
+          if (rent <= 0) {
+            main.textContent = '輸入月租看領多少';
+            sub.textContent = '還沒填，先填你的每月租金。';
+            interact();
+            return;
+          }
+          var amt = function (base) { return fmt(Math.min(rent, Math.round(base * 1.2))); };
+          main.textContent = '台北每月 ' + amt(3000) + ' 元';
+          sub.textContent = '單身青年加碼後：新北核心／桃園／新竹／台中市區 ' + amt(2400) + ' 元、台南／高雄市區 ' + amt(2200) + ' 元、其餘地區 ' + amt(2000) + ' 元，一年台北領 ' + fmt(Math.min(rent, 3600) * 12) + ' 元';
+          interact();
+        });
       } else if (type === 'depreciation') {
         var input4 = root.querySelector('.inline-calc-input');
         input4.addEventListener('input', function () {

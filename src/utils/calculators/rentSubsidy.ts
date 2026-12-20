@@ -129,7 +129,32 @@ export type LowIncomeStatus = 'none' | 'low' | 'midLow';
 // 新婚家庭（申請日前 2 年內結婚）：登記日期分檔（附表五）
 export type NewlywedStatus = 'none' | 'before2026' | 'after2026';
 
+export type RentSubsidyYear = 2026 | 2027;
+
+// 116 年度（2027）附表一所得基準（國署住字第 1151195952 號公告，
+// 115/10/13）：最低生活費調整，臺北/新北/桃園/臺中/高雄/金門連江提高，
+// 臺南與其餘縣市不變。金額級距（附表五）、租金上限（附表二）、加碼
+// 倍數（附表六）與 115 年度相同；116 年新增同一租賃地址核定戶數上限
+// （房屋稅籍總面積÷6.88㎡取整數），計畫戶數 74 萬戶。
+export const RENT_SUBSIDY_2027_INCOME: Record<string, { incomeLimit3: number; incomeLimit35: number }> = {
+  taipei: { incomeLimit3: 62232, incomeLimit35: 72604 },
+  'new-taipei': { incomeLimit3: 53250, incomeLimit35: 62125 },
+  taoyuan: { incomeLimit3: 51558, incomeLimit35: 60151 },
+  taichung: { incomeLimit3: 49293, incomeLimit35: 57509 },
+  kaohsiung: { incomeLimit3: 50910, incomeLimit35: 59395 },
+  kinmen: { incomeLimit3: 45519, incomeLimit35: 53106 },
+  lienchiang: { incomeLimit3: 45519, incomeLimit35: 53106 },
+};
+
+// 同一租賃地址最高核定戶數（116 年起）：稅籍總面積（㎡）÷6.88，無條件捨去
+export function sameAddressHouseholdCap(taxAreaSqm: number): number {
+  const area = fin(taxAreaSqm);
+  return area > 0 ? Math.floor(area / 6.88) : 0;
+}
+
 export interface RentSubsidyInput {
+  // 申請年度：2026（115 年度，預設）或 2027（116 年度）
+  year?: RentSubsidyYear;
   countyId: string;
   zoneIndex?: number;
   familySize: number;
@@ -172,7 +197,11 @@ export function childrenMultiplier(children: number, newbornAfter2026: boolean):
 }
 
 export function calculateRentSubsidy(input: RentSubsidyInput) {
-  const county = RENT_SUBSIDY_COUNTIES.find((c) => c.id === input.countyId) ?? RENT_SUBSIDY_COUNTIES[0];
+  const year: RentSubsidyYear = input.year === 2027 ? 2027 : 2026;
+  const baseCounty = RENT_SUBSIDY_COUNTIES.find((c) => c.id === input.countyId) ?? RENT_SUBSIDY_COUNTIES[0];
+  const county = year === 2027 && RENT_SUBSIDY_2027_INCOME[baseCounty.id]
+    ? { ...baseCounty, ...RENT_SUBSIDY_2027_INCOME[baseCounty.id] }
+    : baseCounty;
   const zoneIndex = clampInt(input.zoneIndex ?? 0, 0, county.zones.length - 1);
   const zone = county.zones[zoneIndex];
 
@@ -263,6 +292,7 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
   const monthlySubsidy = eligible ? potentialMonthly : 0;
 
   return {
+    year,
     eligible,
     reasons,
     county,
