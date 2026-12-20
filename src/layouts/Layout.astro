@@ -58,8 +58,12 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
         <meta name="googlebot" content={robots} />
         <meta name="language" content="Chinese" />
         <meta name="revisit-after" content="7 days" />
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
 		<meta name="generator" content={Astro.generator} />
         <link rel="canonical" href={canonicalURL} />
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
@@ -108,7 +112,7 @@ const gaId = import.meta.env.PUBLIC_GA_ID || "G-J6BM5DCBNN";
             "@type": "Organization",
             "name": "TaiCalc",
             "url": "https://taicalc.com",
-            "logo": "https://taicalc.com/favicon.svg",
+            "logo": "https://taicalc.com/favicon-512x512.png",
             "description": "提供台灣生活與財務試算工具",
             "sameAs": [
                 "https://github.com/lalawgwg99/taicalc-platform"
