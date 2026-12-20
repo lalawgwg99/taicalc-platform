@@ -6,6 +6,6 @@
  * 挑定後：跑產生器 --style <a|b|c>、把 SHOW_BLOG_COVERS 改 true、推送，
  * 列表縮圖與每篇 og:image 即全站生效。新文章上線前重跑產生器補封面。
  */
-export const SHOW_BLOG_COVERS = false;
+export const SHOW_BLOG_COVERS = true;
 
 export const blogCoverPath = (slug: string): string => `/covers/${slug}.png`;
