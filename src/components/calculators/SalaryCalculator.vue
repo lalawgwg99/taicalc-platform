@@ -120,7 +120,7 @@
                     </div>
                     <div class="flex flex-col items-end gap-2">
                         <div class="text-right">
-                            <p class="stat-label">整年總共</p>
+                            <p class="stat-label">整年總共（含年終）</p>
                             <p class="stat-value-md text-ink-500">${{ yearlyNet.toLocaleString() }}</p>
                             <p class="text-xs text-ink-400 mt-0.5">≈ {{ (yearlyNet / 10000).toFixed(1) }} 萬</p>
                         </div>

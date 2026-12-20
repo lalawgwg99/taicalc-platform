@@ -12,6 +12,9 @@ import {
   HEALTH_INSURANCE_GRADES,
   HEALTH_INSURANCE_GRADES_2027_DRAFT,
   SUPPLEMENTARY_HEALTH_RATE,
+  LABOR_INSURANCE_GRADES,
+  LABOR_INSURANCE_GRADES_2027,
+  calcSplitLaborPremium,
 } from '../data/calculators/taiwanInsurance';
 
 interface Props {
@@ -41,15 +44,15 @@ const REGISTRY: Record<string, {
   second?: { inputLabel: string; unit: string; defaultValue: number; step: string };
 }> = {
   'nhi-2027': {
-    title: '先算你自己的：2027 年健保費變多少',
-    hint: '輸入月薪，馬上看本人健保費 2026 年和 2027 年差多少，不用跳頁。',
+    title: '先算你自己的：2027 年實拿變多少',
+    hint: '輸入月薪，馬上看勞保加健保自付 2026 年和 2027 年差多少、每月實拿變多少，不用跳頁。',
     inputLabel: '你的月薪',
     unit: '元',
     defaultValue: 30000,
     toolHref: '/tools/insurance-calculator?salary=30000',
     toolLabel: '連勞保一起算完整版 →',
-    saveName: '健保費 2027 試算（文章內嵌）',
-    note: '2027 年以衛福部草案分級表暫估（第 1 級 30,900 元、刪 30,300 元級），正式公告後更新；費率 5.17%、本人負擔 30%，不含眷屬。',
+    saveName: '2027 勞健保實拿試算（文章內嵌）',
+    note: '同月薪比較：勞保 2027 年費率 13%（普通事故 12%＋就保 1%）、勞工自付 20%，分級表已公告；健保以衛福部草案分級表暫估（第 1 級 30,900 元、刪 30,300 元級），正式公告後更新，費率 5.17%、本人負擔 30%，不含眷屬與勞退自提。領最低工資者 2027 年月薪本身先漲到 30,900 元，不在此差額內。',
   },
   'child-allowance': {
     title: '先算你家的：每月兩筆一起領多少',
@@ -110,6 +113,17 @@ const REGISTRY: Record<string, {
     saveName: '跨年贈與免稅額度試算（文章內嵌）',
     note: '免稅額看送的人、一年一份，夫妻各自一份；同一年送給幾個人都要加總。假設夫妻平均分攤已贈與金額；超過免稅額的部分按課稅淨額 10%／15%／20% 累進（級距 2,811 萬／5,621 萬元），與工具頁同公式。超過額度的那次贈與後 30 日內要向戶籍所在地國稅局申報；房地等要登記的財產，即使免稅也要先申報拿證明才能過戶。實際稅額以國稅局核定為準。',
   },
+  'depreciation': {
+    title: '先算你自己的：這台車每年折舊多少',
+    hint: '輸入買車或設備的取得成本，馬上看直線法每年、每月提多少折舊，不用跳頁。',
+    inputLabel: '取得成本',
+    unit: '元',
+    defaultValue: 600000,
+    toolHref: '/tools/car-cost-calculator',
+    toolLabel: '連油錢稅費算養車總成本 →',
+    saveName: '折舊試算（文章內嵌）',
+    note: '直線法、汽車耐用年數 5 年、殘值以成本÷（5＋1）估算；電腦是 3 年，算法見本文耐用年數表。支出不超過 8 萬元且非整批購置大量器具者，得列當年度費用（營利事業所得稅查核準則第 77-1 條）。實際提列以會計與國稅局核定為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -129,11 +143,26 @@ const initialToolHref =
 let resultMain = '';
 let resultSub = '';
 if (type === 'nhi-2027') {
-  const g26 = gradeOf(start, HEALTH_INSURANCE_GRADES);
-  const g27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
-  const diff = premium(g27) - premium(g26);
-  resultMain = diff === 0 ? '每月不變' : `每月${diff > 0 ? '多' : '少'} ${Math.abs(diff).toLocaleString('zh-TW')} 元`;
-  resultSub = `本人健保費 ${premium(g26).toLocaleString('zh-TW')} 元 → ${premium(g27).toLocaleString('zh-TW')} 元（投保金額 ${g26.toLocaleString('zh-TW')} → ${g27.toLocaleString('zh-TW')} 元）`;
+  const h26 = gradeOf(start, HEALTH_INSURANCE_GRADES);
+  const h27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
+  const l26 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES), 0.2, 0.115);
+  const l27 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES_2027), 0.2, 0.12);
+  const total26 = l26 + premium(h26);
+  const total27 = l27 + premium(h27);
+  const diff = total27 - total26;
+  resultMain = diff === 0 ? '實拿每月不變' : `實拿每月${diff > 0 ? '少' : '多'} ${Math.abs(diff).toLocaleString('zh-TW')} 元`;
+  resultSub = `勞保自付 ${l26.toLocaleString('zh-TW')} → ${l27.toLocaleString('zh-TW')} 元、本人健保費 ${premium(h26).toLocaleString('zh-TW')} → ${premium(h27).toLocaleString('zh-TW')} 元，合計每月扣 ${total26.toLocaleString('zh-TW')} → ${total27.toLocaleString('zh-TW')} 元`;
+} else if (type === 'depreciation') {
+  const cost = Math.max(0, start);
+  if (cost > 0 && cost <= 80000) {
+    resultMain = '可一次列費用';
+    resultSub = `取得成本 ${cost.toLocaleString('zh-TW')} 元不超過 8 萬元，非整批購置大量器具者得列當年度費用，不用分年折舊`;
+  } else {
+    const residual = Math.round(cost / 6);
+    const yearly = Math.round((cost - residual) / 5);
+    resultMain = `每年折舊 ${yearly.toLocaleString('zh-TW')} 元`;
+    resultSub = `直線法 5 年：殘值約 ${residual.toLocaleString('zh-TW')} 元，每月約 ${Math.round(yearly / 12).toLocaleString('zh-TW')} 元`;
+  }
 } else if (type === 'child-allowance') {
   const childcare = [5000, 11000, 18000][Math.min(3, Math.max(1, start)) - 1];
   const total = start * 5000 + childcare;
@@ -177,9 +206,11 @@ else if (type === 'gift-cross-year') {
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
+const laborGrades26 = JSON.stringify(LABOR_INSURANCE_GRADES);
+const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{cfg.hint}</p>
   {type === 'child-allowance' ? (
@@ -302,8 +333,11 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
       if (type === 'nhi-2027') {
         var g26 = JSON.parse(root.getAttribute('data-grades26'));
         var g27 = JSON.parse(root.getAttribute('data-grades27'));
+        var lg26 = JSON.parse(root.getAttribute('data-labor26'));
+        var lg27 = JSON.parse(root.getAttribute('data-labor27'));
         var gradeOf = function (s, t) { for (var i = 0; i < t.length; i++) if (t[i] >= s) return t[i]; return t[t.length - 1]; };
         var premium = function (g) { return Math.round(g * 0.0517 * 0.3); };
+        var labor = function (g, ordinary) { return Math.round(g * ordinary * 0.2) + Math.round(g * 0.01 * 0.2); };
         var input = root.querySelector('.inline-calc-input');
         input.addEventListener('input', function () {
           var salary = Math.max(0, Number(input.value) || 0);
@@ -315,10 +349,11 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
             interact();
             return;
           }
-          var a = gradeOf(salary, g26), b = gradeOf(salary, g27);
-          var diff = premium(b) - premium(a);
-          main.textContent = diff === 0 ? '每月不變' : '每月' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元';
-          sub.textContent = '本人健保費 ' + fmt(premium(a)) + ' 元 → ' + fmt(premium(b)) + ' 元（投保金額 ' + fmt(a) + ' → ' + fmt(b) + ' 元）';
+          var ha = premium(gradeOf(salary, g26)), hb = premium(gradeOf(salary, g27));
+          var la = labor(gradeOf(salary, lg26), 0.115), lb = labor(gradeOf(salary, lg27), 0.12);
+          var diff = (lb + hb) - (la + ha);
+          main.textContent = diff === 0 ? '實拿每月不變' : '實拿每月' + (diff > 0 ? '少' : '多') + ' ' + fmt(Math.abs(diff)) + ' 元';
+          sub.textContent = '勞保自付 ' + fmt(la) + ' → ' + fmt(lb) + ' 元、本人健保費 ' + fmt(ha) + ' → ' + fmt(hb) + ' 元，合計每月扣 ' + fmt(la + ha) + ' → ' + fmt(lb + hb) + ' 元';
           if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=' + salary;
           interact();
         });
@@ -407,6 +442,27 @@ const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
             sub.textContent = sub.textContent.replace('；加上明年', '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）；加上明年');
           }
         })();
+      } else if (type === 'depreciation') {
+        var input4 = root.querySelector('.inline-calc-input');
+        input4.addEventListener('input', function () {
+          var cost = Math.max(0, Number(input4.value) || 0);
+          if (cost <= 0) {
+            main.textContent = '輸入取得成本看折舊';
+            sub.textContent = '還沒填，先填買車或設備的取得成本。';
+            interact();
+            return;
+          }
+          if (cost <= 80000) {
+            main.textContent = '可一次列費用';
+            sub.textContent = '取得成本 ' + fmt(cost) + ' 元不超過 8 萬元，非整批購置大量器具者得列當年度費用，不用分年折舊';
+          } else {
+            var residual = Math.round(cost / 6);
+            var yearly = Math.round((cost - residual) / 5);
+            main.textContent = '每年折舊 ' + fmt(yearly) + ' 元';
+            sub.textContent = '直線法 5 年：殘值約 ' + fmt(residual) + ' 元，每月約 ' + fmt(Math.round(yearly / 12)) + ' 元';
+          }
+          interact();
+        });
       } else if (type === 'child-allowance') {
         var childcare = [5000, 11000, 18000];
         root.querySelectorAll('.inline-calc-choice').forEach(function (btn) {
