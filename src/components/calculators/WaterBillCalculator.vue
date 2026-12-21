@@ -141,6 +141,12 @@
         </div>
       </div>
 
+      <!-- 判斷句＋假設（2026-12-21 設計課守則）：攤到每月與一天，心算替客人做完 -->
+      <div v-if="summary.usageM3 > 0" class="pb-4 mb-4 border-b border-paper-100" :data-mobile-verdict="`一天約 $${Math.round(summary.monthlyAverage / 30).toLocaleString()}`">
+        <p class="text-[17px] leading-snug font-bold text-ink-800">{{ cycle === 'bimonthly' ? '兩個月' : '每月' }}用 {{ trimNum(summary.usageM3) }} 度，平均每月 ${{ summary.monthlyAverage.toLocaleString() }}、一天約 ${{ Math.round(summary.monthlyAverage / 30).toLocaleString() }}。</p>
+        <p class="text-[13px] text-ink-500 mt-1">假設：{{ supplier === 'taiwan' ? '台水' : '北水' }}、{{ meterMm }} mm 水表{{ sewerConnected ? '、含污水下水道費' : '、未接污水下水道' }}。</p>
+      </div>
+
       <div class="space-y-3 mb-6">
         <div v-for="(tier, i) in summary.tiers" :key="i" class="relative">
           <div class="flex justify-between text-xs text-ink-400 mb-1 font-medium">

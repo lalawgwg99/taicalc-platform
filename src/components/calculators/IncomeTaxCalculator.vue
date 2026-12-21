@@ -214,6 +214,12 @@
         </button>
       </div>
 
+      <!-- 判斷句＋假設（2026-12-21 設計課守則）：稅佔收入%、攤到每月，心算替客人做完 -->
+      <div v-if="totalIncomeForDisplay > 0" class="border-t border-paper-300 pt-3 mb-4" :data-mobile-verdict="`稅佔 ${effectiveRate}%`">
+        <p class="text-[17px] leading-snug font-bold text-ink-800">全年收入 ${{ fmt(totalIncomeForDisplay) }}，稅佔 {{ effectiveRate }}%，攤到每月約 ${{ fmt(Math.round(totalTax / 12)) }}。</p>
+        <p class="text-[13px] text-ink-500 mt-1">假設：{{ filingStatus === 'married' ? '已婚合併申報' : '單身申報' }}、扶養 {{ dependents }} 人、{{ deductionType === 'standard' ? '標準' : '列舉' }}扣除。</p>
+      </div>
+
       <!-- 計算流程 -->
       <div class="space-y-2 text-sm mb-5">
         <div class="flex justify-between items-center py-2 border-b border-[#E3DCCB]">

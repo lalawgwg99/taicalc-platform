@@ -123,6 +123,12 @@
         </div>
       </div>
 
+      <!-- 判斷句＋假設（2026-12-21 設計課守則）：攤到一年，心算替客人做完 -->
+      <div class="pb-4 mb-4 border-b border-paper-100" :data-mobile-verdict="`一年約 $${(summary.monthly.netMonthly * 12).toLocaleString()}`">
+        <p class="text-[17px] leading-snug font-bold text-ink-800">每月{{ summary.monthly.netMonthly >= 0 ? '淨領' : '淨出' }} ${{ Math.abs(summary.monthly.netMonthly).toLocaleString() }}，照這樣一年約 ${{ Math.abs(summary.monthly.netMonthly * 12).toLocaleString() }}{{ summary.monthly.growthEscrow > 0 ? `，另有 $${summary.monthly.growthEscrow.toLocaleString()}／月存進專戶` : '' }}。</p>
+        <p class="text-[13px] text-ink-500 mt-1">假設：{{ version === 'plan2027' ? '2027 規劃版（含成長津貼，未上路）' : '現行制 2026' }}、{{ summary.childrenCount }} 名子女（{{ children.map(c => c.ageYears + ' 歲').join('、') }}）、一般戶。</p>
+      </div>
+
       <div class="space-y-3 mb-6">
         <div class="flex justify-between text-xs text-ink-400">
           <span>成長津貼現金</span>

@@ -87,6 +87,12 @@
         </div>
       </div>
 
+      <!-- 判斷句＋假設（2026-12-21 設計課守則）：攤到一天與一年，心算替客人做完 -->
+      <div v-if="Number(kwh) > 0" class="pb-4 mb-4 border-b border-paper-100" :data-mobile-verdict="`一天約 $${Math.round(totalCost / 30).toLocaleString()}`">
+        <p class="text-[17px] leading-snug font-bold text-ink-800">每月 {{ Number(kwh).toLocaleString() }} 度，平均一天約 ${{ Math.round(totalCost / 30).toLocaleString() }}，照這樣用一年約 ${{ (totalCost * 12).toLocaleString() }}。</p>
+        <p class="text-[13px] text-ink-500 mt-1">假設：{{ isSummer ? '夏月（6–9 月）' : '非夏月' }}住宅累進電價、每月度數相同。</p>
+      </div>
+
       <div class="space-y-3 mb-6">
         <div v-for="(tier, i) in breakdown" :key="i" class="relative">
           <div class="flex justify-between text-xs text-ink-400 mb-1 font-medium">

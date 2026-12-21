@@ -128,6 +128,12 @@
         </div>
       </div>
 
+      <!-- 判斷句＋假設（2026-12-21 設計課守則）：利息佔本金%、還清時間，心算替客人做完 -->
+      <div v-if="summary.principal > 0" class="pb-4 mb-4 border-b border-paper-100" :data-mobile-verdict="`利息佔本金 ${(summary.totalInterest / summary.principal * 100).toFixed(1)}%`">
+        <p class="text-[17px] leading-snug font-bold text-ink-800">借 ${{ summary.principal.toLocaleString() }} 還 {{ summary.years }} 年，利息共 ${{ summary.totalInterest.toLocaleString() }}，約佔本金 {{ (summary.totalInterest / summary.principal * 100).toFixed(1) }}%，{{ summary.payoffDate }} 還清。</p>
+        <p class="text-[13px] text-ink-500 mt-1">假設：年利率 {{ summary.annualRatePct }}%、寬限期 {{ summary.graceYears }} 年、一學期還一年。</p>
+      </div>
+
       <div class="space-y-3 mb-6">
         <div class="flex justify-between text-xs text-ink-400">
           <span>申貸總額（本金）</span>
