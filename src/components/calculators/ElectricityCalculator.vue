@@ -657,7 +657,11 @@ const breakdown = computed(() => costSummary.value.tiers);
 const energyCharge = computed(() => costSummary.value.energyCharge);
 const minimumChargeApplied = computed(() => costSummary.value.minimumChargeApplied);
 const totalCost = computed(() => costSummary.value.totalCost);
-const avgRate = computed(() => (kwh.value > 0 ? (totalCost.value / kwh.value).toFixed(2) : '0.00'));
+// 分母與電費計算同箝制（0～100 萬度）：超大輸入時總額已箝制，分母不箝制會算出平均一度 $0.01（2026-12-21 巡檢第7組實測）
+const avgRate = computed(() => {
+  const usedKwh = Number.isFinite(Number(kwh.value)) ? Math.min(1_000_000, Math.max(0, Number(kwh.value))) : 0;
+  return usedKwh > 0 ? (totalCost.value / usedKwh).toFixed(2) : '0.00';
+});
 
 // ── 結果分享（共用模組 shareLink）─────────────────────────────────
 // 連結只帶度數＋夏月兩個關鍵欄位；家電清單、冷氣試算不進連結，

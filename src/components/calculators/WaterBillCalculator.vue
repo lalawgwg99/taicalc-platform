@@ -137,7 +137,7 @@
         </div>
         <div class="text-right">
           <p class="text-xs text-ink-400 mb-1">平均一度</p>
-          <p class="text-xl font-bold text-ink-600 font-mono">{{ Number(usage) > 0 ? '$' + (summary.total / usage).toFixed(2) : '—' }}</p>
+          <p class="text-xl font-bold text-ink-600 font-mono">{{ summary.usageM3 > 0 ? '$' + (summary.total / summary.usageM3).toFixed(2) : '—' }}</p>
         </div>
       </div>
 

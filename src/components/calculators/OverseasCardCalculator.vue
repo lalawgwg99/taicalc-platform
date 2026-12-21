@@ -3,7 +3,11 @@ import { computed, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { calculateOverseasCardRows, type OverseasDestination } from '../../utils/calculators/overseasCard';
 
-const formatTWD = (n: number) => 'NT$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
+// 負數寫「−NT$」不寫「NT$-」（2026-12-21 巡檢第7組實測：手續費率填 99% 時淨回饋顯示 NT$-47,850）
+const formatTWD = (n: number) => {
+  const v = Math.round(Number(n) || 0);
+  return (v < 0 ? '−NT$' : 'NT$') + Math.abs(v).toLocaleString('zh-TW');
+};
 
 const destinations: { value: OverseasDestination; label: string }[] = [
   { value: 'jp', label: '日本' },
