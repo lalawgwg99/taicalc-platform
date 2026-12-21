@@ -55,7 +55,7 @@
         </div>
         <span class="bar-value">{{ fmt(bar2027) }}</span>
       </div>
-      <figcaption class="bars-caption">{{ barCaption }}紅色段就是差額。資料：勞動部 116 年勞保費率與分級表公告；健保草案暫估。</figcaption>
+      <figcaption class="bars-caption">{{ barCaption }}紅色段就是差額。資料：勞動部 116 年勞保費率與分級表公告；健保依 116 年負擔金額草案表。</figcaption>
     </figure>
 
     <!-- 逐項對照表 -->
@@ -315,7 +315,7 @@ const drawShareCard = () =>
     y = H - 190;
     ctx.fillStyle = MUTED;
     ctx.font = `400 27px ${sans}`;
-    ctx.fillText('健保 57 級草案暫估，正式公告後更新。勞保 13% 已公告。', X, y);
+    ctx.fillText('健保依健保署 116 年負擔金額表（表頭標草案），正式公告後核對。勞保 13% 已公告。', X, y);
     y += 84;
     ctx.fillStyle = GREEN;
     ctx.font = `700 44px ${serif}`;
