@@ -127,6 +127,12 @@
                     </div>
                 </div>
 
+                <!-- 判斷句＋假設（2026-12-21 設計課）：大數字旁一句白話判斷，心算替客人做完 -->
+                <div v-if="salary > 0" class="border-t border-paper-300 pt-3 mb-4">
+                    <p class="text-[17px] leading-snug font-bold text-ink-800">月薪 ${{ salary.toLocaleString() }}，共扣 ${{ totalDeduction.toLocaleString() }}，約佔薪水 {{ deductionPct.toFixed(1) }}%。</p>
+                    <p class="text-[13px] text-ink-500 mt-1">假設：{{ PARAM_YEAR }} 費率、{{ healthDependents > 0 ? `健保眷屬 ${healthDependents} 人` : '健保無眷屬' }}、勞退自提 {{ pension }}%。</p>
+                </div>
+
                 <!-- 結果分享（共用元件 ResultShare）：舊「分享結果」鈕只貼不帶參數的連結，
                      改為三顆鈕——複製 LINE 摘要／複製 Threads 版／複製結果連結（含輸入參數） -->
                 <ResultShare :share-url="shareUrl" :result-text="resultText" :threads-text="threadsText" />
@@ -554,6 +560,7 @@
         <a v-if="mode === 'single'" href="#salary-result" class="mobile-result-bar">
             <span class="mobile-result-label">每月實拿</span>
             <strong class="mobile-result-value" aria-live="polite">${{ monthlyNet.toLocaleString() }}</strong>
+            <span v-if="salary > 0" class="mobile-result-pct">・扣 {{ deductionPct.toFixed(1) }}%</span>
             <span class="mobile-result-more">看明細 ↓</span>
         </a>
     </div>
@@ -753,6 +760,9 @@ const fmtNeg = (n) => (Number(n) > 0 ? '− ' + Number(n).toLocaleString() : '�
 const healthIns   = computed(() => res.value.health)
 const pensionSelf = computed(() => res.value.penS)
 const monthlyNet  = computed(() => res.value.mNet)
+// 判斷句數字由既有計算產生（勞保＋健保＋勞退自提），不另寫算法
+const totalDeduction = computed(() => laborIns.value + healthIns.value + pensionSelf.value)
+const deductionPct = computed(() => (salary.value > 0 ? (totalDeduction.value / salary.value) * 100 : 0))
 const yearlyNet   = computed(() => res.value.yNet)
 const employerCost = computed(() => res.value.empCost)
 const totalCost   = computed(() => res.value.tCost)
@@ -1157,6 +1167,7 @@ function clearRememberedInputs() {
   .mobile-result-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom));background:#1C1B1A;color:#FDFCF8;text-decoration:none}
   .mobile-result-label{font-size:.85rem;letter-spacing:.08em;white-space:nowrap}
   .mobile-result-value{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mobile-result-pct{font-size:.9rem;color:#D8C98A;white-space:nowrap;font-variant-numeric:tabular-nums}
   .mobile-result-more{margin-left:auto;font-size:.85rem;color:#D8C98A;white-space:nowrap}
 }
 </style>
