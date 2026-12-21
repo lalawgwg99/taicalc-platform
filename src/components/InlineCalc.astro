@@ -160,6 +160,17 @@ const REGISTRY: Record<string, {
     saveName: '外籍看護每月成本試算（文章內嵌）',
     note: '假設休假日出勤 4 天（加班費＝月薪÷30×4）、就業安定費 2,000 元（弱勢條件可免繳）、雇主健保 1,428 元、職災保險約 56 元、意外險月攤約 33 元、仲介服務費月攤約 167 元，不含食宿與一次性仲介費，與完整版同口徑。30 天空窗期取消仍是修法規劃、尚未上路，實際以勞動部公告為準。',
   },
+  'maternity-leave': {
+    title: '先算你自己的：產假 14 週薪水領多少',
+    hint: '輸入月薪，馬上看 2027 年產假 14 週（98 天）全薪領多少、比舊制 8 週多多少，不用跳頁。',
+    inputLabel: '你的月薪',
+    unit: '元',
+    defaultValue: 40000,
+    toolHref: '/tools/birth-benefits-calculator',
+    toolLabel: '連生育給付 10 萬與留停津貼一起算 →',
+    saveName: '產假 14 週薪水試算（文章內嵌）',
+    note: '產假薪水以月薪÷30×產假日數估算（與生育補助工具頁同公式），任職滿 6 個月全薪、未滿減半；2027 年 1 月 1 日起 14 週（行政院 2026 年 12 月 16 日發布施行令），前 8 週強制休假、第 9 至 14 週可申請提前復工。實際以公司工資計算為準。',
+  },
   'cash-handout': {
     title: '先算你家的：普發 1 萬全家領多少',
     hint: '輸入家裡符合資格的人數，馬上看全家合計領多少，不用跳頁。',
@@ -276,6 +287,12 @@ else if (type === 'foreign-caregiver') {
   const total = wage + overtime + 2000 + 1428 + 56 + 33 + 167;
   resultMain = `每月約 ${total.toLocaleString('zh-TW')} 元`;
   resultSub = `月薪 ${wage.toLocaleString('zh-TW')} 元＋休假出勤 4 天加班費 ${overtime.toLocaleString('zh-TW')} 元＋就業安定費 2,000 元＋雇主健保 1,428 元＋職災約 56 元＋意外險月攤約 33 元＋仲介服務費月攤約 167 元，一年約 ${(total * 12).toLocaleString('zh-TW')} 元（不含食宿與一次性仲介費）`;
+} else if (type === 'maternity-leave') {
+  const salary = Math.max(0, start);
+  const pay14 = Math.round((salary / 30) * 98);
+  const pay8 = Math.round((salary / 30) * 56);
+  resultMain = `產假 14 週全薪約 ${pay14.toLocaleString('zh-TW')} 元`;
+  resultSub = `舊制 8 週約 ${pay8.toLocaleString('zh-TW')} 元，新制多 42 天、多領約 ${(pay14 - pay8).toLocaleString('zh-TW')} 元；任職未滿 6 個月減半，約 ${Math.round(pay14 / 2).toLocaleString('zh-TW')} 元`;
 } else if (type === 'cash-handout') {
   const people = Math.min(20, Math.max(0, Math.round(start)));
   resultMain = `全家領 ${(people * 10000).toLocaleString('zh-TW')} 元`;
@@ -535,6 +552,22 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           var total = wage + overtime + 2000 + 1428 + 56 + 33 + 167;
           main.textContent = '每月約 ' + fmt(total) + ' 元';
           sub.textContent = '月薪 ' + fmt(wage) + ' 元＋休假出勤 4 天加班費 ' + fmt(overtime) + ' 元＋就業安定費 2,000 元＋雇主健保 1,428 元＋職災約 56 元＋意外險月攤約 33 元＋仲介服務費月攤約 167 元，一年約 ' + fmt(total * 12) + ' 元（不含食宿與一次性仲介費）';
+          interact();
+        });
+      } else if (type === 'maternity-leave') {
+        var matInput = root.querySelector('.inline-calc-input');
+        matInput.addEventListener('input', function () {
+          var salary = Math.max(0, Number(matInput.value) || 0);
+          if (salary <= 0) {
+            main.textContent = '輸入月薪看產假薪水';
+            sub.textContent = '還沒填，先填你的月薪。';
+            interact();
+            return;
+          }
+          var pay14 = Math.round((salary / 30) * 98);
+          var pay8 = Math.round((salary / 30) * 56);
+          main.textContent = '產假 14 週全薪約 ' + fmt(pay14) + ' 元';
+          sub.textContent = '舊制 8 週約 ' + fmt(pay8) + ' 元，新制多 42 天、多領約 ' + fmt(pay14 - pay8) + ' 元；任職未滿 6 個月減半，約 ' + fmt(Math.round(pay14 / 2)) + ' 元';
           interact();
         });
       } else if (type === 'cash-handout') {
