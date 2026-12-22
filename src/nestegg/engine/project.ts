@@ -33,7 +33,7 @@ function solveRequiredInvestment(
 
 export function projectPlan(input: PlanningInput, options?: { retirementReturnPath?: (monthIndex: number, normalMonthlyReturn: number) => number }, w: Strings["project"]["warnings"] = zhTW.project.warnings, solveError: string = zhTW.project.solveError): ProjectionResult {
   const errors = validateInput(input);
-  if (errors.length > 0) throw new Error(errors.join("\n"));
+  if (errors.length > 0) throw new Error(errors.map((e) => e.message).join("\n"));
 
   // 各年金模組自己看 enabled 決定算不算（勞保／勞退／國保各自獨立開關）
   const input_ = input;
@@ -105,7 +105,7 @@ export function projectScenarios(input: PlanningInput, names: [string, string, s
     { name: names[2], delta: 0.02 }
   ];
   return cases.map(({ name, delta }) => {
-    const retirementReturnRate = Math.max(-0.99, input.investment.retirementGrossReturnRate + delta);
+    const retirementReturnRate = Math.min(1, Math.max(-0.5, input.investment.retirementGrossReturnRate + delta));
     const scenarioInput: PlanningInput = {
       ...input,
       investment: {
@@ -113,7 +113,7 @@ export function projectScenarios(input: PlanningInput, names: [string, string, s
         retirementGrossReturnRate: retirementReturnRate,
         holdings: input.investment.holdings.map((holding) => ({
           ...holding,
-          grossReturnRate: Math.max(-0.99, holding.grossReturnRate + delta)
+          grossReturnRate: Math.min(1, Math.max(-0.5, holding.grossReturnRate + delta))
         }))
       }
     };

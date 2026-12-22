@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultInput } from "../defaults";
-import { projectPlan } from "./project";
+import { projectPlan, projectScenarios } from "./project";
 import { summarizeResult } from "./result-summary";
 import { buildScenarioInput, defaultScenarioParams, runScenario } from "./scenario-variants";
 
@@ -56,5 +56,29 @@ describe("buildScenarioInput", () => {
     const variant = buildScenarioInput(defaultInput, { retirementAge: 60, extraMonthly: 0, laborClaimAge: 60 });
     expect(variant.laborInsurance.claimAge).toBe(60);
     expect(() => projectPlan(variant)).not.toThrow();
+  });
+});
+
+describe("projectScenarios 報酬率邊界（2026-12-22 巡檢 P1 回歸）", () => {
+  it("報酬 99% 時高情境 +2% 夾擠在 100% 上限、不丟錯", () => {
+    const input = structuredClone(defaultInput);
+    input.investment.retirementGrossReturnRate = 0.99;
+    input.investment.holdings = input.investment.holdings.map((h) => ({ ...h, grossReturnRate: 0.99 }));
+    const scenarios = projectScenarios(input);
+    expect(scenarios).toHaveLength(3);
+    expect(scenarios[2].retirementReturnRate).toBe(1);
+  });
+
+  it("驗證錯誤訊息是白話文字、不是 [object Object]", () => {
+    const input = structuredClone(defaultInput);
+    input.investment.holdings = input.investment.holdings.map((h) => ({ ...h, grossReturnRate: 1.5 }));
+    let message = "";
+    try {
+      projectPlan(input);
+    } catch (e) {
+      message = e instanceof Error ? e.message : String(e);
+    }
+    expect(message).not.toContain("[object Object]");
+    expect(message.length).toBeGreaterThan(0);
   });
 });
