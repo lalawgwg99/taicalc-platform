@@ -185,7 +185,7 @@ const REGISTRY: Record<string, {
   },
   'holiday-pay': {
     title: '先算你自己的：國定假日上班多領多少',
-    hint: '輸入月薪，馬上看 12/25 行憲紀念日或元旦出勤 8 小時，依法多領多少，不用跳頁。',
+    hint: '輸入月薪，馬上看國定假日出勤 8 小時依法多領多少，不用跳頁。',
     inputLabel: '你的月薪',
     unit: '元',
     defaultValue: 50000,
@@ -322,7 +322,7 @@ else if (type === 'foreign-caregiver') {
   const dayPay = Math.round(salary / 30);
   const satPay = Math.round((salary / 30 / 8) * (2 * 4 / 3 + 6 * 5 / 3));
   resultMain = `國定假日上班多領 ${dayPay.toLocaleString('zh-TW')} 元`;
-  resultSub = `月薪 ${salary.toLocaleString('zh-TW')} 元÷30＝1 日工資；12/25 與元旦兩天都上班共多領 ${(dayPay * 2).toLocaleString('zh-TW')} 元，週六休息日出勤 8 小時另計 ${satPay.toLocaleString('zh-TW')} 元`;
+  resultSub = `月薪 ${salary.toLocaleString('zh-TW')} 元÷30＝1 日工資；國定假日出勤 2 天共多領 ${(dayPay * 2).toLocaleString('zh-TW')} 元，週六休息日出勤 8 小時另計 ${satPay.toLocaleString('zh-TW')} 元`;
 } else if (type === 'donation') {
   const donation = Math.max(0, start);
   const other = Math.max(0, start2);
@@ -623,7 +623,7 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           var dayPay = Math.round(salary / 30);
           var satPay = Math.round((salary / 30 / 8) * (2 * 4 / 3 + 6 * 5 / 3));
           main.textContent = '國定假日上班多領 ' + fmt(dayPay) + ' 元';
-          sub.textContent = '月薪 ' + fmt(salary) + ' 元÷30＝1 日工資；12/25 與元旦兩天都上班共多領 ' + fmt(dayPay * 2) + ' 元，週六休息日出勤 8 小時另計 ' + fmt(satPay) + ' 元';
+          sub.textContent = '月薪 ' + fmt(salary) + ' 元÷30＝1 日工資；國定假日出勤 2 天共多領 ' + fmt(dayPay * 2) + ' 元，週六休息日出勤 8 小時另計 ' + fmt(satPay) + ' 元';
           interact();
         });
       } else if (type === 'cash-handout') {
