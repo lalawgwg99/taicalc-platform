@@ -194,6 +194,19 @@ const REGISTRY: Record<string, {
     saveName: '國定假日出勤工資試算（文章內嵌）',
     note: '月薪制：國定假日出勤 8 小時內，月薪已含當日工資，雇主再加發 1 日工資（月薪÷30）；週六休息日出勤 8 小時依勞基法第 24 條分段（前 2 小時 4/3、後 6 小時 5/3）。勞動部 2026 年 12 月 18 日新聞稿範例：月薪 36,000 元國定假日出勤加發 1,200 元、週六出勤 1,900 元。實際以工資結構與班表約定為準。',
   },
+  'donation': {
+    title: '先算你自己的：這筆捐款實際省多少稅',
+    hint: '第一格填今年打算捐的金額，第二格填其他列舉扣除合計（保險費、醫藥費、房貸利息等，預設 140,000 元是「已經贏過標準扣除額」的示範）。捐款要先讓列舉合計贏過單身標準扣除額 136,000 元，超過的部分才真的少繳稅。',
+    inputLabel: '今年捐款金額',
+    unit: '元',
+    defaultValue: 10000,
+    step: '1000',
+    second: { inputLabel: '其他列舉扣除合計', unit: '元', defaultValue: 140000, step: '1000' },
+    toolHref: '/tools/income-tax-calculator',
+    toolLabel: '把全部扣除額填進去算完整版 →',
+    saveName: '捐款節稅試算（文章內嵌）',
+    note: '單身、115 年度（2026 年捐款，2027 年 5 月申報）口徑：標準扣除額 136,000 元（有配偶 272,000 元，試算未含）。一般捐贈列舉上限為綜合所得總額 20%，對政府捐獻與國防、勞軍捐贈無上限（所得稅法第 17 條）；這裡未套 20% 上限，捐大額先用完整版確認。省稅金額＝實際多扣金額×你的適用稅率，跨級距時以完整版為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -310,6 +323,16 @@ else if (type === 'foreign-caregiver') {
   const satPay = Math.round((salary / 30 / 8) * (2 * 4 / 3 + 6 * 5 / 3));
   resultMain = `國定假日上班多領 ${dayPay.toLocaleString('zh-TW')} 元`;
   resultSub = `月薪 ${salary.toLocaleString('zh-TW')} 元÷30＝1 日工資；12/25 與元旦兩天都上班共多領 ${(dayPay * 2).toLocaleString('zh-TW')} 元，週六休息日出勤 8 小時另計 ${satPay.toLocaleString('zh-TW')} 元`;
+} else if (type === 'donation') {
+  const donation = Math.max(0, start);
+  const other = Math.max(0, start2);
+  const total = donation + other;
+  // 這筆捐款帶來的實際多扣：列舉贏過標扣的部分，扣掉沒捐也已贏過的部分
+  const extra = Math.max(0, total - 136000) - Math.max(0, other - 136000);
+  resultMain = extra > 0 ? `這筆捐款實際多扣 ${extra.toLocaleString('zh-TW')} 元` : '這筆捐款還沒省到稅';
+  resultSub = extra > 0
+    ? `列舉合計 ${total.toLocaleString('zh-TW')} 元，贏過標準扣除額 136,000 元；適用稅率 5% 省 ${Math.round(extra * 0.05).toLocaleString('zh-TW')} 元、12% 省 ${Math.round(extra * 0.12).toLocaleString('zh-TW')} 元、20% 省 ${Math.round(extra * 0.2).toLocaleString('zh-TW')} 元`
+    : `列舉合計 ${total.toLocaleString('zh-TW')} 元，還沒贏過標準扣除額 136,000 元，差 ${(136000 - total).toLocaleString('zh-TW')} 元；這時選標準扣除額比較划算，捐款不會另外省稅`;
 } else if (type === 'cash-handout') {
   const people = Math.min(20, Math.max(0, Math.round(start)));
   resultMain = `全家領 ${(people * 10000).toLocaleString('zh-TW')} 元`;
@@ -611,6 +634,31 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           sub.textContent = people + ' 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）';
           interact();
         });
+      } else if (type === 'donation') {
+        var donationInput = root.querySelector('.inline-calc-input');
+        var otherInput = root.querySelector('[data-second-input]');
+        var updateDonation = function () {
+          var donation = Math.max(0, Number(donationInput.value) || 0);
+          var other = Math.max(0, Number(otherInput.value) || 0);
+          if (donation <= 0) {
+            main.textContent = '輸入捐款金額看省多少';
+            sub.textContent = '還沒填，先填今年打算捐的金額。';
+          } else {
+            var total = donation + other;
+            var extra = Math.max(0, total - 136000) - Math.max(0, other - 136000);
+            if (extra > 0) {
+              main.textContent = '這筆捐款實際多扣 ' + fmt(extra) + ' 元';
+              sub.textContent = '列舉合計 ' + fmt(total) + ' 元，贏過標準扣除額 136,000 元；適用稅率 5% 省 ' + fmt(Math.round(extra * 0.05)) + ' 元、12% 省 ' + fmt(Math.round(extra * 0.12)) + ' 元、20% 省 ' + fmt(Math.round(extra * 0.2)) + ' 元';
+            } else {
+              main.textContent = '這筆捐款還沒省到稅';
+              sub.textContent = '列舉合計 ' + fmt(total) + ' 元，還沒贏過標準扣除額 136,000 元，差 ' + fmt(136000 - total) + ' 元；這時選標準扣除額比較划算，捐款不會另外省稅';
+            }
+          }
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        };
+        donationInput.addEventListener('input', updateDonation);
+        otherInput.addEventListener('input', updateDonation);
       } else if (type === 'rent-subsidy') {
         var rentInput = root.querySelector('.inline-calc-input');
         rentInput.addEventListener('input', function () {
