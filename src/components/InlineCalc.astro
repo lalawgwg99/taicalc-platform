@@ -194,18 +194,6 @@ const REGISTRY: Record<string, {
     saveName: '國定假日出勤工資試算（文章內嵌）',
     note: '月薪制：國定假日出勤 8 小時內，月薪已含當日工資，雇主再加發 1 日工資（月薪÷30）；週六休息日出勤 8 小時依勞基法第 24 條分段（前 2 小時 4/3、後 6 小時 5/3）。勞動部 2026 年 12 月 18 日新聞稿範例：月薪 36,000 元國定假日出勤加發 1,200 元、週六出勤 1,900 元。實際以工資結構與班表約定為準。',
   },
-  'sports-coin': {
-    title: '先算你家的：500 元運動幣合計領多少',
-    hint: '輸入家裡中籤的人數（要持有金級證書且身分證末 2 碼符合 9 組號碼之一才算中籤），馬上看合計可領多少，不用跳頁。',
-    inputLabel: '家中中籤人數',
-    unit: '人',
-    defaultValue: 2,
-    step: '1',
-    toolHref: '/tools',
-    toolLabel: '看全部生活計算工具 →',
-    saveName: '運動幣家庭總額試算（文章內嵌）',
-    note: '每人 500 元（運動部 2026 年 12 月 22 日抽籤結果，51,147 人中籤）；2027 年 1 月 18 日上午 10 時起至活動官網領取、至合作店家（超商、量販等，依運動部公布名單）消費抵用，2027 年 6 月 30 日前領用完，逾期失效。官方未公布 2026 年舊運動幣三類用途或添裝備 200 元上限比照，抵用範圍以活動官網公告為準。',
-  },
 };
 
 const cfg = REGISTRY[type];
@@ -326,10 +314,6 @@ else if (type === 'foreign-caregiver') {
   const people = Math.min(20, Math.max(0, Math.round(start)));
   resultMain = `全家領 ${(people * 10000).toLocaleString('zh-TW')} 元`;
   resultSub = `${people} 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）`;
-} else if (type === 'sports-coin') {
-  const people = Math.min(20, Math.max(0, Math.round(start)));
-  resultMain = `合計可領 ${(people * 500).toLocaleString('zh-TW')} 元`;
-  resultSub = `${people} 人 × 每人 500 元；2027 年 1 月 18 日上午 10 時起至活動官網領取、至合作店家消費抵用，2027 年 6 月 30 日前領用完，逾期失效`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -625,15 +609,6 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           var people = Math.min(20, Math.max(0, Math.round(Number(peopleInput.value) || 0)));
           main.textContent = '全家領 ' + fmt(people * 10000) + ' 元';
           sub.textContent = people + ' 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）';
-          interact();
-        });
-      } else if (type === 'sports-coin') {
-        var coinInput = root.querySelector('.inline-calc-input');
-        coinInput.addEventListener('input', function () {
-          var people = Math.min(20, Math.max(0, Math.round(Number(coinInput.value) || 0)));
-          main.textContent = '合計可領 ' + fmt(people * 500) + ' 元';
-          sub.textContent = people + ' 人 × 每人 500 元；2027 年 1 月 18 日上午 10 時起至活動官網領取、至合作店家消費抵用，2027 年 6 月 30 日前領用完，逾期失效';
-          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
         });
       } else if (type === 'rent-subsidy') {
