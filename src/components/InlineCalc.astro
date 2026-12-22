@@ -183,6 +183,17 @@ const REGISTRY: Record<string, {
     saveName: '普發現金家庭總額試算（文章內嵌）',
     note: '每人 10,000 元（政院版，2,357 億元預算 2026 年 12 月 18 日立法院同意先行動支）；最快 2027 年 1 月 26 日首批入帳，前提是總預算 1 月 5 日前三讀、1 月 20 日前公布，實際日期與領取資格以財政部公告為準。',
   },
+  'holiday-pay': {
+    title: '先算你自己的：國定假日上班多領多少',
+    hint: '輸入月薪，馬上看 12/25 行憲紀念日或元旦出勤 8 小時，依法多領多少，不用跳頁。',
+    inputLabel: '你的月薪',
+    unit: '元',
+    defaultValue: 50000,
+    toolHref: '/tools/overtime-calculator',
+    toolLabel: '休息日、平日加班一起算 →',
+    saveName: '國定假日出勤工資試算（文章內嵌）',
+    note: '月薪制：國定假日出勤 8 小時內，月薪已含當日工資，雇主再加發 1 日工資（月薪÷30）；週六休息日出勤 8 小時依勞基法第 24 條分段（前 2 小時 4/3、後 6 小時 5/3）。勞動部 2026 年 12 月 18 日新聞稿範例：月薪 36,000 元國定假日出勤加發 1,200 元、週六出勤 1,900 元。實際以工資結構與班表約定為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -293,6 +304,12 @@ else if (type === 'foreign-caregiver') {
   const pay8 = Math.round((salary / 30) * 56);
   resultMain = `產假 14 週全薪約 ${pay14.toLocaleString('zh-TW')} 元`;
   resultSub = `舊制 8 週約 ${pay8.toLocaleString('zh-TW')} 元，新制多 42 天、多領約 ${(pay14 - pay8).toLocaleString('zh-TW')} 元；任職未滿 6 個月減半，約 ${Math.round(pay14 / 2).toLocaleString('zh-TW')} 元`;
+} else if (type === 'holiday-pay') {
+  const salary = Math.max(0, start);
+  const dayPay = Math.round(salary / 30);
+  const satPay = Math.round((salary / 30 / 8) * (2 * 4 / 3 + 6 * 5 / 3));
+  resultMain = `國定假日上班多領 ${dayPay.toLocaleString('zh-TW')} 元`;
+  resultSub = `月薪 ${salary.toLocaleString('zh-TW')} 元÷30＝1 日工資；12/25 與元旦兩天都上班共多領 ${(dayPay * 2).toLocaleString('zh-TW')} 元，週六休息日出勤 8 小時另計 ${satPay.toLocaleString('zh-TW')} 元`;
 } else if (type === 'cash-handout') {
   const people = Math.min(20, Math.max(0, Math.round(start)));
   resultMain = `全家領 ${(people * 10000).toLocaleString('zh-TW')} 元`;
@@ -568,6 +585,22 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           var pay8 = Math.round((salary / 30) * 56);
           main.textContent = '產假 14 週全薪約 ' + fmt(pay14) + ' 元';
           sub.textContent = '舊制 8 週約 ' + fmt(pay8) + ' 元，新制多 42 天、多領約 ' + fmt(pay14 - pay8) + ' 元；任職未滿 6 個月減半，約 ' + fmt(Math.round(pay14 / 2)) + ' 元';
+          interact();
+        });
+      } else if (type === 'holiday-pay') {
+        var holInput = root.querySelector('.inline-calc-input');
+        holInput.addEventListener('input', function () {
+          var salary = Math.max(0, Number(holInput.value) || 0);
+          if (salary <= 0) {
+            main.textContent = '輸入月薪看多領多少';
+            sub.textContent = '還沒填，先填你的月薪。';
+            interact();
+            return;
+          }
+          var dayPay = Math.round(salary / 30);
+          var satPay = Math.round((salary / 30 / 8) * (2 * 4 / 3 + 6 * 5 / 3));
+          main.textContent = '國定假日上班多領 ' + fmt(dayPay) + ' 元';
+          sub.textContent = '月薪 ' + fmt(salary) + ' 元÷30＝1 日工資；12/25 與元旦兩天都上班共多領 ' + fmt(dayPay * 2) + ' 元，週六休息日出勤 8 小時另計 ' + fmt(satPay) + ' 元';
           interact();
         });
       } else if (type === 'cash-handout') {
