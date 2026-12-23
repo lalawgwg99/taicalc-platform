@@ -150,6 +150,18 @@ const REGISTRY: Record<string, {
     saveName: '折舊試算（文章內嵌）',
     note: '直線法、汽車耐用年數 5 年、殘值以成本÷（5＋1）估算；電腦是 3 年，算法見本文耐用年數表。支出不超過 8 萬元且非整批購置大量器具者，得列當年度費用（營利事業所得稅查核準則第 77-1 條）。實際提列以會計與國稅局核定為準。',
   },
+  'tow-fee': {
+    title: '先算你自己的：國道拖這段路多少錢',
+    hint: '輸入拖救距離（公里），馬上看 2027 年一般小型車白天與夜間各收多少，不用跳頁。',
+    inputLabel: '拖救距離',
+    unit: '公里',
+    defaultValue: 25,
+    step: '1',
+    toolHref: '/tools/car-cost-calculator',
+    toolLabel: '連油錢稅費算養車總成本 →',
+    saveName: '國道拖救費試算（文章內嵌）',
+    note: '一般小型車（新車價 200 萬元以下、底盤 15 公分以上）2027 年 1 月 1 日起：10 公里內基本費上限 1,800 元，超過每公里 60 元，夜間（20:00–06:00）加收 500 元（高公局管字第 11518625221 號）。底盤較低或車價較高基本費跳級，翻覆、四輪傳動等現場作業費另計，見本文對照表。',
+  },
   'foreign-caregiver': {
     title: '先算你家的：請外籍看護每月固定支出多少',
     hint: '輸入約定月薪（家事移工自 2022 年 8 月 10 日起基本月薪 20,000 元），馬上看含加班、就業安定費與健保的每月固定支出，不用跳頁。',
@@ -286,6 +298,11 @@ if (type === 'nhi-2027') {
     resultMain = `每年折舊 ${yearly.toLocaleString('zh-TW')} 元`;
     resultSub = `直線法 5 年：殘值約 ${residual.toLocaleString('zh-TW')} 元，每月約 ${Math.round(yearly / 12).toLocaleString('zh-TW')} 元`;
   }
+} else if (type === 'tow-fee') {
+  const km = Math.min(500, Math.max(0, start));
+  const day = 1800 + Math.max(0, km - 10) * 60;
+  resultMain = `白天 ${day.toLocaleString('zh-TW')} 元`;
+  resultSub = `拖 ${km.toLocaleString('zh-TW')} 公里：基本費 1,800 元${km > 10 ? `＋超過 10 公里 ${(km - 10).toLocaleString('zh-TW')} 公里 × 60 元` : '（10 公里內）'}；夜間加 500 元，合計 ${(day + 500).toLocaleString('zh-TW')} 元`;
 } else if (type === 'child-allowance') {
   const childcare = [5000, 11000, 18000][Math.min(3, Math.max(1, start)) - 1];
   const total = start * 5000 + childcare;
@@ -792,6 +809,21 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
             main.textContent = '每年折舊 ' + fmt(yearly) + ' 元';
             sub.textContent = '直線法 5 年：殘值約 ' + fmt(residual) + ' 元，每月約 ' + fmt(Math.round(yearly / 12)) + ' 元';
           }
+          interact();
+        });
+      } else if (type === 'tow-fee') {
+        var input5 = root.querySelector('.inline-calc-input');
+        input5.addEventListener('input', function () {
+          var km = Math.min(500, Math.max(0, Number(input5.value) || 0));
+          if (km <= 0) {
+            main.textContent = '輸入公里數看拖救費';
+            sub.textContent = '還沒填，先填拖救距離。';
+            interact();
+            return;
+          }
+          var day = 1800 + Math.max(0, km - 10) * 60;
+          main.textContent = '白天 ' + fmt(day) + ' 元';
+          sub.textContent = '拖 ' + fmt(km) + ' 公里：基本費 1,800 元' + (km > 10 ? '＋超過 10 公里 ' + fmt(km - 10) + ' 公里 × 60 元' : '（10 公里內）') + '；夜間加 500 元，合計 ' + fmt(day + 500) + ' 元';
           interact();
         });
       } else if (type === 'child-allowance') {
