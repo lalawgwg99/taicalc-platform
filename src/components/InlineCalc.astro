@@ -43,6 +43,8 @@ const REGISTRY: Record<string, {
   step?: string;
   // 第二個輸入（選填）：目前只有 etf-dividend 用（每股配息）
   second?: { inputLabel: string; unit: string; defaultValue: number; step: string };
+  // 管道選擇（選填）：cash-handout 用，選了換次行的管道日期句
+  choices?: { label: string; sub: string }[];
 }> = {
   'nhi-2027': {
     title: '先算你自己的：2027 年實拿變多少',
@@ -172,16 +174,36 @@ const REGISTRY: Record<string, {
     note: '產假薪水以月薪÷30×產假日數估算（與生育補助工具頁同公式），任職滿 6 個月全薪、未滿減半；2027 年 1 月 1 日起 14 週（行政院 2026 年 12 月 16 日發布施行令），前 8 週強制休假、第 9 至 14 週可申請提前復工。實際以公司工資計算為準。',
   },
   'cash-handout': {
-    title: '先算你家的：普發 1 萬全家領多少',
-    hint: '輸入家裡符合資格的人數，馬上看全家合計領多少，不用跳頁。',
+    title: '先算你家的：普發 1 萬全家領多少、哪天領',
+    hint: '輸入家裡符合資格的人數、選領取方式，馬上看全家合計領多少、對應哪個日期，不用跳頁。',
     inputLabel: '符合資格人數',
     unit: '人',
     defaultValue: 4,
     step: '1',
+    choices: [
+      { label: '登記入帳', sub: '登記入帳：2027 年 1 月 20 日至 1 月 24 日依身分證字號或居留證號尾數分流預登記，1 月 25 日起全面開放登記，預登記完成者 1 月 26 日首批入帳' },
+      { label: '直接入帳', sub: '直接入帳：平常領政府津貼或年金的人不用登記，2027 年 1 月 26 日首批入帳原本的撥款帳戶' },
+      { label: 'ATM 領現', sub: 'ATM 領現：2027 年 2 月 15 日起開放，農曆春節後再去領' },
+      { label: '郵局領現', sub: '郵局領現：2027 年 2 月 22 日起開放，農曆春節後再去領' },
+      { label: '造冊發放', sub: '造冊發放：特定偏鄉地區 2027 年 1 月 8 日至 1 月 12 日造冊登記，1 月 26 日起開放領取' },
+    ],
     toolHref: '/tools/salary-calculator',
     toolLabel: '對照月實拿看這筆錢佔幾成 →',
     saveName: '普發現金家庭總額試算（文章內嵌）',
-    note: '每人 10,000 元（政院版，2,357 億元預算 2026 年 12 月 18 日立法院同意先行動支）；最快 2027 年 1 月 26 日首批入帳，前提是總預算 1 月 5 日前三讀、1 月 20 日前公布，實際日期與領取資格以財政部公告為準。',
+    note: '每人 10,000 元；日期是財政部 2026 年 12 月 23 日公布的初步規劃，登記網站與細節等行政院 2027 年 1 月上旬記者會公布，目前尚未開放領取。政府不會發簡訊或電子郵件通知領錢或登錄，也不會打電話要你到 ATM 或網銀操作轉帳；收到可疑連結先撥 165 反詐騙專線查證。',
+  },
+  'delivery-floor': {
+    title: '先算你自己的：全跑保底單，月收入下限多少',
+    hint: '輸入每天跑幾單、每月跑幾天，馬上看 2027 年每單保障 47.1 元下，月收入下限多少、比舊制 45 元每月多多少，不用跳頁。',
+    inputLabel: '每天單數',
+    unit: '單',
+    defaultValue: 30,
+    step: '1',
+    second: { inputLabel: '每月跑幾天', unit: '天', defaultValue: 26, step: '1' },
+    toolHref: '/tools/delivery-income-calculator',
+    toolLabel: '扣油錢保養算淨所得完整版 →',
+    saveName: '外送每單保障月收入下限試算（文章內嵌）',
+    note: '2027 年 1 月 1 日起每筆訂單基本報酬保障金額 47.1 元（勞動部 2026 年 11 月 3 日公告，勞動關2字第1150144551號）。這是短程單的保底下限：跑得久的單依服務分鐘÷60×205×1.25 換算、取較高者，獎金不計入基本報酬檢核；實際收入含時間換算與獎勵通常更高。這裡未扣油錢、保養與保險，淨所得用完整版算。',
   },
   'holiday-pay': {
     title: '先算你自己的：國定假日上班多領多少',
@@ -336,7 +358,14 @@ else if (type === 'foreign-caregiver') {
 } else if (type === 'cash-handout') {
   const people = Math.min(20, Math.max(0, Math.round(start)));
   resultMain = `全家領 ${(people * 10000).toLocaleString('zh-TW')} 元`;
-  resultSub = `${people} 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）`;
+  resultSub = `${people} 人 × 每人 10,000 元；${cfg.choices![0].sub}。政府不會發簡訊或電子郵件通知領錢或登錄，收到連結先撥 165 查證。`;
+} else if (type === 'delivery-floor') {
+  const orders = Math.min(200, Math.max(0, Math.round(start)));
+  const days = Math.min(31, Math.max(0, Math.round(start2)));
+  const totalOrders = orders * days;
+  const money = (n: number) => (Math.round(n * 10) / 10).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
+  resultMain = `月收入下限 ${money(totalOrders * 47.1)} 元`;
+  resultSub = `每天 ${orders} 單 × 每月 ${days} 天＝${totalOrders.toLocaleString('zh-TW')} 單，47.1 元 × ${totalOrders.toLocaleString('zh-TW')} 單；比舊制 45 元每月多 ${money(totalOrders * 2.1)} 元（每單多 2.1 元）。這是全跑短程保底單的下限，實際含時間換算與獎勵通常更高。`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -375,6 +404,13 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
       )}
     </div>
   )}
+  {cfg.choices && (
+    <div class="inline-calc-choices inline-calc-choices-spaced" role="group" aria-label="領取方式">
+      {cfg.choices.map((c, i) => (
+        <button type="button" class="inline-calc-choice" data-choice-sub={c.sub} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>
+      ))}
+    </div>
+  )}
   <p class="inline-calc-result" data-result-main>{resultMain}</p>
   <p class="inline-calc-sub" data-result-sub>{resultSub}</p>
   <p class="inline-calc-note">{cfg.note}</p>
@@ -394,6 +430,7 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
   .inline-calc-inputwrap { display: inline-flex; align-items: center; gap: .4rem; }
   .inline-calc-input { width: 9rem; min-height: 44px; font-size: 1.1rem; padding: .4rem .6rem; border: 1px solid #1D4B34; border-radius: 0; background: #fff; color: #0E0E0C; }
   .inline-calc-choices { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .inline-calc-choices-spaced { margin-top: .75rem; }
   .inline-calc-choice { min-height: 44px; min-width: 76px; padding: .5rem 1rem; font-size: 1rem; font-weight: 600; border: 1px solid #1D4B34; border-radius: 0; background: #fff; color: #1D4B34; cursor: pointer; }
   .inline-calc-choice[aria-pressed="true"] { background: #1D4B34; color: #fff; }
   .inline-calc[data-inline-calc="gift-cross-year"] .inline-calc-result { white-space: normal; font-size: 2rem; }
@@ -628,12 +665,48 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
         });
       } else if (type === 'cash-handout') {
         var peopleInput = root.querySelector('.inline-calc-input');
-        peopleInput.addEventListener('input', function () {
+        var choiceBtns = root.querySelectorAll('[data-choice-sub]');
+        var currentSub = choiceBtns.length ? choiceBtns[0].getAttribute('data-choice-sub') : '';
+        var updateCash = function () {
           var people = Math.min(20, Math.max(0, Math.round(Number(peopleInput.value) || 0)));
           main.textContent = '全家領 ' + fmt(people * 10000) + ' 元';
-          sub.textContent = people + ' 人 × 每人 10,000 元；最快 2027 年 1 月 26 日首批入帳（待總預算三讀與財政部公告）';
+          sub.textContent = people + ' 人 × 每人 10,000 元；' + currentSub + '。政府不會發簡訊或電子郵件通知領錢或登錄，收到連結先撥 165 查證。';
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
+        };
+        peopleInput.addEventListener('input', updateCash);
+        choiceBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            choiceBtns.forEach(function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            currentSub = btn.getAttribute('data-choice-sub');
+            updateCash();
+          });
         });
+      } else if (type === 'delivery-floor') {
+        var ordersInput = root.querySelector('.inline-calc-input');
+        var daysInput = root.querySelector('[data-second-input]');
+        var money = function (n) {
+          var v = Math.round(n * 10) / 10;
+          return v.toLocaleString('zh-TW', { maximumFractionDigits: 1 });
+        };
+        var updateDelivery = function () {
+          var orders = Math.min(200, Math.max(0, Math.round(Number(ordersInput.value) || 0)));
+          var days = Math.min(31, Math.max(0, Math.round(Number(daysInput.value) || 0)));
+          var totalOrders = orders * days;
+          if (totalOrders <= 0) {
+            main.textContent = '輸入每天單數和每月天數';
+            sub.textContent = '還沒填完，先填每天跑幾單、每月跑幾天。';
+          } else {
+            main.textContent = '月收入下限 ' + money(totalOrders * 47.1) + ' 元';
+            sub.textContent = '每天 ' + orders + ' 單 × 每月 ' + days + ' 天＝' + fmt(totalOrders) + ' 單，47.1 元 × ' + fmt(totalOrders) + ' 單；比舊制 45 元每月多 ' + money(totalOrders * 2.1) + ' 元（每單多 2.1 元）。這是全跑短程保底單的下限，實際含時間換算與獎勵通常更高。';
+          }
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        };
+        ordersInput.addEventListener('input', updateDelivery);
+        daysInput.addEventListener('input', updateDelivery);
       } else if (type === 'donation') {
         var donationInput = root.querySelector('.inline-calc-input');
         var otherInput = root.querySelector('[data-second-input]');

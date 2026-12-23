@@ -16,13 +16,14 @@ export const centralBankFiveBankRates: MortgageRatePoint[] = [
     { month: '2026-05', rate: 2.208, note: '115年5月' },
 ];
 
-// 青安3.0 利率階梯（2026-08-01 起）
+// 青安3.0 利率階梯（財政部 2026-12-23 新聞稿：中華郵政基準利率調升半碼至 1.845%，
+// 一段式機動利率補貼 2 碼後由 1.775% 調升至 1.9%；滿 3 年後每年減少補貼半碼）
 export const newYouthRates = [
-    { period: '第 1～3 年', rate: 1.775, note: '前 3 年享 2 碼補貼' },
-    { period: '第 4 年', rate: 1.9, note: '補貼逐年減少半碼' },
-    { period: '第 5 年', rate: 2.025, note: '補貼逐年減少半碼' },
-    { period: '第 6 年', rate: 2.15, note: '補貼逐年減少半碼' },
-    { period: '第 7 年起', rate: 2.275, note: '回復原貸款利率' },
+    { period: '第 1～3 年', rate: 1.9, note: '前 3 年享 2 碼補貼' },
+    { period: '第 4 年', rate: 2.025, note: '補貼逐年減少半碼' },
+    { period: '第 5 年', rate: 2.15, note: '補貼逐年減少半碼' },
+    { period: '第 6 年', rate: 2.275, note: '補貼逐年減少半碼' },
+    { period: '第 7 年起', rate: 2.4, note: '回復原貸款利率' },
 ];
 
 export const newYouthTerms = {
@@ -40,4 +41,4 @@ export const mortgageDataSources = [
     { label: '財政部青安3.0 規定（青安 3.0 房貸試算）', href: 'https://www.0966553929.com/about/new-qingan-3-calculator' },
 ];
 
-export const mortgageLastUpdated = '2026-11-01';
+export const mortgageLastUpdated = '2026-12-24';

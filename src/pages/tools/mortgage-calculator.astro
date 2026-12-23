@@ -18,7 +18,7 @@ const governance = coreToolGovernance.mortgage;
 const faqs = [
     {
         q: "2026 青安3.0最高能貸多少？",
-        a: "青安3.0貸款最高額度一般為 1,000 萬元，新婚家庭（申請日前 2 年內結婚登記）最高 1,200 萬元，育兒家庭（本人或配偶懷孕、或育有未成年子女）最高 1,500 萬元；貸款年限最長 40 年，寬限期最長 5 年。房屋總價上限依所在地：台北市 3,500 萬元、新北市與新竹縣市 2,500 萬元、其他縣市 2,000 萬元。利率採一段式機動，前 3 年 1.775%，第 4 至 6 年逐年退場，第 7 年起 2.275%。申請條件為本人、配偶及未成年子女名下無自用住宅；另有年齡（未滿 50 歲）與所得（本人年所得 200 萬元以下）限制，實際以財政部公告與銀行核貸為準。注意：舊版「新青安」已於 2026-07-31 截止受理，現行方案為青安3.0（2026-08-01～2029-07-31）。"
+        a: "青安3.0貸款最高額度一般為 1,000 萬元，新婚家庭（申請日前 2 年內結婚登記）最高 1,200 萬元，育兒家庭（本人或配偶懷孕、或育有未成年子女）最高 1,500 萬元；貸款年限最長 40 年，寬限期最長 5 年。房屋總價上限依所在地：台北市 3,500 萬元、新北市與新竹縣市 2,500 萬元、其他縣市 2,000 萬元。利率採一段式機動，因應 2026/12/18 央行升息半碼與郵儲基準利率調升，12/23 起青安 3.0 一段式補貼後為 1.9%（前 3 年），第 4 至 6 年逐年退場（2.025%、2.15%、2.275%），第 7 年起回復原貸款利率 2.4%。申請條件為本人、配偶及未成年子女名下無自用住宅；另有年齡（未滿 50 歲）與所得（本人年所得 200 萬元以下）限制，實際以財政部公告與銀行核貸為準。注意：舊版「新青安」已於 2026-07-31 截止受理，現行方案為青安3.0（2026-08-01～2029-07-31）。"
     },
     {
         q: "寬限期先繳利息划算嗎？只還利息不還本金對嗎？",
@@ -58,15 +58,15 @@ const faqs = [
     },
     {
         q: "青安3.0和一般房貸，誰的總利息比較少？",
-        a: "以貸款 1,000 萬元為例試算：青安3.0（40 年、寬限期 5 年）採「3+3」分段利率——前 3 年 1.775%、第 4 年 1.9%、第 5 年 2.025%、第 6 年 2.15%、第 7 年起 2.275%——寬限期內月付約 1.48 萬元（前 3 年）、寬限後第 6 年約 3.39 萬元、第 7 年起約 3.45 萬元，完整期間總利息約 542 萬元；一般房貸（2.5%、30 年、無寬限期）月付約 3.95 萬元，總利息約 422 萬元。也就是說，月付較低的方案因為年限拉長，總利息反而多出約 120 萬元。過去以優惠利率 1.775% 全程估算的 432 萬元只是低估的下限，不能當作結論。決定前一定要同時看「月付」與「總利息」。"
+        a: "以貸款 1,000 萬元為例試算：青安3.0（40 年、寬限期 5 年）採「3+3」分段利率——前 3 年 1.9%、第 4 年 2.025%、第 5 年 2.15%、第 6 年 2.275%、第 7 年起 2.4%——寬限期內月付約 1.58 萬元（前 3 年）、寬限後第 6 年約 3.46 萬元、第 7 年起約 3.52 萬元，完整期間總利息約 576 萬元；一般房貸（2.5%、30 年、無寬限期）月付約 3.95 萬元，總利息約 422 萬元。也就是說，月付較低的方案因為年限拉長，總利息反而多出約 154 萬元。以優惠利率 1.9% 全程估算的約 465 萬元只是低估的下限，不能當作結論。決定前一定要同時看「月付」與「總利息」。"
     },
     {
         q: "青安3.0的寬限期 5 年，是免費的嗎？",
-        a: "不是。寬限期內仍繳利息（不還本金），期滿後月付跳升。例：期內約1.48萬，第6年約3.39萬、第7年起約3.45萬（40年期、1,000萬例）。"
+        a: "不是。寬限期內仍繳利息（不還本金），期滿後月付跳升。例：期內約1.58萬，第6年約3.46萬、第7年起約3.52萬（40年期、1,000萬例）。"
     },
     {
         q: "寬限期滿後月付會跳多少？",
-        a: "看貸款額與剩餘年限。報導實例（總價 1,250 萬、貸款 1,000 萬、30 年期）：寬限期內月繳約 1.5 萬元利息，期滿後跳升至近 4 萬元，每月多近 2.5 萬元。青安3.0（40 年、寬限期 5 年、1,000 萬例）：寬限期內約 1.48 萬元，寬限後第 6 年約 3.39 萬元、第 7 年起約 3.45 萬元。另一報導案例（ETtoday 2026-10-27，新青安2.0、3 年寬限期；註：此為舊制新青安 2.0 案例，現行青安 3.0 條件請以最新規定為準）：中南部總價 1,400 萬住宅、貸款 8 成 1,120 萬（1,000 萬新青安＋120 萬一般房貸，皆 30 年期），寬限期內每月利息合計約 1.7 萬元，期滿後本息攤還合計逼近 4.6 萬元，每月多近 3 萬元；財政部已要求八大公股行庫回報青安逾放數據，轉貸趨嚴。滿期後的轉貸、展延、提前還本金實算，可看本站<a href=\"/blog/2026-qingan-grace-period-after-expiry-solutions\">新青安寬限期滿後解法</a>。"
+        a: "看貸款額與剩餘年限。報導實例（總價 1,250 萬、貸款 1,000 萬、30 年期）：寬限期內月繳約 1.5 萬元利息，期滿後跳升至近 4 萬元，每月多近 2.5 萬元。青安3.0（40 年、寬限期 5 年、1,000 萬例）：寬限期內約 1.58 萬元，寬限後第 6 年約 3.46 萬元、第 7 年起約 3.52 萬元。另一報導案例（ETtoday 2026-10-27，新青安2.0、3 年寬限期；註：此為舊制新青安 2.0 案例，現行青安 3.0 條件請以最新規定為準）：中南部總價 1,400 萬住宅、貸款 8 成 1,120 萬（1,000 萬新青安＋120 萬一般房貸，皆 30 年期），寬限期內每月利息合計約 1.7 萬元，期滿後本息攤還合計逼近 4.6 萬元，每月多近 3 萬元；財政部已要求八大公股行庫回報青安逾放數據，轉貸趨嚴。滿期後的轉貸、展延、提前還本金實算，可看本站<a href=\"/blog/2026-qingan-grace-period-after-expiry-solutions\">新青安寬限期滿後解法</a>。"
     },
     {
         q: "寬限期到期前 3–6 個月要做什麼？",
@@ -370,7 +370,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         </ul>
 
         <h3>2026 利率風險提示</h3>
-        <p>需特別注意，青安3.0 的利息補貼採「3+3」逐年退場（前 3 年 1.775%，第 4 至 6 年逐年退場，第 7 年起 2.275%），並非全程固定優惠利率。當補貼退場、或者央行升息時，您的利率將會回歸市場水準。建議在使用本計算機時，務必觀察「分段利率」功能的第二段還款金額，那才是您長期需要負擔的真實房貸壓力。</p>
+        <p>需特別注意，青安3.0 的利息補貼採「3+3」逐年退場（前 3 年 1.9%，第 4 至 6 年逐年退場，第 7 年起 2.4%；因應 2026/12/18 央行升息半碼與郵儲基準利率調升，12/23 起一段式補貼後為 1.9%），並非全程固定優惠利率。當補貼退場、或者央行升息時，您的利率將會回歸市場水準。建議在使用本計算機時，務必觀察「分段利率」功能的第二段還款金額，那才是您長期需要負擔的真實房貸壓力。</p>
 
         <blockquote>
             <strong>專家建議：</strong>不要只看寬限期內的低月付。請確保補貼結束後（第 6 年起），您的家庭月收入仍能負擔房貸支出不超過 30%~40%，才是健康的財務結構。
@@ -450,7 +450,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
                 </tr>
                 <tr>
                     <td class="py-2 pr-3">利率</td>
-                    <td class="py-2 pr-3 font-semibold text-ink-700">優惠利率 1.775%（前 3 年，之後逐年退場）</td>
+                    <td class="py-2 pr-3 font-semibold text-ink-700">優惠利率 1.9%（前 3 年，之後逐年退場，12/23 起）</td>
                     <td class="py-2">市場機動利率，約 2.5%～2.7%</td>
                 </tr>
                 <tr>
@@ -469,15 +469,15 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
 
         <h3>1,000 萬元試算情境（比較器預設值）</h3>
         <ul>
-            <li><strong>青安3.0</strong>（40 年、寬限期 5 年，分段利率前 3 年 1.775% → 第 7 年起 2.275%）：寬限期內月付約 <strong>1.48 萬元</strong>（前 3 年）、寬限後第 6 年約 <strong>3.39 萬元</strong>、第 7 年起約 <strong>3.45 萬元</strong>、總利息約 <strong>542 萬元</strong>。</li>
+            <li><strong>青安3.0</strong>（40 年、寬限期 5 年，分段利率前 3 年 1.9% → 第 7 年起 2.4%）：寬限期內月付約 <strong>1.58 萬元</strong>（前 3 年）、寬限後第 6 年約 <strong>3.46 萬元</strong>、第 7 年起約 <strong>3.52 萬元</strong>、總利息約 <strong>576 萬元</strong>。</li>
             <li><strong>一般房貸</strong>（2.5%、30 年）：月付約 <strong>3.95 萬元</strong>、總利息約 <strong>422 萬元</strong>。</li>
         </ul>
         <blockquote>
-            <strong>關鍵洞察：</strong>青安3.0把月付壓低，代價是總利息多約 120 萬元（分段利率實算約 542 萬元，一般房貸約 422 萬元）。寬限期買到的是「前 5 年的喘氣空間」，不是免費的錢——務必用比較器改動年限與寬限期，找出自己長期負擔得起的組合。
+            <strong>關鍵洞察：</strong>青安3.0把月付壓低，代價是總利息多約 154 萬元（分段利率實算約 576 萬元，一般房貸約 422 萬元）。寬限期買到的是「前 5 年的喘氣空間」，不是免費的錢——務必用比較器改動年限與寬限期，找出自己長期負擔得起的組合。
         </blockquote>
 
         <h3>青安3.0階梯月付：1,000 萬、40 年、寬限期 5 年</h3>
-        <p>同一筆貸款，只看「寬限期內 1.48 萬」會低估後期負擔。以下按分段利率與本息平均攤還法實算各階段月付：</p>
+        <p>同一筆貸款，只看「寬限期內 1.58 萬」會低估後期負擔。以下按分段利率與本息平均攤還法實算各階段月付：</p>
         <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
             <thead>
@@ -489,18 +489,18 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
                 </tr>
             </thead>
             <tbody class="divide-y divide-paper-200 text-ink-600">
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 1～3 年（寬限期）</td><td class="py-2 pr-3 font-semibold text-ink-700">1.775%</td><td class="py-2 pr-3">只繳息</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 14,792 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 4 年（寬限期）</td><td class="py-2 pr-3 font-semibold text-ink-700">1.9%</td><td class="py-2 pr-3">只繳息</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 15,833 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 5 年（寬限期）</td><td class="py-2 pr-3 font-semibold text-ink-700">2.025%</td><td class="py-2 pr-3">只繳息</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 16,875 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 6 年（寬限期滿）</td><td class="py-2 pr-3 font-semibold text-ink-700">2.15%</td><td class="py-2 pr-3">本息攤還（剩 35 年）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 33,901 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 7 年起</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">2.275%</td><td class="py-2 pr-3 whitespace-nowrap">本息攤還（剩 34 年）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 34,539 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 1～3 年（寬限期）</td><td class="py-2 pr-3 font-semibold text-ink-700">1.9%</td><td class="py-2 pr-3">只繳息</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 15,833 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 4 年（寬限期）</td><td class="py-2 pr-3 font-semibold text-ink-700">2.025%</td><td class="py-2 pr-3">只繳息</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 16,875 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 5 年（寬限期）</td><td class="py-2 pr-3 font-semibold text-ink-700">2.15%</td><td class="py-2 pr-3">只繳息</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 17,917 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 6 年（寬限期滿）</td><td class="py-2 pr-3 font-semibold text-ink-700">2.275%</td><td class="py-2 pr-3">本息攤還（剩 35 年）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 34,555 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 7 年起</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">2.4%</td><td class="py-2 pr-3 whitespace-nowrap">本息攤還（剩 34 年）</td><td class="py-2 font-semibold text-ink-700 whitespace-nowrap">約 35,200 元</td></tr>
             </tbody>
         </table>
         </div>
-        <p class="text-xs text-ink-400 mt-2">寬限期滿後月付按當期利率與剩餘年限重算；完整期間總利息約 542 萬元，與上方試算情境一致。機動利率會隨基準利率變動，實際以承貸銀行通知為準。</p>
+        <p class="text-xs text-ink-400 mt-2">寬限期滿後月付按當期利率與剩餘年限重算；完整期間總利息約 576 萬元，與上方試算情境一致。機動利率會隨基準利率變動，實際以承貸銀行通知為準。</p>
 
         <h3>青安3.0逐年利率：貸 800 萬、30 年，第 4 年月付增加多少？</h3>
-        <p>補貼退場階梯：前 3 年 1.775%，第 4 年起逐年 +0.125%（第 4 年 1.9%、第 5 年 2.025%、第 6 年 2.15%），第 7 年起 2.275%。以下以貸款 800 萬元、30 年、本息平均攤還、無寬限期實算（利率變動當月以剩餘本金與剩餘期數重算月付）：</p>
+        <p>補貼退場階梯：前 3 年 1.9%（12/23 起），第 4 年起逐年 +0.125%（第 4 年 2.025%、第 5 年 2.15%、第 6 年 2.275%），第 7 年起 2.4%。以下以貸款 800 萬元、30 年、本息平均攤還、無寬限期實算（利率變動當月以剩餘本金與剩餘期數重算月付）：</p>
         <div class="overflow-x-auto">
         <table class="w-full text-sm border-collapse">
             <thead>
@@ -512,15 +512,15 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
                 </tr>
             </thead>
             <tbody class="divide-y divide-paper-200 text-ink-600">
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 1～3 年</td><td class="py-2 pr-3 font-semibold text-ink-700">1.775%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">28,678 元</td><td class="py-2 whitespace-nowrap">—</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 4 年</td><td class="py-2 pr-3 font-semibold text-ink-700">1.9%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">29,126 元</td><td class="py-2 whitespace-nowrap">多 448 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 5 年</td><td class="py-2 pr-3 font-semibold text-ink-700">2.025%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">29,563 元</td><td class="py-2 whitespace-nowrap">多 885 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 6 年</td><td class="py-2 pr-3 font-semibold text-ink-700">2.15%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">29,989 元</td><td class="py-2 whitespace-nowrap">多 1,311 元</td></tr>
-                <tr><td class="py-2 pr-3 whitespace-nowrap">第 7 年起</td><td class="py-2 pr-3 font-semibold text-ink-700">2.275%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">30,403 元</td><td class="py-2 whitespace-nowrap">多 1,725 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 1～3 年</td><td class="py-2 pr-3 font-semibold text-ink-700">1.9%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">29,171 元</td><td class="py-2 whitespace-nowrap">—</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 4 年</td><td class="py-2 pr-3 font-semibold text-ink-700">2.025%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">29,624 元</td><td class="py-2 whitespace-nowrap">多 453 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 5 年</td><td class="py-2 pr-3 font-semibold text-ink-700">2.15%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">30,067 元</td><td class="py-2 whitespace-nowrap">多 896 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 6 年</td><td class="py-2 pr-3 font-semibold text-ink-700">2.275%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">30,497 元</td><td class="py-2 whitespace-nowrap">多 1,326 元</td></tr>
+                <tr><td class="py-2 pr-3 whitespace-nowrap">第 7 年起</td><td class="py-2 pr-3 font-semibold text-ink-700">2.4%</td><td class="py-2 pr-3 font-semibold text-ink-700 whitespace-nowrap">30,916 元</td><td class="py-2 whitespace-nowrap">多 1,745 元</td></tr>
             </tbody>
         </table>
         </div>
-        <p>重點：第 4 年月付增加 448 元，退場完成後（第 7 年起）比第 1 年每月多 1,725 元；30 年總利息約 285 萬元，比「全程 1.775%」假設的約 232 萬元多約 53 萬元。規劃現金流時，用第 7 年起的 30,403 元當長期月付基準，不要用前 3 年的 28,678 元。機動利率會隨基準利率變動，實際以承貸銀行通知為準。</p>
+        <p>重點：第 4 年月付增加 453 元，退場完成後（第 7 年起）比第 1 年每月多 1,745 元；30 年總利息約 304 萬元，比「全程 1.9%」假設的約 250 萬元多約 54 萬元。規劃現金流時，用第 7 年起的 30,916 元當長期月付基準，不要用前 3 年的 29,171 元。機動利率會隨基準利率變動，實際以承貸銀行通知為準。</p>
 
         <h3>什麼樣的人適合青安3.0？</h3>
         <ul>
@@ -547,7 +547,7 @@ const policyRange = governance.sources.map(source => `[${source.label}](${source
         <h3>12/18 起房貸管制鬆綁：第二戶取消成數上限</h3>
         <p>央行 12 月 17 日同日放寬選擇性信用管制，12 月 18 日起實施：自然人第 2 戶購屋貸款刪除成數上限規定（仍不得有寬限期）；公司法人購置住宅、自然人購置高價住宅及第 3 戶以上購屋、餘屋貸款成數上限由 3 成提高到 4 成；高價住宅認定門檻台北市由 7,000 萬元提高到 8,000 萬元、新北市 6,000 萬元提高到 7,000 萬元、其他地區 4,000 萬元提高到 5,000 萬元。換屋族買 1,500 萬元的房子，若銀行核到 8 成，自備款由原本 7 成上限時的 450 萬元降到 300 萬元，少準備 150 萬元；但月付也從約 41,145 元變成約 47,022 元（利率 2.437%、30 年試算）。成數取消上限不等於銀行一定核滿，實際成數看收入與鑑價。自備款怎麼抓，見本站<a href="/blog/2026-second-home-mortgage-ltv-cap-removed-guide">第二戶房貸取消成數上限自備款試算</a>。</p>
 
-        <p class="note-box">數字為比較器採本息平均攤還法產生，四捨五入至萬元級；青安3.0總利息約 542 萬元為分段利率實算（前 3 年 1.775%、第 4 年 1.9%、第 5 年 2.025%、第 6 年 2.15%、第 7 年起 2.275%，寬限期 5 年），基準利率變動會改變各階段實際利率，實際利率以承貸銀行通知為準。試算僅供比較，正式金額以銀行核貸為準（{policyRange}）。</p>
+        <p class="note-box">數字為比較器採本息平均攤還法產生，四捨五入至萬元級；青安3.0總利息約 576 萬元為分段利率實算（前 3 年 1.9%、第 4 年 2.025%、第 5 年 2.15%、第 6 年 2.275%、第 7 年起 2.4%，寬限期 5 年；財政部 2026-12-23 公布郵政基準利率 1.845%、補貼 2 碼），基準利率變動會改變各階段實際利率，實際利率以承貸銀行通知為準。試算僅供比較，正式金額以銀行核貸為準（{policyRange}）。</p>
 
         <h2>買房持有成本：房貸之外，每個月還要花多少？</h2>
         <p>利息、房屋稅、地價稅、管理費、維修與住宅保險是持有成本；房貸本金會轉為房屋淨值，但仍占用每月現金。因此「持有成本」分頁同時呈現「每月持有成本」和「每年現金流出」，兩個數字分開看才不會誤判負擔。</p>

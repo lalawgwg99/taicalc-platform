@@ -55,16 +55,16 @@ describe('mortgage calculator rules', () => {
       amountWan: 1000,
       years: 40,
       graceYears: 5,
-      rate1: 1.775,
-      rate2: 2.275,
+      rate1: 1.9,
+      rate2: 2.4,
       twoStageMode: false,
       stage1Months: 12,
       rateSteps: [
-        { fromMonth: 1, rate: 1.775 },
-        { fromMonth: 37, rate: 1.9 },
-        { fromMonth: 49, rate: 2.025 },
-        { fromMonth: 61, rate: 2.15 },
-        { fromMonth: 73, rate: 2.275 }
+        { fromMonth: 1, rate: 1.9 },
+        { fromMonth: 37, rate: 2.025 },
+        { fromMonth: 49, rate: 2.15 },
+        { fromMonth: 61, rate: 2.275 },
+        { fromMonth: 73, rate: 2.4 }
       ],
       prepaymentMode: false,
       extraMonthly: 0,
@@ -72,11 +72,11 @@ describe('mortgage calculator rules', () => {
       lumpYear: 3
     });
 
-    expect(result.segments.map((s) => s.pay)).toEqual([14792, 15833, 16875, 33901, 34539]);
+    expect(result.segments.map((s) => s.pay)).toEqual([15833, 16875, 17917, 34555, 35200]);
     expect(result.segments.map((s) => s.grace)).toEqual([true, true, true, false, false]);
     expect(result.segments[4].toMonth).toBe(480);
-    // 分段利率實算總利息約 542 萬（全期 1.775% 估算僅約 432 萬）
-    expect(Math.abs(result.totalInterest - 5423642)).toBeLessThan(1000);
+    // 分段利率實算總利息約 576 萬（財政部 2026-12-23 新階梯 1.9%→2.4%；全期 1.9% 估算僅約 465 萬）
+    expect(Math.abs(result.totalInterest - 5763594)).toBeLessThan(1000);
   });
 
   it('step rates without grace period raise later payments', () => {
@@ -84,16 +84,16 @@ describe('mortgage calculator rules', () => {
       amountWan: 1000,
       years: 30,
       graceYears: 0,
-      rate1: 1.775,
-      rate2: 2.275,
+      rate1: 1.9,
+      rate2: 2.4,
       twoStageMode: false,
       stage1Months: 12,
       rateSteps: [
-        { fromMonth: 1, rate: 1.775 },
-        { fromMonth: 37, rate: 1.9 },
-        { fromMonth: 49, rate: 2.025 },
-        { fromMonth: 61, rate: 2.15 },
-        { fromMonth: 73, rate: 2.275 }
+        { fromMonth: 1, rate: 1.9 },
+        { fromMonth: 37, rate: 2.025 },
+        { fromMonth: 49, rate: 2.15 },
+        { fromMonth: 61, rate: 2.275 },
+        { fromMonth: 73, rate: 2.4 }
       ],
       prepaymentMode: false,
       extraMonthly: 0,
@@ -101,8 +101,8 @@ describe('mortgage calculator rules', () => {
       lumpYear: 3
     });
 
-    expect(result.segments.map((s) => s.pay)).toEqual([35847, 36407, 36954, 37486, 38004]);
-    expect(Math.abs(result.totalInterest - 3565736)).toBeLessThan(1000);
+    expect(result.segments.map((s) => s.pay)).toEqual([36464, 37030, 37583, 38121, 38645]);
+    expect(Math.abs(result.totalInterest - 3795173)).toBeLessThan(1000);
   });
 
   it('single-rate loans keep one segment per payment phase', () => {
@@ -166,22 +166,22 @@ describe('mortgage calculator rules', () => {
   });
 
   it('youth-loan grace expiry jump uses last grace month, not first', () => {
-    // 青安3.0 分段利率：寬限期內月付逐年上升（14,792 → 15,833 → 16,875），
-    // 到期跳升須以寬限期最後一個月（16,875）為基準，而非首月（14,792）。
+    // 青安3.0 分段利率（2026-12-23 新階梯）：寬限期內月付逐年上升（15,833 → 16,875 → 17,917），
+    // 到期跳升須以寬限期最後一個月（17,917）為基準，而非首月（15,833）。
     const result = calculateMortgageResults({
       amountWan: 1000,
       years: 40,
       graceYears: 5,
-      rate1: 1.775,
-      rate2: 2.275,
+      rate1: 1.9,
+      rate2: 2.4,
       twoStageMode: false,
       stage1Months: 12,
       rateSteps: [
-        { fromMonth: 1, rate: 1.775 },
-        { fromMonth: 37, rate: 1.9 },
-        { fromMonth: 49, rate: 2.025 },
-        { fromMonth: 61, rate: 2.15 },
-        { fromMonth: 73, rate: 2.275 }
+        { fromMonth: 1, rate: 1.9 },
+        { fromMonth: 37, rate: 2.025 },
+        { fromMonth: 49, rate: 2.15 },
+        { fromMonth: 61, rate: 2.275 },
+        { fromMonth: 73, rate: 2.4 }
       ],
       prepaymentMode: false,
       extraMonthly: 0,
@@ -189,10 +189,10 @@ describe('mortgage calculator rules', () => {
       lumpYear: 3
     });
 
-    expect(result.lastGracePay).toBe(16875);
-    expect(result.afterGracePay).toBe(33901);
-    expect(result.graceIncrease).toBe(17026);
-    expect(result.graceIncreaseRatio).toBeCloseTo(2.01, 2);
+    expect(result.lastGracePay).toBe(17917);
+    expect(result.afterGracePay).toBe(34555);
+    expect(result.graceIncrease).toBe(16638);
+    expect(result.graceIncreaseRatio).toBeCloseTo(1.93, 2);
     expect(result.graceExtraInterest).toBeGreaterThan(0);
     expect(result.noGraceTotalInterest).toBeLessThan(result.totalInterest);
   });

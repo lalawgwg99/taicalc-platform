@@ -111,7 +111,7 @@ import { getSharedLoanAmountWan, setSharedLoanAmountWan, onSharedLoanAmountChang
 // ── 狀態 ───────────────────────────────────────────────────────
 const amountWan = ref(1000)
 const sides = ref([
-    { key: 'a', label: '青安3.0', rate: 1.775, years: 40, grace: 5 },
+    { key: 'a', label: '青安3.0', rate: 1.9, years: 40, grace: 5 },
     { key: 'b', label: '一般房貸', rate: 2.5, years: 30, grace: 0 },
 ])
 

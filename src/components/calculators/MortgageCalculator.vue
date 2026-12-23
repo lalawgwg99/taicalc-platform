@@ -331,7 +331,7 @@ import { getSharedLoanAmountWan, setSharedLoanAmountWan, onSharedLoanAmountChang
 const amountWan    = ref(1000)
 const years        = ref(40)
 const graceYears   = ref(5)
-const rate1        = ref(1.775)
+const rate1        = ref(1.9) // 青安3.0 前3年補貼後利率（財政部 2026-12-23：郵政基準 1.845%、補貼 2 碼）
 const rate2        = ref(2.299)
 const twoStageMode = ref(false)  // 預設關閉，避免初次用戶困惑
 const stage1Months = ref(12)
@@ -496,7 +496,7 @@ const applyPreset = (type) => {
         amountWan.value    = 1000
         years.value        = 40
         graceYears.value   = 5
-        rate1.value        = 1.775
+        rate1.value        = 1.9
         twoStageMode.value = false
         stage1Months.value = 12
         youthStepMode.value = true
@@ -514,7 +514,7 @@ const applyPreset = (type) => {
 // 高亮必須反映欄位實際值：還原 localStorage／URL 參數／手動改欄位後，
 // 若欄位恰好等於某組預設值才亮該按鈕，否則不亮任何按鈕，避免「亮青安、算一般」的誤導。
 function syncPresetFromFields() {
-    if (amountWan.value === 1000 && years.value === 40 && graceYears.value === 5 && rate1.value === 1.775) {
+    if (amountWan.value === 1000 && years.value === 40 && graceYears.value === 5 && rate1.value === 1.9) {
         preset.value = 'newYouth'
     } else if (amountWan.value === 1200 && years.value === 30 && graceYears.value === 0 && rate1.value === 2.5) {
         preset.value = 'general'
@@ -818,8 +818,8 @@ onMounted(() => {
         }
         // 二段式已於青安3.0取消：舊分享連結的 r2/ts/sm 參數不再讀取，強制單一利率
         twoStageMode.value = false
-        // 青安退場階梯：ys 參數優先；舊連結無 ys 時，利率恰為 1.775 視為青安階梯
-        youthStepMode.value = p.has('ys') ? p.get('ys') === '1' : rate1.value === 1.775
+        // 青安退場階梯：ys 參數優先；舊連結無 ys 時，利率恰為 1.9（現行）或 1.775（12/23 前舊連結）視為青安階梯
+        youthStepMode.value = p.has('ys') ? p.get('ys') === '1' : (rate1.value === 1.9 || rate1.value === 1.775)
         // 有 URL 參數時不再讀 localStorage，直接返回
         if (p.has('amount') || p.has('years') || p.has('r1')) {
             syncPresetFromFields()
@@ -840,8 +840,8 @@ onMounted(() => {
                 if (d.rate1)                   rate1.value        = d.rate1
                 // 舊版 localStorage 的二段式欄位不再還原，強制單一利率
                 twoStageMode.value = false
-                // 青安退場階梯：舊存檔無此欄位時，利率恰為 1.775 視為青安階梯
-                youthStepMode.value = d.youthStepMode ?? (rate1.value === 1.775)
+                // 青安退場階梯：舊存檔無此欄位時，利率恰為 1.9 或 1.775（舊版預設）視為青安階梯
+                youthStepMode.value = d.youthStepMode ?? (rate1.value === 1.9 || rate1.value === 1.775)
             }
         } catch (e) {}
     }

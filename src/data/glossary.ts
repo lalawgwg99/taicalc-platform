@@ -123,7 +123,7 @@ export const glossary: GlossaryEntry[] = [
     def: '每月償還固定本金，利息隨餘額遞減，因此月付金逐月下降。前期負擔較重，但總利息較本息平均攤還少。',
     tools: ['/tools/mortgage-calculator'], seeAlso: ['annuity-repayment'] },
   { slug: 'staged-rate', term: '分段利率', category: '房貸與房產',
-    def: '貸款期間利率分階段變動的設計，例如青安3.0補貼「3+3」退場（前 3 年 1.775%，第 7 年起 2.275%）。試算時須看補貼退場後利率的真實負擔。',
+    def: '貸款期間利率分階段變動的設計，例如青安3.0補貼「3+3」退場（前 3 年 1.9%，第 7 年起 2.4%，2026-12-23 起）。試算時須看補貼退場後利率的真實負擔。',
     tools: ['/tools/mortgage-calculator'], seeAlso: ['new-youth-mortgage'] },
   { slug: 'mortgage-ltv', term: '房貸成數', category: '房貸與房產',
     def: '銀行核貸金額占房屋價值的比例。成數越高自備款越低，但月付與利息越高；央行與銀行會依地區與屋況調整。',
