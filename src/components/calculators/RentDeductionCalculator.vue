@@ -67,7 +67,8 @@
           <p class="receipt-main-value whitespace-nowrap">
             <span class="text-2xl text-ink-400 align-top mr-1">$</span>{{ fmt(taxSaved) }}
           </p>
-          <p class="mt-2 text-xs text-ink-400 whitespace-nowrap">申報扣除額 ${{ fmt(deduction) }} × 邊際稅率 {{ (marginalRate * 100).toFixed(0) }}%</p>
+          <p v-if="excluded" class="mt-2 text-xs text-ink-400">適用稅率 20% 以上屬排富，不能申報，實際省稅 $0（下方扣除額僅供對照）</p>
+          <p v-else class="mt-2 text-xs text-ink-400 whitespace-nowrap">申報扣除額 ${{ fmt(deduction) }} × 邊際稅率 {{ (marginalRate * 100).toFixed(0) }}%</p>
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-center pt-6 border-t border-[#E3DCCB]">
           <div>

@@ -250,7 +250,7 @@
               <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums">{{ fmtMoney(Math.abs(result.taxDifference)) }}</span>
             </p>
             <p class="mt-2 text-sm leading-relaxed text-ink-500">
-              你的費用占收入 {{ (result.actualExpenseRatio * 100).toFixed(1) }}%，費用率 {{ Math.round(effectiveRate * 100) }}%；
+              你的費用占收入 {{ result.actualExpenseRatio > 9.99 ? "超過 999" : (result.actualExpenseRatio * 100).toFixed(1) }}%，費用率 {{ Math.round(effectiveRate * 100) }}%；
               費用超過 {{ fmtMoney(result.breakEvenExpenses) }}，設帳核實就划算。
             </p>
           </template>

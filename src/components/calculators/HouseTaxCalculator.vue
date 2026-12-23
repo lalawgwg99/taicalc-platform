@@ -111,7 +111,7 @@ const notes = computed((): string[] => {
       <div class="calc-result-col">
       <template v-if="!assessedInvalid">
       <div class="summary-strip" aria-live="polite">
-        <span class="summary-main"><span class="stat-label">每年房屋稅（稅率 {{ rate }}%）</span><span class="receipt-main-value">{{ formatTWD(tax) }}</span></span>
+        <span class="summary-main"><span class="stat-label">每年房屋稅 {{ rate }}%</span><span class="receipt-main-value">{{ formatTWD(tax) }}</span></span>
         <span v-if="usage !== 'self'">同現值自住（1.2%）<strong>{{ formatTWD(selfTax) }}</strong></span>
         <span v-if="extraVsSelf > 0">比自住多繳 <strong>{{ formatTWD(extraVsSelf) }}／年</strong></span>
       </div>

@@ -152,7 +152,7 @@
 
             <!-- 判斷句＋假設（2026-12-21 設計課守則）：利息佔總繳%，心算替客人做完 -->
             <div class="border-t border-paper-300 pt-3 mt-4" :data-mobile-verdict="`利息佔 ${mortgageInterestShare.toFixed(0)}%`">
-                <p class="text-[17px] leading-snug font-bold text-ink-800">貸 {{ fmt(amountWan) }} 萬還 {{ effectiveYears }} 年，利息共 ${{ fmt(results.totalInterest) }}，約佔總繳 {{ mortgageInterestShare.toFixed(0) }}%。</p>
+                <p class="text-[17px] leading-snug font-bold text-ink-800">貸 {{ fmt(effectiveAmountWan ?? 0) }} 萬還 {{ effectiveYears }} 年，利息共 ${{ fmt(results.totalInterest) }}，約佔總繳 {{ mortgageInterestShare.toFixed(0) }}%。</p>
                 <p class="text-[13px] text-ink-500 mt-1">假設：年利率 {{ fmtRate(effectiveRate1) }}%{{ youthStepMode ? '（青安補貼退場階梯）' : '' }}、{{ effectiveGraceYears > 0 ? `寬限期 ${effectiveGraceYears} 年` : '無寬限期' }}、本息平均攤還。</p>
             </div>
 
