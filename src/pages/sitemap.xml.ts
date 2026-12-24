@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { toolCatalog } from '../data/toolCatalog';
+import { homeToolGroups, toolCatalog } from '../data/toolCatalog';
 import { toolLastUpdated } from '../data/toolLastUpdated';
 import { taxYears } from '../data/taxYears';
 import cities from '../data/cities.json';
@@ -66,6 +66,14 @@ export const GET: APIRoute = async () => {
       changefreq: page.changefreq,
     })),
     { path: '/blog', priority: '0.8', changefreq: 'weekly', lastmod: latestContentDate },
+    // 工具總覽與 7 個分類入口（2026-12-24 未索引減法：原本兩邊不靠，納入 sitemap 當分類入口）。
+    { path: '/tools', priority: '0.9', changefreq: 'weekly', lastmod: latestContentDate },
+    ...homeToolGroups.map((group) => ({
+      path: `/category/${group.slug}`,
+      priority: '0.8',
+      changefreq: 'monthly',
+      lastmod: latestContentDate,
+    })),
     // 新聞存檔頁（src/pages/news/）：homeNews 快照存檔，新增存檔時同步加在此。
     { path: '/news', priority: '0.7', changefreq: 'weekly', lastmod: '2026-12-14' },
     { path: '/news/2026-central-bank-rate-hike-half-code', priority: '0.6', changefreq: 'monthly', lastmod: '2026-12-17' },
