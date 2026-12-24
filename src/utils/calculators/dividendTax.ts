@@ -30,7 +30,10 @@ import {
   DIVIDEND_CREDIT_RATE,
   SEPARATE_DIVIDEND_TAX_RATE,
 } from '../../data/calculators/taiwanIncomeTax';
-import { fin, money } from './decisionTools';
+import { fin } from './decisionTools';
+// 捨入明文：綜合所得稅結算申報書「應納稅額請計算至元為止，不足元者無條件捨去」，
+// 本工具稅額與抵減一律無條件捨去（2026-12-24 審核員擋下四捨五入後修正）。
+const floorMoney = (value: number) => Math.floor(Number.isFinite(value) ? value : 0);
 
 export type DividendTaxYear = '115' | '114';
 
@@ -80,12 +83,12 @@ export const calculateDividendProgressiveTax = (
     return 0;
   }
   const bracket = getDividendTaxBracket(taxableIncome, taxYear);
-  return Math.max(0, money(taxableIncome * bracket.rate - bracket.subtract));
+  return Math.max(0, floorMoney(taxableIncome * bracket.rate - bracket.subtract));
 };
 
 /** 股利可抵減稅額：股利 × 8.5%，上限 8 萬元。 */
 export const calculateDividendCredit = (dividendIncome: number): number =>
-  Math.min(DIVIDEND_CREDIT_MAX, money(fin(dividendIncome) * DIVIDEND_CREDIT_RATE));
+  Math.min(DIVIDEND_CREDIT_MAX, floorMoney(fin(dividendIncome) * DIVIDEND_CREDIT_RATE));
 
 export type DividendRecommendation = 'combined' | 'separate' | 'tie';
 
@@ -124,6 +127,37 @@ export interface DividendTaxResult {
   bracketJumped: boolean;
 }
 
+/** 翻盤門檻：其他淨額固定時，股利超過多少元分開 28% 開始贏（saving 轉負的最小股利）。
+ * 邊際稅率已 40% 時第一元股利合併實質稅率 31.5%＞28%，門檻回 0。
+ * 二分搜尋 saving 單調遞減（邊際稅率只升不降、抵減封頂），上限 1 億。 */
+export function dividendFlipThreshold(otherNetIncome: number, taxYear: DividendTaxYear = '115'): number {
+  const other = fin(otherNetIncome);
+  if (getDividendTaxBracket(other, taxYear).rate >= 0.4) return 0;
+  let lo = 0, hi = 100_000_000;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (calculateDividendTax(mid, other, taxYear).saving >= 0) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/** 年薪快速換算其他淨額（115 年度參數，財政部台財稅字第 11404664070 號）：
+ * 免稅額每人 101,000、標扣單身 136,000／夫妻 272,000、薪扣每位薪資所得者上限 227,000。
+ * 只估標準扣除、未含列舉與其他特別扣除，結果下限 0。 */
+export function estimateOtherNetFromSalary(input: {
+  annualSalary: number; married: boolean; dependents: number; salaryEarners: number;
+}, taxYear: DividendTaxYear = '115'): number {
+  // 114 年度：免稅 97,000、標扣 131,000／262,000、薪扣上限 218,000（台財稅字第 11304670610 號）
+  const p = taxYear === '114'
+    ? { exemption: 97_000, single: 131_000, married: 262_000, salaryCap: 218_000 }
+    : { exemption: 101_000, single: 136_000, married: 272_000, salaryCap: 227_000 };
+  const people = 1 + (input.married ? 1 : 0) + Math.max(0, Math.floor(fin(input.dependents)));
+  const earners = Math.min(input.married ? 2 : 1, Math.max(1, Math.floor(fin(input.salaryEarners)) || 1));
+  const deduction = people * p.exemption + (input.married ? p.married : p.single) + earners * p.salaryCap;
+  return Math.max(0, fin(input.annualSalary) - deduction);
+}
+
 export function calculateDividendTax(
   dividendIncome: number,
   otherNetIncome: number,
@@ -143,7 +177,7 @@ export function calculateDividendTax(
   const combinedTotalTax = combinedBaseTax - dividendCredit;
 
   const separateOtherTax = calculateDividendProgressiveTax(otherNet, year);
-  const separateDividendTax = money(dividend * SEPARATE_DIVIDEND_TAX_RATE);
+  const separateDividendTax = floorMoney(dividend * SEPARATE_DIVIDEND_TAX_RATE);
   const separateTotalTax = separateOtherTax + separateDividendTax;
 
   const saving = separateTotalTax - combinedTotalTax;

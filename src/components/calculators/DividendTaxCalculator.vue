@@ -14,10 +14,35 @@
                 <input id="fld-dividend-income" type="text" inputmode="decimal" v-model.number="dividendIncome" aria-label="全年股利所得" placeholder="輸入股利所得"
                     class="input-clean text-lg font-semibold tabular-nums">
             </div>
-            <div>
+            <div class="seg-control">
+                <button type="button" :aria-pressed="inputMode === 'net'" @click="inputMode = 'net'" :class="['seg-btn', inputMode === 'net' ? 'seg-btn-active' : '']">直接填淨額</button>
+                <button type="button" :aria-pressed="inputMode === 'salary'" @click="inputMode = 'salary'" :class="['seg-btn', inputMode === 'salary' ? 'seg-btn-active' : '']">用年薪估算</button>
+            </div>
+            <div v-if="inputMode === 'net'">
                 <label for="fld-other-net" class="block text-xs font-medium text-ink-400 mb-1.5">股利以外的綜合所得淨額（元）</label>
                 <input id="fld-other-net" type="text" inputmode="decimal" v-model.number="otherNetIncome" aria-label="股利以外的綜合所得淨額" placeholder="輸入綜合所得淨額"
                     class="input-clean text-lg font-semibold tabular-nums">
+            </div>
+            <div v-else class="space-y-3">
+                <div>
+                    <label for="fld-annual-salary" class="block text-xs font-medium text-ink-400 mb-1.5">全年薪資合計（元，不含股利）</label>
+                    <input id="fld-annual-salary" type="text" inputmode="decimal" v-model.number="annualSalary" aria-label="全年薪資合計" class="input-clean text-lg font-semibold tabular-nums">
+                </div>
+                <div class="seg-control">
+                    <button type="button" :aria-pressed="!married" @click="married = false" :class="['seg-btn', !married ? 'seg-btn-active' : '']">單身</button>
+                    <button type="button" :aria-pressed="married" @click="married = true" :class="['seg-btn', married ? 'seg-btn-active' : '']">夫妻合併申報</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="fld-dependents" class="block text-xs font-medium text-ink-400 mb-1.5">扶養人數</label>
+                        <input id="fld-dependents" type="text" inputmode="numeric" v-model.number="dependents" aria-label="扶養人數" class="input-clean text-lg font-semibold tabular-nums">
+                    </div>
+                    <div>
+                        <label for="fld-earners" class="block text-xs font-medium text-ink-400 mb-1.5">有薪資的人數（1–2）</label>
+                        <input id="fld-earners" type="text" inputmode="numeric" v-model.number="salaryEarners" aria-label="有薪資的人數" class="input-clean text-lg font-semibold tabular-nums">
+                    </div>
+                </div>
+                <p class="text-sm text-ink-500">估算淨額 <strong class="tabular-nums">${{ fmt(estimatedNet) }}</strong>（{{ taxYear }} 年度免稅額每人 {{ taxYear === '114' ? '97,000' : '101,000' }}、標扣依身分、薪扣每人上限 {{ taxYear === '114' ? '218,000' : '227,000' }}；扶養未成年子女或年滿 70 歲者免稅額加成 50% 未計入、未含列舉與其他特別扣除，淨額會高估）</p>
             </div>
             <p class="text-sm leading-relaxed text-ink-500">股利填扣繳憑單 54C 那一欄（國內股利或盈餘所得）。ETF 配息只填 54C 那一塊：通知書上的 76（已實現資本利得）個人停徵所得稅、71（海外所得）不併入綜所稅，兩塊都不要算進來。</p>
             <p class="text-sm leading-relaxed text-ink-500">綜合所得淨額＝全年所得扣掉免稅額與各項扣除額之後的數字，不含股利。不知道數字多少，先用<a href="/tools/income-tax-calculator" class="font-medium text-[#1D4B34] underline underline-offset-2">綜合所得稅試算</a>算不含股利的淨額，再回來填。</p>
@@ -91,13 +116,21 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
-import { calculateDividendTax } from '../../utils/calculators/dividendTax';
+import { calculateDividendTax, dividendFlipThreshold, estimateOtherNetFromSalary } from '../../utils/calculators/dividendTax';
 
 const taxYear = ref('115')
-const dividendIncome = ref(200000)
-const otherNetIncome = ref(800000)
+const dividendIncome = ref(1000000)
+const otherNetIncome = ref(1000000)
+const inputMode = ref('net')
+const annualSalary = ref(1500000)
+const married = ref(false)
+const dependents = ref(0)
+const salaryEarners = ref(1)
+const estimatedNet = computed(() => estimateOtherNetFromSalary({ annualSalary: annualSalary.value, married: married.value, dependents: dependents.value, salaryEarners: salaryEarners.value }, taxYear.value))
+const effectiveOtherNet = computed(() => inputMode.value === 'salary' ? estimatedNet.value : otherNetIncome.value)
 
-const result = computed(() => calculateDividendTax(dividendIncome.value, otherNetIncome.value, taxYear.value))
+const result = computed(() => calculateDividendTax(dividendIncome.value, effectiveOtherNet.value, taxYear.value))
+const flipThreshold = computed(() => dividendFlipThreshold(effectiveOtherNet.value, taxYear.value))
 
 const verdictLabel = computed(() => {
     if (result.value.recommendation === 'combined') return '合併計稅省'
@@ -128,6 +161,9 @@ const jumpThresholdLabel = computed(() => {
 const insight = computed(() => {
     const parts = []
     const r = result.value
+    parts.push(flipThreshold.value === 0
+        ? `判斷：你的邊際稅率已是 40%，股利邊際上分開 28% 較省（合併實質稅率 31.5%，金額小到元以下捨去時可能打平）。假設：${r.taxYear} 年度級距、股利全戶合計、未計夫妻薪資分開計稅。`
+        : `判斷：其他淨額 $${fmt(r.otherNetIncome)}（邊際稅率 ${pct(r.marginalRateBefore)}）下，股利要超過約 $${fmt(flipThreshold.value)}，分開 28% 才開始贏；你現在股利 $${fmt(r.dividendIncome)}，${r.recommendation === 'combined' ? '還在合併划算區' : r.recommendation === 'separate' ? '已過翻盤門檻' : '剛好打平'}。假設：${r.taxYear} 年度級距、股利全戶合計、抵減上限整戶共用 8 萬元、未計夫妻薪資分開計稅。`)
     if (r.dividendIncome <= 0) {
         parts.push('股利是 0 元，兩種算法稅額完全一樣；有股利再回來比。')
         return parts

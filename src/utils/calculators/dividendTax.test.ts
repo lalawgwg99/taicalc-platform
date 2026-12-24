@@ -37,7 +37,8 @@ describe('calculateDividendTax', () => {
 
   it('抵減上限 8 萬元邊界：股利 90 萬抵 76,500；941,176 元抵滿 8 萬元；再多也不超過', () => {
     expect(calculateDividendCredit(900_000)).toBe(76_500);
-    expect(calculateDividendCredit(941_176)).toBe(80_000);
+    expect(calculateDividendCredit(941_176)).toBe(79_999); // 無條件捨去：941,176×8.5%=79,999.96→79,999
+    expect(calculateDividendCredit(941_177)).toBe(80_000);
     expect(calculateDividendCredit(2_000_000)).toBe(80_000);
     expect(DIVIDEND_CREDIT_CAP_DIVIDEND).toBe(941_177);
     expect(calculateDividendTax(900_000, 500_000, '115').creditCapped).toBe(false);
@@ -133,5 +134,49 @@ describe('calculateDividendTax', () => {
     expect(calculateDividendTax(NaN, 500_000, '115').dividendIncome).toBe(0);
     expect(calculateDividendTax(-100_000, -50_000, '115').combinedTotalTax).toBe(0);
     expect(calculateDividendTax(100_000, 500_000, '115').taxYear).toBe('115');
+  });
+});
+
+// 黃金測試（2026-12-24 新增，期望值手算、非工具輸出）：
+// 翻盤門檻手算（115 年度）：其他淨額 100 萬，股利 D 大到併入淨額進 40% 級距後
+// 合併總稅＝0.4×(100萬＋D)−949,100−80,000；分離總稅＝77,300＋0.28D。
+// 兩式相等：0.12D＝706,300 → D＝5,886,666.7，應納稅額元以下無條件捨去（申報書明文）後
+// D＝5,886,670 起分離開始贏。淨額 300 萬同理
+// 0.12D＝299,000 → 約 249 萬；400 萬約 166 萬，與提案門檻表一致。
+// 年薪換算手算：單身年薪 100 萬−免稅 101,000−標扣 136,000−薪扣 227,000＝536,000。
+// 夫妻雙薪年薪合計 200 萬扶養 1 人：200萬−303,000−272,000−454,000＝971,000。
+import { dividendFlipThreshold, estimateOtherNetFromSalary } from './dividendTax';
+describe('dividendFlipThreshold 黃金門檻', () => {
+  it('其他淨額 100 萬：股利 5,886,670 元起分開贏', () => {
+    expect(dividendFlipThreshold(1_000_000, '115')).toBe(5_886_670);
+    expect(calculateDividendTax(5_886_669, 1_000_000, '115').saving).toBeGreaterThanOrEqual(0);
+    expect(calculateDividendTax(5_886_670, 1_000_000, '115').saving).toBeLessThan(0);
+  });
+  it('其他淨額 300 萬／400 萬門檻約 249 萬／166 萬', () => {
+    expect(dividendFlipThreshold(3_000_000, '115')).toBe(2_491_673);
+    expect(dividendFlipThreshold(4_000_000, '115')).toBe(1_658_335);
+  });
+  it('邊際稅率已 40%（淨額逾 519 萬）門檻 0', () => {
+    expect(dividendFlipThreshold(5_200_000, '115')).toBe(0);
+  });
+  it('股利 0 兩種一樣；抵減剛好吃滿 941,177 元封頂 8 萬', () => {
+    expect(calculateDividendTax(0, 800_000, '115').saving).toBe(0);
+    expect(calculateDividendCredit(941_177)).toBe(80_000);
+    expect(calculateDividendTax(941_177, 0, '115').combinedTotalTax).toBe(-9_759);
+  });
+  it('範例：淨額 100 萬、股利 100 萬合併省 190,400', () => {
+    const r = calculateDividendTax(1_000_000, 1_000_000, '115');
+    expect(r.combinedTotalTax).toBe(166_900);
+    expect(r.separateTotalTax).toBe(357_300);
+    expect(r.saving).toBe(190_400);
+  });
+});
+describe('estimateOtherNetFromSalary', () => {
+  it('單身年薪 100 萬淨額 536,000', () => {
+    expect(estimateOtherNetFromSalary({ annualSalary: 1_000_000, married: false, dependents: 0, salaryEarners: 1 })).toBe(536_000);
+  });
+  it('夫妻雙薪 200 萬扶養 1 人淨額 971,000；低薪不為負', () => {
+    expect(estimateOtherNetFromSalary({ annualSalary: 2_000_000, married: true, dependents: 1, salaryEarners: 2 })).toBe(971_000);
+    expect(estimateOtherNetFromSalary({ annualSalary: 400_000, married: false, dependents: 0, salaryEarners: 1 })).toBe(0);
   });
 });

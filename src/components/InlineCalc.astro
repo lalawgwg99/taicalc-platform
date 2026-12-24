@@ -228,6 +228,19 @@ const REGISTRY: Record<string, {
     saveName: '國定假日出勤工資試算（文章內嵌）',
     note: '月薪制：國定假日出勤 8 小時內，月薪已含當日工資，雇主再加發 1 日工資（月薪÷30）；週六休息日出勤 8 小時依勞基法第 24 條分段（前 2 小時 4/3、後 6 小時 5/3）。勞動部 2026 年 12 月 18 日新聞稿範例：月薪 36,000 元國定假日出勤加發 1,200 元、週六出勤 1,900 元。實際以工資結構與班表約定為準。',
   },
+  'dividend-tax': {
+    title: '先算你自己的：股利合併還是分開，哪個省',
+    hint: '第一格填全年股利（扣繳憑單 54C），第二格填股利以外的綜合所得淨額，馬上看合併計稅跟分開 28% 哪個省、差多少，不用跳頁。',
+    inputLabel: '全年股利（54C）',
+    unit: '元',
+    defaultValue: 1000000,
+    step: '10000',
+    second: { inputLabel: '其他所得淨額', unit: '元', defaultValue: 1000000, step: '10000' },
+    toolHref: '/tools/dividend-tax-calculator',
+    toolLabel: '用年薪估算淨額＋翻盤門檻完整版 →',
+    saveName: '股利合併分開試算（文章內嵌）',
+    note: '115 年度級距（61 萬 5%、138 萬 12%、277 萬 20%、519 萬 30%、逾 519 萬 40%）：合併計稅股利併入綜所、抵減股利×8.5%（每戶上限 8 萬元，股利約 94.1 萬元抵滿，抵不完可退稅）；分開計稅股利×28%（所得稅法第 15 條第 4、5 項）。股利是全戶合計，ETF 配息只填 54C 那一塊；選分開就不能用長照與房屋租金特別扣除，實際以國稅局核定為準。',
+  },
   'donation': {
     title: '先算你自己的：這筆捐款實際省多少稅',
     hint: '第一格填今年打算捐的金額，第二格填其他列舉扣除合計（保險費、醫藥費、房貸利息等，預設 140,000 元是「已經贏過標準扣除額」的示範）。捐款要先讓列舉合計贏過單身標準扣除額 136,000 元，超過的部分才真的少繳稅。',
@@ -362,6 +375,16 @@ else if (type === 'foreign-caregiver') {
   const satPay = Math.round((salary / 30 / 8) * (2 * 4 / 3 + 6 * 5 / 3));
   resultMain = `國定假日上班多領 ${dayPay.toLocaleString('zh-TW')} 元`;
   resultSub = `月薪 ${salary.toLocaleString('zh-TW')} 元÷30＝1 日工資；國定假日出勤 2 天共多領 ${(dayPay * 2).toLocaleString('zh-TW')} 元，週六休息日出勤 8 小時另計 ${satPay.toLocaleString('zh-TW')} 元`;
+} else if (type === 'dividend-tax') {
+  const div = Math.max(0, start);
+  const other = Math.max(0, start2);
+  const taxOf = (net: number) => net <= 0 ? 0 : net <= 610000 ? Math.floor(net * 0.05) : net <= 1380000 ? Math.floor(net * 0.12 - 42700) : net <= 2770000 ? Math.floor(net * 0.2 - 153100) : net <= 5190000 ? Math.floor(net * 0.3 - 430100) : Math.floor(net * 0.4 - 949100);
+  const credit = Math.min(80000, Math.floor(div * 0.085));
+  const combined = taxOf(other + div) - credit;
+  const separate = taxOf(other) + Math.floor(div * 0.28);
+  const saving = separate - combined;
+  resultMain = saving > 0 ? `合併計稅省 ${saving.toLocaleString('zh-TW')} 元` : saving < 0 ? `分開計稅省 ${(-saving).toLocaleString('zh-TW')} 元` : '兩種算法一樣';
+  resultSub = `股利 ${div.toLocaleString('zh-TW')} 元、其他淨額 ${other.toLocaleString('zh-TW')} 元：合併總稅 ${combined.toLocaleString('zh-TW')} 元（抵減 ${credit.toLocaleString('zh-TW')} 元），分開總稅 ${separate.toLocaleString('zh-TW')} 元`;
 } else if (type === 'donation') {
   const donation = Math.max(0, start);
   const other = Math.max(0, start2);
@@ -724,6 +747,24 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
         };
         ordersInput.addEventListener('input', updateDelivery);
         daysInput.addEventListener('input', updateDelivery);
+      } else if (type === 'dividend-tax') {
+        var divInput = root.querySelector('.inline-calc-input');
+        var divOtherInput = root.querySelector('[data-second-input]');
+        var updateDiv = function () {
+          var div = Math.max(0, Number(divInput.value) || 0);
+          var other = Math.max(0, Number(divOtherInput.value) || 0);
+          var taxOf = function (net) { return net <= 0 ? 0 : net <= 610000 ? Math.floor(net * 0.05) : net <= 1380000 ? Math.floor(net * 0.12 - 42700) : net <= 2770000 ? Math.floor(net * 0.2 - 153100) : net <= 5190000 ? Math.floor(net * 0.3 - 430100) : Math.floor(net * 0.4 - 949100); };
+          var credit = Math.min(80000, Math.floor(div * 0.085));
+          var combined = taxOf(other + div) - credit;
+          var separate = taxOf(other) + Math.floor(div * 0.28);
+          var saving = separate - combined;
+          main.textContent = saving > 0 ? '合併計稅省 ' + fmt(saving) + ' 元' : saving < 0 ? '分開計稅省 ' + fmt(-saving) + ' 元' : '兩種算法一樣';
+          sub.textContent = '股利 ' + fmt(div) + ' 元、其他淨額 ' + fmt(other) + ' 元：合併總稅 ' + fmt(combined) + ' 元（抵減 ' + fmt(credit) + ' 元），分開總稅 ' + fmt(separate) + ' 元';
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        };
+        divInput.addEventListener('input', updateDiv);
+        divOtherInput.addEventListener('input', updateDiv);
       } else if (type === 'donation') {
         var donationInput = root.querySelector('.inline-calc-input');
         var otherInput = root.querySelector('[data-second-input]');
