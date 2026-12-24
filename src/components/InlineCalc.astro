@@ -254,6 +254,18 @@ const REGISTRY: Record<string, {
     saveName: '捐款節稅試算（文章內嵌）',
     note: '單身、115 年度（2026 年捐款，2027 年 5 月申報）口徑：標準扣除額 136,000 元（有配偶 272,000 元，試算未含）。一般捐贈列舉上限為綜合所得總額 20%，對政府捐獻與國防、勞軍捐贈無上限（所得稅法第 17 條）；這裡未套 20% 上限，捐大額先用完整版確認。省稅金額＝實際多扣金額×你的適用稅率；若你還在領基本生活費差額，列舉增加會同步縮小差額、實際省稅跟這裡不同，跨級距時也一樣，都以完整版為準。',
   },
+  'civil-raise': {
+    title: '先算你自己的：調薪 4% 後每月多多少',
+    hint: '輸入你現在的月待遇（俸額加專業加給，主管再加主管加給），馬上看通案調增 4% 後每月多多少、一年多多少，不用跳頁。',
+    inputLabel: '現在月待遇',
+    unit: '元',
+    defaultValue: 50000,
+    step: '1000',
+    toolHref: '/tools/salary-calculator',
+    toolLabel: '對照實拿與扣款完整版 →',
+    saveName: '軍公教調薪 4% 試算（文章內嵌）',
+    note: '通案調增 4% 以現行月待遇粗算（俸額與加給逐項調整後加總，實際差一點，以機關薪資單為準）；不含 2026 年 7 月起專業／主管加給各多 2,000 元那一筆。經費編入 116 年度總預算，待立法院三讀並經總統公布後自 2027 年 1 月 1 日實施，入帳時間以人事行政總處與服務機關公告為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -406,6 +418,11 @@ else if (type === 'foreign-caregiver') {
   const money = (n: number) => (Math.round(n * 10) / 10).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
   resultMain = `月收入下限 ${money(totalOrders * 47.1)} 元`;
   resultSub = `每天 ${orders} 單 × 每月 ${days} 天＝${totalOrders.toLocaleString('zh-TW')} 單，47.1 元 × ${totalOrders.toLocaleString('zh-TW')} 單；比舊制 45 元每月多 ${money(totalOrders * 2.1)} 元（每單多 2.1 元）。這是全跑短程保底單的下限，實際含時間換算與獎勵通常更高。`;
+} else if (type === 'civil-raise') {
+  const pay = Math.max(0, start);
+  const raise = Math.round(pay * 0.04);
+  resultMain = `每月多 ${raise.toLocaleString('zh-TW')} 元`;
+  resultSub = `月待遇 ${pay.toLocaleString('zh-TW')} 元調增 4% 後約 ${(pay + raise).toLocaleString('zh-TW')} 元，一年多領約 ${(raise * 12).toLocaleString('zh-TW')} 元（不含加給各多 2,000 元那一筆；待總預算三讀公布後 2027 年 1 月 1 日實施）`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -865,6 +882,21 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           var day = 1800 + Math.max(0, km - 10) * 60;
           main.textContent = '白天 ' + fmt(day) + ' 元';
           sub.textContent = '拖 ' + fmt(km) + ' 公里：基本費 1,800 元' + (km > 10 ? '＋超過 10 公里 ' + fmt(km - 10) + ' 公里 × 60 元' : '（10 公里內）') + '；夜間加 500 元，合計 ' + fmt(day + 500) + ' 元';
+          interact();
+        });
+            } else if (type === 'civil-raise') {
+        var input6 = root.querySelector('.inline-calc-input');
+        input6.addEventListener('input', function () {
+          var pay = Math.max(0, Number(input6.value) || 0);
+          if (pay <= 0) {
+            main.textContent = '輸入月待遇看每月多多少';
+            sub.textContent = '還沒填，先填現在的月待遇。';
+            interact();
+            return;
+          }
+          var raise = Math.round(pay * 0.04);
+          main.textContent = '每月多 ' + fmt(raise) + ' 元';
+          sub.textContent = '月待遇 ' + fmt(pay) + ' 元調增 4% 後約 ' + fmt(pay + raise) + ' 元，一年多領約 ' + fmt(raise * 12) + ' 元（不含加給各多 2,000 元那一筆；待總預算三讀公布後 2027 年 1 月 1 日實施）';
           interact();
         });
       } else if (type === 'child-allowance') {
