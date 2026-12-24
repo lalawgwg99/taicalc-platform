@@ -123,8 +123,8 @@
         <Metric :label="debtResult.monthlySavings >= 0 ? '每月少付' : '每月多付'" :value="currency(Math.abs(debtResult.monthlySavings))" :tone="debtResult.monthlySavings >= 0 ? 'good' : 'bad'" />
         <Metric label="繼續繳總利息" :value="currency(debtResult.currentInterest)" />
         <Metric label="整合總利息＋費用" :value="debtResult.newTermValid ? currency(debtResult.newCosts) : '—'" />
-        <Metric v-if="debtResult.newTermValid && debtPlan.extra > 0" label="多還幾時能還完" :value="duration(debtResult.extraMonths)" />
-        <Metric v-if="debtResult.newTermValid && debtPlan.extra > 0" label="多還可省利息" :value="currency(debtResult.extraSavings)" tone="good" />
+        <Metric v-if="debtResult.newTermValid && debtResult.balance > 0 && debtPlan.extra > 0" label="多還幾時能還完" :value="duration(debtResult.extraMonths)" />
+        <Metric v-if="debtResult.newTermValid && debtResult.balance > 0 && debtPlan.extra > 0" label="多還可省利息" :value="currency(debtResult.extraSavings)" tone="good" />
         <DecisionChart title="每月還款比較" caption="柱子越短，每個月壓力越小" kind="columns" :items="debtChartItems" />
         <div v-if="debtResult.hasBroken" class="result-callout">有筆債務的月付連本金都 cover 不了，請檢查餘額、期數、月付是不是填錯。</div>
       </ResultPanel>
@@ -737,14 +737,16 @@ const debtResult = computed(() => calculateDebtConsolidation(debts, debtPlan.rat
 const debtChartItems = computed(() => [
   { label: '目前月付', value: debtResult.value.currentPayment },
   ...(debtResult.value.newTermValid ? [{ label: '整合後', value: debtResult.value.newPayment }] : []),
-  ...(debtResult.value.newTermValid && debtPlan.extra > 0 ? [{ label: '加速還款', value: debtResult.value.newPayment + debtPlan.extra, color: '#e8b26f' }] : []),
+  ...(debtResult.value.newTermValid && debtResult.value.balance > 0 && debtPlan.extra > 0 ? [{ label: '加速還款', value: debtResult.value.newPayment + debtPlan.extra, color: '#e8b26f' }] : []),
 ].map((item) => ({ ...item, displayValue: compactCurrency(item.value) })));
 const debtInsight = computed(() => {
   const r = debtResult.value;
   if (!r.newTermValid) return '請輸入整合後新期限（至少 1 年），整合後月付與總成本才會算出來。';
   if (r.hasBroken) return '有筆債務月付連本金都 cover 不了，先檢查數字有沒有填錯。';
+  if (!(r.balance > 0)) return '先填至少一筆債務的餘額、剩餘期數和目前月付，整合前後才有得比。';
   if (r.monthlySavings > 0 && r.totalCostDiff <= 0) return '每月輕鬆、總成本也沒變多，這整合划算。辦之前還是要看綁約期和總費用年百分率。';
   if (r.monthlySavings > 0) return '每月少付，但總成本變多了（期限拉長）。拿現金流換總利息，值不值得看你現在的壓力。';
+  if (r.totalCostDiff < 0) return '每月要多付一點，但總成本變少了。現金流撐得住，這種整合反而划算；辦之前還是要看綁約期和總費用年百分率。';
   return '整合後每月沒比較輕鬆，總成本也沒少，這方案不用考慮。';
 });
 const laborPension = reactive({ averageInsuredSalary: 45_800, insuredYears: 30, claimAge: 65, lumpSumEligible: true });

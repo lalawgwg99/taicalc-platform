@@ -128,6 +128,17 @@ describe('debtSnowball 引擎', () => {
     expect(growing.snowball.payoffMonths).toEqual([null]);
   });
 
+  it('利率 0、最低應繳 0：利息為 0，不可誤報「付不出利息、越滾越大」', () => {
+    const result = compareSnowballAvalanche(
+      [{ name: '親友借款', balance: 100000, annualRate: 0, minPayment: 0 }],
+      5000,
+    );
+    expect(result.snowball.growingDebts).toEqual([]);
+    expect(result.avalanche.growingDebts).toEqual([]);
+    expect(result.snowball.months).toBe(20);
+    expect(result.snowball.totalInterest).toBe(0);
+  });
+
   it('最低應繳為 0 的筆數：多還金額仍會輪到它，不會卡死', () => {
     const result = compareSnowballAvalanche(
       [

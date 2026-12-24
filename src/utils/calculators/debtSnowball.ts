@@ -52,7 +52,7 @@ function simulate(
 
   const initialBalance = active.reduce((sum, debt) => sum + debt.balance, 0);
   const growingDebts = active
-    .filter((debt) => debt.minPayment <= (debt.balance * debt.annualRate) / 100 / 12)
+    .filter((debt) => debt.annualRate > 0 && debt.minPayment <= (debt.balance * debt.annualRate) / 100 / 12)
     .map((debt) => debt.name);
 
   if (active.length === 0) {

@@ -165,7 +165,8 @@ export function calculateDebtConsolidation(
   const currentInterest = good.reduce((sum, d) => sum + d.totalInterest, 0);
   const currentMonths = good.length ? Math.max(...good.map(d => d.months)) : 0;
 
-  const safeNewRate = Math.min(100, fin(newRate));
+  // 新貸款年利率上限 16%（民法第 205 條，超過部分約定無效），與信貸試算同口徑
+  const safeNewRate = Math.min(16, fin(newRate));
   const newTermValid = Number.isFinite(newYears) && newYears > 0;
   const newMonths = newTermValid ? Math.max(1, Math.min(MAX_LOAN_MONTHS, Math.round(newYears * 12))) : 0;
   const newPayment = newTermValid ? monthlyPayment(balance, safeNewRate, newMonths) : 0;

@@ -366,4 +366,23 @@ describe('巡檢回歸 2026-12-16 債務整合輸入守衛', () => {
     expect(huge.currentMonths).toBe(600);
     expect(huge.currentInterest).toBe(9500 * 600 - 300000);
   });
+
+  it('新貸款年利率封頂 16%（民法第 205 條），填 99% 與填 16% 結果相同', () => {
+    const debts = [{ balance: 500000, months: 36, payment: 16000 }];
+    const over = calculateDebtConsolidation(debts, 99, 5, 0, 0, 0);
+    const cap = calculateDebtConsolidation(debts, 16, 5, 0, 0, 0);
+    expect(over.newPayment).toBe(cap.newPayment);
+    expect(over.newInterest).toBe(cap.newInterest);
+  });
+
+  it('月付微升但總成本大降：monthlySavings 為負、totalCostDiff 為負（判斷句不可誤判不用考慮）', () => {
+    // 卡債 10 萬、月付 3,000、剩 40 期（總利息 20,000）；6%、36 期整合月付 3,042、總利息 9,519
+    const res = calculateDebtConsolidation(
+      [{ balance: 100000, months: 40, payment: 3000 }],
+      6, 3, 0, 0, 0,
+    );
+    expect(res.newPayment).toBe(3042);
+    expect(res.monthlySavings).toBeLessThan(0);
+    expect(res.totalCostDiff).toBeLessThan(0);
+  });
 });
