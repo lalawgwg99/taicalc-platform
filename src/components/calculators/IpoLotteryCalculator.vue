@@ -38,6 +38,11 @@
                     <input id="fld-ipo-interest" type="text" inputmode="decimal" v-model.number="annualRatePct" aria-label="資金年利率" placeholder="2"
                         class="input-clean font-semibold tabular-nums">
                 </div>
+                <div>
+                    <label for="fld-ipo-discount" class="block text-xs font-medium text-ink-400 mb-1.5">賣出手續費折扣（折）</label>
+                    <input id="fld-ipo-discount" type="text" inputmode="decimal" v-model.number="feeDiscount" aria-label="賣出手續費折扣" placeholder="6"
+                        class="input-clean font-semibold tabular-nums">
+                </div>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button type="button" @click="applyHanCe"
@@ -70,12 +75,13 @@
             />
             <ResultReceipt
                 title="怎麼算出來的"
-                subtitle="中籤率 × 價差 − 手續費 − 機會成本"
+                subtitle="中籤率 × 中籤損益 − (1 − 中籤率) × 未中籤損失"
                 main-label="中籤率"
                 :main-value="`${winRatePct || 0}%`"
                 :rows="[
                     { label: '價差', value: signed(result.spread), tone: result.spread >= 0 ? 'growth' : 'tax' },
-                    { label: '手續費', value: '−$70', tone: 'tax' },
+                    { label: '申購費用（中籤全付）', value: '−$70', tone: 'tax' },
+                    { label: '賣出手續費＋證交稅', value: `−$${fmt(result.sellFee + result.sellTax)}`, tone: 'tax' },
                     { label: '機會成本', value: `−$${fmt(result.opportunityCost)}`, tone: 'tax' },
                 ]"
             />
@@ -117,6 +123,7 @@ const sellPrice = ref(120)
 const winRatePct = ref(5)
 const frozenDays = ref(5)
 const annualRatePct = ref(2)
+const feeDiscount = ref(6)
 
 const result = computed(() => calculateIpoLottery({
     issuePrice: issuePrice.value,
@@ -125,6 +132,7 @@ const result = computed(() => calculateIpoLottery({
     winRatePct: winRatePct.value,
     frozenDays: frozenDays.value,
     annualRatePct: annualRatePct.value,
+    feeDiscount: feeDiscount.value,
 }))
 
 const verdictText = computed(() =>
@@ -148,16 +156,16 @@ const insight = computed(() => {
     const parts = []
     parts.push(`結論：${verdictText.value}。期望值 ${signed(result.value.expectedValue)} 元是「每抽一次平均賺或賠多少」，不是保證。`)
     if (result.value.spread > 0) {
-        parts.push(`中籤賣出價差 $${fmt(result.value.spread)}，扣 70 元手續費與 $${fmt(result.value.opportunityCost)} 機會成本，中籤賺 $${fmt(result.value.winProfit)}。`)
+        parts.push(`中籤賣出價差 $${fmt(result.value.spread)}，扣 70 元申購費用、賣出手續費與證交稅 $${fmt(result.value.sellFee + result.value.sellTax)}、$${fmt(result.value.opportunityCost)} 機會成本，中籤賺 $${fmt(result.value.winProfit)}。`)
     } else if (result.value.spread < 0) {
         parts.push(`預期賣出價低於承銷價（破發），中籤反而賠 $${fmt(Math.abs(result.value.winProfit))}；巨虹 45.6 元抽到、33.1 元掛牌就是前車之鑑。`)
     } else {
-        parts.push('預期賣出價等於承銷價，沒有價差，中籤只剩手續費與機會成本要賠。')
+        parts.push('預期賣出價等於承銷價，沒有價差，中籤只剩申購費用、賣出費稅與機會成本要賠。')
     }
     if ((winRatePct.value || 0) < 1) {
         parts.push(`中籤率不到 1%，幾乎等於沒抽到；期望值幾乎全靠價差撐，價差不夠大就不用抽。`)
     }
-    parts.push(`損益平衡賣出價 ${breakEvenDisplay.value}：賣在這個價錢以上，中籤才賺錢；以下就是賠（承銷價＋每股分攤的 70 元手續費與機會成本）。`)
+    parts.push(`損益平衡賣出價 ${breakEvenDisplay.value}：賣在這個價錢以上，中籤才賺錢；以下就是賠（已含 70 元申購費用、賣出手續費與證交稅、機會成本）。`)
     parts.push(`申購前戶頭要先有 $${fmt(result.value.prepaid)}（承銷價×股數＋70 元），餘額不足會變不合格件。`)
     return parts
 })
@@ -178,4 +186,5 @@ watch(sellPrice, (v) => { if (v < 0) sellPrice.value = 0; if (v > 100000) sellPr
 watch(winRatePct, (v) => { if (v < 0) winRatePct.value = 0; if (v > 100) winRatePct.value = 100 })
 watch(frozenDays, (v) => { if (v < 0) frozenDays.value = 0; if (v > 365) frozenDays.value = 365 })
 watch(annualRatePct, (v) => { if (v < 0) annualRatePct.value = 0; if (v > 30) annualRatePct.value = 30 })
+watch(feeDiscount, (v) => { if (v < 0) feeDiscount.value = 0; if (v > 10) feeDiscount.value = 10 })
 </script>

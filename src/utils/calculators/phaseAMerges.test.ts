@@ -48,19 +48,19 @@ describe('Phase A 車貸 → 買車頁（?mode=loan）', () => {
 });
 
 describe('Phase A 新股抽籤 → 股票頁（?mode=ipo）', () => {
-  it('漢測案例：預扣 2,250,070、中籤損益 2,479,314、期望值 6,506', () => {
+  it('漢測案例：預扣 2,250,070、中籤損益 2,461,080（扣賣出費稅）、期望值 6,503', () => {
     const r = calculateIpoLottery({ issuePrice: 2250, sellPrice: 4730, shares: 1000, winRatePct: 0.29, frozenDays: 5, annualRatePct: 2 });
     expect(r.prepaid).toBe(2250070);
-    expect(r.winProfit).toBe(2479314);
-    expect(r.loseLoss).toBe(686);
-    expect(r.expectedValue).toBe(6506);
+    expect(r.winProfit).toBe(2461080);
+    expect(r.loseLoss).toBe(636);
+    expect(r.expectedValue).toBe(6503);
   });
 
-  it('巨虹破發案例：中籤損益 −12,583、期望值 −1,333', () => {
+  it('巨虹破發案例：中籤損益 −12,710、期望值 −1,301', () => {
     const r = calculateIpoLottery({ issuePrice: 45.6, sellPrice: 33.1, shares: 1000, winRatePct: 10, frozenDays: 5, annualRatePct: 2 });
     expect(r.prepaid).toBe(45670);
-    expect(r.winProfit).toBe(-12583);
-    expect(r.expectedValue).toBe(-1333);
+    expect(r.winProfit).toBe(-12710);
+    expect(r.expectedValue).toBe(-1301);
   });
 });
 
