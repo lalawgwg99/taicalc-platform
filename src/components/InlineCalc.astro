@@ -450,8 +450,11 @@ else if (type === 'foreign-caregiver') {
   const salary = Math.max(0, start);
   const pay14 = Math.round((salary / 30) * 98);
   const pay8 = Math.round((salary / 30) * 56);
+  // 半薪與生育工具頁同公式（月薪÷30×98×0.5 後四捨五入），不可用全薪結果再除以 2：
+  // 月薪 40,000 時半薪 65,333 元，除以 2 會多 1 元（2026-12-25 巡檢第 8 組）
+  const pay14Half = Math.round((salary / 30) * 98 * 0.5);
   resultMain = `產假 14 週全薪約 ${pay14.toLocaleString('zh-TW')} 元`;
-  resultSub = `舊制 8 週約 ${pay8.toLocaleString('zh-TW')} 元，新制多 42 天、多領約 ${(pay14 - pay8).toLocaleString('zh-TW')} 元；任職未滿 6 個月減半，約 ${Math.round(pay14 / 2).toLocaleString('zh-TW')} 元`;
+  resultSub = `舊制 8 週約 ${pay8.toLocaleString('zh-TW')} 元，新制多 42 天、多領約 ${(pay14 - pay8).toLocaleString('zh-TW')} 元；任職未滿 6 個月減半，約 ${pay14Half.toLocaleString('zh-TW')} 元`;
 } else if (type === 'holiday-pay') {
   const salary = Math.max(0, start);
   const dayPay = Math.round(salary / 30);
@@ -826,8 +829,9 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           }
           var pay14 = Math.round((salary / 30) * 98);
           var pay8 = Math.round((salary / 30) * 56);
+          var pay14Half = Math.round((salary / 30) * 98 * 0.5);
           main.textContent = '產假 14 週全薪約 ' + fmt(pay14) + ' 元';
-          sub.textContent = '舊制 8 週約 ' + fmt(pay8) + ' 元，新制多 42 天、多領約 ' + fmt(pay14 - pay8) + ' 元；任職未滿 6 個月減半，約 ' + fmt(Math.round(pay14 / 2)) + ' 元';
+          sub.textContent = '舊制 8 週約 ' + fmt(pay8) + ' 元，新制多 42 天、多領約 ' + fmt(pay14 - pay8) + ' 元；任職未滿 6 個月減半，約 ' + fmt(pay14Half) + ' 元';
           interact();
         });
       } else if (type === 'holiday-pay') {

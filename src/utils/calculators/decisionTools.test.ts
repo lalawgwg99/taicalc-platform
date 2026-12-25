@@ -263,6 +263,16 @@ describe('2026-12-07 稽核回歸', () => {
     expect(r.incomeGap).toBe(49_920);
   });
 
+  it('育兒：津貼 60% 與補助 20% 分別算到元，與育嬰留停工具同口徑', () => {
+    // 投保 29,503：每月 round(17,701.8)+round(5,900.6)=17,702+5,901=23,603，
+    // 80% 一次算只有 23,602（2026-12-25 巡檢第 8 組抓到兩工具差 4 元/6 個月）
+    const r = calculateParentalBenefits({ insuredSalary: 29_503, parent1Months: 6, parent2Months: 0, childOrder: 3, allowanceMonths: 25, publicCare: false });
+    expect(r.leaveBenefit).toBe(141_618);
+    expect(r.allowanceTotal).toBe(175_000);
+    expect(r.total).toBe(316_618);
+    expect(r.incomeGap).toBe(0);
+  });
+
   it('育兒：收入缺口扣掉留停期間的育兒津貼，公托則不扣', () => {
     const r = calculateParentalBenefits({ insuredSalary: 40_000, parent1Months: 6, parent2Months: 6, childOrder: 1, allowanceMonths: 24, publicCare: false });
     expect(r.incomeGap).toBe(36_000);

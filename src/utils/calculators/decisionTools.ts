@@ -298,8 +298,9 @@ export function calculateParentalBenefits(input: {
   insuredSalary: number; parent1Months: number; parent2Months: number;
   childOrder: number; allowanceMonths: number; publicCare: boolean;
 }) {
-  // 平均月投保薪資上限 45,800 元（勞保分級表最高級），填月薪會高估給付
-  const insuredSalary = Math.min(fin(input.insuredSalary), LABOR_INSURANCE_MAX);
+  // 平均月投保薪資上限 45,800 元（勞保分級表最高級），填月薪會高估給付；
+  // 平均值先四捨五入至元（勞保條例第 19 條），與育嬰留停津貼工具同口徑
+  const insuredSalary = Math.min(Math.round(fin(input.insuredSalary)), LABOR_INSURANCE_MAX);
   const insuredSalaryCapped = fin(input.insuredSalary) > LABOR_INSURANCE_MAX;
   const p1 = Math.min(6, fin(input.parent1Months));
   const p2 = Math.min(6, fin(input.parent2Months));
@@ -307,7 +308,11 @@ export function calculateParentalBenefits(input: {
   const allowanceMonths = Math.min(25, fin(input.allowanceMonths));
   const allowanceCapped = fin(input.allowanceMonths) > 25;
   const childOrder = Math.max(1, Math.floor(input.childOrder || 1));
-  const leaveBenefit = insuredSalary * 0.8 * (p1 + p2);
+  // 津貼 60% 與政府補助 20% 分別算到元再相加（勞保條例施行細則第 55 條
+  // 角以下四捨五入），不可用 80% 一次算：投保 29,503 時每月 23,603 元，
+  // 80% 直算會少 1 元，與育嬰留停津貼工具對不起來（2026-12-25 巡檢第 8 組）
+  const leaveMonthly = Math.round(insuredSalary * 0.6) + Math.round(insuredSalary * 0.2);
+  const leaveBenefit = leaveMonthly * (p1 + p2);
   const allowanceMonthly = input.publicCare ? 0 : childOrder <= 1 ? 5000 : childOrder === 2 ? 6000 : 7000;
   // 留停期間同時領育兒津貼，收入缺口須扣掉重疊月份的津貼，否則高估（預設例：96,000→36,000）
   const leaveMonths = p1 + p2;
@@ -316,7 +321,7 @@ export function calculateParentalBenefits(input: {
     leaveBenefit: money(leaveBenefit), allowanceMonthly,
     allowanceTotal: money(allowanceMonthly * allowanceMonths),
     total: money(leaveBenefit + allowanceMonthly * allowanceMonths),
-    incomeGap: money(Math.max(0, insuredSalary * 0.2 * leaveMonths - allowanceDuringLeave)),
+    incomeGap: money(Math.max(0, (insuredSalary - leaveMonthly) * leaveMonths - allowanceDuringLeave)),
     appliedInsuredSalary: insuredSalary, insuredSalaryCapped, allowanceCapped,
     appliedAllowanceMonths: allowanceMonths,
   };

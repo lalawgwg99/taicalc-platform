@@ -235,7 +235,7 @@
           <label>育兒津貼月數<input v-model.number="parental.allowanceMonths" type="text" inputmode="decimal" min="0" max="25" class="input-clean"></label>
           <label class="check-field"><input v-model="parental.publicCare" type="checkbox"> 使用公共化托育</label>
           <p class="col-span-full text-[11px] text-ink-400 -mt-1">使用公共化托育時，育兒津貼不重複計。</p>
-          <p v-if="parental.parent1Months > 6 || parental.parent2Months > 6 || parental.allowanceMonths > 25" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">2026 年現行制度每人每胎最多請領 6 個月、育兒津貼發放至滿 2 歲當月最多 25 個月，超過的月數已按上限計算；2027 年 1 月 1 日起留停津貼預計改為雙親各請滿 6 個月後再加 3 個月（每人最長 9 個月，單方請領仍為 6 個月，施行日由行政院另定），屆時本工具會同步更新。</p>
+          <p v-if="parental.parent1Months > 6 || parental.parent2Months > 6 || parental.allowanceMonths > 25" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">2026 年現行制度每人每胎最多請領 6 個月、育兒津貼發放至滿 2 歲當月最多 25 個月，超過的月數已按上限計算；2027 年 1 月 1 日起留停津貼改為雙親各請滿 6 個月後再加 3 個月（每人最長 9 個月，單方請領仍為 6 個月；行政院已發布施行令、2027 年 1 月 1 日施行），屆時本工具會同步更新。</p>
           <p v-if="parentalResult.insuredSalaryCapped" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">平均月投保薪資上限為 45,800 元，已按上限計算（月薪高於上限時給付仍以 45,800 元為基準）。</p>
           <p class="col-span-full text-[11px] text-ink-400 -mt-1">合計為留停給付（請領月數）＋育兒津貼（發放月數）的總和，兩筆期間不同；留停期間的收入缺口已扣掉同時領的育兒津貼。</p>
         </div>
