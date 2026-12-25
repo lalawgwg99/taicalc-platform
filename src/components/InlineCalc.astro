@@ -17,6 +17,16 @@ import {
   calcSplitLaborPremium,
 } from '../data/calculators/taiwanInsurance';
 import { getPensionGrade } from '../utils/calculators/pensionGrade';
+import { calculateWithholdingTax, WITHHOLD_THRESHOLD, WITHHOLD_RATE } from '../utils/calculators/yearEndBonus';
+import { calcElectricityCostSummary, SUMMER_ELECTRICITY_RATES, MINIMUM_MONTHLY_CHARGE } from '../utils/calculators/electricity';
+import {
+  calculateProgressiveIncomeTax,
+  getIncomeTaxBracket,
+  TAX_BRACKETS,
+  EXEMPTION_PER_PERSON,
+  STANDARD_DEDUCTION_SINGLE,
+  SALARY_SPECIAL_MAX,
+} from '../data/calculators/taiwanIncomeTax';
 
 interface Props {
   type: string;
@@ -112,7 +122,7 @@ const REGISTRY: Record<string, {
     toolHref: '/tools/etf-dividend-calculator?sh=10000&dps=1&freq=2',
     toolLabel: '連一年配息與配息率一起算 →',
     saveName: 'ETF 配息試算（文章內嵌）',
-    note: '這裡算單次配息：單次達 20,000 元（含）整筆扣 2.11% 補充保費（計費上限 1,000 萬元），未達不扣；以整筆都是股利所得（54C）估算，實際只扣 54C 那一塊，資本利得與收益平準金不扣，看配息通知書組成。完整版的一年金額假設每次配一樣多，0050 上下半年金額不同，全年實領把兩次分別算再加總。',
+    note: '這裡算單次配息：股利所得（54C）單次達 20,000 元（含）整筆扣 2.11% 補充保費（計費上限 1,000 萬元），未達不扣；以整筆都是股利所得（54C）估算，實際只扣 54C 那一塊，資本利得與收益平準金不扣，看配息通知書組成。完整版的一年金額假設每次配一樣多，0050 上下半年金額不同，全年實領把兩次分別算再加總。',
   },
   'gift-cross-year': {
     title: '先算你家的：12 月 31 日前還能免稅送多少',
@@ -277,6 +287,42 @@ const REGISTRY: Record<string, {
     saveName: '軍公教調薪 4% 試算（文章內嵌）',
     note: '通案調增 4% 以現行月待遇粗算（俸額與加給逐項調整後加總，實際差一點，以機關薪資單為準）；不含 2026 年 7 月起專業／主管加給各多 2,000 元那一筆。經費編入 116 年度總預算，待立法院三讀並經總統公布後自 2027 年 1 月 1 日實施，入帳時間以人事行政總處與服務機關公告為準。',
   },
+  'year-end-bonus': {
+    title: '先算你自己的：年終獎金入帳多少',
+    hint: '輸入公司發的年終獎金總額，馬上看預扣 5% 後入帳多少；未達 90,501 元免預扣、全額入帳，不用跳頁。',
+    inputLabel: '年終獎金',
+    unit: '元',
+    defaultValue: 100000,
+    step: '1000',
+    toolHref: '/tools/year-end-bonus-calculator?bonus=100000',
+    toolLabel: '連補充保費一起算完整版 →',
+    saveName: '年終獎金入帳試算（文章內嵌）',
+    note: '115 年度起扣標準 90,501 元：達標準按給付總額預扣 5%，未達免預扣；116 年度起扣標準待財政部公告，公布後更新。這裡未含二代健保補充保費（全年累計獎金超過當月投保金額 4 倍的部分才扣，完整版一起算）；預扣只是先扣，隔年 5 月併入綜合所得申報，多退少補。',
+  },
+  'electricity': {
+    title: '先算你家的：夏月電費多少',
+    hint: '輸入每月總用電度數（看電費單上的度數），馬上看夏月（6 到 9 月）表燈非時間電價電費多少，不用跳頁。',
+    inputLabel: '每月總用電',
+    unit: '度',
+    defaultValue: 454,
+    step: '1',
+    toolHref: '/tools/electricity-calculator?kwh=454&sum=1',
+    toolLabel: '連非夏月與冷氣耗電一起算 →',
+    saveName: '夏月電費試算（文章內嵌）',
+    note: '夏月（6 到 9 月）口徑：表燈非時間電價六段級距，各級距計至角、總額四捨五入至元，每月最低收費 100 元，與完整版同公式。費率 2025 年 10 月 1 日起實施、2026 年維持；非夏月費率較低，同度數電費會少一些。實際帳單以台電為準。',
+  },
+  'income-tax': {
+    title: '先算你自己的：年薪這樣，所得稅多少',
+    hint: '輸入年薪（全年薪資總額），馬上看單身、無扶養親屬時一年所得稅約多少，不用跳頁。',
+    inputLabel: '你的年薪',
+    unit: '元',
+    defaultValue: 1200000,
+    step: '10000',
+    toolHref: '/tools/income-tax-calculator',
+    toolLabel: '有扶養、列舉扣除算完整版 →',
+    saveName: '綜合所得稅試算（文章內嵌）',
+    note: '115 年度單身、無扶養親屬口徑：免稅額 101,000 元＋標準扣除額 136,000 元＋薪資所得特別扣除額 227,000 元，合計先扣 464,000 元，剩下按 5% 到 40% 累進。未計未成年子女免稅額加成、學前幼兒特別扣除、列舉扣除與基本生活費差額；有扶養、房貸利息、租金等情形，用完整版逐項填，實際以國稅局核定為準。',
+  },
 };
 
 const cfg = REGISTRY[type];
@@ -290,7 +336,11 @@ const initialToolHref =
       ? `/tools/insurance-calculator?salary=${Math.max(0, start)}`
       : type === 'etf-dividend'
         ? `/tools/etf-dividend-calculator?sh=${Math.max(0, start)}&dps=${Math.max(0, start2)}&freq=2`
-        : cfg.toolHref;
+        : type === 'year-end-bonus'
+          ? `/tools/year-end-bonus-calculator?bonus=${Math.min(100000000, Math.max(0, start))}`
+          : type === 'electricity'
+            ? `/tools/electricity-calculator?kwh=${Math.min(2000, Math.max(0, start))}&sum=1`
+            : cfg.toolHref;
 
 // 伺服器端先算好預設結果：沒 JS 也看得到數字，搜尋引擎也讀得到。
 let resultMain = '';
@@ -375,7 +425,7 @@ if (type === 'nhi-2027') {
   const fee = total >= 20000 ? Math.round(Math.min(total, 10000000) * SUPPLEMENTARY_HEALTH_RATE) : 0;
   resultMain = `實領 ${(total - fee).toLocaleString('zh-TW')} 元`;
   resultSub = fee > 0
-    ? `配息 ${total.toLocaleString('zh-TW')} 元，扣補充保費 ${fee.toLocaleString('zh-TW')} 元（單次達 20,000 元，整筆扣 2.11%）`
+    ? `配息 ${total.toLocaleString('zh-TW')} 元，扣補充保費 ${fee.toLocaleString('zh-TW')} 元（假設整筆都是股利所得 54C，54C 達 20,000 元整筆扣 2.11%，是扣最多上限）`
     : `配息 ${total.toLocaleString('zh-TW')} 元，未達單次 20,000 元門檻，補充保費 0 元`;
 }
 else if (type === 'gift-cross-year') {
@@ -444,6 +494,32 @@ else if (type === 'foreign-caregiver') {
   const raise = Math.round(pay * 0.04);
   resultMain = `每月多 ${raise.toLocaleString('zh-TW')} 元`;
   resultSub = `月待遇 ${pay.toLocaleString('zh-TW')} 元調增 4% 後約 ${(pay + raise).toLocaleString('zh-TW')} 元，一年多領約 ${(raise * 12).toLocaleString('zh-TW')} 元（不含加給各多 2,000 元那一筆；待總預算三讀公布後 2027 年 1 月 1 日實施）`;
+} else if (type === 'year-end-bonus') {
+  // 與工具頁 yearEndBonus util 同公式：達起扣標準按總額預扣 5%，未達免扣（未含補充保費）
+  const bonus = Math.min(100000000, Math.max(0, start));
+  const withheld = calculateWithholdingTax(bonus);
+  resultMain = `入帳 ${(bonus - withheld).toLocaleString('zh-TW')} 元`;
+  resultSub = withheld > 0
+    ? `年終 ${bonus.toLocaleString('zh-TW')} 元達起扣標準 ${WITHHOLD_THRESHOLD.toLocaleString('zh-TW')} 元，預扣 5%＝${withheld.toLocaleString('zh-TW')} 元，入帳 ${(bonus - withheld).toLocaleString('zh-TW')} 元（未含補充保費）`
+    : `年終 ${bonus.toLocaleString('zh-TW')} 元未達起扣標準 ${WITHHOLD_THRESHOLD.toLocaleString('zh-TW')} 元，免預扣、全額入帳（未含補充保費）`;
+} else if (type === 'electricity') {
+  // 與工具頁 electricity util 同公式：夏月六段級距、各級距計至角、總額四捨五入、最低收費 100 元
+  const kwh = Math.min(2000, Math.max(0, start));
+  const summary = calcElectricityCostSummary(kwh, SUMMER_ELECTRICITY_RATES);
+  const ref300 = calcElectricityCostSummary(300, SUMMER_ELECTRICITY_RATES).totalCost;
+  const diff = summary.totalCost - ref300;
+  resultMain = `夏月電費 ${summary.totalCost.toLocaleString('zh-TW')} 元`;
+  resultSub = `每月 ${kwh.toLocaleString('zh-TW')} 度，比每月 300 度（${ref300.toLocaleString('zh-TW')} 元）${diff > 0 ? `多 ${diff.toLocaleString('zh-TW')} 元` : diff < 0 ? `少 ${Math.abs(diff).toLocaleString('zh-TW')} 元` : '一樣多'}${summary.minimumChargeApplied > 0 ? '；未達每月最低收費 100 元，按 100 元計' : ''}`;
+} else if (type === 'income-tax') {
+  // 單身無扶養 115 年度：免稅額＋標扣＋薪扣先扣，稅額捨入照 incomeTax util（calculateProgressiveIncomeTax 四捨五入至元）
+  const salary = Math.max(0, start);
+  const deduction = EXEMPTION_PER_PERSON + STANDARD_DEDUCTION_SINGLE + SALARY_SPECIAL_MAX;
+  const taxable = Math.max(0, salary - deduction);
+  const tax = calculateProgressiveIncomeTax(taxable);
+  resultMain = `一年所得稅 ${tax.toLocaleString('zh-TW')} 元`;
+  resultSub = taxable > 0
+    ? `年薪 ${salary.toLocaleString('zh-TW')} 元先扣 ${deduction.toLocaleString('zh-TW')} 元（免稅額 ${EXEMPTION_PER_PERSON.toLocaleString('zh-TW')} 元＋標準扣除額 ${STANDARD_DEDUCTION_SINGLE.toLocaleString('zh-TW')} 元＋薪資扣除 ${SALARY_SPECIAL_MAX.toLocaleString('zh-TW')} 元），課稅所得 ${taxable.toLocaleString('zh-TW')} 元，適用稅率 ${Math.round(getIncomeTaxBracket(taxable).rate * 100)}%`
+    : `年薪 ${salary.toLocaleString('zh-TW')} 元先扣 ${deduction.toLocaleString('zh-TW')} 元後課稅所得 0 元，不用繳所得稅`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
@@ -451,9 +527,12 @@ const laborGrades26 = JSON.stringify(LABOR_INSURANCE_GRADES);
 const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
 import { PENSION_GRADES } from '../utils/calculators/pensionGrade';
 const pensionGrades = JSON.stringify(PENSION_GRADES);
+const summerRates = JSON.stringify(SUMMER_ELECTRICITY_RATES.map((tier) => ({ limit: Number.isFinite(tier.limit) ? tier.limit : 1000000, rate: tier.rate })));
+const taxBrackets = JSON.stringify(TAX_BRACKETS.map((bracket) => ({ max: Number.isFinite(bracket.max) ? bracket.max : Number.MAX_SAFE_INTEGER, rate: bracket.rate, subtract: bracket.subtract })));
+const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_SINGLE, SALARY_SPECIAL_MAX]);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-pension-grades={pensionGrades} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-pension-grades={pensionGrades} data-withhold-threshold={type === 'year-end-bonus' ? WITHHOLD_THRESHOLD : undefined} data-withhold-rate={type === 'year-end-bonus' ? WITHHOLD_RATE : undefined} data-summer-rates={type === 'electricity' ? summerRates : undefined} data-min-charge={type === 'electricity' ? MINIMUM_MONTHLY_CHARGE : undefined} data-tax-brackets={type === 'income-tax' ? taxBrackets : undefined} data-income-tax-parts={type === 'income-tax' ? incomeTaxParts : undefined} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{cfg.hint}</p>
   {type === 'child-allowance' ? (
@@ -682,7 +761,7 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
             var fee = total >= 20000 ? Math.round(Math.min(total, 10000000) * Number(root.getAttribute('data-supp-rate'))) : 0;
             main.textContent = '實領 ' + fmt(total - fee) + ' 元';
             sub.textContent = fee > 0
-              ? '配息 ' + fmt(total) + ' 元，扣補充保費 ' + fmt(fee) + ' 元（單次達 20,000 元，整筆扣 2.11%）'
+              ? '配息 ' + fmt(total) + ' 元，扣補充保費 ' + fmt(fee) + ' 元（假設整筆都是股利所得 54C，54C 達 20,000 元整筆扣 2.11%，是扣最多上限）'
               : '配息 ' + fmt(total) + ' 元，未達單次 20,000 元門檻，補充保費 0 元';
           }
           if (toolLink) toolLink.href = '/tools/etf-dividend-calculator?sh=' + shares + '&dps=' + dps + '&freq=2';
@@ -944,6 +1023,81 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           var raise = Math.round(pay * 0.04);
           main.textContent = '每月多 ' + fmt(raise) + ' 元';
           sub.textContent = '月待遇 ' + fmt(pay) + ' 元調增 4% 後約 ' + fmt(pay + raise) + ' 元，一年多領約 ' + fmt(raise * 12) + ' 元（不含加給各多 2,000 元那一筆；待總預算三讀公布後 2027 年 1 月 1 日實施）';
+          interact();
+        });
+      } else if (type === 'year-end-bonus') {
+        var bonusInput = root.querySelector('.inline-calc-input');
+        var threshold = Number(root.getAttribute('data-withhold-threshold'));
+        var withholdRate = Number(root.getAttribute('data-withhold-rate'));
+        bonusInput.addEventListener('input', function () {
+          var bonus = Math.min(100000000, Math.max(0, Number(bonusInput.value) || 0));
+          if (bonus <= 0) {
+            main.textContent = '輸入年終獎金看入帳多少';
+            sub.textContent = '還沒填，先填公司發的年終獎金總額。';
+          } else {
+            var withheld = bonus >= threshold ? Math.round(bonus * withholdRate) : 0;
+            main.textContent = '入帳 ' + fmt(bonus - withheld) + ' 元';
+            sub.textContent = withheld > 0
+              ? '年終 ' + fmt(bonus) + ' 元達起扣標準 ' + fmt(threshold) + ' 元，預扣 5%＝' + fmt(withheld) + ' 元，入帳 ' + fmt(bonus - withheld) + ' 元（未含補充保費）'
+              : '年終 ' + fmt(bonus) + ' 元未達起扣標準 ' + fmt(threshold) + ' 元，免預扣、全額入帳（未含補充保費）';
+          }
+          if (toolLink) toolLink.href = '/tools/year-end-bonus-calculator?bonus=' + bonus;
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        });
+      } else if (type === 'electricity') {
+        var kwhInput = root.querySelector('.inline-calc-input');
+        var summerRates = JSON.parse(root.getAttribute('data-summer-rates'));
+        var minCharge = Number(root.getAttribute('data-min-charge'));
+        // 與 electricity util 同公式：各級距計至角（分位捨棄）、總額四捨五入至元、每月最低收費 100 元
+        var elecCost = function (kwh) {
+          var remain = Math.min(1000000, Math.max(0, kwh));
+          var prev = 0, sum = 0;
+          for (var i = 0; i < summerRates.length && remain > 0; i++) {
+            var use = Math.min(remain, summerRates[i].limit - prev);
+            if (use > 0) sum += Math.floor(use * summerRates[i].rate * 10 + 1e-6) / 10;
+            remain -= use;
+            prev = summerRates[i].limit;
+          }
+          return Math.max(minCharge, Math.round(sum));
+        };
+        kwhInput.addEventListener('input', function () {
+          var kwh = Math.min(2000, Math.max(0, Number(kwhInput.value) || 0));
+          if (kwh <= 0) {
+            main.textContent = '輸入每月度數看夏月電費';
+            sub.textContent = '還沒填，先填每月總用電度數。';
+          } else {
+            var cost = elecCost(kwh);
+            var ref300 = elecCost(300);
+            var diff = cost - ref300;
+            main.textContent = '夏月電費 ' + fmt(cost) + ' 元';
+            sub.textContent = '每月 ' + fmt(kwh) + ' 度，比每月 300 度（' + fmt(ref300) + ' 元）' + (diff > 0 ? '多 ' + fmt(diff) + ' 元' : diff < 0 ? '少 ' + fmt(-diff) + ' 元' : '一樣多') + (cost <= minCharge && Math.round(kwh * summerRates[0].rate) < minCharge ? '；未達每月最低收費 ' + fmt(minCharge) + ' 元，按 ' + fmt(minCharge) + ' 元計' : '');
+          }
+          if (toolLink) toolLink.href = '/tools/electricity-calculator?kwh=' + kwh + '&sum=1';
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        });
+      } else if (type === 'income-tax') {
+        var annualInput = root.querySelector('.inline-calc-input');
+        var brackets = JSON.parse(root.getAttribute('data-tax-brackets'));
+        var taxParts = JSON.parse(root.getAttribute('data-income-tax-parts'));
+        var deduction = taxParts[0] + taxParts[1] + taxParts[2];
+        annualInput.addEventListener('input', function () {
+          var salary = Math.max(0, Number(annualInput.value) || 0);
+          if (salary <= 0) {
+            main.textContent = '輸入年薪看所得稅多少';
+            sub.textContent = '還沒填，先填你的年薪（全年薪資總額）。';
+          } else {
+            var taxable = Math.max(0, salary - deduction);
+            var bracket = brackets[brackets.length - 1];
+            for (var i = 0; i < brackets.length; i++) if (taxable <= brackets[i].max) { bracket = brackets[i]; break; }
+            var tax = taxable > 0 ? Math.max(0, Math.round(taxable * bracket.rate - bracket.subtract)) : 0;
+            main.textContent = '一年所得稅 ' + fmt(tax) + ' 元';
+            sub.textContent = taxable > 0
+              ? '年薪 ' + fmt(salary) + ' 元先扣 ' + fmt(deduction) + ' 元（免稅額 ' + fmt(taxParts[0]) + ' 元＋標準扣除額 ' + fmt(taxParts[1]) + ' 元＋薪資扣除 ' + fmt(taxParts[2]) + ' 元），課稅所得 ' + fmt(taxable) + ' 元，適用稅率 ' + Math.round(bracket.rate * 100) + '%'
+              : '年薪 ' + fmt(salary) + ' 元先扣 ' + fmt(deduction) + ' 元後課稅所得 0 元，不用繳所得稅';
+          }
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
         });
       } else if (type === 'child-allowance') {
