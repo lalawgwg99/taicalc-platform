@@ -13,6 +13,8 @@ visibleFaqs:
 
 夏天電費帳單來了，你是不是也倒抽一口氣？2026 年 8 月，一名網友在 Threads 曬帳單：26 坪、三房兩廳，客廳變頻冷氣幾乎 24 小時運轉，兩個月用電量 2,175 度，帳單高達 9,786 元（ETtoday 報導）。留言區卻有人說「3 台冷氣 24 小時開，電費才 900 元」——同樣是冷氣，差距怎麼這麼大？
 
+<figure><img src="/images/articles/2026-air-conditioner-electricity-cost-guide.webp" alt="一位女子站在客廳抬頭看壁掛冷氣與空白電表，旁邊有立式電風扇與沙發，窗外透進夏日暖光的插畫" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:auto;display:block" /></figure>
+
 先說結論：**冷氣電費沒有固定答案，因為台電電費是「累進費率」，你家總用電量落在哪個級距，決定了冷氣那幾百度電要用什麼單價算。** 同樣一台冷氣，在用電量 300 度的家庭和 800 度的家庭，實際多花的錢可以差到將近一倍。
 
 ## 一、先搞懂公式：冷氣電費是兩段式計算

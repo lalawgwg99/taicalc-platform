@@ -36,6 +36,8 @@ faqs:
 
 先講結論：**多數人選合併計稅比較省。**其他所得淨額 100 萬元、全年股利 100 萬元，合併計稅總稅 166,900 元，分開計稅 357,300 元，合併省 190,400 元。分開 28% 要贏，通常要嘛所得淨額已經進到 40% 級距，要嘛股利大到把 8 萬元抵減用完、又把你推進 40% 級距。你的數字落在哪邊，上面試算填兩個數字就知道，完整版在[股利合併還是分開試算](/tools/dividend-tax-calculator)，還能用年薪估算淨額。
 
+<figure><img src="/images/articles/dividend-combined-vs-separate-28-guide.webp" alt="一位投資人背對觀者站在岔路口，抱著錢幣葉盆栽、腳邊有存錢筒，前方兩條路各立著空白路標的插畫" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:auto;display:block" /></figure>
+
 ## 兩種算法，差在哪
 
 股利所得報稅二選一，規定在所得稅法第 15 條第 4、5 項：
