@@ -1951,7 +1951,7 @@ h1, h2, h3, h4, h5, h6 {
     background: #FBEECB !important;
 }
 
-.article-paper th { background: #F2C230 !important; color: var(--ledger-ink) !important; }
+.article-paper th { background: #EAF0E9 !important; color: #1D4B34 !important; }
 
 @media (min-width: 700px) {
     .editorial-blog-header { grid-template-columns: 1.4fr .6fr; padding: 1.6rem 2rem; }
