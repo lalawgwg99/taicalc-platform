@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { toolCatalog } from '../data/toolCatalog';
+import { homeToolGroups, toolCatalog } from '../data/toolCatalog';
 import { platformGovernance } from '../data/regulatoryMetadata';
 
 export const prerender = true;
@@ -24,6 +24,14 @@ export const GET: APIRoute = async () => {
       { url: `${SITE}/housing-toolbox`, type: 'toolbox', priority: 0.9, changefreq: 'monthly' },
       { url: `${SITE}/blog`, type: 'blog_index', priority: 0.8, changefreq: 'weekly' },
       { url: `${SITE}/partnerships`, type: 'page', priority: 0.5, changefreq: 'monthly' },
+      { url: `${SITE}/tools`, type: 'tool_index', priority: 0.9, changefreq: 'weekly' },
+      ...homeToolGroups.map((group) => ({
+        url: `${SITE}/category/${group.slug}`,
+        type: 'category',
+        name: group.title ?? group.slug,
+        priority: 0.8,
+        changefreq: 'monthly',
+      })),
       ...toolCatalog.map((t) => ({
         url: `${SITE}${t.href}`,
         type: 'calculator',
