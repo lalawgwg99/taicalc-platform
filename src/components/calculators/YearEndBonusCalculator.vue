@@ -81,7 +81,7 @@
             />
             <ResultReceipt
                 title="關鍵門檻"
-                subtitle="115 年度適用"
+                subtitle="115、116 年度同門檻"
                 main-label="距離起扣點"
                 :main-value="thresholdDiff"
                 :rows="[
