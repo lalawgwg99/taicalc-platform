@@ -24,6 +24,7 @@ import {
   toolSlugFromHref,
 } from '../utils/savedResults';
 import { platformGovernance } from '../data/regulatoryMetadata';
+import { appendGenericRestore } from '../utils/genericRestore';
 
 const props = defineProps<{
   toolName: string;
@@ -61,9 +62,13 @@ watch(
 );
 
 const save = () => {
-  const targetHref =
+  const baseHref =
     toRelativeToolHref(props.href) ||
     (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : undefined);
+  // 通用還原：沒傳專屬 restoreHref 的工具也把面板輸入編進連結，點回來填得回來
+  const targetHref = baseHref
+    ? appendGenericRestore(baseHref, document.getElementById('calculator-panel'))
+    : baseHref;
   const result = addSavedResult({
     toolName: props.toolName,
     toolSlug: toolSlugFromHref(targetHref),

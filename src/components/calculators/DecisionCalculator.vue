@@ -528,7 +528,7 @@ const ResultPanel = defineComponent({
         ]),
       ]),
       h('span', { class: 'result-label' }, p.label),
-      h('strong', { class: 'result-total' }, p.value),
+      h('strong', { class: 'result-total', 'data-mobile-result': p.label }, p.value),
       p.insight ? h('div', { class: 'result-insight' }, [
         h('span', '判斷提示'),
         h('p', p.insight),

@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import DataFigure from '../../components/DataFigure.astro';
 import InlineCalc from '../../components/InlineCalc.astro';
 import { getCollection, render } from 'astro:content';
-import { relatedPosts } from '../../data/relatedContent';
+import { toolCatalog } from '../../data/toolCatalog';
 import { SHOW_BLOG_COVERS, blogCoverPath } from '../../data/blogCovers';
 
 export async function getStaticPaths() {
@@ -83,14 +83,115 @@ const breadcrumbSchema = JSON.stringify({
         { "@type": "ListItem", "position": 3, "name": post.data.title, "item": articleURL.href }
     ]
 });
-const sameClusterPosts = relatedPosts(
-    (await getCollection('blog')).map((p) => ({
-        id: p.id, title: p.data.title, category: p.data.category, date: p.data.date,
-        body: p.body ?? '', noindex: p.data.noindex, unlisted: p.data.unlisted,
-    })),
-    post.id,
-    3,
-);
+// 「同主題接著看」標籤計分（2026-12-25 留客優化）：舊版只看分類群＋最新，
+// 薪資與稅務群每篇都推同三篇新文。改為共同標籤計分＋同分類加權＋新近度小權重：
+// - 共同標籤：越少人用的標籤越能代表主題，權重越高（2 篇共用 8 分、3 篇 6 分、4 篇以上 4 分）；
+//   「計算機」類標籤是工具名不是主題，權重減半。
+// - 標籤子字串相含（如「健保費」含在「健保費試算」裡）：+6，只算一次。
+// - 主題詞群：標籤是 SEO 長尾詞、精確重疊稀疏，同一主題詞出現在兩邊標籤裡也算對題；
+//   精確主題 +8、寬泛主題（薪資／退休／年金／補助）+3，合計封頂 14。
+// - 同分類 +3、同分類群（別名歸群）+1.5；新近度最高 +1.5，一年內線性衰減。
+// 排除自己、noindex 與 unlisted。
+const TOPIC_GROUPS: [number, string[]][] = [
+    [8, ['健保', '補充保費']], [8, ['勞保', '國民年金', '國保']], [8, ['勞退']],
+    [3, ['薪資', '實拿', '薪水', '月薪']], [8, ['所得稅', '報稅']],
+    [8, ['房貸', '新青安', '寬限期']], [8, ['租屋', '租金', '房租']],
+    [8, ['股利', '配息', 'ETF', '存股', '0050', '00878', '006208']], [8, ['外送']],
+    [8, ['電費', '冷氣', '冰箱', '除濕', '電暖', '節能補助', '汰舊換新']], [8, ['年終']],
+    [8, ['加班', '國定假日', '春節', '颱風假', '特休']],
+    [8, ['育兒', '生育', '產假', '育嬰', '托育']],
+    [8, ['普發', '社福津貼', '成長津貼', '育兒津貼', '津貼補發']],
+    [8, ['贈與', '遺產']], [3, ['退休']], [8, ['最低工資', '基本工資']],
+    [8, ['資遣', '失業']], [8, ['地價稅', '房屋稅', '土增稅']],
+    [8, ['分帳', '室友', '合租']], [8, ['雇主']], [8, ['折舊']], [3, ['年金']],
+    [3, ['補助']], [8, ['貸款', '信貸', '債務']], [8, ['信用卡']],
+    [8, ['汽車', '機車', '拖吊']],
+];
+const CLUSTER_ALIASES: Record<string, string> = {
+    '退休與保障': '退休', '退休理財': '退休', '投資與退休': '退休',
+    '房產居家': '居住', '居住與房產': '居住', '家庭與育兒': '家庭',
+    '工作與收入': '薪資與稅務', '稅務與傳承': '薪資與稅務',
+    '生活計算': '生活', '生活': '生活',
+};
+const clusterOf = (category: string) => CLUSTER_ALIASES[category.trim()] ?? category.trim();
+const allPosts = await getCollection('blog');
+const visiblePosts = allPosts.filter((p) => !p.data.noindex && !p.data.unlisted);
+const tagFreq = new Map<string, number>();
+for (const p of visiblePosts) for (const t of p.data.tags) tagFreq.set(t, (tagFreq.get(t) ?? 0) + 1);
+const freshest = Math.max(...visiblePosts.map((p) => Date.parse(p.data.updated ?? p.data.date)));
+const relatedScore = (p: (typeof visiblePosts)[number]): number => {
+    let score = 0;
+    const myTags = post.data.tags;
+    const theirTags = p.data.tags;
+    for (const t of myTags) {
+        if (!theirTags.includes(t)) continue;
+        const freq = tagFreq.get(t) ?? 2;
+        let w = freq <= 2 ? 8 : freq === 3 ? 6 : 4;
+        if (t.includes('計算機')) w /= 2;
+        score += w;
+    }
+    if (myTags.some((a) => theirTags.some((b) => a !== b && a.length >= 3 && b.length >= 3 && (a.includes(b) || b.includes(a))))) {
+        score += 6;
+    }
+    let groupScore = 0;
+    for (const [w, keywords] of TOPIC_GROUPS) {
+        const hit = (tags: string[]) => tags.some((t) => keywords.some((k) => t.includes(k)));
+        if (hit(myTags) && hit(theirTags)) groupScore += w;
+    }
+    score += Math.min(groupScore, 14);
+    if (p.data.category === post.data.category) score += 3;
+    else if (clusterOf(p.data.category) === clusterOf(post.data.category)) score += 1.5;
+    const ageDays = (freshest - Date.parse(p.data.updated ?? p.data.date)) / 86400000;
+    score += 1.5 * Math.max(0, 1 - ageDays / 360);
+    return score;
+};
+const sameClusterPosts = visiblePosts
+    .filter((p) => p.id !== post.id)
+    .map((p) => ({ id: p.id, title: p.data.title, score: relatedScore(p), fresh: p.data.updated ?? p.data.date, date: p.data.date }))
+    .sort((a, b) => b.score - a.score || b.fresh.localeCompare(a.fresh) || b.date.localeCompare(a.date))
+    .slice(0, 3);
+
+// 文末工具入口：先看 frontmatter inlineCalc 對應工具（與 InlineCalc REGISTRY 的
+// toolHref 同步維護），沒有就用內文連最多次的工具（第一個出現的加權，避免文末
+// 通用 CTA 蓋過主工具）；兩邊都沒有就不放，不硬塞無關工具。
+const INLINE_CALC_TOOL: Record<string, string> = {
+    'nhi-2027': '/tools/insurance-calculator',
+    'nhi-premium': '/tools/insurance-calculator',
+    'child-allowance': '/tools/childcare-benefit-calculator',
+    'welfare-increase': '/tools/national-pension-calculator',
+    'pension-early-late': '/tools/retirement-combined-calculator',
+    'etf-dividend': '/tools/etf-dividend-calculator',
+    'gift-cross-year': '/tools/estate-gift-tax-calculator',
+    'rent-subsidy': '/tools/rent-subsidy-calculator',
+    'labor-selfpay': '/tools/labor-pension-calculator',
+    'depreciation': '/tools/car-cost-calculator',
+    'tow-fee': '/tools/car-cost-calculator',
+    'foreign-caregiver': '/care/foreign-caregiver',
+    'maternity-leave': '/tools/birth-benefits-calculator',
+    // cash-handout（普發）沒有專屬工具，不硬塞薪資計算機
+    'delivery-floor': '/tools/delivery-income-calculator',
+    'holiday-pay': '/tools/overtime-calculator',
+    'dividend-tax': '/tools/dividend-tax-calculator',
+    'donation': '/tools/income-tax-calculator',
+    'civil-raise': '/tools/salary-calculator',
+};
+const bodyToolHref = (() => {
+    const counts = new Map<string, number>();
+    let first: string | null = null;
+    for (const m of (post.body ?? '').matchAll(/(?:\]\(|href=")(\/(?:tools|care)\/[a-z0-9-]+)/g)) {
+        if (!first) first = m[1];
+        counts.set(m[1], (counts.get(m[1]) ?? 0) + 1);
+    }
+    let best: string | null = null;
+    let bestScore = 0;
+    for (const [href, count] of counts) {
+        const s = count + (href === first ? 1.5 : 0);
+        if (s > bestScore) { bestScore = s; best = href; }
+    }
+    return best;
+})();
+const endToolHref = post.data.inlineCalc ? INLINE_CALC_TOOL[post.data.inlineCalc.type] : bodyToolHref;
+const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : undefined;
 ---
 
 <Layout title={title} description={description} keywords={keywords} ogImage={coverImageURL} type="article" robots={post.data.noindex ? "noindex, follow" : undefined}>
@@ -104,17 +205,22 @@ const sameClusterPosts = relatedPosts(
         <span>/</span>
         <a href="/blog" class="hover:text-ink-700 transition-colors">專欄文章</a>
         <span>/</span>
-        <span class="text-ink-700 font-medium">{post.data.category}</span>
+        <a href={`/blog?cat=${encodeURIComponent(post.data.category)}`} class="inline-flex min-h-[44px] items-center text-ink-700 font-medium hover:text-brand transition-colors">{post.data.category}</a>
     </div>
 
     <article class="editorial-article max-w-3xl mx-auto">
         <!-- Header -->
         <header class="editorial-article-header mb-5 text-center md:mb-10">
-            <div class="flex items-center justify-center gap-2 mb-3 md:mb-4">
-                <span class="px-3 py-1 bg-brand-50 text-brand text-xs font-bold rounded-full border border-brand-200">
+            <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mb-3 md:mb-4">
+                <a href={`/blog?cat=${encodeURIComponent(post.data.category)}`} class="inline-flex min-h-[44px] items-center px-3 bg-brand-50 text-brand text-xs font-bold border border-brand-200 hover:bg-brand-100 transition-colors">
                     {post.data.category}
+                </a>
+                <span class="text-sm text-ink-400">
+                    發布 <time datetime={post.data.date}>{post.data.date}</time>
+                    {post.data.updated && post.data.updated !== post.data.date && (
+                        <>・更新於 <time datetime={post.data.updated}>{post.data.updated}</time></>
+                    )}
                 </span>
-                <time class="text-sm text-ink-400">{post.data.date}</time>
             </div>
             <h1 class="text-[26px] sm:text-3xl md:text-4xl font-bold text-ink-700 tracking-tight leading-tight mb-4 md:mb-6">
                 {post.data.title}
@@ -129,7 +235,7 @@ const sameClusterPosts = relatedPosts(
             <!-- Tags -->
             <div class="flex flex-wrap justify-center gap-2 mb-4 md:mb-8">
                 {post.data.tags.map((tag: string) => (
-                    <span class="text-xs text-ink-400 bg-paper-200 border border-paper-300 px-2 py-1 rounded-md">#{tag}</span>
+                    <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="inline-flex min-h-[44px] items-center text-xs text-ink-500 bg-paper-200 border border-paper-300 px-3 hover:text-brand hover:border-brand-200 transition-colors">#{tag}</a>
                 ))}
             </div>
 
@@ -182,6 +288,16 @@ const sameClusterPosts = relatedPosts(
                 </section>
             )}
         </div>
+        {endTool && (
+            <a href={endTool.href} class="mx-auto mt-10 flex min-h-[44px] max-w-3xl items-center justify-between gap-4 border-l-4 border-[#1D4B34] bg-[#F6F0E4] px-5 py-4">
+                <span class="min-w-0">
+                    <span class="block text-xs font-semibold tracking-[.12em] text-[#7A5C1E]">讀完直接算</span>
+                    <span class="mt-1 block text-lg font-bold leading-snug text-ink-700">{endTool.label}</span>
+                    <span class="mt-1 block text-sm leading-6 text-ink-500">{endTool.desc}</span>
+                </span>
+                <span aria-hidden="true" class="shrink-0 text-xl font-bold text-[#1D4B34]">→</span>
+            </a>
+        )}
         {sameClusterPosts.length > 0 && (
             <nav aria-label="同主題文章" class="mx-auto mt-10 max-w-3xl">
                 <p class="text-xs font-semibold tracking-[.12em] text-[#7A5C1E]">同主題接著看</p>
@@ -196,11 +312,15 @@ const sameClusterPosts = relatedPosts(
             </nav>
         )}
         
-        <!-- Back Button -->
-        <div class="mt-12 text-center">
-            <a href="/blog" class="inline-flex items-center gap-2 text-brand hover:text-brand-600 font-medium px-6 py-3 bg-brand-50 rounded-full hover:bg-brand-100 transition-colors">
+        <!-- 分享＋回列表 -->
+        <div class="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-center gap-3">
+            <button type="button" data-share-btn data-share-title={post.data.title} class="inline-flex min-h-[44px] items-center gap-2 border border-[#1D4B34] bg-[#1D4B34] px-6 font-bold text-white transition-colors hover:bg-[#163B29]">
+                分享這篇
+            </button>
+            <a href="/blog" class="inline-flex min-h-[44px] items-center gap-2 border border-brand-200 bg-brand-50 px-6 font-medium text-brand transition-colors hover:bg-brand-100">
                 ← 回到專欄列表
             </a>
+            <span data-share-note class="w-full text-center text-sm text-ink-500" aria-live="polite" hidden></span>
         </div>
     </article>
 </Layout>
@@ -223,6 +343,28 @@ const sameClusterPosts = relatedPosts(
             if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
             img.setAttribute('decoding', 'async');
         });
+        var shareBtn = document.querySelector('[data-share-btn]');
+        var shareNote = document.querySelector('[data-share-note]');
+        if (shareBtn) {
+            shareBtn.addEventListener('click', function () {
+                var url = window.location.href;
+                var title = shareBtn.getAttribute('data-share-title') || document.title;
+                function note(text) {
+                    if (!shareNote) return;
+                    shareNote.textContent = text;
+                    shareNote.hidden = false;
+                }
+                if (navigator.share) {
+                    navigator.share({ title: title, url: url }).catch(function () {});
+                } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(function () {
+                        note('連結已複製，貼給朋友就能看。');
+                    }).catch(function () { note('複製不了，請直接複製網址列的連結。'); });
+                } else {
+                    note('請直接複製網址列的連結分享。');
+                }
+            });
+        }
     })();
 </script>
 

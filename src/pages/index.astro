@@ -432,11 +432,11 @@ const toolListSchema = JSON.stringify({
                         <svg class="pointer-events-none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                         </svg>
-                        <input id="tool-search" type="search" autocomplete="off" aria-label="搜尋所有計算工具" aria-controls="search-results" aria-expanded="false" placeholder="例如：薪水、冷氣、卡債、房租" class="book-search-input" />
+                        <input id="tool-search" type="search" autocomplete="off" aria-label="搜尋所有計算工具與文章" aria-controls="search-results" aria-expanded="false" placeholder="例如：薪水、冷氣、卡債、房租" class="book-search-input" />
                         <button type="button" id="search-clear-btn" class="book-search-clear hidden" aria-label="清除搜尋文字">✕</button>
                         <button type="button" id="search-focus-btn" class="book-kbd" aria-label="聚焦搜尋框">/</button>
                     </div>
-                    <div id="search-results" role="listbox" aria-label="工具搜尋結果" class="book-search-results hidden"></div>
+                    <div id="search-results" role="listbox" aria-label="搜尋結果" class="book-search-results hidden"></div>
                     <p id="search-status" class="sr-only" aria-live="polite"></p>
                 </div>
                 <p class="book-quick">
@@ -646,7 +646,9 @@ type SearchTool = {
     isCore?: boolean;
 };
 // 搜尋目錄外部 JSON 懶載：聚焦或輸入時才抓，首頁 HTML 不再背 33KB 目錄
+type SearchArticle = { href: string; title: string; category: string; date: string; tags?: string[] };
 let searchTools: SearchTool[] = [];
+let searchArticles: SearchArticle[] = [];
 let synonyms: Array<{ keywords: string[]; hrefs: string[] }> = [];
 let toolByHref = new Map<string, SearchTool>();
 let searchDataPromise: Promise<void> | null = null;
@@ -655,6 +657,7 @@ const loadSearchData = () => {
         .then((res) => res.json())
         .then((data) => {
             searchTools = data.tools ?? [];
+            searchArticles = data.articles ?? [];
             synonyms = data.synonyms ?? [];
             toolByHref = new Map(searchTools.map((tool) => [tool.href, tool]));
         })
@@ -690,6 +693,15 @@ const searchHits = (query: string) => {
     return [...synonymTools, ...rest];
 };
 
+const articleHits = (query: string) => {
+    const q = query.toLowerCase();
+    return searchArticles.filter((article) =>
+        [article.title, article.category, ...(article.tags ?? [])].some((keyword) =>
+            keyword.toLowerCase().includes(q)
+        )
+    );
+};
+
 const renderSearch = async () => {
     const q = searchInput?.value.trim() ?? '';
     searchClearBtn?.classList.toggle('hidden', !q);
@@ -700,14 +712,18 @@ const renderSearch = async () => {
         return;
     }
 
-    const hits = searchHits(q);
+    const hits = searchHits(q).slice(0, 8);
+    const articles = articleHits(q).slice(0, 6);
+    const total = hits.length + articles.length;
 
     if (searchResults) {
-        if (!hits.length) {
+        if (!total) {
             searchResults.innerHTML = `<p class="text-xs text-ink-400 px-3 py-2">找不到，換個說法試試（例如：薪水）</p>`;
         } else {
-            searchResults.innerHTML = hits.map((tool) => `
-                <a href="${escapeHtml(tool.href)}" role="option" class="flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-paper-300 transition-colors group" data-sfx="tap">
+            const groupLabel = (text: string) =>
+                `<p class="px-3 pt-2 pb-1 text-[11px] font-bold tracking-[.12em] text-[#8C6A2E]">${text}</p>`;
+            const toolRows = hits.map((tool) => `
+                <a href="${escapeHtml(tool.href)}" role="option" class="flex min-h-[44px] items-center justify-between px-3 py-2.5 hover:bg-paper-300 transition-colors group" data-sfx="tap">
                     <div>
                         <p class="text-sm font-medium text-ink-700">${escapeHtml(tool.label)}</p>
                         <p class="text-xs text-ink-400 mt-0.5">${escapeHtml(tool.desc)}</p>
@@ -715,12 +731,32 @@ const renderSearch = async () => {
                     <svg class="text-ink-400 group-hover:text-brand shrink-0" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
                 </a>
             `).join('');
+            const articleRows = articles.map((article) => `
+                <a href="${escapeHtml(article.href)}" role="option" class="flex min-h-[44px] items-center justify-between px-3 py-2.5 hover:bg-paper-300 transition-colors group" data-sfx="tap">
+                    <div>
+                        <p class="text-sm font-medium text-ink-700">${escapeHtml(article.title)}</p>
+                        <p class="text-xs text-ink-400 mt-0.5">${escapeHtml(article.category)} · ${escapeHtml(article.date)}</p>
+                    </div>
+                    <svg class="text-ink-400 group-hover:text-brand shrink-0" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+            `).join('');
+            searchResults.innerHTML =
+                (hits.length ? groupLabel('工具') + toolRows : '') +
+                (articles.length ? groupLabel('文章') + articleRows : '');
         }
         searchResults.classList.remove('hidden');
         searchInput?.setAttribute('aria-expanded', 'true');
-        if (searchStatus) searchStatus.textContent = hits.length ? `找到 ${hits.length} 個相關工具` : '找不到相關工具';
+        if (searchStatus) searchStatus.textContent = total ? `找到 ${hits.length} 個工具、${articles.length} 篇文章` : '找不到相關工具或文章';
     }
 };
+
+// SearchAction 宣告的 /?search=關鍵字：帶入搜尋框並直接觸發搜尋
+const initialSearch = new URLSearchParams(window.location.search).get('search')
+    ?? new URLSearchParams(window.location.search).get('q');
+if (initialSearch && searchInput) {
+    searchInput.value = initialSearch;
+    void loadSearchData().then(renderSearch);
+}
 
 searchInput?.addEventListener('input', () => {
     if (!searchTools.length) {

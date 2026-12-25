@@ -1,11 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { homeToolGroups, toolCatalog } from '../data/toolCatalog';
 import { platformGovernance } from '../data/regulatoryMetadata';
+import { buildSitemapPages } from '../data/sitemapPages';
 
 export const prerender = true;
 
 const SITE = 'https://taicalc.com';
+
+// 頁面清單單一來源：src/data/sitemapPages.ts（與 sitemap.xml 共用，自動同步）。
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog');
@@ -18,38 +20,18 @@ export const GET: APIRoute = async () => {
     llmsTxt: `${SITE}/llms.txt`,
     llmsFullTxt: `${SITE}/llms-full.txt`,
     apiCalculators: `${SITE}/api/calculators.json`,
-    pages: [
-      { url: `${SITE}/`, type: 'landing', priority: 1.0, changefreq: 'weekly' },
-      { url: `${SITE}/tax-season`, type: 'guide', priority: 0.9, changefreq: 'monthly' },
-      { url: `${SITE}/housing-toolbox`, type: 'toolbox', priority: 0.9, changefreq: 'monthly' },
-      { url: `${SITE}/blog`, type: 'blog_index', priority: 0.8, changefreq: 'weekly' },
-      { url: `${SITE}/partnerships`, type: 'page', priority: 0.5, changefreq: 'monthly' },
-      { url: `${SITE}/tools`, type: 'tool_index', priority: 0.9, changefreq: 'weekly' },
-      ...homeToolGroups.map((group) => ({
-        url: `${SITE}/category/${group.slug}`,
-        type: 'category',
-        name: group.title ?? group.slug,
-        priority: 0.8,
-        changefreq: 'monthly',
-      })),
-      ...toolCatalog.map((t) => ({
-        url: `${SITE}${t.href}`,
-        type: 'calculator',
-        name: t.label,
-        category: t.category,
-        isCore: Boolean(t.isCore),
-        priority: t.isCore ? 0.9 : 0.8,
-        changefreq: 'monthly',
-      })),
-      ...posts.filter((p) => !p.data.noindex).map((p) => ({
-        url: `${SITE}/blog/${p.id}`,
-        type: 'article',
-        title: p.data.title,
-        date: p.data.date,
-        priority: 0.7,
-        changefreq: 'monthly',
-      })),
-    ],
+    pages: buildSitemapPages(posts).map((page) => ({
+      url: `${SITE}${page.path}`,
+      type: page.type,
+      ...(page.name ? { name: page.name } : {}),
+      ...(page.title ? { title: page.title } : {}),
+      ...(page.date ? { date: page.date } : {}),
+      ...(page.category ? { category: page.category } : {}),
+      ...(page.isCore !== undefined ? { isCore: page.isCore } : {}),
+      priority: page.priority,
+      changefreq: page.changefreq,
+      ...(page.lastmod ? { lastmod: page.lastmod } : {}),
+    })),
   };
 
   return new Response(JSON.stringify(data, null, 2), {

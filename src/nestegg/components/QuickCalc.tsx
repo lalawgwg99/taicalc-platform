@@ -86,7 +86,7 @@ export function QuickCalc({ quick, onChange, result, calcError, onExpand }: Quic
             <div className={`quick-status ${answer.ok ? "good" : "attention"}`}>
               {answer.ok ? <Check aria-hidden="true" /> : <CircleAlert aria-hidden="true" />}
             </div>
-            <strong className="quick-headline">{answer.title}</strong>
+            <strong className="quick-headline" data-mobile-result={q.eyebrow}>{answer.title}</strong>
             <span className="quick-sub">{answer.sub}</span>
           </>
         ) : null}

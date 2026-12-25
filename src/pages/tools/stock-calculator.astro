@@ -10,6 +10,11 @@ const title = "股票損益計算機 (2026 版)｜新股抽籤期望值｜TaiCal
 const description = "試算股票手續費、證交稅與損益平衡點；新股抽籤模式輸入承銷價、中籤率、預期賣出價，算預扣金額、中籤損益、期望值與損益平衡賣出價。";
 const keywords = "股票手續費,證交稅計算,當沖損益,ETF交易成本,台股手續費,股票計算機,當沖稅率,2026股票交易,證券手續費";
 
+const sources = [
+  { label: '臺灣證券交易所（手續費率與交易資訊）', href: 'https://www.twse.com.tw/' },
+  { label: '財政部稅務入口網｜股利所得合併／分開計稅問答（8.5% 抵減、上限 8 萬元、28%）', href: 'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/1xEGWo2' },
+];
+
 const faqs = [
     {
         q: "台股手續費怎麼算？打折後實際費用是多少？",
@@ -54,7 +59,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout kicker="買賣價和股數填進去，扣手續費和證交稅後賺賠多少、損益平衡價在哪。" title={title} description={description} keywords={keywords} category="存錢投資與還債" faqs={faqs} lastUpdated={toolLastUpdated['/tools/stock-calculator']}>
+<ToolLayout kicker="買賣價和股數填進去，扣手續費和證交稅後賺賠多少、損益平衡價在哪。" title={title} description={description} keywords={keywords} category="存錢投資與還債" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/stock-calculator']}>
     <div slot="tool">
         <div class="tool-tabs" role="tablist" aria-label="股票模式切換">
             <button type="button" data-modebtn="stock" role="tab" aria-selected="true">股票損益</button>

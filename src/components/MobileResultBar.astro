@@ -76,7 +76,14 @@ const { toolName } = Astro.props;
 
         const sync = () => {
             const el = findResult();
-            if (!el || !valueEl || !labelEl) return;
+            if (!el || !valueEl || !labelEl) {
+                // 結果變空／切到無主結果的分頁：藏起吸底條，不留舊數字常駐
+                bar.hidden = true;
+                lastText = '';
+                target = null;
+                if (verdictEl) { verdictEl.textContent = ''; verdictEl.hidden = true; }
+                return;
+            }
             const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
             target = el;
             // 判斷句短版（2026-12-21 設計課守則）：計算區 data-mobile-verdict 同步進常駐條
@@ -85,10 +92,11 @@ const { toolName } = Astro.props;
                 verdictEl.textContent = verdict ? '・' + verdict : '';
                 verdictEl.hidden = !verdict;
             }
-            if (text === lastText && !bar.hidden) return;
+            const label = findLabel(el);
+            if (text === lastText && label === labelEl.textContent && !bar.hidden) return;
             lastText = text;
             valueEl.textContent = text;
-            labelEl.textContent = findLabel(el);
+            labelEl.textContent = label;
             bar.hidden = false;
         };
 
@@ -104,6 +112,6 @@ const { toolName } = Astro.props;
             queued = true;
             window.setTimeout(() => { queued = false; sync(); }, 120);
         });
-        observer.observe(panel, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-mobile-verdict'] });
+        observer.observe(panel, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-mobile-verdict', 'data-mobile-result', 'hidden', 'class'] });
     }
 </script>

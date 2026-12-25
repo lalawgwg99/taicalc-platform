@@ -131,7 +131,7 @@
 
     <section class="calculator-card text-center">
       <p class="text-sm text-ink-400">{{ getIncomeStatusName(incomeStatus) }}・CMS {{ cmsLevel }} 級・{{ cheaperLabel }}</p>
-      <p class="care-big">每月差額 ${{ fmt(Math.abs(diff)) }}</p>
+      <p class="care-big" :data-mobile-result="cheaperLabel">每月差額 ${{ fmt(Math.abs(diff)) }}</p>
       <p class="care-note">每年約 ${{ fmt(Math.abs(diff) * 12) }}。這張表只比錢。夜間有沒有人能即時處理、長輩失能進程、家人能照顧多久，也要一起看；差距在 $5,000 以內時，把照顧品質與家人負荷算進去。</p>
       <p class="care-hint mt-3">實際金額以照管中心核定計畫、機構契約為準。政策資料版本：{{ CARE_POLICY_VERSION }}。</p>
     </section>

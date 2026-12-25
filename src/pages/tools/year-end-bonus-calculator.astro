@@ -52,6 +52,12 @@ const title = "年終獎金計算機｜扣稅後實拿多少？90,501 元起扣 
 const description = "2027 年 1 月發的年終實拿多少：單次達 90,501 元起扣 5% 預扣稅（116 年扣繳表未公布暫用）、全年獎金逾投保金額 4 倍扣補充保費 2.11%。輸入總額算實拿。";
 const keywords = "年終獎金計算,年終扣稅,年終獎金稅,年終實拿,年終獎金二代健保,年終扣繳,90501,年終獎金試算,年終幾個月";
 
+const sources = [
+  { label: '財政部｜各類所得扣繳率標準（非每月給付薪資預扣）', href: 'https://law-out.mof.gov.tw/LawContent.aspx?id=FL005962' },
+  { label: '健保署｜補充保險費計算公式（費率 2.11%）', href: 'https://www.nhi.gov.tw/ch/cp-4516-74b0f-2613-1.html' },
+  { label: '健保署（115 年投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+];
+
 const faqs = [
     {
         q: "年終獎金多少會被扣稅？",
@@ -108,7 +114,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout kicker="年終金額和月薪填進去，扣 5% 預扣稅和補充保費後實拿多少。" title={title} description={description} keywords={keywords} category="領薪水與工作" faqs={faqs} lastUpdated={toolLastUpdated['/tools/year-end-bonus-calculator']}>
+<ToolLayout kicker="年終金額和月薪填進去，扣 5% 預扣稅和補充保費後實拿多少。" title={title} description={description} keywords={keywords} category="領薪水與工作" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/year-end-bonus-calculator']}>
     <div slot="tool">
 
 

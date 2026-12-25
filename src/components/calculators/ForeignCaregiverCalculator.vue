@@ -76,7 +76,7 @@
 
       <section class="calculator-card calc-result-col">
         <p class="text-sm font-semibold text-ink-400">每月固定支出</p>
-        <p class="care-big">${{ fmt(result.monthlyTotal) }}</p>
+        <p class="care-big" data-mobile-result="每月固定支出">${{ fmt(result.monthlyTotal) }}</p>
         <p class="care-note">月薪 {{ fmt(monthlyWage) }}＋加班費 {{ fmt(result.overtimePay) }}＋就業安定費 2,000＋健保 1,428＋職災約 56＋意外險月攤約 33{{ useAgency ? '＋仲介服務費月攤約 167' : '' }}。</p>
 
         <div class="mt-6 pt-5 border-t border-paper-200">

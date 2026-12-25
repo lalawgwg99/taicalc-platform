@@ -502,49 +502,73 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '生活費用', desc: '電費、水費、分帳、冷氣選購', icon: 'rent', slug: 'life', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/aircon-sizing-calculator', '/tools/overseas-card-calculator'] },
 ];
 
-export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
-  const currentTool = getToolByHref(currentHref);
-  const currentPath = normalizeToolPath(currentHref);
+/**
+ * 「順便一起算」逐支人工配對（2026-12-25 留客優化 C 路第 5 項）。
+ * 以前是同分類照目錄順序硬湊：care 三頁推育兒、股票/ETF 推信貸、
+ * 租屋補助推房貸＋買車，全部不對題。改成每支人工配 4 支真的接得上的：
+ * 第一個通常與 nextSteps 的「接著算」重疊（ToolLayout 會濾掉重複、
+ * 顯示接下來兩支），所以排序要讓第 2、3 支也對題。
+ */
+export const relatedToolsMap: Record<string, string[]> = {
+  '/tools/salary-calculator': ['/tools/income-tax-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator', '/tools/year-end-bonus-calculator'],
+  '/tools/income-tax-calculator': ['/tools/dividend-tax-calculator', '/tools/rent-deduction-calculator', '/tools/freelance-tax-calculator', '/tools/salary-calculator'],
+  '/tools/dividend-tax-calculator': ['/tools/etf-dividend-calculator', '/tools/stock-calculator', '/tools/income-tax-calculator', '/tools/long-term-investing-calculator'],
+  '/tools/mortgage-calculator': ['/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator', '/tools/rent-subsidy-calculator', '/tools/estate-gift-tax-calculator'],
+  '/tools/electricity-calculator': ['/tools/aircon-sizing-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/rent-subsidy-calculator'],
+  '/tools/water-bill-calculator': ['/tools/electricity-calculator', '/tools/aircon-sizing-calculator', '/tools/split-calculator', '/tools/rent-deduction-calculator'],
+  '/tools/aircon-sizing-calculator': ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/house-tax-calculator', '/tools/split-calculator'],
+  '/tools/split-calculator': ['/tools/overseas-card-calculator', '/tools/electricity-calculator', '/tools/rent-deduction-calculator', '/tools/water-bill-calculator'],
+  '/tools/delivery-income-calculator': ['/tools/insurance-calculator', '/tools/freelance-tax-calculator', '/tools/salary-calculator', '/tools/overtime-calculator'],
+  '/tools/car-cost-calculator': ['/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/electricity-calculator', '/tools/salary-calculator'],
+  '/tools/severance-calculator': ['/tools/unemployment-benefit-calculator', '/tools/salary-calculator', '/tools/insurance-calculator', '/tools/labor-pension-calculator'],
+  '/tools/personal-loan-calculator': ['/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/car-cost-calculator', '/tools/student-loan-calculator'],
+  '/tools/debt-consolidation-calculator': ['/tools/debt-snowball-avalanche-calculator', '/tools/personal-loan-calculator', '/tools/student-loan-calculator', '/tools/car-cost-calculator'],
+  '/tools/debt-snowball-avalanche-calculator': ['/tools/debt-consolidation-calculator', '/tools/personal-loan-calculator', '/tools/student-loan-calculator', '/tools/car-cost-calculator'],
+  '/tools/student-loan-calculator': ['/tools/salary-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator'],
+  '/tools/labor-insurance-pension-calculator': ['/tools/national-pension-calculator', '/tools/labor-pension-calculator', '/tools/retirement-combined-calculator', '/tools/retirement-planning'],
+  '/tools/national-pension-calculator': ['/tools/retirement-combined-calculator', '/tools/labor-insurance-pension-calculator', '/tools/labor-pension-calculator', '/tools/retirement-planning'],
+  '/tools/retirement-combined-calculator': ['/tools/retirement-planning', '/tools/labor-pension-calculator', '/tools/labor-insurance-pension-calculator', '/tools/national-pension-calculator'],
+  '/tools/estate-gift-tax-calculator': ['/tools/long-term-investing-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator', '/tools/retirement-planning'],
+  '/tools/birth-benefits-calculator': ['/tools/childcare-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/insurance-calculator'],
+  '/tools/childcare-benefit-calculator': ['/tools/parental-benefit-calculator', '/tools/birth-benefits-calculator', '/tools/parental-leave-benefit-calculator', '/tools/rent-subsidy-calculator'],
+  '/tools/parental-benefit-calculator': ['/tools/parental-leave-benefit-calculator', '/tools/childcare-benefit-calculator', '/tools/birth-benefits-calculator', '/tools/insurance-calculator'],
+  '/tools/parental-leave-benefit-calculator': ['/tools/insurance-calculator', '/tools/parental-benefit-calculator', '/tools/childcare-benefit-calculator', '/tools/salary-calculator'],
+  '/tools/long-term-investing-calculator': ['/tools/retirement-combined-calculator', '/tools/etf-dividend-calculator', '/tools/stock-calculator', '/tools/dividend-tax-calculator'],
+  '/tools/stock-calculator': ['/tools/dividend-tax-calculator', '/tools/etf-dividend-calculator', '/tools/long-term-investing-calculator', '/tools/income-tax-calculator'],
+  '/tools/overtime-calculator': ['/tools/salary-calculator', '/tools/insurance-calculator', '/tools/year-end-bonus-calculator', '/tools/severance-calculator'],
+  '/tools/insurance-calculator': ['/tools/salary-calculator', '/tools/overtime-calculator', '/tools/labor-pension-calculator', '/tools/parental-leave-benefit-calculator'],
+  '/tools/labor-pension-calculator': ['/tools/labor-insurance-pension-calculator', '/tools/retirement-combined-calculator', '/tools/national-pension-calculator', '/tools/insurance-calculator'],
+  '/tools/retirement-planning': ['/tools/retirement-combined-calculator', '/tools/labor-pension-calculator', '/tools/long-term-investing-calculator', '/tools/national-pension-calculator'],
+  '/tools/overseas-card-calculator': ['/tools/split-calculator', '/tools/long-term-investing-calculator', '/tools/etf-dividend-calculator', '/tools/stock-calculator'],
+  '/tools/house-tax-calculator': ['/tools/real-estate-gains-tax-calculator', '/tools/mortgage-calculator', '/tools/rent-deduction-calculator', '/tools/estate-gift-tax-calculator'],
+  '/tools/rent-deduction-calculator': ['/tools/income-tax-calculator', '/tools/rent-subsidy-calculator', '/tools/split-calculator', '/tools/salary-calculator'],
+  '/tools/rent-subsidy-calculator': ['/tools/rent-deduction-calculator', '/tools/split-calculator', '/tools/electricity-calculator', '/tools/water-bill-calculator'],
+  '/tools/etf-dividend-calculator': ['/tools/stock-calculator', '/tools/dividend-tax-calculator', '/tools/long-term-investing-calculator', '/tools/income-tax-calculator'],
+  '/tools/year-end-bonus-calculator': ['/tools/income-tax-calculator', '/tools/salary-calculator', '/tools/insurance-calculator', '/tools/overtime-calculator'],
+  '/tools/real-estate-gains-tax-calculator': ['/tools/rent-subsidy-calculator', '/tools/house-tax-calculator', '/tools/mortgage-calculator', '/tools/estate-gift-tax-calculator'],
+  '/tools/freelance-tax-calculator': ['/tools/income-tax-calculator', '/tools/insurance-calculator', '/tools/delivery-income-calculator', '/tools/salary-calculator'],
+  '/tools/unemployment-benefit-calculator': ['/tools/delivery-income-calculator', '/tools/severance-calculator', '/tools/salary-calculator', '/tools/insurance-calculator'],
+  '/care/foreign-caregiver': ['/care/home-vs-institution', '/care/institution-subsidy', '/tools/split-calculator', '/tools/insurance-calculator'],
+  '/care/institution-subsidy': ['/care/home-vs-institution', '/care/foreign-caregiver', '/tools/split-calculator', '/tools/retirement-combined-calculator'],
+  '/care/home-vs-institution': ['/care/institution-subsidy', '/care/foreign-caregiver', '/tools/split-calculator', '/tools/insurance-calculator'],
+};
 
-  // 贏家互連：四個贏家頁的前兩位固定放另外兩個贏家（輪流錯開，避免四頁順序完全相同）
-  const WINNER_CROSS_LINKS: Record<string, string[]> = {
-    '/tools/split-calculator': ['/tools/delivery-income-calculator', '/tools/electricity-calculator'],
-    '/tools/delivery-income-calculator': ['/tools/electricity-calculator', '/tools/salary-calculator'],
-    '/tools/electricity-calculator': ['/tools/salary-calculator', '/tools/split-calculator'],
-    '/tools/salary-calculator': ['/tools/split-calculator', '/tools/delivery-income-calculator'],
-  };
-  const winnerLinks = (WINNER_CROSS_LINKS[currentPath] ?? [])
+export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
+  const currentPath = normalizeToolPath(currentHref);
+  const curated = (relatedToolsMap[currentPath] ?? [])
+    .filter((href) => href !== currentPath)
     .map((href) => getToolByHref(href))
     .filter((tool): tool is ToolCatalogItem => Boolean(tool));
-
-  // 買房置產 4 支的相關工具不推薦電費計算機：它雖與買房同屬居住場景，
-  // 主題是水電帳單、與買房決策無關，4 支頁面長期誤導使用者點去不相關的工具。
-  const BUY_HOUSE_TOOL_HREFS = new Set([
-    '/tools/mortgage-calculator',
-    '/tools/house-tax-calculator',
-    '/tools/real-estate-gains-tax-calculator',
-  ]);
-  const isBuyHousePage = BUY_HOUSE_TOOL_HREFS.has(currentPath);
-
-  const sameCategoryTools = currentTool
-    ? toolCatalog.filter(
-        tool =>
-          tool.href !== currentPath &&
-          tool.category === currentTool.category &&
-          !(isBuyHousePage && tool.href === '/tools/electricity-calculator'),
-      )
-    : [];
-  const remainingTools = toolCatalog.filter(
-    tool =>
+  if (curated.length >= limit) return curated.slice(0, limit);
+  // 配對表沒涵蓋的新工具：退回同分類補齊，不讓區塊開天窗
+  const currentTool = getToolByHref(currentHref);
+  const fallback = toolCatalog.filter(
+    (tool) =>
       tool.href !== currentPath &&
-      !sameCategoryTools.some(relatedTool => relatedTool.href === tool.href)
+      tool.category === currentTool?.category &&
+      !curated.some((relatedTool) => relatedTool.href === tool.href),
   );
-
-  const merged = [...winnerLinks, ...sameCategoryTools, ...remainingTools];
-  const deduped = merged.filter(
-    (tool, index) => merged.findIndex((t) => t.href === tool.href) === index
-  );
-  return deduped.slice(0, limit);
+  return [...curated, ...fallback].slice(0, limit);
 };
 
 // 算完下一步（2026-12-10 第一層第 13 項）：每支工具結果區最下方只放一條，
@@ -714,7 +738,7 @@ export const nextSteps: Record<string, NextStep> = {
     href: '/tools/long-term-investing-calculator',
     text: '稅算完了，留下來的錢放著不動會被通膨吃掉，長期放著會變怎樣先看。',
   },
-  // 長照線（2026-12-14 CarePilot 核心搬入）：外看 → 在宅vs機構 → 機構補助 → 保險
+  // 長照線（2026-12-14 CarePilot 核心搬入）：外看 → 在宅vs機構 → 機構補助 → 家人分攤
   '/care/foreign-caregiver': {
     href: '/care/home-vs-institution',
     text: '外籍看護每月要付多少知道了，跟住機構比起來哪邊省，接著比。',
@@ -724,8 +748,8 @@ export const nextSteps: Record<string, NextStep> = {
     text: '兩邊差多少算出來了，機構補助每年實際能領多少，再對一次。',
   },
   '/care/institution-subsidy': {
-    href: '/tools/insurance-calculator',
-    text: '補助缺口算出來了，家裡的保險夠不夠補這一塊，接著檢查。',
+    href: '/tools/split-calculator',
+    text: '補助缺口算出來了，兄弟姊妹一起出錢的話，每人分多少先講好。',
   },
   // 終點（不顯示下一步）：/tools/retirement-planning、/tools/debt-snowball-avalanche-calculator
 };

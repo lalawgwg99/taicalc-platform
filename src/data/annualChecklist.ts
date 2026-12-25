@@ -122,8 +122,8 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     impactLine: `領最低工資、沒有勞退自提的人，每月實拿約 ${fmt(netAtMinimumWage2027)} 元（健保級距待公告，這個數字用草案暫估，正式公告後可能差幾元）。時薪制低於 ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元的，1 月起都要調整。`,
     toolHref: '/tools/salary-calculator',
     toolLabel: '去算薪資實拿（有 2027 對照）',
-    sourceLabel: '勞動部（116 年最低工資公告）',
-    sourceHref: 'https://www.mol.gov.tw/1607/28162/28652/28922/28931/28937/28940/34586/post',
+    sourceLabel: '勞動部（歷年最低工資調整）',
+    sourceHref: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016',
     copyLine: `最低工資：月薪 ${fmt(MINIMUM_WAGE_2027)} 元、時薪 ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元（2027/1/1 起）`,
     ics: {
       id: 'minimum-wage-2027-effective',

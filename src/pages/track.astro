@@ -162,6 +162,7 @@ const fmtDeadline = (date: string) => {
 <script>
 import { DEADLINES, buildIcs, daysUntil } from '../utils/deadlines';
 import { loadSavedResults, removeSavedResult } from '../utils/savedResults';
+import { restoreLinkLabel } from '../utils/genericRestore';
 import { copyTextWithFallback } from '../utils/clipboard';
 import { renderTimeline } from '../utils/timelineUi';
 
@@ -201,7 +202,7 @@ const render = () => {
             ? `<p class="mb-2 text-xs leading-5 text-ink-500">輸入條件：${escapeHtml(s.summary)}</p>`
             : '';
         const restoreHtml = s.href
-            ? `<div class="mt-1"><a href="${escapeHtml(s.href)}" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4B34] underline underline-offset-4">點回工具還原這次試算 →</a></div>`
+            ? `<div class="mt-1"><a href="${escapeHtml(s.href)}" class="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4B34] underline underline-offset-4">${escapeHtml(restoreLinkLabel(s.href))}</a></div>`
             : '';
         return `<div class="border-t border-[#E3DCCB] py-3">
             <div class="flex items-center justify-between gap-3">

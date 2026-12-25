@@ -36,7 +36,8 @@ const {
   dataVersion = platformGovernance.version,
   dataYear = platformGovernance.dataYear,
   lastUpdated = platformGovernance.updatedAt,
-  sources = platformGovernance.sources
+  // 來源逐頁給：預設空清單，不再用平台五連結湊數（股票頁曾列房貸利率）
+  sources = []
 } = Astro.props;
 
 const faqSchema = faqs.length > 0 ? JSON.stringify({
@@ -214,6 +215,7 @@ const relatedToolsSchema = JSON.stringify({
                     <span class="inline-flex items-center gap-2"><i class="h-2 w-2 rounded-full bg-[#A58436]"></i>數字從哪來</span>
                     <span class="text-[11px] font-medium text-ink-400">最後更新 {lastUpdated}</span>
                 </summary>
+                {sources.length > 0 && (
                 <ul class="mt-4 grid gap-2">
                     {sources.map((source) => (
                         <li>
@@ -224,6 +226,7 @@ const relatedToolsSchema = JSON.stringify({
                         </li>
                     ))}
                 </ul>
+                )}
                 <p class="mt-4 text-xs leading-5 text-ink-400">版本 {dataVersion} · 這裡算的是估計值，正式金額以政府機關、銀行或公司給你的文件為準。 數字怎麼核實、算錯怎麼回報，見<a href="/about" class="underline underline-offset-2">關於 TaiCalc</a>。</p>
             </details>
         </section>
@@ -263,6 +266,37 @@ const relatedToolsSchema = JSON.stringify({
 
 <script is:inline defer src="/tool-watchdog.js"></script>
 <script>
+import { applyGenericRestore, GENERIC_RESTORE_PARAM } from '../utils/genericRestore';
+
+// 通用存檔還原：/track 點回來的連結帶 tc_in（存檔時編入的面板輸入），
+// 等 Vue island 水合完再填回欄位；使用者若已親手輸入就不覆蓋。
+(() => {
+    if (!new URLSearchParams(window.location.search).has(GENERIC_RESTORE_PARAM)) return;
+    const panel = document.getElementById('calculator-panel');
+    if (!panel) return;
+    let userTyped = false;
+    panel.addEventListener('input', (event) => {
+        if (event.isTrusted) userTyped = true;
+    }, { capture: true });
+    let tries = 0;
+    const attempt = () => {
+        if (userTyped) return;
+        const islands = Array.from(panel.querySelectorAll('astro-island'));
+        const hydrated = islands.length === 0 || islands.some((el) => !el.hasAttribute('ssr'));
+        if (!hydrated && tries < 30) {
+            tries++;
+            window.setTimeout(attempt, 100);
+            return;
+        }
+        applyGenericRestore(panel, window.location.search);
+        // 條件式欄位（選了某選項才出現）等重繪後再補一次
+        window.setTimeout(() => {
+            if (!userTyped) applyGenericRestore(panel, window.location.search);
+        }, 450);
+    };
+    window.setTimeout(attempt, 60);
+})();
+
 const track = (window as any).taicalcTrackEvent as ((eventName: string, params?: Record<string, string | number | boolean>) => void) | undefined;
 const calculatorPanel = document.getElementById('calculator-panel');
 if (calculatorPanel) {

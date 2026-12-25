@@ -10,6 +10,12 @@ const title = "2026 0050 配息試算｜一張領 1,600 元・二代健保與 00
 const description = "ETF 配息試算：輸入股數與每股配息，算出配息總額、二代健保補充保費 2.11%、實拿金額與年化配息率。另有「0050 vs 0056 vs 006208」分頁，比較三檔 ETF 定期定額 20 年的期末價值差異。";
 const keywords = "ETF配息計算,0050配息,0056配息,配息試算,股息計算,二代健保補充保費,配息率計算,ETF配息率,00878配息,股利扣稅,0050vs0056,006208,ETF比較,定期定額";
 
+const sources = [
+  { label: '健保署｜補充保險費計算公式（費率 2.11%）', href: 'https://www.nhi.gov.tw/ch/cp-4516-74b0f-2613-1.html' },
+  { label: '財政部稅務入口網｜股利所得合併／分開計稅問答（8.5% 抵減、上限 8 萬元、28%）', href: 'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/1xEGWo2' },
+  { label: '臺灣證券交易所（ETF 配息與除息公告）', href: 'https://www.twse.com.tw/' },
+];
+
 const faqs = [
     {
         q: "ETF 配息要扣稅嗎？",
@@ -50,7 +56,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout kicker="持有股數和每股配息填進去，扣補充保費後實領多少、年化配息率多少。" title={title} description={description} keywords={keywords} category="存錢投資與還債" faqs={faqs} lastUpdated={toolLastUpdated['/tools/etf-dividend-calculator']}>
+<ToolLayout kicker="持有股數和每股配息填進去，扣補充保費後實領多少、年化配息率多少。" title={title} description={description} keywords={keywords} category="存錢投資與還債" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/etf-dividend-calculator']}>
     <div slot="tool">
         <div class="tool-tabs" role="tablist" aria-label="ETF 功能切換">
             <button type="button" data-tabbtn="calc" role="tab" aria-selected="true">配息試算</button>

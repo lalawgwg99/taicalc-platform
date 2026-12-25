@@ -57,6 +57,17 @@ const REGISTRY: Record<string, {
     saveName: '2027 勞健保實拿試算（文章內嵌）',
     note: '同月薪比較：勞保 2027 年費率 13%（普通事故 12%＋就保 1%）、勞工自付 20%，勞保分級表已公告；就保投保上限 50,600 元為草案、本試算未含入（照案實施月薪逾 48,200 元再少 9 元），正式發布後更新；健保依健保署 116 年負擔金額表（表頭標草案，第 1 級 30,900 元本人 479 元），正式公告後核對，費率 5.17%、本人負擔 30%，不含眷屬與勞退自提。領最低工資者 2027 年月薪本身先漲到 30,900 元，不在此差額內。',
   },
+  'nhi-premium': {
+    title: '先算你自己的：本人健保費每月多少',
+    hint: '輸入月薪，馬上看本人健保費每月多少（2027 年草案級距），跟 2026 年現行差多少，不用跳頁。',
+    inputLabel: '你的月薪',
+    unit: '元',
+    defaultValue: 50000,
+    toolHref: '/tools/insurance-calculator?salary=50000',
+    toolLabel: '連眷屬與雇主負擔一起算 →',
+    saveName: '本人健保費試算（文章內嵌）',
+    note: '費率 5.17%、本人負擔 30%，眷屬每口同額、最多算 3 口。2027 年依健保署 116 年保險費負擔金額表（表頭標「草案」，第 1 級 30,900 元本人 479 元）與分級表修正草案試算，正式公告後核對；2026 年為現行 58 級表。',
+  },
   'child-allowance': {
     title: '先算你家的：每月兩筆一起領多少',
     hint: '選 0 到 6 歲孩子有幾個，馬上看成長津貼加育兒津貼每月實領多少。',
@@ -275,7 +286,7 @@ const start2 = defaultValue2 ?? cfg.second?.defaultValue ?? 0;
 const initialToolHref =
   type === 'child-allowance'
     ? `/tools/childcare-benefit-calculator?children=${Math.min(3, Math.max(1, start))}`
-    : type === 'nhi-2027'
+    : type === 'nhi-2027' || type === 'nhi-premium'
       ? `/tools/insurance-calculator?salary=${Math.max(0, start)}`
       : type === 'etf-dividend'
         ? `/tools/etf-dividend-calculator?sh=${Math.max(0, start)}&dps=${Math.max(0, start2)}&freq=2`
@@ -294,6 +305,16 @@ if (type === 'nhi-2027') {
   const diff = total27 - total26;
   resultMain = diff === 0 ? '實拿每月不變' : `實拿每月${diff > 0 ? '少' : '多'} ${Math.abs(diff).toLocaleString('zh-TW')} 元`;
   resultSub = `勞保自付 ${l26.toLocaleString('zh-TW')} → ${l27.toLocaleString('zh-TW')} 元、本人健保費 ${premium(h26).toLocaleString('zh-TW')} → ${premium(h27).toLocaleString('zh-TW')} 元，合計每月扣 ${total26.toLocaleString('zh-TW')} → ${total27.toLocaleString('zh-TW')} 元`;
+} else if (type === 'nhi-premium') {
+  const g26 = gradeOf(start, HEALTH_INSURANCE_GRADES);
+  const g27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
+  const ha = premium(g26);
+  const hb = premium(g27);
+  const diff = hb - ha;
+  resultMain = `2027 年本人健保費每月 ${hb.toLocaleString('zh-TW')} 元`;
+  resultSub = diff === 0
+    ? `投保金額 ${g27.toLocaleString('zh-TW')} 元，跟 2026 年一樣每月 ${ha.toLocaleString('zh-TW')} 元，沒有變；眷屬每口再加 ${hb.toLocaleString('zh-TW')} 元，最多算 3 口`
+    : `2026 年每月 ${ha.toLocaleString('zh-TW')} 元，2027 年${diff > 0 ? '多' : '少'} ${Math.abs(diff).toLocaleString('zh-TW')} 元；投保金額 ${g26.toLocaleString('zh-TW')} → ${g27.toLocaleString('zh-TW')} 元（草案），眷屬每口同額、最多算 3 口`;
 } else if (type === 'rent-subsidy') {
   const rent = Math.max(0, start);
   const amt = (base: number) => Math.min(rent, Math.round(base * 1.2)).toLocaleString('zh-TW');
@@ -585,6 +606,32 @@ const pensionGrades = JSON.stringify(PENSION_GRADES);
           main.textContent = diff === 0 ? '實拿每月不變' : '實拿每月' + (diff > 0 ? '少' : '多') + ' ' + fmt(Math.abs(diff)) + ' 元';
           sub.textContent = '勞保自付 ' + fmt(la) + ' → ' + fmt(lb) + ' 元、本人健保費 ' + fmt(ha) + ' → ' + fmt(hb) + ' 元，合計每月扣 ' + fmt(la + ha) + ' → ' + fmt(lb + hb) + ' 元';
           if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=' + salary;
+          interact();
+        });
+      } else if (type === 'nhi-premium') {
+        var ng26 = JSON.parse(root.getAttribute('data-grades26'));
+        var ng27 = JSON.parse(root.getAttribute('data-grades27'));
+        var nGradeOf = function (s, t) { for (var i = 0; i < t.length; i++) if (t[i] >= s) return t[i]; return t[t.length - 1]; };
+        var nPremium = function (g) { return Math.round(g * 0.0517 * 0.3); };
+        var nhiInput = root.querySelector('.inline-calc-input');
+        nhiInput.addEventListener('input', function () {
+          var salary = Math.max(0, Number(nhiInput.value) || 0);
+          if (salary <= 0) {
+            main.textContent = '輸入月薪看本人健保費';
+            sub.textContent = '月薪還沒填，先填你的月薪。';
+            if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=0';
+            interact();
+            return;
+          }
+          var ga = nGradeOf(salary, ng26), gb = nGradeOf(salary, ng27);
+          var ha = nPremium(ga), hb = nPremium(gb);
+          var diff = hb - ha;
+          main.textContent = '2027 年本人健保費每月 ' + fmt(hb) + ' 元';
+          sub.textContent = diff === 0
+            ? '投保金額 ' + fmt(gb) + ' 元，跟 2026 年一樣每月 ' + fmt(ha) + ' 元，沒有變；眷屬每口再加 ' + fmt(hb) + ' 元，最多算 3 口'
+            : '2026 年每月 ' + fmt(ha) + ' 元，2027 年' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元；投保金額 ' + fmt(ga) + ' → ' + fmt(gb) + ' 元（草案），眷屬每口同額、最多算 3 口';
+          if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=' + salary;
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
         });
       } else if (type === 'pension-early-late') {

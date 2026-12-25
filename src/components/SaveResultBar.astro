@@ -41,6 +41,7 @@ const { toolName, toolPath } = Astro.props;
 
 <script>
   import { addSavedResult, toolSlugFromHref } from '../utils/savedResults';
+  import { appendGenericRestore } from '../utils/genericRestore';
   import { platformGovernance } from '../data/regulatoryMetadata';
 
   const isVisible = (el: HTMLElement): boolean => {
@@ -157,7 +158,11 @@ const { toolName, toolPath } = Astro.props;
         resetTimer = window.setTimeout(() => { label.textContent = '存下這次試算'; }, 2500);
         return;
       }
-      const currentHref = `${bar.dataset.toolPath || window.location.pathname}${window.location.search}`;
+      // 通用還原：把面板輸入編進連結，點回工具填得回來（舊版只存路徑、回去是預設值）
+      const currentHref = appendGenericRestore(
+        `${bar.dataset.toolPath || window.location.pathname}${window.location.search}`,
+        panel,
+      );
       const result = addSavedResult({
         toolName: bar.dataset.toolName || document.title,
         toolSlug: toolSlugFromHref(currentHref),

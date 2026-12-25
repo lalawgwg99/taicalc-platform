@@ -358,10 +358,25 @@ const setCat = (cat: string) => {
     applyFilter();
 };
 
-// 舊分類名（合併前）從 ?cat= 進來時對應到新分類
+// 舊分類名（合併前）從 ?cat= 進來時對應到新分類；?category= 是同義參數。
+// 文章頁分類連 ?cat=、標籤連 ?tag=（標籤在搜尋文字裡，走關鍵字篩選），?q= 同義。
 const catSynonym: Record<string, string> = { '居住與房產': '房產居家', '退休理財': '退休與保障' };
-const urlCat = new URLSearchParams(window.location.search).get('cat');
-if (urlCat) setCat(catSynonym[urlCat] || urlCat);
+const urlParams = new URLSearchParams(window.location.search);
+const urlCatRaw = urlParams.get('cat') || urlParams.get('category');
+const urlCat = urlCatRaw ? (catSynonym[urlCatRaw] || urlCatRaw) : null;
+if (urlCat && catBtns.some((b) => b.dataset.blogCat === urlCat)) setCat(urlCat);
+const urlQuery = urlParams.get('tag') || urlParams.get('q');
+if (urlQuery) {
+    searchInputs.forEach((input) => { input.value = urlQuery; });
+    // 手機版把搜尋框打開，讓讀者看得到現在篩的是哪個標籤、也能清掉
+    const mobileSearchEl = document.getElementById('blog-mobile-search');
+    const searchToggleEl = document.getElementById('blog-search-toggle');
+    if (mobileSearchEl && window.matchMedia('(max-width: 1023px)').matches) {
+        mobileSearchEl.classList.remove('hidden');
+        searchToggleEl?.setAttribute('aria-expanded', 'true');
+    }
+    applyFilter();
+}
 
 catBtns.forEach((btn) => btn.addEventListener('click', () => setCat(btn.dataset.blogCat || 'all')));
 searchInputs.forEach((input) => {

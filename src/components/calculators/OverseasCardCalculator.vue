@@ -79,7 +79,7 @@ const feeEmpty = computed(() => feeRate.value === null || feeRate.value === '' |
 
       <div v-if="best && amount > 0" class="summary-strip" aria-live="polite">
         <span class="summary-main">淨回饋最高：<strong>{{ best.bank }} {{ best.name }}</strong></span>
-        <span>回饋 {{ formatTWD(best.rebate) }} − 手續費 {{ formatTWD(best.fee) }}<strong>{{ best.net >= 0 ? '淨拿回' : '最少虧損' }} {{ formatTWD(Math.abs(best.net)) }}（{{ best.netRate.toFixed(1) }}%）</strong></span>
+        <span>回饋 {{ formatTWD(best.rebate) }} − 手續費 {{ formatTWD(best.fee) }}<strong data-mobile-result="淨回饋最高">{{ best.net >= 0 ? '淨拿回' : '最少虧損' }} {{ formatTWD(Math.abs(best.net)) }}（{{ best.netRate.toFixed(1) }}%）</strong></span>
       </div>
 
       <p v-if="globalOnly" class="mt-4 border-l-2 border-[#A58436] pl-4 py-1 text-sm leading-6 text-ink-700">此目的地只列不限國家的卡片。</p>

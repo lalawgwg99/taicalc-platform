@@ -1,25 +1,60 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
 import { toolCatalog } from '../data/toolCatalog';
+import { BLOG_HOT_SLUGS } from '../data/blogHot';
 
 const title = "找不到頁面｜TaiCalc";
 const description = `您要找的頁面不存在或已被移除。回到 TaiCalc 首頁，繼續使用 ${toolCatalog.length} 支免費生活計算工具。`;
 const keywords = "404,找不到頁面,TaiCalc";
+
+// 熱門文章：依 blogHot 排序取前 5 篇，標題與存在性以文章集合為準。
+const posts = await getCollection('blog');
+const hotPosts = BLOG_HOT_SLUGS
+    .flatMap((slug) => {
+        const post = posts.find((entry) => entry.id === slug && !entry.data.noindex);
+        return post ? [post] : [];
+    })
+    .slice(0, 5);
 ---
 
 <Layout title={title} description={description} keywords={keywords} robots="noindex, nofollow">
-    <div class="max-w-3xl mx-auto px-4 md:px-0 py-16 text-center">
+    <div class="mx-auto max-w-2xl px-4 py-14 md:px-0 md:py-20">
         <p class="text-[11px] font-semibold uppercase tracking-[.18em] text-brand-300">404 Not Found</p>
         <h1 class="mt-4 text-3xl font-semibold md:text-4xl">找不到這個頁面</h1>
         <p class="mt-4 text-sm leading-7 text-ink-600">
-            您輸入的網址可能有誤，或該頁面已經被移除。<br />
-            試試回到首頁，或從下方熱門工具繼續。
+            您輸入的網址可能有誤，或該頁面已經被移除。直接搜尋你要算的東西，或從下方熱門文章繼續。
         </p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="/" class="inline-block rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-600">回首頁</a>
-            <a href="/tools/salary-calculator" class="inline-block rounded-full border border-ink-200 px-6 py-3 text-sm font-semibold text-ink-700 hover:border-brand-400">薪資實拿計算機</a>
-            <a href="/tools/electricity-calculator" class="inline-block rounded-full border border-ink-200 px-6 py-3 text-sm font-semibold text-ink-700 hover:border-brand-400">電費計算機</a>
-            <a href="/tools/delivery-income-calculator" class="inline-block rounded-full border border-ink-200 px-6 py-3 text-sm font-semibold text-ink-700 hover:border-brand-400">外送收入計算機</a>
-        </div>
+
+        <form action="/" method="get" role="search" class="mt-8 flex gap-2">
+            <label class="sr-only" for="not-found-search">搜尋工具或文章</label>
+            <input
+                id="not-found-search"
+                type="search"
+                name="search"
+                placeholder="例如：健保級距、年終扣稅、房貸"
+                class="min-h-[44px] min-w-0 flex-1 rounded-lg border border-ink-200 bg-white px-4 text-base text-ink-700 placeholder:text-ink-400 focus:border-brand-400 focus:outline-none"
+            />
+            <button type="submit" class="min-h-[44px] shrink-0 rounded-lg bg-brand-500 px-5 text-sm font-semibold text-white hover:bg-brand-600">搜尋</button>
+        </form>
+
+        <h2 class="mt-12 text-lg font-semibold">熱門文章</h2>
+        <ul class="mt-2 divide-y divide-paper-200">
+            {hotPosts.map((post) => (
+                <li>
+                    <a href={`/blog/${post.id}`} class="flex min-h-[44px] items-center py-2 text-[15px] leading-6 text-ink-700 underline-offset-4 hover:text-brand-600 hover:underline">
+                        {post.data.title}
+                    </a>
+                </li>
+            ))}
+        </ul>
+
+        <h2 class="mt-10 text-lg font-semibold">常用工具</h2>
+        <ul class="mt-2 divide-y divide-paper-200">
+            <li><a href="/tools/salary-calculator" class="flex min-h-[44px] items-center py-2 text-[15px] text-ink-700 underline-offset-4 hover:text-brand-600 hover:underline">薪資實拿計算機</a></li>
+            <li><a href="/tools/electricity-calculator" class="flex min-h-[44px] items-center py-2 text-[15px] text-ink-700 underline-offset-4 hover:text-brand-600 hover:underline">電費計算機</a></li>
+            <li><a href="/tools/delivery-income-calculator" class="flex min-h-[44px] items-center py-2 text-[15px] text-ink-700 underline-offset-4 hover:text-brand-600 hover:underline">外送收入計算機</a></li>
+            <li><a href="/" class="flex min-h-[44px] items-center py-2 text-[15px] font-semibold text-ink-700 underline-offset-4 hover:text-brand-600 hover:underline">回首頁</a></li>
+        </ul>
     </div>
 </Layout>

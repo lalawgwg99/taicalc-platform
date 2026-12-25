@@ -9,6 +9,12 @@ const title = "勞退試算計算機｜退休金月領多少、自提6%節稅比
 const description = "試算勞退提撥、複利與退休後可領金額。另有「一次領 vs 月領」分頁比較勞保老年年金回本年限，「自提 0% vs 6%」分頁比較自提節稅與長期效益。";
 const keywords = "勞退自提,勞工退休金,新制退休金,舊制退休金,勞退試算,勞退自提6%,退休金計算,雇主提撥,節稅效益,勞保一次領,勞保月領,一次領vs月領,回本年限";
 
+const sources = [
+  { label: '勞保局｜勞工退休金月提繳工資分級表', href: 'https://www.bli.gov.tw/0102563.html' },
+  { label: '勞保局｜勞退月退休金計算基礎（年金生命表）', href: 'https://www.bli.gov.tw/0018437.html' },
+  { label: '勞動基金運用局｜勞退保證收益下限公告', href: 'https://www.blf.gov.tw/86195/86196/86273/86275/89942/post' },
+];
+
 const faqs = [
     {
         q: "勞退自提 6% 划算嗎？有什麼好處？",
@@ -69,7 +75,7 @@ const faqs = [
 ];
 ---
 
-<ToolLayout kicker="月薪和自提 % 填進去，雇主 6% 加自提，退休時專戶累積多少、每月領多少。" title={title} description={description} keywords={keywords} category="退休規劃" faqs={faqs} lastUpdated={toolLastUpdated['/tools/labor-pension-calculator']}>
+<ToolLayout kicker="月薪和自提 % 填進去，雇主 6% 加自提，退休時專戶累積多少、每月領多少。" title={title} description={description} keywords={keywords} category="退休規劃" faqs={faqs} sources={sources} lastUpdated={toolLastUpdated['/tools/labor-pension-calculator']}>
     <div slot="tool">
         <div class="tool-tabs-wrap" data-tabs-wrap>
             <div class="tool-tabs" role="tablist" aria-label="勞退功能切換" data-tabs-scroll>

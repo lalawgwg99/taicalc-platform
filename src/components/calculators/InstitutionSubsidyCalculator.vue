@@ -75,7 +75,7 @@
         </template>
         <template v-else>
           <p class="text-sm font-semibold text-ink-400 mt-4">每年補助金額（上限內）</p>
-          <p class="care-big">{{ fmt(result.annualSubsidy) }}</p>
+          <p class="care-big" data-mobile-result="每年補助金額">{{ fmt(result.annualSubsidy) }}</p>
           <p class="care-note">每月補助 {{ fmt(result.monthlySubsidy) }} × {{ monthsNum }} 個月，全年上限 {{ fmt(result.annualCap) }}，並以實際自付總額 {{ fmt(result.selfPayTotal) }} 為上限。</p>
 
           <div class="mt-6 pt-5 border-t border-paper-200">
