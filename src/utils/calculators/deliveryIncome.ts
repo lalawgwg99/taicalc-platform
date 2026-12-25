@@ -86,9 +86,9 @@ export function calculateDeliveryIncome(input: DeliveryIncomeInputs): DeliveryIn
   // 負數顯示統一「−$」前綴與「−」負號，與月入袋/年入袋一致（2026-12-07 實測發現 $-15、-29% 混用）
   const hourlyDisplay =
     // 工時 0 時時薪未定義，顯示「—」而非 $0（與每公里賺一致，2026-12-17 巡檢第7組實測）
-    cWorkHours <= 0 ? '—' : hourlyRate < 0 ? `−$${Math.abs(hourlyRate)}` : `$${hourlyRate}`;
+    cWorkHours <= 0 ? '—' : hourlyRate < 0 ? `−$${Math.abs(hourlyRate).toLocaleString()}` : `$${hourlyRate.toLocaleString()}`;
   const perKmDisplay =
-    cKilometers <= 0 ? '—' : perKm < 0 ? `−$${Math.abs(perKm)}` : `$${perKm}`;
+    cKilometers <= 0 ? '—' : perKm < 0 ? `−$${Math.abs(perKm).toLocaleString()}` : `$${perKm.toLocaleString()}`;
   // 收入為 0 時百分比未定義，顯示「—」而非 0%（2026-12-09 實測修正）
   const fuelCostRatioDisplay = grossIncome > 0 ? `${fuelCostRatio}%` : '—';
   const profitMarginDisplay =

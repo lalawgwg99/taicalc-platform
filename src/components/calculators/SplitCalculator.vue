@@ -275,7 +275,7 @@ const transactions = computed(() => settlementInfo.value.transactions);
 const resultText = computed(() => {
     let lines = serviceFeeInfo.value.rate > 0
         ? [`【分帳結果】餐費: $${serviceFeeInfo.value.base}（服務費 ${serviceFeeInfo.value.rate}%：$${serviceFeeInfo.value.fee}）總額: $${serviceFeeInfo.value.grandTotal}`]
-        : [`【分帳結果】總額: $${totalAmount.value}`];
+        : [`【分帳結果】總額: $${serviceFeeInfo.value.base}`];
     transactions.value.forEach(tx => {
         lines.push(`${tx.from} \t→ ${tx.to} \t$${tx.amount}`);
     });
@@ -289,7 +289,7 @@ const resultText = computed(() => {
 // 成員只寫「跟預設不一樣」的欄位（沒名字、沒先付、權重 1 就不寫），
 // 20 人大團的連結才不會爆長；讀回來時缺欄就補預設，相容舊版完整 JSON 連結。
 const shareUrl = computed(() => buildShareUrl('/tools/split-calculator', [
-    { key: 'total', value: totalAmount.value },
+    { key: 'total', value: serviceFeeInfo.value.base },
     { key: 'm', value: JSON.stringify(members.value.map(m => {
         const o = {};
         if (m.name) o.n = m.name;
@@ -299,7 +299,7 @@ const shareUrl = computed(() => buildShareUrl('/tools/split-calculator', [
         return o;
     })) },
     { key: 'mode', value: mode.value },
-    { key: 'fee', value: serviceRate.value || 0 },
+    { key: 'fee', value: serviceFeeInfo.value.rate },
 ]));
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
 const threadsText = computed(() => buildThreadsText('吃完飯算錢最尷尬，每次都要有人掏手機。', '總額、服務費、每個人該付多少，一次算清楚。', shareUrl.value));

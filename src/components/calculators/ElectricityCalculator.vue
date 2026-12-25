@@ -32,7 +32,7 @@
             id="kwhInput"
             type="text" inputmode="decimal"
             v-model.number="kwh"
-            @blur="kwh = Math.max(0, Number(kwh) || 0)"
+            @blur="kwh = Number.isFinite(Number(kwh)) ? Math.max(0, Number(kwh)) : 0"
             class="w-full bg-white border border-ink-100 rounded-xl py-3 px-4 text-gray-900 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-ink-300"
           />
           <span class="absolute right-4 top-4 text-ink-400 font-medium">kWh</span>
@@ -74,7 +74,7 @@
           <p v-if="minimumChargeApplied > 0" class="mt-2 text-xs text-ink-400">
             已經含每月最低收 100 元，補了 ${{ minimumChargeApplied }}
           </p>
-          <p v-if="!(Number(kwh) > 0)" class="mt-2 text-xs text-ink-400">
+          <p v-if="!(displayKwh > 0)" class="mt-2 text-xs text-ink-400">
             用電 0 度仍有每月最低收 100 元（台電最低用電量與最低收費規定），平均一度無法計算。
           </p>
           <p class="mt-2 text-xs text-ink-400">
@@ -83,13 +83,13 @@
         </div>
         <div class="text-right">
           <p class="text-xs text-ink-400 mb-1">平均一度</p>
-          <p class="text-xl font-bold text-ink-600 font-mono">{{ Number(kwh) > 0 ? '$' + avgRate : '—' }}</p>
+          <p class="text-xl font-bold text-ink-600 font-mono">{{ displayKwh > 0 ? '$' + avgRate : '—' }}</p>
         </div>
       </div>
 
       <!-- 判斷句＋假設（2026-12-21 設計課守則）：攤到一天與一年，心算替客人做完 -->
-      <div v-if="Number(kwh) > 0" class="pb-4 mb-4 border-b border-paper-100" :data-mobile-verdict="`一天約 $${Math.round(totalCost / 30).toLocaleString()}`">
-        <p class="text-[17px] leading-snug font-bold text-ink-800">每月 {{ Number(kwh).toLocaleString() }} 度，平均一天約 ${{ Math.round(totalCost / 30).toLocaleString() }}，照這樣用一年約 ${{ (totalCost * 12).toLocaleString() }}。</p>
+      <div v-if="displayKwh > 0" class="pb-4 mb-4 border-b border-paper-100" :data-mobile-verdict="`一天約 $${Math.round(totalCost / 30).toLocaleString()}`">
+        <p class="text-[17px] leading-snug font-bold text-ink-800">每月 {{ displayKwh.toLocaleString() }} 度，平均一天約 ${{ Math.round(totalCost / 30).toLocaleString() }}，照這樣用一年約 ${{ (totalCost * 12).toLocaleString() }}。</p>
         <p class="text-[13px] text-ink-500 mt-1">假設：{{ isSummer ? '夏月（6–9 月）' : '非夏月' }}住宅累進電價、每月度數相同。</p>
       </div>
 
@@ -176,8 +176,8 @@
           v-for="n in [30, 50, 100]"
           :key="n"
           @click="simulateSave(n)"
-          :disabled="(kwh || 0) < n"
-          :title="(kwh || 0) < n ? '用電度數不足，省下的不會超過整張帳單' : ''"
+          :disabled="displayKwh < n"
+           :title="displayKwh < n ? '用電度數不足，省下的不會超過整張帳單' : ''"
           class="p-3 text-center transition-all group active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <p class="text-lg font-bold text-ink-600 group-hover:text-brand-600">-{{ n }} 度</p>
@@ -663,6 +663,8 @@ const breakdown = computed(() => costSummary.value.tiers);
 const energyCharge = computed(() => costSummary.value.energyCharge);
 const minimumChargeApplied = computed(() => costSummary.value.minimumChargeApplied);
 const totalCost = computed(() => costSummary.value.totalCost);
+// 顯示用度數與計算同箝制：輸入 1e999（Infinity）時判斷句曾顯示「每月 ∞ 度」、平均一度 $0.00（2026-12-25 巡檢第7組實測）
+const displayKwh = computed(() => (Number.isFinite(Number(kwh.value)) ? Math.min(1_000_000, Math.max(0, Number(kwh.value))) : 0));
 // 分母與電費計算同箝制（0～100 萬度）：超大輸入時總額已箝制，分母不箝制會算出平均一度 $0.01（2026-12-21 巡檢第7組實測）
 const avgRate = computed(() => {
   const usedKwh = Number.isFinite(Number(kwh.value)) ? Math.min(1_000_000, Math.max(0, Number(kwh.value))) : 0;
@@ -673,11 +675,11 @@ const avgRate = computed(() => {
 // 連結只帶度數＋夏月兩個關鍵欄位；家電清單、冷氣試算不進連結，
 // 點開連結的人看到同一組度數與電費，不用重填。
 const shareUrl = computed(() => buildShareUrl('/tools/electricity-calculator', [
-  { key: 'kwh', value: Math.round(Number(kwh.value) || 0) },
+  { key: 'kwh', value: Math.round(displayKwh.value) },
   { key: 'sum', value: isSummer.value ? 1 : 0 },
 ]));
 const resultText = computed(() =>
-  `【電費試算】每月用電 ${Math.round(Number(kwh.value) || 0)} 度（${isSummer.value ? '夏月' : '非夏月'}），預估電費 $${totalCost.value.toLocaleString()}，平均一度 $${avgRate.value}。一期帳單約 $${(totalCost.value * 2).toLocaleString()}。`
+  `【電費試算】每月用電 ${Math.round(displayKwh.value)} 度（${isSummer.value ? '夏月' : '非夏月'}），預估電費 $${totalCost.value.toLocaleString()}，平均一度 $${avgRate.value}。一期帳單約 $${(totalCost.value * 2).toLocaleString()}。`
 );
 // ── Threads 三行版（第一層第 8 項）：兩句人工寫，不套數字、不寫建議 ──
 const threadsText = computed(() => buildThreadsText('夏天電費總是比想像中貴。', '一度電不是固定價，用越多、單價越高，級距一跳差很多。', shareUrl.value));
@@ -685,10 +687,10 @@ const threadsText = computed(() => buildThreadsText('夏天電費總是比想像
 // 結果圖卡：數字全部取自現有 computed（totalCost／avgRate／breakdown），不重算
 const cardData = computed(() => ({
   toolName: '電費計算機',
-  mainLabel: `每月電費（${isSummer.value ? '夏月' : '非夏月'}，用電 ${Math.round(Number(kwh.value) || 0)} 度）`,
+  mainLabel: `每月電費（${isSummer.value ? '夏月' : '非夏月'}，用電 ${Math.round(displayKwh.value)} 度）`,
   mainValue: `$${totalCost.value.toLocaleString()}`,
   details: [
-    { label: '平均一度', value: Number(kwh.value) > 0 ? `$${avgRate.value}` : '—' },
+    { label: '平均一度', value: displayKwh.value > 0 ? `$${avgRate.value}` : '—' },
     { label: '一期帳單約（兩個月）', value: `$${(totalCost.value * 2).toLocaleString()}` },
     ...(breakdown.value.length > 1
       ? [{ label: '最貴的一級，一度', value: `$${breakdown.value[breakdown.value.length - 1].rate.toFixed(2)}` }]
@@ -697,7 +699,7 @@ const cardData = computed(() => ({
       ? [{ label: '每月最低收補的', value: `$${minimumChargeApplied.value}` }]
       : []),
   ],
-  plainLine: Number(kwh.value) > 0
+  plainLine: displayKwh.value > 0
     ? '一度電不是固定價：用得越多，後面的度數單價越高。'
     : '沒用電也有每月最低收 100 元，這是台電的規定。',
 }));
@@ -715,14 +717,14 @@ const highTierMultiple = computed(() => {
 });
 
 const getSaving = (savingKwh) => {
-  const newKwh = Math.max(0, (kwh.value || 0) - savingKwh);
+  const newKwh = Math.max(0, displayKwh.value - savingKwh);
   const newCost = calcElectricityCostSummary(newKwh, rates.value).totalCost;
   return totalCost.value - newCost;
 };
 
 const simulatedSaving = computed(() => getSaving(simulatedSave.value));
 const simulateSave = (savingKwh) => {
-  simulatedSave.value = Math.min(savingKwh, (kwh.value || 0));
+  simulatedSave.value = Math.min(savingKwh, displayKwh.value);
 };
 
 const normalizedAcPower = computed(() => clamp(Number(acPower.value) || 0, 0.1, 20));
@@ -858,7 +860,7 @@ const addQuickSet = () => {
   });
 };
 const ghostCoverage = computed(() => {
-  const monthlyUsage = kwh.value || 1;
+  const monthlyUsage = displayKwh.value || 1;
   return Math.min(100, Math.round(totalGhostKwh.value / monthlyUsage * 100));
 });
 
@@ -875,7 +877,7 @@ function updateChart() {
 
   const labels = userAppliances.value.map((appliance) => appliance.name);
   const data = userAppliances.value.map((appliance) => appliance.monthlyKwh);
-  const unknown = (kwh.value || 0) - totalGhostKwh.value;
+  const unknown = displayKwh.value - totalGhostKwh.value;
 
   if (unknown > 0) {
     labels.push('其他/未知');

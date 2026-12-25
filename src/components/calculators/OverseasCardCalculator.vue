@@ -31,7 +31,7 @@ const rows = computed(() => calculateOverseasCardRows({
 const best = computed(() => rows.value[0]);
 const globalOnly = computed(() => destination.value === 'other');
 // 快照用箝制後金額：金額填負數時計算已歸零，快照卻照印原始負數（2026-11-16 稽核）
-const safeAmount = computed(() => Math.max(Number(amount.value) || 0, 0));
+const safeAmount = computed(() => (Number.isFinite(Number(amount.value)) ? Math.max(Number(amount.value), 0) : 0));
 // 費率欄清空時計算視同 0%，畫面要講清楚而非靜默（2026-11-16 稽核）
 const feeEmpty = computed(() => feeRate.value === null || feeRate.value === '' || Number.isNaN(Number(feeRate.value)));
 </script>

@@ -55,8 +55,9 @@ export function calculateOverseasCardRows(input: OverseasCardInput): OverseasCar
         (input.destination !== 'other' && c.scopes.includes(input.destination as OverseasScope)),
     )
     .map((c) => {
-      const amt = Math.max(Number(input.amount) || 0, 0);
-      const fr = Math.max(Number(input.feeRate) || 0, 0);
+      // 非有限值（1e999）歸零，避免回饋變 Infinity（2026-12-25 巡檢第7組邊界測試）
+      const amt = Number.isFinite(Number(input.amount)) ? Math.max(Number(input.amount), 0) : 0;
+      const fr = Number.isFinite(Number(input.feeRate)) ? Math.max(Number(input.feeRate), 0) : 0;
       const rebate = Math.round((amt * c.rate) / 100);
       const fee = Math.round((amt * fr) / 100);
       return { ...c, rebate, fee, net: rebate - fee, netRate: c.rate - fr };

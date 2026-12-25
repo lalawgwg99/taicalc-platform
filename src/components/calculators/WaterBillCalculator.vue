@@ -42,7 +42,7 @@
             id="waterUsageInput"
             type="text" inputmode="decimal"
             v-model.number="usage"
-            @blur="usage = Math.max(0, Number(usage) || 0)"
+            @blur="usage = Number.isFinite(Number(usage)) ? Math.max(0, Number(usage)) : 0"
             class="w-full bg-white border border-ink-100 rounded-xl py-3 px-4 text-gray-900 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-ink-300"
           />
           <span class="absolute right-4 top-4 text-ink-400 font-medium">度</span>
@@ -92,7 +92,7 @@
             id="sewerRateInput"
             type="text" inputmode="decimal"
             v-model.number="sewerRate"
-            @blur="sewerRate = Math.max(0, Number(sewerRate) || 0)"
+            @blur="sewerRate = Number.isFinite(Number(sewerRate)) ? Math.max(0, Number(sewerRate)) : 0"
             class="w-full bg-white border border-ink-100 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500"
           />
           <p class="mt-2 text-xs text-ink-400">台北市 5 元／度；其他縣市依公告單價，可照帳單改。</p>
@@ -103,7 +103,7 @@
             id="cleaningRateInput"
             type="text" inputmode="decimal"
             v-model.number="cleaningRate"
-            @blur="cleaningRate = Math.max(0, Number(cleaningRate) || 0)"
+            @blur="cleaningRate = Number.isFinite(Number(cleaningRate)) ? Math.max(0, Number(cleaningRate)) : 0"
             placeholder="0"
             class="w-full bg-white border border-ink-100 rounded-lg py-2.5 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500"
           />
@@ -176,11 +176,11 @@
           <span class="font-bold text-ink-600">$ {{ trimNum(summary.rebateFee) }}</span>
         </div>
         <div v-if="sewerConnected" class="flex justify-between text-xs text-ink-400">
-          <span>污水下水道使用費（{{ trimNum(sewerRate) }} 元/度）</span>
+          <span>污水下水道使用費（{{ trimNum(safeSewerRate) }} 元/度）</span>
           <span class="font-bold text-ink-600">$ {{ trimNum(summary.sewerFee) }}</span>
         </div>
-        <div v-if="cleaningRate > 0" class="flex justify-between text-xs text-ink-400">
-          <span>代徵清除處理費（{{ trimNum(cleaningRate) }} 元/度）</span>
+        <div v-if="safeCleaningRate > 0" class="flex justify-between text-xs text-ink-400">
+          <span>代徵清除處理費（{{ trimNum(safeCleaningRate) }} 元/度）</span>
           <span class="font-bold text-ink-600">$ {{ trimNum(summary.cleaningFee) }}</span>
         </div>
       </div>
@@ -303,6 +303,11 @@ const summary = computed(() =>
     cleaningRatePerM3: Number(cleaningRate.value) || 0
   })
 );
+
+// 標籤單價與 util 實際計費同箝制（0–100 元/度）：填 200 或 1e999 時標籤曾與實收不一致／顯示 Infinity（2026-12-25 巡檢第7組實測）
+const safeRate = (v) => (Number.isFinite(Number(v)) ? Math.min(100, Math.max(0, Number(v))) : 0);
+const safeSewerRate = computed(() => safeRate(sewerRate.value));
+const safeCleaningRate = computed(() => safeRate(cleaningRate.value));
 
 const currentTierRate = computed(() => {
   if (summary.value.tiers.length === 0) return supplier.value === 'taipei' ? 5 : 7.35;

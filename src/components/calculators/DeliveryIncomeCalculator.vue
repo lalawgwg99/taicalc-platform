@@ -58,7 +58,7 @@
         <div class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label for="gasPrice" class="block text-xs font-medium text-ink-400 mb-1">油價 ($/L)</label>
+              <label for="gasPrice" class="block text-xs font-medium text-ink-400 mb-1">油價 ($/L，預設中油 92)</label>
               <input
                 id="gasPrice"
                 type="text" inputmode="decimal"
@@ -77,6 +77,7 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-4">
+            <p v-if="!(Number(kmPerLiter) > 0) && Number(kilometers) > 0" class="col-span-2 text-xs font-medium" style="color:#be123c">油耗填 0 或沒填，油錢目前以 0 元計算，入袋會高估；請填實際油耗（機車約 30–40 KM/L）。</p>
             <div>
               <label for="maintenancePerKm" class="block text-xs font-medium text-ink-400 mb-1"
                 >保養攤提（元／公里）</label
@@ -212,7 +213,8 @@ Chart.register(DoughnutController, ArcElement, Legend, Tooltip);
 const baseIncome = ref(0);
 const incentive = ref(0);
 const kilometers = ref(0);
-const gasPrice = ref(30);
+// 預設油價：台灣中油 92 無鉛 31.2 元/L（2026-12-21～12-27 公告價，2026-12-25 巡檢核實；舊預設 30 元已低於市價）
+const gasPrice = ref(31.2);
 const kmPerLiter = ref(35);
 const workHours = ref(0);
 const maintenancePerKm = ref(0.8);
@@ -393,7 +395,7 @@ function clearRememberedInputs() {
   baseIncome.value = 0;
   incentive.value = 0;
   kilometers.value = 0;
-  gasPrice.value = 30;
+  gasPrice.value = 31.2;
   kmPerLiter.value = 35;
   workHours.value = 0;
   maintenancePerKm.value = 0.8;
