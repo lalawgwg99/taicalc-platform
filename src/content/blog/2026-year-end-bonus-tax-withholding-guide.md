@@ -10,6 +10,8 @@ author: "TaiCalc 編輯部"
 
 先給結論：**年終獎金不是單獨課 5% 的稅**，它是「非每月給付之薪資」，發放時單次金額達到起扣標準就先預扣 5%，隔年 5 月再併入全年薪資所得、按你的邊際稅率多退少補。懂這個機制，你就能自己算出年終真正能拿多少。
 
+<figure><img src="/images/articles/2026-year-end-bonus-tax-withholding-guide.webp" alt="一位上班族坐在辦公桌前雙手拿著紅包，桌上有空白薪資單與計算機、牆上掛空白月曆的插畫" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:auto;display:block" /></figure>
+
 想先知道答案的人，可以直接用 [年終獎金試算機](/tools/year-end-bonus-calculator) 輸入年終總額與健保投保金額，馬上看到預扣稅額、補充保費與預估實拿；想把整年收入攤開看，再用 [薪資實拿計算機](/tools/salary-calculator) 做全年現金流規劃。
 
 ## 先搞懂規則：扣繳 5% ≠ 稅率 5%
