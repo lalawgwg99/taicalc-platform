@@ -17,7 +17,7 @@ import {
   calcSplitLaborPremium,
 } from '../data/calculators/taiwanInsurance';
 import { getPensionGrade } from '../utils/calculators/pensionGrade';
-import { calculateWithholdingTax, WITHHOLD_THRESHOLD, WITHHOLD_RATE } from '../utils/calculators/yearEndBonus';
+import { calculateWithholdingTax, calculateSuppFee, calculateSuppThreshold, WITHHOLD_THRESHOLD, WITHHOLD_RATE } from '../utils/calculators/yearEndBonus';
 import { calcElectricityCostSummary, SUMMER_ELECTRICITY_RATES, MINIMUM_MONTHLY_CHARGE } from '../utils/calculators/electricity';
 import {
   calculateProgressiveIncomeTax,
@@ -288,16 +288,17 @@ const REGISTRY: Record<string, {
     note: '通案調增 4% 以現行月待遇粗算（俸額與加給逐項調整後加總，實際差一點，以機關薪資單為準）；不含 2026 年 7 月起專業／主管加給各多 2,000 元那一筆。經費編入 116 年度總預算，待立法院三讀並經總統公布後自 2027 年 1 月 1 日實施，入帳時間以人事行政總處與服務機關公告為準。',
   },
   'year-end-bonus': {
-    title: '先算你自己的：年終獎金入帳多少',
-    hint: '輸入公司發的年終獎金總額，馬上看預扣 5% 後入帳多少；未達 90,501 元免預扣、全額入帳，不用跳頁。',
+    title: '先算你自己的：年終獎金實拿多少',
+    hint: '輸入年終獎金總額和健保投保金額（看薪資單那一欄，不是勞保投保薪資），馬上看扣完預扣稅和補充保費後實拿多少，不用跳頁。預設投保金額 45,800 元是本文表格的例子，改成你自己的。',
     inputLabel: '年終獎金',
     unit: '元',
     defaultValue: 100000,
     step: '1000',
-    toolHref: '/tools/year-end-bonus-calculator?bonus=100000',
-    toolLabel: '連補充保費一起算完整版 →',
-    saveName: '年終獎金入帳試算（文章內嵌）',
-    note: '115、116 年度起扣標準同為 90,501 元（116 年度扣繳稅額表已發布）：達標準按給付總額預扣 5%，未達免預扣。這裡未含二代健保補充保費（全年累計獎金超過當月投保金額 4 倍的部分才扣，完整版一起算）；預扣只是先扣，隔年 5 月併入綜合所得申報，多退少補。',
+    second: { inputLabel: '健保投保金額', unit: '元', defaultValue: 45800, step: '100' },
+    toolHref: '/tools/year-end-bonus-calculator?bonus=100000&ins=45800',
+    toolLabel: '連今年已領其他獎金一起算完整版 →',
+    saveName: '年終獎金實拿試算（文章內嵌）',
+    note: '115、116 年度起扣標準同為 90,501 元（116 年度扣繳稅額表已發布）：達標準按給付總額預扣 5%，未達免預扣；預扣只是先扣，隔年 5 月併入綜合所得申報，多退少補。補充保費假設今年只領這一筆獎金：全年累計超過投保金額 4 倍的部分扣 2.11%（單次費基上限 1,000 萬元），今年已領三節、績效等其他獎金的，累計會更高，用完整版把已領金額填進去。',
   },
   'electricity': {
     title: '先算你家的：夏月電費多少',
@@ -337,7 +338,7 @@ const initialToolHref =
       : type === 'etf-dividend'
         ? `/tools/etf-dividend-calculator?sh=${Math.max(0, start)}&dps=${Math.max(0, start2)}&freq=2`
         : type === 'year-end-bonus'
-          ? `/tools/year-end-bonus-calculator?bonus=${Math.min(100000000, Math.max(0, start))}`
+          ? `/tools/year-end-bonus-calculator?bonus=${Math.min(100000000, Math.max(0, start))}&ins=${Math.min(313000, Math.max(0, start2))}`
           : type === 'electricity'
             ? `/tools/electricity-calculator?kwh=${Math.min(2000, Math.max(0, start))}&sum=1`
             : cfg.toolHref;
@@ -498,13 +499,15 @@ else if (type === 'foreign-caregiver') {
   resultMain = `每月多 ${raise.toLocaleString('zh-TW')} 元`;
   resultSub = `月待遇 ${pay.toLocaleString('zh-TW')} 元調增 4% 後約 ${(pay + raise).toLocaleString('zh-TW')} 元，一年多領約 ${(raise * 12).toLocaleString('zh-TW')} 元（不含加給各多 2,000 元那一筆；待總預算三讀公布後 2027 年 1 月 1 日實施）`;
 } else if (type === 'year-end-bonus') {
-  // 與工具頁 yearEndBonus util 同公式：達起扣標準按總額預扣 5%，未達免扣（未含補充保費）
+  // 與工具頁 yearEndBonus util 同公式：達起扣標準按總額預扣 5%、未達免扣；
+  // 補充保費＝全年累計（假設只有這筆）超過投保金額 4 倍的部分 × 2.11%，費基上限 1,000 萬
   const bonus = Math.min(100000000, Math.max(0, start));
+  const insured = Math.min(313000, Math.max(0, start2));
   const withheld = calculateWithholdingTax(bonus);
-  resultMain = `入帳 ${(bonus - withheld).toLocaleString('zh-TW')} 元`;
-  resultSub = withheld > 0
-    ? `年終 ${bonus.toLocaleString('zh-TW')} 元達起扣標準 ${WITHHOLD_THRESHOLD.toLocaleString('zh-TW')} 元，預扣 5%＝${withheld.toLocaleString('zh-TW')} 元，入帳 ${(bonus - withheld).toLocaleString('zh-TW')} 元（未含補充保費）`
-    : `年終 ${bonus.toLocaleString('zh-TW')} 元未達起扣標準 ${WITHHOLD_THRESHOLD.toLocaleString('zh-TW')} 元，免預扣、全額入帳（未含補充保費）`;
+  const suppFee = calculateSuppFee(bonus, insured);
+  const suppThreshold = calculateSuppThreshold(insured);
+  resultMain = `實拿 ${(bonus - withheld - suppFee).toLocaleString('zh-TW')} 元`;
+  resultSub = `年終 ${bonus.toLocaleString('zh-TW')} 元：${withheld > 0 ? `達起扣標準 ${WITHHOLD_THRESHOLD.toLocaleString('zh-TW')} 元，預扣 5%＝${withheld.toLocaleString('zh-TW')} 元` : `未達起扣標準 ${WITHHOLD_THRESHOLD.toLocaleString('zh-TW')} 元，免預扣`}；${insured > 0 ? (suppFee > 0 ? `超過投保金額 4 倍門檻 ${suppThreshold.toLocaleString('zh-TW')} 元，補充保費 2.11%＝${suppFee.toLocaleString('zh-TW')} 元` : `未超過投保金額 4 倍門檻 ${suppThreshold.toLocaleString('zh-TW')} 元，補充保費 0 元`) : '投保金額未填，補充保費暫不計算'}`;
 } else if (type === 'electricity') {
   // 與工具頁 electricity util 同公式：夏月六段級距、各級距計至角、總額四捨五入、最低收費 100 元
   const kwh = Math.min(2000, Math.max(0, start));
@@ -1031,24 +1034,38 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
         });
       } else if (type === 'year-end-bonus') {
         var bonusInput = root.querySelector('.inline-calc-input');
+        var insuredInput = root.querySelector('[data-second-input]');
         var threshold = Number(root.getAttribute('data-withhold-threshold'));
         var withholdRate = Number(root.getAttribute('data-withhold-rate'));
-        bonusInput.addEventListener('input', function () {
+        var suppRate = Number(root.getAttribute('data-supp-rate'));
+        var updateYearEnd = function () {
           var bonus = Math.min(100000000, Math.max(0, Number(bonusInput.value) || 0));
+          var insured = Math.min(313000, Math.max(0, Number(insuredInput && insuredInput.value) || 0));
           if (bonus <= 0) {
-            main.textContent = '輸入年終獎金看入帳多少';
+            main.textContent = '輸入年終獎金看實拿多少';
             sub.textContent = '還沒填，先填公司發的年終獎金總額。';
           } else {
             var withheld = bonus >= threshold ? Math.round(bonus * withholdRate) : 0;
-            main.textContent = '入帳 ' + fmt(bonus - withheld) + ' 元';
-            sub.textContent = withheld > 0
-              ? '年終 ' + fmt(bonus) + ' 元達起扣標準 ' + fmt(threshold) + ' 元，預扣 5%＝' + fmt(withheld) + ' 元，入帳 ' + fmt(bonus - withheld) + ' 元（未含補充保費）'
-              : '年終 ' + fmt(bonus) + ' 元未達起扣標準 ' + fmt(threshold) + ' 元，免預扣、全額入帳（未含補充保費）';
+            // 與工具頁 calculateSuppFee 同公式：累計（假設只有這筆）超過投保金額 4 倍的部分
+            // × 2.11%，費基取本次給付、超過部分、1,000 萬三者最小；投保金額未填不扣
+            var suppThreshold = insured * 4;
+            var over = bonus - suppThreshold;
+            var suppFee = insured > 0 && over > 0 ? Math.round(Math.min(bonus, over, 10000000) * suppRate) : 0;
+            main.textContent = '實拿 ' + fmt(bonus - withheld - suppFee) + ' 元';
+            sub.textContent = '年終 ' + fmt(bonus) + ' 元：' + (withheld > 0
+              ? '達起扣標準 ' + fmt(threshold) + ' 元，預扣 5%＝' + fmt(withheld) + ' 元'
+              : '未達起扣標準 ' + fmt(threshold) + ' 元，免預扣') + '；' + (insured > 0
+              ? (suppFee > 0
+                ? '超過投保金額 4 倍門檻 ' + fmt(suppThreshold) + ' 元，補充保費 2.11%＝' + fmt(suppFee) + ' 元'
+                : '未超過投保金額 4 倍門檻 ' + fmt(suppThreshold) + ' 元，補充保費 0 元')
+              : '投保金額未填，補充保費暫不計算');
           }
-          if (toolLink) toolLink.href = '/tools/year-end-bonus-calculator?bonus=' + bonus;
+          if (toolLink) toolLink.href = '/tools/year-end-bonus-calculator?bonus=' + bonus + '&ins=' + insured;
           if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
-        });
+        };
+        bonusInput.addEventListener('input', updateYearEnd);
+        if (insuredInput) insuredInput.addEventListener('input', updateYearEnd);
       } else if (type === 'electricity') {
         var kwhInput = root.querySelector('.inline-calc-input');
         var summerRates = JSON.parse(root.getAttribute('data-summer-rates'));

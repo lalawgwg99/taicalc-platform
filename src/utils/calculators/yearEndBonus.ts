@@ -14,6 +14,8 @@ export const WITHHOLD_RATE = 0.05;
 // 補充保費率以 taiwanInsurance.ts 的 SUPPLEMENTARY_HEALTH_RATE 為單一來源
 export const SUPP_RATE = SUPPLEMENTARY_HEALTH_RATE;
 export const SUPP_MULTIPLE = 4;
+// 單次計費上限 1,000 萬元（健保法第 31 條）：費基超過的部分不計費，補充保費最高 211,000 元
+export const SUPP_BASE_CAP = 10000000;
 
 const normalize = (n: number): number =>
   Number.isFinite(n) ? Math.max(0, n) : 0;
@@ -36,7 +38,7 @@ export const calculateSuppFee = (bonus: number, insuredAmount: number, otherBonu
   const cumulative = normalize(bonus) + normalize(otherBonus);
   const over = cumulative - calculateSuppThreshold(insuredAmount);
   if (over <= 0) return 0;
-  const base = Math.min(normalize(bonus), over);
+  const base = Math.min(normalize(bonus), over, SUPP_BASE_CAP);
   return Math.round(base * SUPP_RATE);
 };
 

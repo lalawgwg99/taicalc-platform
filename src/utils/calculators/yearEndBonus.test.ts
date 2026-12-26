@@ -86,6 +86,11 @@ describe('calculateSuppFee 全年累計（投保金額 45,800，門檻 183,200�
     expect(calculateSuppFee(100000, 45800, 0)).toBe(0);
   });
 
+  it('單次費基上限 1,000 萬：年終 2,000 萬補充保費封頂 211,000（不是 418,135）', () => {
+    expect(calculateSuppFee(20000000, 45800)).toBe(211000);
+    expect(calculateNetBonus(20000000, 45800)).toBe(20000000 - 1000000 - 211000);
+  });
+
   it('其他獎金負數、NaN 一律當 0', () => {
     expect(calculateSuppFee(100000, 45800, -50000)).toBe(0);
     expect(calculateSuppFee(100000, 45800, NaN)).toBe(0);
