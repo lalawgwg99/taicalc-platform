@@ -104,7 +104,7 @@
               <span class="whitespace-nowrap">{{ fmt(result.employerPension) }}</span>
             </div>
           </div>
-          <p class="text-[11px] text-ink-400 mt-2">雇主健保費以平均眷屬 1.56 人計算，不隨你的實際眷口數變動。</p>
+          <p class="text-[11px] text-ink-400 mt-2">雇主健保費以平均眷口 0.56 人計算（本人加平均眷屬合計 1.56 人），不隨你的實際眷口數變動。</p>
         </div>
       </div>
 
@@ -230,7 +230,7 @@ const compare2027Rows = computed(() => {
   if (currentRole.value === 'employee') {
     rows.push(
       { label: '雇主勞保＋就保', v2026: a.employerLabor, v2027: b.employerLabor },
-      { label: '雇主健保', note: '平均眷屬 1.56 人計', v2026: a.employerHealth, v2027: b.employerHealth },
+      { label: '雇主健保', note: '平均眷口 0.56 人計（合計 1.56 人）', v2026: a.employerHealth, v2027: b.employerHealth },
       { label: '雇主勞退提繳 6%', v2026: a.employerPension, v2027: b.employerPension },
       { label: '老闆每月合計', strong: true, v2026: a.employerTotal, v2027: b.employerTotal },
     );

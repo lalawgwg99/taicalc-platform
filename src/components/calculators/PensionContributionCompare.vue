@@ -27,7 +27,7 @@
                 </div>
                 <div>
                     <label for="fld-bd1aed26" class="block text-xs font-medium text-ink-400 mb-1.5">所得稅率（%）</label>
-                    <input id="fld-bd1aed26" type="text" inputmode="decimal" v-model.number="taxRate" step="1" aria-label="所得稅率"
+                    <input id="fld-bd1aed26" type="text" inputmode="decimal" v-model.number="taxRate" @change="taxRateManual = true" step="1" aria-label="所得稅率"
                     class="input-clean font-semibold tabular-nums">
                 </div>
             </div>
@@ -90,11 +90,14 @@ import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, watch, onMounted } from 'vue';
 import ResultReceipt from '../ResultReceipt.vue';
 import { getPensionGrade } from '../../utils/calculators/pensionGrade';
+import { estimateMarginalTaxRate } from '../../utils/calculators/laborPension';
 
 const salary = ref(45000)
 const years = ref(30)
 const roi = ref(5)
-const taxRate = ref(12)
+const taxRate = ref(estimateMarginalTaxRate(45000))
+const taxRateManual = ref(false)
+watch(salary, (v) => { if (!taxRateManual.value) taxRate.value = estimateMarginalTaxRate(Number(v) || 0) })
 
 // 提撥以勞退月提繳工資（級距）為基數，與主計算器一致，不直接用月薪乘算
 const monthlyWageGrade = computed(() => getPensionGrade(salary.value))

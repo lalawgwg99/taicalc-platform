@@ -136,6 +136,7 @@
         <div class="field-grid">
           <label>平均月投保薪資<input v-model.number="laborPension.averageInsuredSalary" type="text" inputmode="decimal" class="input-clean"></label>
           <label>勞保年資（年，可填小數）<input v-model.number="laborPension.insuredYears" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
+          <label>出生年次（民國）<input v-model.number="laborPension.birthYearRoc" type="text" inputmode="decimal" class="input-clean"></label>
           <label>請領年齡
             <select v-model.number="laborPension.claimAge" class="input-clean">
               <option v-for="age in 11" :key="age" :value="age + 59">{{ age + 59 }} 歲</option>
@@ -143,6 +144,7 @@
           </label>
           <label class="check-field"><input v-model="laborPension.lumpSumEligible" type="checkbox"> 2009/1/1 前已有勞保年資，可比較一次請領</label>
         </div>
+        <p class="scope-note">你的法定請領年齡是 {{ statutoryAgeDisplay }} 歲（民國 46 年以前出生 60 歲，之後每晚一年加 1 歲，51 年以後 65 歲）；提早領每年減 4%、延後每年增 4%，最多 5 年。</p>
         <p v-if="laborPensionResult.insuredSalaryCapped" class="scope-note">平均月投保薪資上限為 45,800 元，已按上限計算；月薪高於上限時年金仍以 45,800 元為基準。</p>
         <p v-if="pensionUnder15" class="scope-note">勞保老年年金須年資合計滿 15 年才可請領；未滿 15 年者得請領老年一次金（按年資每年 1 個月，2009 年後初次加保者於年滿 65 歲請領）。右邊月領數字是以目前年資試算，須年資滿 15 年才可按月領；一次請領估算才是目前年資可領的金額。</p>
       </div>
@@ -307,7 +309,7 @@ import { shareOrOpenFile } from '../../utils/shareFile';
 import { carPresets, getCarPreset } from '../../data/carPresets';
 import {
   calculateCarCost, calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost,
-  calculateLaborPension, calculateParentalBenefits, calculateSeparation,
+  calculateLaborPension, laborPensionStatutoryAge, calculateParentalBenefits, calculateSeparation,
   estimateResaleRate,
 } from '../../utils/calculators/decisionTools';
 import { calculateNationalPension } from '../../utils/calculators/nationalPension';
@@ -749,11 +751,12 @@ const debtInsight = computed(() => {
   if (r.totalCostDiff < 0) return '每月要多付一點，但總成本變少了。現金流撐得住，這種整合反而划算；辦之前還是要看綁約期和總費用年百分率。';
   return '整合後每月沒比較輕鬆，總成本也沒少，這方案不用考慮。';
 });
-const laborPension = reactive({ averageInsuredSalary: 45_800, insuredYears: 30, claimAge: 65, lumpSumEligible: true });
+const laborPension = reactive({ averageInsuredSalary: 45_800, insuredYears: 30, claimAge: 65, birthYearRoc: 51, lumpSumEligible: true });
 // 年資未滿 15 年尚不符合老年年金資格，但可請領老年一次金：一次金估算一律顯示
 const pensionUnder15 = computed(() => laborPension.insuredYears > 0 && laborPension.insuredYears < 15);
 const showLumpSum = computed(() => laborPension.lumpSumEligible || pensionUnder15.value);
-const laborPensionResult = computed(() => calculateLaborPension(laborPension.averageInsuredSalary, laborPension.insuredYears, laborPension.claimAge, showLumpSum.value));
+const statutoryAgeDisplay = computed(() => laborPensionStatutoryAge(laborPension.birthYearRoc));
+const laborPensionResult = computed(() => calculateLaborPension(laborPension.averageInsuredSalary, laborPension.insuredYears, laborPension.claimAge, showLumpSum.value, statutoryAgeDisplay.value));
 const pensionChartItems = computed(() => [
   { label: '月領 1 年', value: laborPensionResult.value.annual },
   { label: '月領 5 年', value: laborPensionResult.value.annual * 5 },
@@ -876,7 +879,7 @@ const scenarioPrimaryValue = (payload) => {
     }
     case 'labor-pension': {
       const data = payload.laborPension;
-      return calculateLaborPension(data.averageInsuredSalary, data.insuredYears, data.claimAge, data.lumpSumEligible).monthly;
+      return calculateLaborPension(data.averageInsuredSalary, data.insuredYears, data.claimAge, data.lumpSumEligible, laborPensionStatutoryAge(data.birthYearRoc)).monthly;
     }
     case 'national-pension': {
       const data = payload.nationalPension;

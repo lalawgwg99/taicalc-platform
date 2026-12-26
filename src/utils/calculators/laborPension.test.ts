@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateLaborPensionTaxSaving } from './laborPension';
+import { calculateLaborPensionTaxSaving, estimateMarginalTaxRate } from './laborPension';
 
 describe('calculateLaborPensionTaxSaving（勞退自提與省稅同口徑拆項回歸測試）', () => {
   it('總提撥與總省稅維持同口徑（過去估計＋未來），並清楚拆出過去估計與未來年數', () => {
@@ -97,5 +97,17 @@ describe('calculateLaborPensionTaxSaving（勞退自提與省稅同口徑拆項�
     expect(maxRes.futureYears).toBe(50);
     expect(maxRes.totalYears).toBe(110);
     expect(maxRes.totalTaxSaving).toBe(maxRes.taxSavingYearly * 110);
+  });
+});
+
+describe('estimateMarginalTaxRate（勞退稅率預設依月薪推估）', () => {
+  it('月薪 4.5 萬與 5 萬屬 5% 級距，與文章內嵌省稅 1,649／1,822 一致', () => {
+    expect(estimateMarginalTaxRate(45000)).toBe(5);
+    expect(estimateMarginalTaxRate(50000)).toBe(5);
+    expect(calculateLaborPensionTaxSaving({ salary: 50000, currentAge: 30, retireAge: 65, selfRate: 6, taxRate: estimateMarginalTaxRate(50000) }).taxSavingYearly).toBe(1822);
+  });
+  it('月薪約 9 萬進 12%、更高依序進級', () => {
+    expect(estimateMarginalTaxRate(90000)).toBe(12);
+    expect(estimateMarginalTaxRate(160000)).toBe(20);
   });
 });

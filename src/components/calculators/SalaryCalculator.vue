@@ -270,7 +270,7 @@
                         <p class="text-base font-semibold text-ink-800 tabular-nums whitespace-nowrap">${{ totalCost.toLocaleString() }}</p>
                     </div>
                 </div>
-                <p class="note-box mt-3">雇主每月額外負擔：勞保＋就保 70%、健保 60%（以平均眷屬 1.56 人計）、勞退 6%。</p>
+                <p class="note-box mt-3">雇主每月額外負擔：勞保＋就保 70%、健保 60%（以平均眷口 0.56 人計，本人加平均眷屬合計 1.56 人）、勞退 6%。</p>
             </div>
 
         <!-- 可存金額與緊急預備金 -->
@@ -709,7 +709,7 @@ const compare2027Rows = computed(() => {
     rows.push(
         { label: '每月實拿', strong: true, v2026: a.mNet, v2027: b.mNet },
         { label: '雇主勞保＋就保', v2026: a.employerLabor, v2027: b.employerLabor },
-        { label: '雇主健保', note: '平均眷屬 1.56 人計', v2026: a.employerHealth, v2027: b.employerHealth },
+        { label: '雇主健保', note: '平均眷口 0.56 人計（合計 1.56 人）', v2026: a.employerHealth, v2027: b.employerHealth },
         { label: '雇主勞退提繳 6%', v2026: a.employerPension, v2027: b.employerPension },
         { label: '雇主每月總成本', note: '月薪＋雇主多付', strong: true, v2026: a.tCost, v2027: b.tCost },
     )

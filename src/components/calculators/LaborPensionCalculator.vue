@@ -114,7 +114,7 @@
               <label for="taxRateSelect" class="block text-xs font-medium text-ink-400 mb-2">所得稅率 (計算節稅)</label>
               <select
                 id="taxRateSelect"
-                v-model.number="taxRate"
+                v-model.number="taxRate" @change="taxRateManual = true"
                 class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2.5 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436] appearance-none"
               >
                 <option :value="5">5% (所得淨額 0-61萬)</option>
@@ -123,6 +123,7 @@
                 <option :value="30">30% (277-519萬)</option>
                 <option :value="40">40% (519萬以上)</option>
               </select>
+              <p class="text-xs text-ink-400 mt-1.5 leading-relaxed">預設依月薪推估（扣免稅額與扣除額後對照級距），有其他所得或扶養可自己改。</p>
             </div>
           </div>
         </details>
@@ -280,7 +281,7 @@ import {
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Filler, Legend, Tooltip);
 import Decimal from 'decimal.js';
 import { getPensionGrade } from '../../utils/calculators/pensionGrade';
-import { calculateLaborPensionTaxSaving } from '../../utils/calculators/laborPension';
+import { calculateLaborPensionTaxSaving, estimateMarginalTaxRate } from '../../utils/calculators/laborPension';
 import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 import SnapshotButton from '../SnapshotButton.vue';
 import ResultExplainShare from '../ResultExplainShare.vue';
@@ -291,7 +292,8 @@ const retireAge = ref(65);
 const pastYears = ref(0); // 已經提繳的年資（過去）
 const selfRate = ref(6);
 const roi = ref(5); // Annual ROI
-const taxRate = ref(12); // Tax Rate
+const taxRate = ref(estimateMarginalTaxRate(45000)); // 依月薪推估，改月薪自動跟著換，手動選過就不再覆蓋
+const taxRateManual = ref(false);
 
 const growthChart = ref(null);
 let chartInstance = null;
@@ -496,6 +498,7 @@ watch(pastYears, (val) => {
     if (val > 60) pastYears.value = 60
 })
 
+watch(salary, (v) => { if (!taxRateManual.value) taxRate.value = estimateMarginalTaxRate(Number(v) || 0); });
 watch([salary, currentAge, retireAge, pastYears, selfRate, roi, taxRate], updateChart, { deep: true });
 
 // 月薪從空恢復有效時，canvas 剛掛載，下一 tick 再重建圖表
@@ -544,7 +547,7 @@ onMounted(() => {
   if (p.past !== undefined) pastYears.value = Number(p.past);
   if (p.self !== undefined) selfRate.value = Number(p.self);
   if (p.roi !== undefined) roi.value = Number(p.roi);
-  if (p.tax !== undefined) taxRate.value = Number(p.tax);
+  if (p.tax !== undefined) { taxRate.value = Number(p.tax); taxRateManual.value = true; }
   setTimeout(updateChart, 200);
 });
 </script>

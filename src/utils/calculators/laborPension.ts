@@ -1,6 +1,17 @@
 import Decimal from 'decimal.js';
 import { getPensionGrade } from './pensionGrade';
 
+/** 依月薪粗估邊際稅率：年薪扣免稅額 101,000＋標準扣除額 136,000＋薪資特別扣除額（上限 227,000）後對照 115 年度級距。僅供預設值，實際依個人申報情形。 */
+export function estimateMarginalTaxRate(monthlySalary: number): number {
+  const annual = Math.max(0, Number(monthlySalary) || 0) * 12;
+  const net = annual - 101000 - 136000 - Math.min(227000, annual);
+  if (net <= 610000) return 5;
+  if (net <= 1380000) return 12;
+  if (net <= 2770000) return 20;
+  if (net <= 5190000) return 30;
+  return 40;
+}
+
 export interface LaborPensionTaxSavingInput {
   salary: number;
   currentAge: number;

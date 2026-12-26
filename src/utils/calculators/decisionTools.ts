@@ -193,8 +193,17 @@ export function calculateDebtConsolidation(
   };
 }
 
+/** 勞保老年年金法定請領年齡依出生年次（民國）：46 年以前 60 歲，之後每晚一年加 1 歲，51 年以後 65 歲。 */
+export function laborPensionStatutoryAge(rocBirthYear: number): number {
+  const y = Number(rocBirthYear);
+  if (!Number.isFinite(y) || y <= 0) return 65;
+  if (y <= 46) return 60;
+  return Math.min(65, 60 + (y - 46));
+}
+
 export function calculateLaborPension(
-  averageInsuredSalary: number, insuredYears: number, claimAge: number, lumpSumEligible: boolean
+  averageInsuredSalary: number, insuredYears: number, claimAge: number, lumpSumEligible: boolean,
+  statutoryAge = 65
 ) {
   // 薪資或年資為 0（或被清空成 NaN／負數）時，不應套用 A 式的 3,000 元固定加給，
   // 否則會顯示「0 年資月領 3,000 元」。0 年資本來就沒有年金可領，直接全歸零。
@@ -212,9 +221,8 @@ export function calculateLaborPension(
   const age = Number.isFinite(claimAge) ? claimAge : 65;
   const formulaA = appliedInsuredSalary * years * 0.00775 + 3000;
   const formulaB = appliedInsuredSalary * years * 0.0155;
-  const ageAdjustment = age < 65
-    ? Math.max(-0.2, (age - 65) * 0.04)
-    : Math.min(0.2, (age - 65) * 0.04);
+  const baseAge = Number.isFinite(statutoryAge) ? Math.min(65, Math.max(60, statutoryAge)) : 65;
+  const ageAdjustment = Math.min(0.2, Math.max(-0.2, (age - baseAge) * 0.04));
   const monthly = Math.max(formulaA, formulaB) * (1 + ageAdjustment);
   const monthlyRounded = money(monthly);
   const monthsOfSalary = years <= 15 ? years : 15 + (years - 15) * 2;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost, calculateLaborPension, calculateParentalBenefits,
+  calculateDebtConsolidation, calculateEstateTax, calculateGiftSplit, calculateHomeCost, calculateLaborPension, laborPensionStatutoryAge, calculateParentalBenefits,
   calculateCarCost, calculateSeparation, estimateResaleRate, impliedAnnualRate, monthlyPayment, vehicleTaxes,
 } from './decisionTools';
 
@@ -56,6 +56,16 @@ describe('decision calculators', () => {
     // 年領須與畫面月領一致（17,038 × 12），不可用未四捨五入的月領推算
     expect(result.annual).toBe(204_456);
     expect(calculateLaborPension(45_800, 30, 70, true).annual).toBe(306_672);
+  });
+
+  it('法定請領年齡依出生年次：50 年次 64 歲請領不減給、51 年以後 65 歲', () => {
+    expect(laborPensionStatutoryAge(46)).toBe(60);
+    expect(laborPensionStatutoryAge(50)).toBe(64);
+    expect(laborPensionStatutoryAge(51)).toBe(65);
+    expect(laborPensionStatutoryAge(70)).toBe(65);
+    const r = calculateLaborPension(45_800, 30, 64, true, laborPensionStatutoryAge(50));
+    expect(r.ageAdjustment).toBe(0);
+    expect(r.monthly).toBe(21_297);
   });
 
   it('caps the insured salary at 45,800 and picks formula A when it is higher', () => {
