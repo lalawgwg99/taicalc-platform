@@ -58,6 +58,10 @@ const faqs = [
         a: "以陶瓷電暖器 1,200W 估算：每天開 8 小時、每月 288 度。電費是累進的，以每月用電 300 度的家庭為例，多這 288 度實際多付約 973 元（邊際級距 3.13～4.24 元）；每天開 4 小時約 144 度、多付約 425 元。長時間暖全室，變頻冷暖氣機用熱泵搬熱、明顯較省；短時間局部取暖，電暖器即開即熱仍合理。冷暖氣與各式暖氣的對照見<a href=\"/blog/2026-dehumidifier-winter-electricity-cost-guide\">除濕機開一整天電費多少（附暖氣對照）</a>。"
     },
     {
+        q: "冬天電費為什麼變貴？電暖器和冷暖氣哪個省？",
+        a: "冬天貴在取暖電器長時間開：1,200W 陶瓷電暖器每天 8 小時、每月 288 度，以每月用電 300 度的家庭估算實際多付約 973 元；每天 4 小時約多付 425 元。長時間暖全室，變頻冷暖氣機用熱泵搬熱、明顯較省；短時間局部取暖，電暖器即開即熱仍合理。除濕機一級機智慧模式 24 小時開機每月約多 71 度、多花 196 元，老舊 350W 機全速約多 252 度、820 元。先用本頁輸入你家每月總度數，再對照下方冬天速答估多付多少。"
+    },
+    {
         q: "冷氣開一天（整晚 8 小時）一個月多少電費？",
         a: "先看冷氣的電功率：12,000 BTU/h、COP 4.0 的冷氣約 0.88 kW，0.9 kW 變頻冷氣開整晚 8 小時，0.9 kW×8 小時×30 天＝216 度/月，非夏月約 431 元、夏月約 458 元（以該度數單獨計價；家裡總度數越高、邊際級距越貴，實際多付會更高）。噸數須配對坪數，不足反而更耗電。不同噸數與開法的月電費對照，見<a href=\"/blog/2026-air-conditioner-electricity-cost-guide\">冷氣電費一個月多少</a>。"
     },
@@ -172,7 +176,7 @@ const faqs = [
                 </div>
                 <DataFigure compact title="用電一多，夏月電費跳得特別快" caption="每月金額；台電多為雙月抄表，實際帳單約再乘 2。" source="依台電 2025-10-01 住宅累進費率試算。" items={[{label:'每月 200 度（夏月）',value:418,display:'418 元'},{label:'每月 300 度（夏月）',value:673,display:'673 元'},{label:'每月 500 度（夏月）',value:1395,display:'1,395 元'},{label:'每月 800 度（夏月）',value:3067,display:'3,067 元'}]} />
                 <p class="text-xs text-ink-500 leading-relaxed mt-2">以台電 2025-10-01 住宅累進費率逐級試算（每月金額；台電多為雙月抄表，帳單級距加倍）。度數超過 500 度後單價跳升，800 度夏月比非夏月多 472 元。</p>
-                <p class="text-sm text-ink-600 leading-relaxed mt-3">家電汰舊 3,000 元倒數至 12/31（發票須在 2026/12/31 前、申請至 2027/1/31 或經費用罄），另有貨物稅退稅最高 2,000 元（至 2029/12/31、須另向國稅局申辦），兩筆合計最高 5,000 元；2027 年才買直接少 3,000，只剩 2,000 退稅。<a href="https://home365.taicalc.com/subsidy-2026?utm_source=taicalc&utm_medium=referral&utm_campaign=subsidy2026" class="text-ink-700 underline underline-offset-4">先算領多少、還剩幾天</a>。</p>
+                <p class="text-sm text-ink-600 leading-relaxed mt-3">家電汰舊 3,000 元倒數至 12/31、剩 3 天（購買＋舊機回收都要在 2026/12/31 前完成，發票與回收聯單缺一不可；申請至 2027/1/31 或經費用罄），另有貨物稅退稅最高 2,000 元（至 2029/12/31、須另向國稅局申辦），兩筆合計最高 5,000 元；2027 年才買直接少 3,000，只剩 2,000 退稅。<a href="https://home365.taicalc.com/subsidy-2026?utm_source=taicalc&utm_medium=referral&utm_campaign=subsidy2026" class="text-ink-700 underline underline-offset-4">先算領多少、還剩幾天</a>。</p>
             </div>
         </section>
 
@@ -313,7 +317,7 @@ const faqs = [
         </details>
     </div>
 
-    <details slot="after-tool" class="ec-section ec-collapse" aria-label="冬天電費常見問題">
+    <details slot="after-tool" class="ec-section ec-collapse" aria-label="冬天電費常見問題" open>
         <summary class="ec-summary">冬天電費常見問題<span class="ec-summary-hint">點開看</span></summary>
         <p class="ec-lead"><strong>電暖器速答：</strong>1,200W 每天開 8 小時、每月 288 度，以每月用電 300 度的家庭估算實際多付約 973 元；每天 4 小時約多付 425 元。</p>
         <p class="ec-lead"><strong>除濕機速答：</strong>一級機智慧模式 24 小時開機，每月約多 71 度、多花 196 元；老舊 350W 機全速約多 252 度、820 元。「開機 24 小時」不等於全速 24 小時。</p>

@@ -45,13 +45,14 @@ const faqs = [
   description="租屋補助金額怎麼算、資格怎麼判？3 題快篩先判能不能領，再輸入縣市、家庭人數、所得與租金，依 300 億元租金補貼作業規定試算 2026／2027 每月可以領多少，含加碼、同址戶數上限與報稅扣除對照。"
   keywords="租屋補助金額,租屋補助資格,租屋補助怎麼算,租屋補助可以領多少,300e租金補貼試算,租補金額試算,租金補貼資格,2027租屋補助,單身青年加碼,公益出租人"
   category="買房租屋與車"
-  kicker="先 3 題快篩能不能領，再填縣市和月租看每月領多少。台北 2 人家庭每月 5,000 元，2027 年新制也能先算。"
+  kicker="2026 年受理只到 12/31 下午 5 點、剩 3 天。先 3 題快篩能不能領，再填縣市和月租看每月領多少；台北 2 人家庭每月 5,000 元，2027 年新制也能先算。"
   faqs={faqs}
   dataVersion="2026.12-rent-subsidy-v2"
   dataYear="2026（115 年度）作業規定＋2027（116 年度）公告"
   lastUpdated={toolLastUpdated['/tools/rent-subsidy-calculator']}
   sources={sources}
 >
+  <div slot="tool" class="note-box" style="margin-bottom:1rem"><strong>2026 年申請剩 3 天：</strong>受理到 12 月 31 日下午 5 點，隨到隨辦、額滿截止。先在下方算出每月領多少，符合就到<a href="https://has.nlma.gov.tw/house300e/" target="_blank" rel="noopener">國土管理署線上申請</a>送出（備妥定期租賃契約與本人金融帳戶資料，送出才算完成）；2027 年 1 月 1 日起新年度接續受理。</div>
   <RentSubsidyCalculator client:load slot="tool" />
   <IntentPanel
     slot="after-tool"
