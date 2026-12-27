@@ -53,6 +53,7 @@
                     <input id="fld-f18441ea" type="text" inputmode="decimal" v-model.number="rate1" v-sync-change step="0.005" aria-label="利率"
                         :class="['input-clean font-semibold tabular-nums transition-all', rateFlash ? 'border-azure shadow-input' : '']">
                     <p v-if="rateError" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ rateError }}</p>
+                    <p v-else-if="rateHighNote" class="mt-1.5 text-xs font-medium text-[#B3261E]">{{ rateHighNote }}</p>
                 </div>
                 <p v-if="youthStepMode" class="text-[11px] text-ink-400 mt-1.5 leading-5">
                     前 3 年 {{ fmtRate(effectiveRate1) }}%，之後逐年退場至 {{ fmtRate(effectiveRate1 + 0.5) }}%（補貼退場階梯，已計入試算）。
@@ -385,6 +386,7 @@ const rateError = computed(() => {
     if (v < 0) return '年利率不可為負數'
     return ''
 })
+const rateHighNote = computed(() => (typeof rate1.value === 'number' && Number.isFinite(rate1.value) && rate1.value > 10) ? '年利率超過 10% 不常見，請確認是否填錯（一般房貸約 2～3%）；結果照填寫利率計算' : '')
 const hasBlockingError = computed(() => !!amountError.value || !!yearsError.value || !!rateError.value)
 
 const showSchedule = ref(false)

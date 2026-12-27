@@ -45,6 +45,7 @@
           <label>每月停車<input v-model.number="car.parkingMonthly" type="text" inputmode="decimal" class="input-clean"></label>
           <div class="resale-note"><span>預估殘值</span><strong>約 {{ carResaleRate }}%</strong><em>開 {{ car.years }} 年・依常見折舊自動估算，不用填</em></div>
         </div>
+        <p v-if="!(car.price > 0)" class="preset-source">車價須大於 0，請填成交價；目前折舊與車貸按 0 計算。</p>
         <div class="scenario-actions">
           <button type="button" @click="saveCarScenario">{{ carScenarioSaved ? '方案 A 已儲存' : hasSavedCarScenario ? '更新方案 A' : '儲存為方案 A' }}</button>
           <button v-if="hasSavedCarScenario" type="button" @click="loadCarScenario">載入方案 A</button>
