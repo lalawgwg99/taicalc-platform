@@ -527,15 +527,15 @@ const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : 
         color: #163B29;
         text-decoration-color: #1D4B34;
     }
-    .article-table-hint {
+    :global(.article-table-hint) {
         margin: 1.25rem 0 .35rem !important;
         color: #6B6658 !important;
         font-size: .8125rem;
         line-height: 1.5 !important;
         text-align: right;
     }
-    .article-table-hint + .article-table-scroll { margin-top: 0; }
-    .article-table-scroll {
+    :global(.article-table-hint) + :global(.article-table-scroll) { margin-top: 0; }
+    :global(.article-table-scroll) {
         width: 100%;
         max-width: 100%;
         overflow-x: auto;
@@ -544,7 +544,7 @@ const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : 
         margin: 1.25rem 0;
         scrollbar-width: thin;
     }
-    .article-table-scroll:focus-visible { outline: 2px solid #1D4B34; outline-offset: 3px; }
+    :global(.article-table-scroll):focus-visible { outline: 2px solid #1D4B34; outline-offset: 3px; }
     .prose-light table {
         display: table;
         width: 100%;
@@ -573,7 +573,7 @@ const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : 
         border-top: 2px solid #1D4B34;
         border-bottom: 1px solid #B9C8BB;
     }
-    .prose-light .article-amount { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-variant-numeric: tabular-nums; }
+    .prose-light :global(.article-amount) { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; font-variant-numeric: tabular-nums; }
     .prose-light table.article-table-cols-2 th:first-child,
     .prose-light table.article-table-cols-2 td:first-child { width: 36%; }
     .prose-light table.article-table-cols-3 th:first-child,

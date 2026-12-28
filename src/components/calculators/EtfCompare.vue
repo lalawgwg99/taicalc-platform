@@ -6,12 +6,12 @@
         <div class="card-surface p-5 space-y-3">
             <div>
                 <label for="fld-817c0f4e" class="block text-xs font-medium text-ink-400 mb-1.5">每月投入金額（元）</label>
-                <input id="fld-817c0f4e" type="text" inputmode="decimal" v-model.number="monthlyAmount" aria-label="每月投入金額" placeholder="10000"
+                <input id="fld-817c0f4e" type="text" inputmode="decimal" v-model="monthlyAmount" aria-label="每月投入金額" placeholder="10000"
                 class="input-clean text-lg font-semibold tabular-nums">
             </div>
             <div>
                 <label for="fld-6e7c6ae1" class="block text-xs font-medium text--ink-400 mb-1.5">投資年數</label>
-                <input id="fld-6e7c6ae1" type="text" inputmode="decimal" v-model.number="years" min="1" max="40" aria-label="投資年數"
+                <input id="fld-6e7c6ae1" type="text" inputmode="decimal" v-model="years" min="1" max="40" aria-label="投資年數"
                 class="input-clean font-semibold">
             </div>
         </div>
@@ -55,16 +55,19 @@
 <script setup>
 import { copyTextWithFallback } from '../../utils/clipboard';
 import { ref, computed, watch, onMounted } from 'vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import ResultReceipt from '../ResultReceipt.vue';
 
 const monthlyAmount = ref(10000)
 const years = ref(20)
+for (const r of [monthlyAmount, years]) normalizeMoneyRef(r);
 const rates = { a: 8, b: 8, c: 6.5 } // 0050/006208 市值型、0056 高股息（歷史概估）
 
 const totalContribution = computed(() => Math.round(monthlyAmount.value * 12 * years.value))
 const fv = (rate) => {
     const n = years.value * 12
-    const r = (rate || 0) / 100 / 12
+    // 年化報酬是有效年利率，月利率用 (1+r)^(1/12)-1，與長期投資工具同口徑（2026-12-28 巡檢：原 rate/12 高估約 20 萬）
+    const r = Math.pow(1 + (rate || 0) / 100, 1 / 12) - 1
     if (r <= 0) return monthlyAmount.value * n
     return Math.round(monthlyAmount.value * ((Math.pow(1 + r, n) - 1) / r))
 }

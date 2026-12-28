@@ -11,12 +11,12 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="fld-74414bd8" class="block text-xs font-medium text-ink-400 mb-1.5">持有股數（股）</label>
-                    <input id="fld-74414bd8" type="text" inputmode="decimal" v-model.number="shares" aria-label="持有股數" placeholder="1000"
+                    <input id="fld-74414bd8" type="text" inputmode="decimal" v-model="shares" aria-label="持有股數" placeholder="1000"
                         class="input-clean text-lg font-semibold tabular-nums">
                 </div>
                 <div>
                     <label for="fld-e2f97d4a" class="block text-xs font-medium text-ink-400 mb-1.5">每股配息（元）</label>
-                    <input id="fld-e2f97d4a" type="text" inputmode="decimal" v-model.number="dividendPerShare" step="0.01" aria-label="每股配息" placeholder="1.5"
+                    <input id="fld-e2f97d4a" type="text" inputmode="decimal" v-model="dividendPerShare" step="0.01" aria-label="每股配息" placeholder="1.5"
                         class="input-clean text-lg font-semibold tabular-nums">
                 </div>
             </div>
@@ -32,7 +32,7 @@
                 </div>
                 <div>
                     <label for="fld-adf0f14b" class="block text-xs font-medium text-ink-400 mb-1.5">目前股價（元，選填）</label>
-                    <input id="fld-adf0f14b" type="text" inputmode="decimal" v-model.number="price" step="0.01" aria-label="目前股價" placeholder="用於算配息率"
+                    <input id="fld-adf0f14b" type="text" inputmode="decimal" v-model="price" step="0.01" aria-label="目前股價" placeholder="用於算配息率"
                         class="input-clean font-semibold tabular-nums">
                 </div>
             </div>
@@ -111,6 +111,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import ResultReceipt from '../ResultReceipt.vue';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
@@ -124,6 +125,8 @@ const shares = ref(1000)
 const dividendPerShare = ref(1.5)
 const frequency = ref(4)
 const price = ref(0)
+// 金額欄逗號正規化（2026-12-28 巡檢：股數填 10,000 被截斷成 10）
+for (const r of [shares, dividendPerShare, price]) normalizeMoneyRef(r);
 
 // ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
 // URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。

@@ -46,7 +46,7 @@
           <label for="fld-4b65b26b" class="block text-xs font-semibold text-ink-400 mb-1">最低手續費 ($)</label>
           <input id="fld-4b65b26b"
             type="text" inputmode="decimal"
-            v-model.number="settings.minFee"
+            v-model="settings.minFee"
             aria-label="最低手續費"
             class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-3 px-0 text-ink-800 text-sm focus:outline-none focus:border-[#A58436]"
           />
@@ -173,7 +173,7 @@
               <label for="fld-9d929244" class="block text-xs font-semibold text-ink-400 mb-1">買進價格</label>
               <input id="fld-9d929244"
                 type="text" inputmode="decimal"
-                v-model.number="buyPrice"
+                v-model="buyPrice"
                 step="0.1"
                 aria-label="買進價格"
                 class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-xl font-serif font-bold focus:outline-none focus:border-[#A58436] transition-all"
@@ -183,7 +183,7 @@
               <label for="fld-55ad9018" class="block text-xs font-semibold text-ink-400 mb-1">股數 (1張=1000)</label>
               <input id="fld-55ad9018"
                 type="text" inputmode="decimal"
-                v-model.number="qty"
+                v-model="qty"
                 step="1000"
                 aria-label="股數"
                 class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-xl font-serif font-bold focus:outline-none focus:border-[#A58436] transition-all"
@@ -195,7 +195,7 @@
             <label for="fld-b0836417" class="block text-xs font-semibold text-ink-400 mb-1">賣出價格</label>
             <input id="fld-b0836417"
               type="text" inputmode="decimal"
-              v-model.number="sellPrice"
+              v-model="sellPrice"
               step="0.1"
               aria-label="賣出價格"
               class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 text-xl font-serif font-bold focus:outline-none focus:border-[#A58436] transition-all"
@@ -235,7 +235,7 @@
                 <label for="fld-effeee3e" class="block text-xs font-semibold text-ink-400 mb-1">現金股利 (元/股)</label>
                 <input id="fld-effeee3e"
                   type="text" inputmode="decimal"
-                  v-model.number="cashDividend"
+                  v-model="cashDividend"
                   step="0.1"
                   placeholder="0"
                   class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 font-bold focus:outline-none focus:border-[#A58436]"
@@ -245,7 +245,7 @@
                 <label for="fld-a6b43aab" class="block text-xs font-semibold text-ink-400 mb-1">股票股利 (元/股)</label>
                 <input id="fld-a6b43aab"
                   type="text" inputmode="decimal"
-                  v-model.number="stockDividend"
+                  v-model="stockDividend"
                   step="0.1"
                   placeholder="0"
                   class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 font-bold focus:outline-none focus:border-[#A58436]"
@@ -345,7 +345,7 @@
                 <label for="fld-25e71ad5" class="block text-xs font-semibold text-ink-400 mb-1">買進價格</label>
                 <input id="fld-25e71ad5"
                   type="text" inputmode="decimal"
-                  v-model.number="rec.price"
+                  v-model="rec.price"
                   placeholder="價格"
                   class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 font-bold focus:outline-none focus:border-[#A58436]"
                 />
@@ -354,7 +354,7 @@
                 <label for="fld-010ab26b" class="block text-xs font-semibold text-ink-400 mb-1">股數</label>
                 <input id="fld-010ab26b"
                   type="text" inputmode="decimal"
-                  v-model.number="rec.qty"
+                  v-model="rec.qty"
                   placeholder="股數"
                   class="w-full bg-transparent border-0 border-b border-[#E3DCCB] rounded-none py-2 px-0 text-ink-800 font-bold focus:outline-none focus:border-[#A58436]"
                 />
@@ -416,6 +416,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { normalizeMoneyRef, normalizeMoneyField, parseMoneyInput } from '../../utils/moneyInput';
 import { STOCK_TYPES, calculateStockBreakeven, calculateStockDca, calculateStockTrade } from '../../utils/calculators/stockTrade';
 
 const mode = ref('profit');
@@ -466,6 +467,10 @@ const dcaRecords = ref([
 ]);
 
 const addRecord = () => dcaRecords.value.push({ price: '', qty: '' });
+// 金額欄逗號正規化（2026-12-28 巡檢：v-model.number 遇 1,000 截斷成 1）
+for (const r of [buyPrice, sellPrice, qty, cashDividend, stockDividend]) normalizeMoneyRef(r);
+normalizeMoneyField(settings.value, 'minFee');
+watch(dcaRecords, (recs) => { for (const rec of recs) { if (typeof rec.price === 'string') rec.price = parseMoneyInput(rec.price); if (typeof rec.qty === 'string') rec.qty = parseMoneyInput(rec.qty); } }, { deep: true });
 const removeRecord = (i) => dcaRecords.value.splice(i, 1);
 
 const fmt = (n) => (Number.isFinite(n) && n ? n.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '0');

@@ -11,7 +11,7 @@
             </div>
             <div>
                 <label for="fld-dividend-income" class="block text-xs font-medium text-ink-400 mb-1.5">全年股利所得（54C，元）</label>
-                <input id="fld-dividend-income" type="text" inputmode="decimal" v-model.number="dividendIncome" aria-label="全年股利所得" placeholder="輸入股利所得"
+                <input id="fld-dividend-income" type="text" inputmode="decimal" v-model="dividendIncome" aria-label="全年股利所得" placeholder="輸入股利所得"
                     class="input-clean text-lg font-semibold tabular-nums">
             </div>
             <div class="seg-control">
@@ -20,13 +20,13 @@
             </div>
             <div v-if="inputMode === 'net'">
                 <label for="fld-other-net" class="block text-xs font-medium text-ink-400 mb-1.5">股利以外的綜合所得淨額（元）</label>
-                <input id="fld-other-net" type="text" inputmode="decimal" v-model.number="otherNetIncome" aria-label="股利以外的綜合所得淨額" placeholder="輸入綜合所得淨額"
+                <input id="fld-other-net" type="text" inputmode="decimal" v-model="otherNetIncome" aria-label="股利以外的綜合所得淨額" placeholder="輸入綜合所得淨額"
                     class="input-clean text-lg font-semibold tabular-nums">
             </div>
             <div v-else class="space-y-3">
                 <div>
                     <label for="fld-annual-salary" class="block text-xs font-medium text-ink-400 mb-1.5">全年薪資合計（元，不含股利）</label>
-                    <input id="fld-annual-salary" type="text" inputmode="decimal" v-model.number="annualSalary" aria-label="全年薪資合計" class="input-clean text-lg font-semibold tabular-nums">
+                    <input id="fld-annual-salary" type="text" inputmode="decimal" v-model="annualSalary" aria-label="全年薪資合計" class="input-clean text-lg font-semibold tabular-nums">
                 </div>
                 <div class="seg-control">
                     <button type="button" :aria-pressed="!married" @click="married = false" :class="['seg-btn', !married ? 'seg-btn-active' : '']">單身</button>
@@ -115,6 +115,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import ResultReceipt from '../ResultReceipt.vue';
 import { calculateDividendTax, dividendFlipThreshold, estimateOtherNetFromSalary } from '../../utils/calculators/dividendTax';
 
@@ -123,6 +124,8 @@ const dividendIncome = ref(1000000)
 const otherNetIncome = ref(1000000)
 const inputMode = ref('net')
 const annualSalary = ref(1500000)
+// 金額欄逗號正規化（2026-12-28 巡檢：股利填 200,000 被截斷成 200）
+for (const r of [dividendIncome, otherNetIncome, annualSalary]) normalizeMoneyRef(r);
 const married = ref(false)
 const dependents = ref(0)
 const salaryEarners = ref(1)

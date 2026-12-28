@@ -6,9 +6,9 @@
         <div><h2 class="text-lg font-semibold text-ink-700">你的長期投入計畫</h2><p class="mt-1 text-sm text-ink-500">所有數字都是假設；先用保守條件看自己能否持續。</p></div>
       </div>
       <div class="grid gap-4 sm:grid-cols-3">
-        <label>現在已投入多少（元）<input v-model.number="principal" type="text" inputmode="decimal" min="0" class="input-clean" /><small>沒有就填 0</small></label>
-        <label>每月願意投入（元）<input v-model.number="monthly" type="text" inputmode="decimal" min="0" class="input-clean" /><small>填扣除生活費後仍可持續的金額</small></label>
-        <label>預計投資幾年<input v-model.number="years" type="text" inputmode="decimal" min="1" max="60" class="input-clean" /><small>例如：退休前剩 20 年（上限 60 年，超過按 60 年計算）</small></label>
+        <label>現在已投入多少（元）<input v-model="principal" type="text" inputmode="decimal" min="0" class="input-clean" /><small>沒有就填 0</small></label>
+        <label>每月願意投入（元）<input v-model="monthly" type="text" inputmode="decimal" min="0" class="input-clean" /><small>填扣除生活費後仍可持續的金額</small></label>
+        <label>預計投資幾年<input v-model="years" type="text" inputmode="decimal" min="1" max="60" class="input-clean" /><small>例如：退休前剩 20 年（上限 60 年，超過按 60 年計算）</small></label>
       </div>
       <div class="mt-6 border-l-2 border-[#A58436] pl-4 py-1">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><div><strong class="text-sm text-ink-700">不知道報酬要填多少？</strong><p class="mt-1 text-xs text-ink-500">先選一個估算情境，之後隨時可以修改。</p></div><div class="grid grid-cols-3 gap-2"><button v-for="preset in plans" :key="preset.id" type="button" @click="applyPlan(preset.id)" :class="selectedPlan === preset.id ? 'text-ink-800 border-[#A58436]' : 'text-ink-400 border-transparent'" class="border-b-2 px-1 py-2 min-h-[44px] text-xs font-semibold">{{ preset.label }}</button></div></div>
@@ -26,8 +26,8 @@
         <div class="flex items-center justify-between gap-3"><div><strong class="text-sm text-ink-700">持有標的快速換算</strong><p class="mt-1 text-xs text-ink-500">輸入成交價與股數，換算為起始資金；不抓即時報價。</p></div><span class="text-[11px] font-semibold text-[#7A5C1E]">非推薦</span></div>
         <div class="mt-3 grid gap-3 sm:grid-cols-4">
           <label>標的<select v-model="selectedAsset" class="input-clean" @change="applyAsset"><option v-for="asset in assets" :key="asset.id" :value="asset.id">{{ asset.label }}</option></select></label>
-          <label>每股價格（{{ activeAsset.currency }}）<input v-model.number="unitPrice" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>
-          <label>持有股數<input v-model.number="shares" type="text" inputmode="decimal" min="0" step="1" class="input-clean" /></label>
+          <label>每股價格（{{ activeAsset.currency }}）<input v-model="unitPrice" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>
+          <label>持有股數<input v-model="shares" type="text" inputmode="decimal" min="0" step="1" class="input-clean" /></label>
           <label v-if="activeAsset.currency === 'USD'">美元匯率<input v-model.number="exchangeRate" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>
         </div>
         <button type="button" class="mt-3 px-0 py-2 min-h-[44px] text-xs font-semibold text-[#1D4B34] hover:underline transition" @click="useHoldingValue">帶入起始資金<br /><span class="whitespace-nowrap">{{ money(holdingValue) }}</span></button>
@@ -114,6 +114,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import SnapshotButton from '../SnapshotButton.vue';
 import { calculateLongTermInvesting, capped, safe } from '../../utils/calculators/longTermInvesting';
 
@@ -136,6 +137,8 @@ const assets = [
   { id: 'AAPL', label: 'AAPL Apple', currency: 'USD' },
 ] as const;
 const selectedAsset = ref('custom-tw'), unitPrice = ref(0), shares = ref(0), exchangeRate = ref(32);
+// 金額欄逗號正規化（2026-12-28 巡檢：本金填 1,000,000 被截斷成 1）
+for (const r of [principal, monthly, years, unitPrice, shares]) normalizeMoneyRef(r);
 const activeAsset = computed(() => assets.find((item) => item.id === selectedAsset.value) ?? assets[0]);
 const holdingValue = computed(() => capped(unitPrice.value, 1e7) * capped(shares.value, 1e9) * (activeAsset.value.currency === 'USD' ? capped(exchangeRate.value, 1000) : 1));
 const applyAsset = () => { unitPrice.value = 0; };
