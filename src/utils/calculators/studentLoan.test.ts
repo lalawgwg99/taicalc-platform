@@ -14,7 +14,7 @@ import {
   type StudentLoanInput
 } from './studentLoan';
 
-// 預設情境：公立 4 年貸 29 萬、8 學期、現行利率 0.775%、2026/6/30 畢業、一般生 2 年寬限期
+// 預設情境：公立 4 年貸 29 萬、8 學期、現行利率 0.9%（2026/12/23 起）、2026/6/30 畢業、一般生 2 年寬限期
 const base: StudentLoanInput = {
   totalAmount: 290000,
   semesters: 8,
@@ -45,17 +45,22 @@ describe('student loan — 月付與總利息（本息攤還）', () => {
     expect(Math.round(annuityMonthlyPayment(600000, 1.775, 96))).toBe(6709);
   });
 
-  it('現行 0.775%／96 期：29 萬→3,116、40 萬→4,299、60 萬→6,448', () => {
+  it('現行利率 0.9%（2026/12/23 郵局指標 1.81% 推導）、29 萬／96 期月付 3,132', () => {
+    expect(CURRENT_STUDENT_LOAN_RATE_PCT).toBe(0.9);
+    expect(Math.round(annuityMonthlyPayment(290000, CURRENT_STUDENT_LOAN_RATE_PCT, 96))).toBe(3132);
+  });
+
+  it('2026/8/1–12/22 期間 0.775%／96 期（歷史值）：29 萬→3,116、40 萬→4,299、60 萬→6,448', () => {
     expect(Math.round(annuityMonthlyPayment(290000, 0.775, 96))).toBe(3116);
     expect(Math.round(annuityMonthlyPayment(400000, 0.775, 96))).toBe(4299);
     expect(Math.round(annuityMonthlyPayment(600000, 0.775, 96))).toBe(6448);
   });
 
-  it('預設情境總利息＝月付×期數−本金：3,116×96−290,000＝9,136', () => {
+  it('預設情境總利息＝月付×期數−本金：3,132×96−290,000＝10,672', () => {
     const result = calcStudentLoan(base);
-    expect(result.monthlyPayment).toBe(3116);
-    expect(result.totalInterest).toBe(9136);
-    expect(result.totalPayment).toBe(3116 * 96);
+    expect(result.monthlyPayment).toBe(3132);
+    expect(result.totalInterest).toBe(10672);
+    expect(result.totalPayment).toBe(3132 * 96);
   });
 
   it('舊制對照：同條件 1.775% 月付 3,243、總利息 21,328', () => {
@@ -96,14 +101,14 @@ describe('student loan — 還款起算日', () => {
 });
 
 describe('student loan — 三種救急方案', () => {
-  it('只繳息不還本：月付＝本金×年利率÷12，29 萬@0.775%→187 元', () => {
+  it('只繳息不還本：月付＝本金×年利率÷12，29 萬@0.9%→218 元', () => {
     expect(interestOnlyMonthly(290000, 0.775)).toBe(187);
     expect(interestOnlyMonthly(400000, 0.775)).toBe(258);
     expect(interestOnlyMonthly(600000, 0.775)).toBe(388);
     const result = calcStudentLoan(base);
-    expect(result.relief.interestOnly.monthlyDuring).toBe(187);
+    expect(result.relief.interestOnly.monthlyDuring).toBe(218);
     expect(result.relief.interestOnly.maxYears).toBe(MAX_RELIEF_YEARS);
-    expect(result.relief.interestOnly.monthlyAfter).toBe(3116);
+    expect(result.relief.interestOnly.monthlyAfter).toBe(3132);
     // 總利息看實際用幾年，工具不編單一數字
     expect(result.relief.interestOnly.totalInterestAfter).toBeNull();
   });
@@ -113,20 +118,20 @@ describe('student loan — 三種救急方案', () => {
     const result = calcStudentLoan(base);
     expect(result.relief.lowIncomeDeferral.monthlyDuring).toBe(0);
     expect(result.relief.lowIncomeDeferral.maxYears).toBe(12);
-    expect(result.relief.lowIncomeDeferral.monthlyAfter).toBe(3116);
+    expect(result.relief.lowIncomeDeferral.monthlyAfter).toBe(3132);
     // 緩繳期間利息政府負擔，學生總利息不變、期限順延
-    expect(result.relief.lowIncomeDeferral.totalInterestAfter).toBe(9136);
+    expect(result.relief.lowIncomeDeferral.totalInterestAfter).toBe(10672);
   });
 
-  it('拉長 1.5 倍：96 期→144 期，利率減 0.1% 補貼後 0.675%，月付 2,097', () => {
+  it('拉長 1.5 倍：96 期→144 期，利率減 0.1% 補貼後 0.8%，月付 2,113', () => {
     expect(EXTENSION_MULTIPLIER).toBe(1.5);
     const result = calcStudentLoan(base);
-    expect(result.relief.extended.monthlyDuring).toBe(2097);
-    expect(result.relief.extended.monthlyAfter).toBe(2097);
+    expect(result.relief.extended.monthlyDuring).toBe(2113);
+    expect(result.relief.extended.monthlyAfter).toBe(2113);
     expect(result.relief.extended.maxYears).toBe(12);
-    // 總利息 2,097×144−290,000＝11,968，比正常還多付 2,832
-    expect(result.relief.extended.totalInterestAfter).toBe(11968);
-    expect((result.relief.extended.totalInterestAfter ?? 0) - result.totalInterest).toBe(2832);
+    // 總利息 2,113×144−290,000＝14,272，比正常還多付 3,600
+    expect(result.relief.extended.totalInterestAfter).toBe(14272);
+    expect((result.relief.extended.totalInterestAfter ?? 0) - result.totalInterest).toBe(3600);
   });
 
   it('拉長 1.5 倍另兩例：40 萬→2,893、60 萬→4,339', () => {

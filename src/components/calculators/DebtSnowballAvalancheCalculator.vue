@@ -3,7 +3,7 @@
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12">
       <!-- 結果：手機置頂，主數字＝雪崩比雪球省下的利息 -->
       <aside class="order-1 lg:order-2">
-        <div class="lg:sticky lg:top-6">
+        <div class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           <template v-if="hasDebt">
             <p class="text-sm font-medium text-ink-500">雪崩比雪球省下的利息</p>
             <div aria-live="polite" class="mt-3">

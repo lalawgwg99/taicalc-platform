@@ -63,14 +63,14 @@
           <span class="absolute right-4 top-4 text-ink-400 font-medium">%</span>
         </div>
         <div class="flex flex-wrap gap-2 mt-3">
-          <button type="button" @click="annualRatePct = 0.775" :class="['sl-chip', annualRatePct === 0.775 ? 'sl-chip-active' : '']">
-            現行 0.775%
+          <button type="button" @click="annualRatePct = 0.9" :class="['sl-chip', annualRatePct === 0.9 ? 'sl-chip-active' : '']">
+            現行 0.9%
           </button>
           <button type="button" @click="annualRatePct = 1.775" :class="['sl-chip', annualRatePct === 1.775 ? 'sl-chip-active' : '']">
             舊制 1.775%
           </button>
         </div>
-        <p class="mt-2 text-xs text-ink-400">2026/8/1 起政府多補貼 1%，學生負擔利率從 1.775% 降到 0.775%。在學期間利息政府全額負擔，不用自己繳。</p>
+        <p class="mt-2 text-xs text-ink-400">2026/8/1 起政府多補貼 1%，學生負擔利率從 1.775% 降到 0.775%；2026/12/23 中華郵政一年期定儲機動利率調升到 1.81%，現行學生負擔利率跟著變 0.9%（1.81＋0.15－銀行吸收 0.06－政府補貼 1）。在學期間利息政府全額負擔，不用自己繳。</p>
       </div>
 
       <div class="mt-6">
@@ -196,7 +196,7 @@
     <footer class="border-t border-[#E3DCCB] pt-4 text-xs text-ink-400">
       <p class="font-bold text-ink-500 mb-2">資料版本與說明</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-ink-400">
-        <div class="md:col-span-2">利率與寬限期依教育部就學貸款辦法（115/6/10 修正、115/8/1 施行）與國發會人口對策新戰略措施 8：現行學生負擔利率 0.775%、寬限期 2 年。</div>
+        <div class="md:col-span-2">利率與寬限期依教育部就學貸款辦法（115/6/10 修正、115/8/1 施行）與國發會人口對策新戰略措施 8：現行學生負擔利率 0.9%（2026/12/23 起）、寬限期 2 年。</div>
         <div class="md:col-span-2">月付四捨五入至元，總利息＝月付×期數−本金，與銀行逐月四捨五入一致；實際以承貸銀行通知為準。</div>
       </div>
     </footer>

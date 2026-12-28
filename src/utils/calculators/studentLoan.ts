@@ -21,7 +21,9 @@
 //   在學期間一律免利息；寬限期由 1 年延長至畢業（休退學、服義務兵役、教育實習）後
 //   2 年再開始還款；畢業後開始還款者，學生負擔利率由 1.775% 調降至 0.775%（政府補貼 1%）。
 //   → 任務原訂「2027 新制研議中、未公告」已過時：新制 2026/8/1 已施行，
-//   本工具預設採現行 0.775%／2 年寬限期；舊制 1.775%／1 年僅供對照，不當預設。
+//   本工具預設採現行利率／2 年寬限期；舊制 1.775%／1 年僅供對照，不當預設。
+//   2026/12/23 中華郵政一年期定儲機動利率 1.685%→1.81%（中央社 2026/12/23），
+//   學生負擔利率＝1.81＋0.15－銀行吸收 0.06－政府補貼 1＝0.9%，預設同步更新。
 // - 臺灣銀行就學貸款寬緩措施申辦程序（https://sloan.bot.com.tw；
 //   教育部 115/7/24 函亦列「緩繳本息、只繳息不還本、延長還款年限」）：
 //   只繳息不還本（自付利息緩繳）無條件可申請，每次至少 1 年、總計最長 12 年，
@@ -30,8 +32,8 @@
 // 捨入規則：月付四捨五入至元；總利息＝月付（已四捨五入）×期數−本金，
 // 與銀行逐月四捨五入一致，尾差數十元內；實際月付以承貸銀行通知為準。
 
-/** 現行學生負擔利率（2026/8/1 起，政府補貼 1% 後） */
-export const CURRENT_STUDENT_LOAN_RATE_PCT = 0.775;
+/** 現行學生負擔利率（2026/12/23 起）：郵局一年期定儲機動 1.81%＋0.15%－銀行吸收 0.06%－政府補貼 1%＝0.9%（指標浮動，郵局牌告變動時同步更新） */
+export const CURRENT_STUDENT_LOAN_RATE_PCT = 0.9;
 /** 舊制學生負擔利率（2026/8/1 前；催收戶亦回復此利率計息） */
 export const PREVIOUS_STUDENT_LOAN_RATE_PCT = 1.775;
 /** 現行寬限期（年）：畢業滿 2 年之次日起開始還款 */
@@ -58,7 +60,7 @@ export interface StudentLoanInput {
   totalAmount: number;
   /** 申貸學期數：一學期還一年 */
   semesters: number;
-  /** 學生負擔年利率（%）：現行 0.775 */
+  /** 學生負擔年利率（%）：現行 0.9（2026/12/23 起） */
   annualRatePct: number;
   /** 畢業（或休退學、服役、實習期滿）日期，YYYY-MM-DD */
   graduationDate: string;
@@ -198,8 +200,8 @@ export const calcStudentLoan = (input: StudentLoanInput): StudentLoanSummary => 
 
   const months = repaymentMonths(semesters);
   const monthlyPayment = roundYuan(annuityMonthlyPayment(principal, annualRatePct, months));
-  // 本金極小時月付四捨五入可能讓總利息變負數，利息下限為 0
-  const totalInterest = Math.max(0, monthlyPayment * months - principal);
+  // 本金極小時月付四捨五入可能讓總利息變負數，利息下限為 0；利率 0% 時捨入尾差不算利息
+  const totalInterest = annualRatePct === 0 ? 0 : Math.max(0, monthlyPayment * months - principal);
   const graceYears = graceYearsOf(grace);
   const start = repaymentStartDate(input.graduationDate, grace);
   const startDate = parseDate(start) ?? new Date(2028, 6, 1);

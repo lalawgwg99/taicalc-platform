@@ -3,7 +3,7 @@
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12">
       <!-- 結果：手機置頂，主數字＝每月還款 -->
       <aside class="order-1 lg:order-2">
-        <div class="lg:sticky lg:top-6">
+        <div class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           <template v-if="mode === 'new'">
             <p class="text-sm font-medium text-ink-500">每月還款</p>
             <p class="mt-1 text-xs text-ink-400">本息攤還，每月固定金額{{ result.monthlyFee > 0 ? '（另加帳管費）' : '' }}</p>

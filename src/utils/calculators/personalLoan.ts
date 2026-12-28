@@ -45,7 +45,8 @@ export function calculatePersonalLoan(input: PersonalLoanInput) {
   const totalPaid = hasLoan ? payment * months + totalFees : 0;
   // 無有效貸款（金額或期數為 0）時實際撥付歸零，不顯示扣費後的假數字
   const netProceeds = hasLoan ? amount - originationFee : 0;
-  const monthlyOutflow = payment + monthlyFee;
+  // 無有效貸款時每月支出歸零，不顯示只剩帳管費的假支出
+  const monthlyOutflow = hasLoan ? payment + monthlyFee : 0;
   // 開辦費等於或超過貸款金額時淨撥付為 0，IRR 無解：不得誤報 APR 0.00%
   const aprInvalid = hasLoan && netProceeds <= 0;
   const apr = hasLoan && !aprInvalid ? solveMonthlyIrr(netProceeds, monthlyOutflow, months) * 12 * 100 : 0;

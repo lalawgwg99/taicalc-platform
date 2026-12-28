@@ -98,7 +98,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     sources: [
       { label: '教育部（就學貸款辦法 §11：還款期限、寬限期、緩繳、延長）', href: 'https://law.moj.gov.tw/LawClass/LawSingle.aspx?media=print&pcode=H0020008&flno=11' },
       { label: '教育部（就學貸款作業要點：寬限期 2 年、緩繳門檻 5 萬元）', href: 'https://edu.law.moe.gov.tw/LawContent.aspx?id=FL008654' },
-      { label: '國發會（人口對策新戰略措施 8：利率 0.775%、寬限期 2 年）', href: 'https://newpopstrategy.ndc.gov.tw/Content_List.aspx?n=270294B764A64AB5' },
+      { label: '國發會（人口對策新戰略措施 8：利率補貼 1%、寬限期 2 年）', href: 'https://newpopstrategy.ndc.gov.tw/Content_List.aspx?n=270294B764A64AB5' },
       { label: '臺灣銀行（就學貸款寬緩措施：只繳息、緩繳、延長）', href: 'https://sloan.bot.com.tw' },
     ],
   },
