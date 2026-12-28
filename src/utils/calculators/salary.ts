@@ -56,7 +56,7 @@ export interface SalaryCalculationResult {
 
 export const estimateAnnualSalaryIncome = (salary: number, bonusMonths: number): number => {
   const normalizedSalary = Number.isFinite(salary) ? Math.max(0, salary) : 0;
-  const normalizedBonusMonths = Number.isFinite(bonusMonths) ? Math.max(0, bonusMonths) : 0;
+  const normalizedBonusMonths = Number.isFinite(bonusMonths) ? Math.min(24, Math.max(0, bonusMonths)) : 0;
   return Math.round(normalizedSalary * (12 + normalizedBonusMonths));
 };
 
@@ -85,7 +85,7 @@ const calculateSalaryBreakdownWithParams = (
   params: SalaryParamSet
 ): SalaryCalculationResult => {
   const salary = new Decimal(Number.isFinite(input.salary) ? Math.max(0, input.salary) : 0);
-  const bonusMonths = new Decimal(Number.isFinite(input.bonusMonths) ? Math.max(0, input.bonusMonths) : 0);
+  const bonusMonths = new Decimal(Number.isFinite(input.bonusMonths) ? Math.min(24, Math.max(0, input.bonusMonths)) : 0);
   // 勞退自提法定上限 6%：localStorage 還原或外部呼叫傳入超限值時箝制，避免自提吃掉整份薪水出現負實拿（2026-11-16 稽核）
   const pensionRate = new Decimal(Number.isFinite(input.pensionRate) ? Math.min(6, Math.max(0, input.pensionRate)) : 0);
   // 健保眷屬 3 人以上以 3 人計（全民健康保險法第 27 條附表備註）；外部傳入超限或小數時箝制
@@ -145,9 +145,9 @@ const calculateSalaryBreakdownWithParams = (
 
   const bonusTotal = salary.mul(bonusMonths);
   const fourTimesInsured = healthGrade.mul(4);
-  const suppHealthBonus = bonusTotal.gt(fourTimesInsured)
-    ? bonusTotal.minus(fourTimesInsured).mul(SUPPLEMENTARY_HEALTH_RATE).round()
-    : new Decimal(0);
+  // 補充保費單次費基上限 1,000 萬（與 yearEndBonus SUPP_BASE_CAP 同口徑，2026-12-28 稽核）
+  const suppBase = Decimal.min(Decimal.max(bonusTotal.minus(fourTimesInsured), 0), 10000000);
+  const suppHealthBonus = suppBase.mul(SUPPLEMENTARY_HEALTH_RATE).round();
 
   const employerLabor = calcSplitLaborPremium(
     laborGrade.toNumber(),

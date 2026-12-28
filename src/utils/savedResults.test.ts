@@ -114,4 +114,11 @@ describe('savedResults', () => {
     s.map.set(SAVED_RESULTS_KEY, '{not json');
     expect(loadSavedResults(s)).toEqual([]);
   });
+
+  it('元素形狀損毀逐筆丟棄，不拋錯（2026-12-28 稽核）', () => {
+    const s = fakeStorage();
+    s.map.set(SAVED_RESULTS_KEY, JSON.stringify([null, { toolName: 'x', date: '2026-12-28', metrics: 'abc' }, { toolName: '好', date: '2026-12-28', metrics: [{ label: 'a', value: '1' }, null] }, { toolName: '好2', date: '2026-12-28', metrics: [] }]));
+    expect(loadSavedResults(s).map((r) => r.toolName)).toEqual(['好2']);
+    expect(() => addSavedResult({ toolName: '新', metrics: [{ label: 'a', value: '1' }] }, s)).not.toThrow();
+  });
 });

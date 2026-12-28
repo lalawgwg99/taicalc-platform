@@ -62,6 +62,13 @@ describe('annualChecklist', () => {
     expect(health?.whenLine).toContain('待公告');
   });
 
+  it('116 扣繳表已發布口徑，不得再寫待公告（2026-12-28 稽核）', () => {
+    const all = JSON.stringify(ANNUAL_CHECKLIST) + ANNUAL_PENDING_SUMMARY + buildAnnualChecklistCopyText();
+    expect(all).not.toContain('116 年度起扣點待公告');
+    expect(all).not.toContain('116 年度扣繳起扣點');
+    expect(all).toContain('116 年度扣繳稅額表已發布');
+  });
+
   it('待公告彙總三項全列（健保、就保、國保）', () => {
     expect(ANNUAL_PENDING_SUMMARY).toContain('健保');
     expect(ANNUAL_PENDING_SUMMARY).toContain('就業保險');

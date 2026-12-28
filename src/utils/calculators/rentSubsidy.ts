@@ -180,7 +180,7 @@ export interface RentSubsidyReason {
 }
 
 const clampInt = (value: number, min: number, max: number) => {
-  const n = Math.round(fin(value));
+  const n = Math.floor(fin(value));
   return Math.min(max, Math.max(min, n));
 };
 
@@ -207,8 +207,9 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
 
   const familySize = clampInt(input.familySize, 1, 20);
   const applicantAge = clampInt(input.applicantAge, 0, 120);
-  const familyMonthlyIncome = fin(input.familyMonthlyIncome);
-  const monthlyRent = fin(input.monthlyRent);
+  // 非有限/負數收入與租金不得歸零判符合資格（2026-12-28 稽核）：以超限值處理
+  const familyMonthlyIncome = Number.isFinite(input.familyMonthlyIncome) && input.familyMonthlyIncome >= 0 ? input.familyMonthlyIncome : Number.MAX_SAFE_INTEGER;
+  const monthlyRent = Number.isFinite(input.monthlyRent) && input.monthlyRent >= 0 ? input.monthlyRent : Number.MAX_SAFE_INTEGER;
   const minorChildren = clampInt(input.minorChildren, 0, 10);
   const newbornAfter2026 = Boolean(input.newbornAfter2026);
 
@@ -288,7 +289,7 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
 
   const monthlyCap = money(baseAmount * multiplier);
   // 以實際租金核計：補貼不超過實際租金
-  const potentialMonthly = Math.min(monthlyRent, monthlyCap);
+  const potentialMonthly = Math.min(Math.floor(monthlyRent), monthlyCap);
   const monthlySubsidy = eligible ? potentialMonthly : 0;
 
   return {

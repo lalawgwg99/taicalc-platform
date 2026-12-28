@@ -69,6 +69,8 @@ function validateField(raw: unknown, rule: RememberFieldSpec): unknown | undefin
   if (rule.kind === 'enum') {
     return typeof raw === 'string' && rule.allowed?.includes(raw) ? raw : undefined;
   }
+  if (typeof raw !== 'number' && typeof raw !== 'string') return undefined;
+  if (typeof raw === 'string' && raw.trim() === '') return undefined;
   const n = Number(raw);
   if (!Number.isFinite(n)) return undefined;
   const v = rule.kind === 'int' ? Math.floor(n) : n;

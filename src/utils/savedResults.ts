@@ -37,7 +37,7 @@ export const toRelativeToolHref = (href?: string): string | undefined => {
   if (!href || typeof href !== 'string') return undefined;
   const trimmed = href.trim();
   if (!trimmed) return undefined;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
     return trimmed;
   }
   try {
@@ -65,12 +65,26 @@ export const savedSignature = (metrics: SavedMetric[]): string =>
       .map((m) => [cleanText(m.label, 32), cleanText(m.value, 60)]),
   );
 
+const isValidSavedResult = (s: unknown): s is SavedResult => {
+  if (!s || typeof s !== 'object') return false;
+  const r = s as Record<string, unknown>;
+  return (
+    typeof r.toolName === 'string' &&
+    typeof r.date === 'string' &&
+    Array.isArray(r.metrics) &&
+    r.metrics.every(
+      (m) => !!m && typeof m === 'object' && typeof (m as SavedMetric).label === 'string' && typeof (m as SavedMetric).value === 'string',
+    )
+  );
+};
+
 export const loadSavedResults = (storage: StorageLike | null = defaultStorage()): SavedResult[] => {
   if (!storage) return [];
   try {
     const raw = storage.getItem(SAVED_RESULTS_KEY);
     const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
+    // 元素形狀損毀（null、metrics 非陣列等）逐筆丟棄，不讓整區拋錯（2026-12-28 稽核）
+    return Array.isArray(list) ? list.filter(isValidSavedResult) : [];
   } catch {
     return [];
   }
@@ -126,7 +140,7 @@ export const removeSavedResult = (
   storage: StorageLike | null = defaultStorage(),
 ): SavedResult[] => {
   const list = loadSavedResults(storage);
-  if (index < 0 || index >= list.length) return list;
+  if (!Number.isInteger(index) || index < 0 || index >= list.length) return list;
   list.splice(index, 1);
   try {
     storage?.setItem(SAVED_RESULTS_KEY, JSON.stringify(list));

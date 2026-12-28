@@ -86,7 +86,7 @@ export const ANNUAL_CHECKLIST_YEAR = 2027;
 export const ANNUAL_CHECKLIST_PARAM_VERSION = platformGovernance.version;
 
 export const ANNUAL_PENDING_SUMMARY =
-  '還沒公告的：健保投保金額級距（57 級草案）、就業保險投保上限分級表、國民年金費率、116 年度薪資扣繳起扣點。公告後更新這一頁，也可留 email 等提醒。';
+  '還沒公告的：健保投保金額級距（57 級草案）、就業保險投保上限分級表、國民年金費率。公告後更新這一頁，也可留 email 等提醒。';
 
 export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
   {
@@ -175,14 +175,14 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     title: '年終獎金預扣',
     status: 'unchanged',
     whenLine: '年終發放時（各公司日期不同，沒有固定期限）',
-    changeLine: `規則沒變：單次給付達 ${fmt(WITHHOLD_THRESHOLD)} 元（115 年度起扣點），按給付總額預扣 ${pct(WITHHOLD_RATE)}；補充保費按全年累計獎金超過投保金額 ${SUPP_MULTIPLE} 倍的部分，以 ${pct(SUPPLEMENTARY_HEALTH_RATE)} 計扣。今年沒變，但每年最容易被嚇到的一筆就是它。`,
+    changeLine: `規則沒變：單次給付達 ${fmt(WITHHOLD_THRESHOLD)} 元（116 年度扣繳稅額表已發布、起扣點維持不變），按給付總額預扣 ${pct(WITHHOLD_RATE)}；補充保費按全年累計獎金超過投保金額 ${SUPP_MULTIPLE} 倍的部分，以 ${pct(SUPPLEMENTARY_HEALTH_RATE)} 計扣。今年沒變，但每年最容易被嚇到的一筆就是它。`,
     impactLine: `年終剛好 ${fmt(WITHHOLD_THRESHOLD)} 元的人，預扣後先少 ${fmt(Math.round(WITHHOLD_THRESHOLD * WITHHOLD_RATE))} 元；這是預扣、不是多繳，明年 5 月申報時會結算退補。`,
-    pendingNote: '116 年度薪資所得扣繳稅額表（新起扣點）待財政部公告，年終入帳前以公司薪資單與公告為準。',
+    pendingNote: '116 年度薪資所得扣繳稅額表已發布，起扣點維持 90,501 元；年終入帳前仍以公司薪資單為準。',
     toolHref: '/tools/year-end-bonus-calculator',
     toolLabel: '去算年終實拿',
     sourceLabel: '財政部（薪資所得扣繳稅額表）、健保署（補充保險費）',
     sourceHref: 'https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html',
-    copyLine: `年終獎金預扣：規則未變，單次達 ${fmt(WITHHOLD_THRESHOLD)} 元起按總額預扣 ${pct(WITHHOLD_RATE)}（116 年度起扣點待公告）`,
+    copyLine: `年終獎金預扣：規則未變，單次達 ${fmt(WITHHOLD_THRESHOLD)} 元起按總額預扣 ${pct(WITHHOLD_RATE)}（116 年度扣繳稅額表已發布、起扣點維持不變）`,
   },
   {
     id: 'labor-pension-2027',
@@ -215,7 +215,7 @@ export const buildAnnualChecklistCopyText = (): string => {
     ...ANNUAL_CHECKLIST.map(
       (item, i) => `${i + 1}. ${item.copyLine} → taicalc.com${item.toolHref}`,
     ),
-    '待公告：健保級距、就保上限分級表、國保費率、116 年度扣繳起扣點（公告後更新）',
+    '待公告：健保級距、就保上限分級表、國保費率（公告後更新）',
     '清單頁：taicalc.com/annual-checklist',
   ];
   return lines.join('\n');

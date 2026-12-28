@@ -295,7 +295,8 @@ const onCountyChange = () => {
 
 const num = (value: unknown) => {
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  // 1e999 等非有限值不可歸零（會誤判符合資格，2026-12-28 稽核）；交 util 以超限處理
+  return Number.isNaN(parsed) ? 0 : parsed;
 };
 
 const screenOk = computed(() => screenNoHouse.value && screenNoDuplicate.value && legalHousing.value);

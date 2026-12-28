@@ -220,4 +220,13 @@ describe('116 年度（2027）', () => {
     expect(sameAddressHouseholdCap(33.05785)).toBe(4);
     expect(sameAddressHouseholdCap(0)).toBe(0);
   });
+
+  it('收入/租金 Infinity 或負數不判符合；整數欄無條件捨去（2026-12-28 稽核）', () => {
+    expect(calculateRentSubsidy({ ...base, familyMonthlyIncome: Infinity }).eligible).toBe(false);
+    expect(calculateRentSubsidy({ ...base, familyMonthlyIncome: -99999 }).eligible).toBe(false);
+    expect(calculateRentSubsidy({ ...base, monthlyRent: Infinity }).eligible).toBe(false);
+    expect(calculateRentSubsidy({ ...base, familySize: 1, applicantAge: 17.6 }).eligible).toBe(false);
+    const r = calculateRentSubsidy({ ...base, monthlyRent: 100.5 });
+    expect(r.monthlySubsidy).toBeLessThanOrEqual(100);
+  });
 });

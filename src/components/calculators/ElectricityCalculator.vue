@@ -633,11 +633,11 @@ const sanitizeAppliances = (raw) => {
   return raw
     .filter((a) => a && typeof a === 'object' && Number.isFinite(Number(a.monthlyKwh)))
     .map((a) => ({
-      name: typeof a.name === 'string' ? a.name : '電器',
-      watts: Math.max(0, Number(a.watts) || 0),
-      hours: Math.max(0, Number(a.hours) || 0),
-      monthlyKwh: Math.max(0, Number(a.monthlyKwh) || 0),
-      monthlyCost: Math.max(0, Number(a.monthlyCost) || 0),
+      name: typeof a.name === 'string' ? a.name.slice(0, 60) : '電器',
+      watts: Math.min(100000, Math.max(0, Number(a.watts) || 0)),
+      hours: Math.min(24, Math.max(0, Number(a.hours) || 0)),
+      monthlyKwh: Math.min(100000, Math.max(0, Number(a.monthlyKwh) || 0)),
+      monthlyCost: Math.min(10000000, Math.max(0, Number(a.monthlyCost) || 0)),
     }));
 };
 const newAppliance = ref({
@@ -777,7 +777,7 @@ const applyPreset = () => {
 
 const addAppliance = () => {
   const { preset, watts, hours } = newAppliance.value;
-  const powerWatts = Number(watts) || 0;
+  const powerWatts = Math.min(100000, Math.max(0, Number(watts) || 0));
   const dailyHours = clamp(Number(hours) || 0, 0, 24);
   const name = preset ? preset.name : (powerWatts ? `自訂電器 (${powerWatts}W)` : '未命名');
 

@@ -69,6 +69,12 @@ describe('saveRemembered / loadRemembered', () => {
     expect(got?.rateChanged).toBe(false);
   });
 
+  it('布林/陣列/null 異形值不當數字還原（2026-12-28 稽核）', () => {
+    saveRemembered('salary', { salary: true, bonus: null, pen: [], dep: 1 });
+    const got = loadRemembered('salary', SALARY_SPEC);
+    expect(got?.values).toEqual({ dep: 1 });
+  });
+
   it('沒存過回 null，工具留著預設值', () => {
     expect(loadRemembered('salary', SALARY_SPEC)).toBeNull();
   });

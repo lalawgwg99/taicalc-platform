@@ -249,3 +249,17 @@ describe('calculateSalaryBreakdown 健保眷屬（2026-12-04 新增）', () => {
     expect(three.empCost).toBe(none.empCost);
   });
 });
+
+describe('補充保費費基上限與年終月數箝制（2026-12-28 稽核）', () => {
+  it('月薪 200 萬、年終 12 個月：補充保費封頂 211,000，整年不被多扣', () => {
+    const r = calculateSalaryBreakdown({ salary: 2000000, bonusMonths: 12, pensionRate: 0 });
+    // 整年 = 月實拿*12 + 年終 24,000,000 - 211,000
+    expect(r.yNet).toBe(r.mNet * 12 + 24000000 - 211000);
+  });
+  it('年終 500 個月箝制 24 個月', () => {
+    const a = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 500, pensionRate: 0 });
+    const b = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 24, pensionRate: 0 });
+    expect(a.yNet).toBe(b.yNet);
+    expect(estimateAnnualSalaryIncome(50000, 500)).toBe(50000 * 36);
+  });
+});

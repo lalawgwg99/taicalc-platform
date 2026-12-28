@@ -21,7 +21,7 @@
                     <div v-if="mode === 'compare'" class="text-xs font-medium text-ink-400 uppercase tracking-widest pb-1 border-b border-paper-300">方案 A（現職）</div>
                     <div>
                         <label for="salaryA" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（NT$）</label>
-                        <input id="salaryA" type="text" inputmode="decimal" v-model.number="salary" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
+                        <input id="salaryA" type="text" inputmode="decimal" v-model="salary" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
                         <div class="quick-chips" role="group" aria-label="月薪快速選">
                             <button v-for="v in [30900, 40000, 50000, 60000]" :key="v" type="button" class="quick-chip" :aria-pressed="salary === v" @click="salary = v">{{ v.toLocaleString() }}</button>
                         </div>
@@ -62,7 +62,7 @@
                     <div class="text-xs font-medium text-[#075985] uppercase tracking-widest pb-1 border-b border-paper-300">方案 B（新 Offer）</div>
                     <div>
                         <label for="salaryB" class="block text-xs font-medium text-ink-400 mb-1.5">月薪（NT$）</label>
-                        <input id="salaryB" type="text" inputmode="decimal" v-model.number="salaryB" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
+                        <input id="salaryB" type="text" inputmode="decimal" v-model="salaryB" class="input-clean text-xl font-semibold tabular-nums" placeholder="50,000">
                     </div>
                     <div>
                         <label for="bonusB" class="block text-xs font-medium text-ink-400 mb-1.5">年終獎金（月數）</label>
@@ -98,7 +98,7 @@
 
             <div class="mt-5 pt-4 border-t border-paper-300">
                 <label for="monthlyExpense" class="block text-xs font-medium text-ink-400 mb-1.5">每月固定支出（NT$）</label>
-                <input id="monthlyExpense" type="text" inputmode="decimal" v-model.number="monthlyExpense" class="input-clean" placeholder="20,000">
+                <input id="monthlyExpense" type="text" inputmode="decimal" v-model="monthlyExpense" class="input-clean" placeholder="20,000">
                 <p class="text-[11px] text-ink-400 mt-1.5">用來估算每月可存金額與緊急預備金目標。</p>
             </div>
         </div>
@@ -491,7 +491,7 @@
             
             <div class="mb-5">
                 <label for="fld-3178e1bd" class="block text-xs font-medium text-ink-400 mb-1.5">換工作的一次性花費 (NT$)</label>
-                <input id="fld-3178e1bd" type="text" inputmode="decimal" v-model.number="relocationCost" class="input-clean tabular-nums" placeholder="50,000">
+                <input id="fld-3178e1bd" type="text" inputmode="decimal" v-model="relocationCost" class="input-clean tabular-nums" placeholder="50,000">
                 <p class="text-[11px] text-ink-400 mt-1.5">例如：放棄的未領年終、搬家租屋違約金、待業期空白成本</p>
             </div>
 
@@ -636,6 +636,15 @@ for (const r of [salary, bonus, salaryB, bonusB]) {
 
 const relocationCost = ref(0)
 const monthlyExpense = ref(20000)
+// 金額欄接受千分位逗號/空格/全形數字（placeholder 示範 50,000；v-model.number 會把 50,000 截成 50，2026-12-28 稽核）
+const normalizeMoney = (r) => watch(r, (v) => {
+    if (typeof v !== 'string') return;
+    const cleaned = v.replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xFF10)).replace(/[,，\s]/g, '');
+    if (cleaned === '' || cleaned === '-') { r.value = 0; return; }
+    const n = Number(cleaned);
+    r.value = Number.isFinite(n) ? Math.max(0, n) : 0;
+});
+for (const r of [salary, salaryB, relocationCost, monthlyExpense]) normalizeMoney(r);
 // 每月支出不接受負數：負值會把儲蓄率算到超過 100%（2026-11-16 稽核；與上方薪資／年終 watch 同款做法）
 watch(monthlyExpense, (v) => { if (typeof v === 'number' && v < 0) monthlyExpense.value = 0 })
 const taxFilingStatus = ref('single')
