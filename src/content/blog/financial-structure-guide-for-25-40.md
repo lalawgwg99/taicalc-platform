@@ -77,7 +77,7 @@ unlisted: true
 
 <span style="color:#2e7d32; font-weight:600;">核心策略：買進並持有 (Buy and Hold) 全球市場</span>
 
-* **工具：** 美股 ETF (VT, VTI, VOO) 或台股 ETF (0050, 006208)。
+* **工具：** 美股 ETF (VT, VTI, VOO) 或台股 ETF ([0050](/blog/2026-0050-dividend-calculator-guide), 006208)。
 * **比例：** **(100 - 你的年齡)% = 投資股票的比例**。
   * 30 歲：70% 資金買股票 ETF，30% 買債券 ETF (BND, BNDW) 或定存。
 * **紀律：** 設定定期定額，每個月發薪日自動扣款，**忘了它的存在**。
