@@ -26,8 +26,8 @@
           </p>
         </div>
         <div class="field-grid">
-          <label>車價（元）<input v-model.number="car.price" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>頭期款（元）<input v-model.number="car.downPayment" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>車價（元）<input v-model="car.price" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>頭期款（元）<input v-model="car.downPayment" type="text" inputmode="decimal" class="input-clean"></label>
           <label>車貸年利率（%）<input v-model.number="car.annualRate" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
           <label>貸款年限<input v-model.number="car.loanYears" type="text" inputmode="decimal" class="input-clean"></label>
           <label>持有年限<input v-model.number="car.years" type="text" inputmode="decimal" class="input-clean"></label>
@@ -36,13 +36,13 @@
               <option value="gasoline">汽油</option><option value="hybrid">油電（汽油稅制）</option><option value="diesel">柴油</option><option value="electric">純電</option>
             </select>
           </label>
-          <label v-if="car.fuel !== 'electric'">排氣量（cc）<input v-model.number="car.cc" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>每年里程（km）<input v-model.number="car.annualKm" type="text" inputmode="decimal" class="input-clean"></label>
+          <label v-if="car.fuel !== 'electric'">排氣量（cc）<input v-model="car.cc" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>每年里程（km）<input v-model="car.annualKm" type="text" inputmode="decimal" class="input-clean"></label>
           <label>{{ car.fuel === 'electric' ? '效率（km/kWh）' : '平均油耗（km/L）' }}<input v-model.number="car.efficiency" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
           <label>{{ car.fuel === 'electric' ? '每度電價' : '每公升油價' }}（元）<input v-model.number="car.energyPrice" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-          <label>每年保險<input v-model.number="car.insuranceAnnual" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>每年保養／維修<input v-model.number="car.maintenanceAnnual" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>每月停車<input v-model.number="car.parkingMonthly" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>每年保險<input v-model="car.insuranceAnnual" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>每年保養／維修<input v-model="car.maintenanceAnnual" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>每月停車<input v-model="car.parkingMonthly" type="text" inputmode="decimal" class="input-clean"></label>
           <div class="resale-note"><span>預估殘值</span><strong>約 {{ carResaleRate }}%</strong><em>開 {{ car.years }} 年・依常見折舊自動估算，不用填</em></div>
         </div>
         <p v-if="!(car.price > 0)" class="preset-source">車價須大於 0，請填成交價；目前折舊與車貸按 0 計算。</p>
@@ -77,12 +77,12 @@
       <div class="input-panel">
         <div class="panel-title"><span>01</span><div><h2>離職結算條件</h2><p>適用勞退新制資遣費；自願離職通常沒有資遣費與預告工資</p></div></div>
         <div class="field-grid">
-          <label>離職前 6 個月平均工資<input v-model.number="separation.averageMonthlyWage" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>正常月薪<input v-model.number="separation.regularMonthlyWage" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>離職前 6 個月平均工資<input v-model="separation.averageMonthlyWage" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>正常月薪<input v-model="separation.regularMonthlyWage" type="text" inputmode="decimal" class="input-clean"></label>
           <label>年資（年，可填小數）<input v-model.number="separation.serviceYears" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-          <label>雇主已預告天數<input v-model.number="separation.noticeDaysGiven" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>未休特休（天）<input v-model.number="separation.unusedLeaveDays" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>最後月份已工作天數<input v-model.number="separation.workedDays" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>雇主已預告天數<input v-model="separation.noticeDaysGiven" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>未休特休（天）<input v-model="separation.unusedLeaveDays" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>最後月份已工作天數<input v-model="separation.workedDays" type="text" inputmode="decimal" class="input-clean"></label>
         </div>
         <p class="scope-note">若屬舊制年資、定期契約、退休或非資遣原因，請另依個案確認。</p>
       </div>
@@ -101,9 +101,9 @@
         <div class="panel-title"><span>01</span><div><h2>整合前債務</h2><p>填銀行 App 看得到的數字就好：餘額、剩幾期、每個月繳多少</p></div></div>
         <div v-for="(debt, index) in debts" :key="index" class="debt-row">
           <strong>債務 {{ index + 1 }}</strong>
-          <label>餘額<input v-model.number="debt.balance" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>剩餘期數<input v-model.number="debt.months" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>目前月付<input v-model.number="debt.payment" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>餘額<input v-model="debt.balance" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>剩餘期數<input v-model="debt.months" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>目前月付<input v-model="debt.payment" type="text" inputmode="decimal" class="input-clean"></label>
         </div>
         <ul v-if="debtResult.impliedRates.length" class="debt-rate-note">
           <li>依你填的數字推算年利率：</li>
@@ -112,10 +112,10 @@
         <div class="panel-title panel-title-secondary"><span>02</span><div><h2>整合方案</h2><p>費用與違約金也要算進去</p></div></div>
         <div class="field-grid">
           <label>新年利率（%）<input v-model.number="debtPlan.rate" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-          <label>新期限（年）<input v-model.number="debtPlan.years" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>開辦費<input v-model.number="debtPlan.fee" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>原貸款提前清償違約金<input v-model.number="debtPlan.penalty" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>整合後每月多還<input v-model.number="debtPlan.extra" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>新期限（年）<input v-model="debtPlan.years" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>開辦費<input v-model="debtPlan.fee" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>原貸款提前清償違約金<input v-model="debtPlan.penalty" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>整合後每月多還<input v-model="debtPlan.extra" type="text" inputmode="decimal" class="input-clean"></label>
         </div>
       </div>
       <ResultPanel eyebrow="整合前跟整合後" label="整合後每個月付" :value="debtResult.newTermValid ? currency(debtResult.newPayment) : '—'" :insight="debtInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: debtChartItems }" :comparison-items="scenarioComparisonItems">
@@ -135,9 +135,9 @@
       <div class="input-panel">
         <div class="panel-title"><span>01</span><div><h2>老年年金條件</h2><p>勞保老年給付（非勞退專戶）</p></div></div>
         <div class="field-grid">
-          <label>平均月投保薪資<input v-model.number="laborPension.averageInsuredSalary" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>平均月投保薪資<input v-model="laborPension.averageInsuredSalary" type="text" inputmode="decimal" class="input-clean"></label>
           <label>勞保年資（年，可填小數）<input v-model.number="laborPension.insuredYears" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
-          <label>出生年次（民國）<input v-model.number="laborPension.birthYearRoc" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>出生年次（民國）<input v-model="laborPension.birthYearRoc" type="text" inputmode="decimal" class="input-clean"></label>
           <label>請領年齡
             <select v-model.number="laborPension.claimAge" class="input-clean">
               <option v-for="age in 11" :key="age" :value="age + 59">{{ age + 59 }} 歲</option>
@@ -164,8 +164,8 @@
       <div class="input-panel">
         <div class="panel-title"><span>01</span><div><h2>國保年資</h2><p>只算國民年金年資，不含勞保或其他社會保險年資</p></div></div>
         <div class="field-grid">
-          <label>國保年資（年）<input v-model.number="nationalPension.insuredYears" type="text" inputmode="decimal" step="1" class="input-clean"></label>
-          <label>國保年資（月）<input v-model.number="nationalPension.insuredMonths" type="text" inputmode="decimal" step="1" class="input-clean"></label>
+          <label>國保年資（年）<input v-model="nationalPension.insuredYears" type="text" inputmode="decimal" step="1" class="input-clean"></label>
+          <label>國保年資（月）<input v-model="nationalPension.insuredMonths" type="text" inputmode="decimal" step="1" class="input-clean"></label>
           <label class="check-field"><input v-model="nationalPension.receivesLaborAnnuity" type="checkbox"> 同時領勞保老年年金或公保養老年金（只能用 B 式）</label>
         </div>
         <p class="scope-note">月投保金額 21,103 元（自 115 年 1 月起）、A 式加計金額 4,049 元；欠費期間不計入年資。65 歲起按月領到死亡當月。</p>
@@ -194,21 +194,21 @@
         <p class="scope-note">116 年起遺產稅免稅額 1,492 萬、贈與稅 273 萬（財政部 2026 年 12 月 1 日公告）；級距與扣除額不變。案件年度以繼承或贈與發生日為準。</p>
         <div class="panel-title"><span>01</span><div><h2>{{ tax.type === 'estate' ? '遺產總額與扣除額' : '本年度贈與總額' }}</h2><p>金額以申報認定價值為準</p></div></div>
         <div class="field-grid">
-          <label>{{ tax.type === 'estate' ? '遺產總額' : '贈與總額' }}<input v-model.number="tax.gross" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>{{ tax.type === 'estate' ? '債務及必要費用' : '可扣除負擔' }}<input v-model.number="tax.debts" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>{{ tax.type === 'estate' ? '遺產總額' : '贈與總額' }}<input v-model="tax.gross" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>{{ tax.type === 'estate' ? '債務及必要費用' : '可扣除負擔' }}<input v-model="tax.debts" type="text" inputmode="decimal" class="input-clean"></label>
           <template v-if="tax.type === 'estate'">
             <label class="check-field"><input v-model="tax.spouse" type="checkbox"> 有配偶</label>
-            <label>直系卑親屬人數<input v-model.number="tax.children" type="text" inputmode="decimal" class="input-clean"></label>
-            <label>受扶養父母人數<input v-model.number="tax.parents" type="text" inputmode="decimal" class="input-clean"></label>
-            <label>重度以上身心障礙人數<input v-model.number="tax.disabled" type="text" inputmode="decimal" class="input-clean"></label>
-            <label>未成年直系卑親屬人數<input v-model.number="tax.minorChildren" type="text" inputmode="decimal" class="input-clean"></label>
+            <label>直系卑親屬人數<input v-model="tax.children" type="text" inputmode="decimal" class="input-clean"></label>
+            <label>受扶養父母人數<input v-model="tax.parents" type="text" inputmode="decimal" class="input-clean"></label>
+            <label>重度以上身心障礙人數<input v-model="tax.disabled" type="text" inputmode="decimal" class="input-clean"></label>
+            <label>未成年直系卑親屬人數<input v-model="tax.minorChildren" type="text" inputmode="decimal" class="input-clean"></label>
             <label>未成年距成年平均年數<input v-model.number="tax.minorYears" type="text" inputmode="decimal" class="input-clean"></label>
-            <label>受扶養兄弟姊妹及祖父母人數<input v-model.number="tax.siblings" type="text" inputmode="decimal" class="input-clean"></label>
-            <label>其中未成年兄弟姊妹人數<input v-model.number="tax.minorSiblings" type="text" inputmode="decimal" class="input-clean"></label>
+            <label>受扶養兄弟姊妹及祖父母人數<input v-model="tax.siblings" type="text" inputmode="decimal" class="input-clean"></label>
+            <label>其中未成年兄弟姊妹人數<input v-model="tax.minorSiblings" type="text" inputmode="decimal" class="input-clean"></label>
             <label>未成年兄弟姊妹距成年平均年數<input v-model.number="tax.minorSiblingYears" type="text" inputmode="decimal" class="input-clean"></label>
             <label class="check-field"><input v-model="tax.dutyDeath" type="checkbox"> 軍警公教因公死亡（免稅額加倍）</label>
           </template>
-          <label>其他依法扣除額<input v-model.number="tax.otherDeductions" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>其他依法扣除額<input v-model="tax.otherDeductions" type="text" inputmode="decimal" class="input-clean"></label>
         </div>
         <p v-if="tax.type === 'estate'" class="scope-note">未成年直系卑親屬與未成年兄弟姊妹加扣＝人數 × 距成年年數（不滿一年以一年計）× 56 萬元；受扶養兄弟姊妹及祖父母每人扣 56 萬元；軍警公教因公死亡免稅額加倍。</p>
       </div>
@@ -231,11 +231,11 @@
       <div class="input-panel">
         <div class="panel-title"><span>01</span><div><h2>育嬰留停與津貼</h2><p>每人每胎最多 6 個月・投保薪資 80%</p></div></div>
         <div class="field-grid">
-          <label>平均月投保薪資<input v-model.number="parental.insuredSalary" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>家長 A 請領月數<input v-model.number="parental.parent1Months" type="text" inputmode="decimal" min="0" max="6" class="input-clean"></label>
-          <label>家長 B 請領月數<input v-model.number="parental.parent2Months" type="text" inputmode="decimal" min="0" max="6" class="input-clean"></label>
-          <label>第幾名子女<input v-model.number="parental.childOrder" type="text" inputmode="decimal" min="1" class="input-clean"></label>
-          <label>育兒津貼月數<input v-model.number="parental.allowanceMonths" type="text" inputmode="decimal" min="0" max="25" class="input-clean"></label>
+          <label>平均月投保薪資<input v-model="parental.insuredSalary" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>家長 A 請領月數<input v-model="parental.parent1Months" type="text" inputmode="decimal" min="0" max="6" class="input-clean"></label>
+          <label>家長 B 請領月數<input v-model="parental.parent2Months" type="text" inputmode="decimal" min="0" max="6" class="input-clean"></label>
+          <label>第幾名子女<input v-model="parental.childOrder" type="text" inputmode="decimal" min="1" class="input-clean"></label>
+          <label>育兒津貼月數<input v-model="parental.allowanceMonths" type="text" inputmode="decimal" min="0" max="25" class="input-clean"></label>
           <label class="check-field"><input v-model="parental.publicCare" type="checkbox"> 使用公共化托育</label>
           <p class="col-span-full text-[11px] text-ink-400 -mt-1">使用公共化托育時，育兒津貼不重複計。</p>
           <p v-if="parental.parent1Months > 6 || parental.parent2Months > 6 || parental.allowanceMonths > 25" class="col-span-full text-[11px] font-medium text-[#B3261E] -mt-1">2026 年現行制度每人每胎最多請領 6 個月、育兒津貼發放至滿 2 歲當月最多 25 個月，超過的月數已按上限計算；2027 年 1 月 1 日起留停津貼改為雙親各請滿 6 個月後再加 3 個月（每人最長 9 個月，單方請領仍為 6 個月；行政院已發布施行令、2027 年 1 月 1 日施行），屆時本工具會同步更新。</p>
@@ -268,7 +268,7 @@
           <label>地價稅率（%）<input v-model.number="home.landTaxRate" v-sync-change type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
           <label>房貸餘額<ThousandsInput v-model="home.mortgageBalance" aria-label="房貸餘額" input-class="input-clean" /><p v-if="homeMortgageInvalid" class="mt-1.5 text-xs font-medium text-[#B3261E]">房貸餘額不可為負數</p></label>
           <label>房貸年利率（%）<input v-model.number="home.mortgageRate" v-sync-change type="text" inputmode="decimal" step="0.01" class="input-clean"></label>
-          <label>剩餘年限<input v-model.number="home.mortgageYears" v-sync-change type="text" inputmode="decimal" class="input-clean"></label>
+          <label>剩餘年限<input v-model="home.mortgageYears" v-sync-change type="text" inputmode="decimal" class="input-clean"></label>
           <label>每月管理費<ThousandsInput v-model="home.managementMonthly" aria-label="每月管理費" input-class="input-clean" /></label>
           <label>每年維修準備<ThousandsInput v-model="home.repairAnnual" aria-label="每年維修準備" input-class="input-clean" /></label>
           <label>每年住宅保險<ThousandsInput v-model="home.insuranceAnnual" aria-label="每年住宅保險" input-class="input-clean" /></label>
@@ -306,6 +306,7 @@ import ThousandsInput from '../ThousandsInput.vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
 import { copyTextWithFallback } from '../../utils/clipboard';
+import { normalizeMoneyField } from '../../utils/moneyInput';
 import { shareOrOpenFile } from '../../utils/shareFile';
 import { carPresets, getCarPreset } from '../../data/carPresets';
 import {
@@ -555,6 +556,8 @@ const percent = (value) => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}%
 const duration = (months) => !Number.isFinite(months) ? '無法清償' : `${Math.floor(months / 12)} 年 ${months % 12} 月`;
 
 const car = reactive({ price: 1_000_000, downPayment: 200_000, annualRate: 3, loanYears: 5, years: 8, cc: 1800, fuel: 'gasoline', annualKm: 15_000, efficiency: 14, energyPrice: 31, insuranceAnnual: 25_000, maintenanceAnnual: 15_000, parkingMonthly: 3_000 });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['price', 'downPayment', 'cc', 'annualKm', 'insuranceAnnual', 'maintenanceAnnual', 'parkingMonthly']) normalizeMoneyField(car, k);
 const selectedCarPreset = ref('');
 const carScenarioSaved = ref(false);
 const hasSavedCarScenario = ref(false);
@@ -724,6 +727,8 @@ onMounted(() => {
   applyCarState(state);
 });
 const separation = reactive({ averageMonthlyWage: 50_000, regularMonthlyWage: 50_000, serviceYears: 3, noticeDaysGiven: 0, unusedLeaveDays: 7, workedDays: 15 });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['averageMonthlyWage', 'regularMonthlyWage', 'noticeDaysGiven', 'unusedLeaveDays', 'workedDays']) normalizeMoneyField(separation, k);
 const separationResult = computed(() => calculateSeparation(separation));
 const separationChartItems = computed(() => [
   { label: '資遣費', value: separationResult.value.severance },
@@ -735,7 +740,10 @@ const separationInsight = computed(() => separationResult.value.severance > 0
   ? '先拿薪資單跟出勤紀錄一項一項對；資遣費、預告工資、沒休完的特休要分開列。'
   : '現在算出來資遣費是 0，先確認你是哪種離職；自己辭職跟被資遣，能拿的不一樣。');
 const debts = reactive([{ balance: 300_000, months: 36, payment: 9_500 }, { balance: 200_000, months: 24, payment: 9_000 }, { balance: 0, months: 0, payment: 0 }]);
+for (const d of debts) for (const k of ['balance','months','payment']) normalizeMoneyField(d, k);
 const debtPlan = reactive({ rate: 5, years: 5, fee: 5_000, penalty: 0, extra: 2_000 });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['years', 'fee', 'penalty', 'extra']) normalizeMoneyField(debtPlan, k);
 const debtResult = computed(() => calculateDebtConsolidation(debts, debtPlan.rate, debtPlan.years, debtPlan.fee, debtPlan.penalty, debtPlan.extra));
 const debtChartItems = computed(() => [
   { label: '目前月付', value: debtResult.value.currentPayment },
@@ -753,6 +761,8 @@ const debtInsight = computed(() => {
   return '整合後每月沒比較輕鬆，總成本也沒少，這方案不用考慮。';
 });
 const laborPension = reactive({ averageInsuredSalary: 45_800, insuredYears: 30, claimAge: 65, birthYearRoc: 51, lumpSumEligible: true });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['averageInsuredSalary', 'birthYearRoc']) normalizeMoneyField(laborPension, k);
 // 年資未滿 15 年尚不符合老年年金資格，但可請領老年一次金：一次金估算一律顯示
 const pensionUnder15 = computed(() => laborPension.insuredYears > 0 && laborPension.insuredYears < 15);
 const showLumpSum = computed(() => laborPension.lumpSumEligible || pensionUnder15.value);
@@ -770,6 +780,8 @@ const pensionInsight = computed(() => pensionUnder15.value
     ? '提早領會永久打折；如果錢夠用，可以把延後領之後每個月多領的也一起比比看。'
     : '月領適合拿來規劃長期生活費；能不能一次領、實際領多少，還是要查你勞保局的個人資料。');
 const nationalPension = reactive({ insuredYears: 10, insuredMonths: 0, receivesLaborAnnuity: false });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['insuredYears', 'insuredMonths']) normalizeMoneyField(nationalPension, k);
 const nationalPensionResult = computed(() => calculateNationalPension(nationalPension.insuredYears, nationalPension.insuredMonths, nationalPension.receivesLaborAnnuity));
 const nationalPensionChartItems = computed(() => [
   { label: '月領 1 年', value: nationalPensionResult.value.annual },
@@ -785,6 +797,8 @@ const nationalPensionInsight = computed(() => {
     : `年資 ${r.years.toFixed(1)} 年已超過約 29.5 年分界，B 式較高；A 式加計金額 4,049 元已經追不上。`;
 });
 const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, minorSiblings: 0, minorSiblingYears: 0, dutyDeath: false, year: 115 });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['gross', 'debts', 'children', 'parents', 'disabled', 'minorChildren', 'siblings', 'minorSiblings', 'otherDeductions']) normalizeMoneyField(tax, k);
 watch(() => tax.type, (type) => {
   tax.gross = type === 'gift' ? 3_000_000 : 30_000_000;
   tax.debts = type === 'gift' ? 0 : 2_000_000;
@@ -807,6 +821,8 @@ const taxInsight = computed(() => taxResult.value.tax > 0
   ? '已經要課稅了。財產怎麼估、哪些能扣、什麼時候贈與都會影響結果，正式申報前一項一項對。'
   : '現在算起來還不用繳稅，但財產價值跟扣除額的證明要留好，也要注意同一年累計贈與了多少。');
 const parental = reactive({ insuredSalary: 40_000, parent1Months: 6, parent2Months: 6, childOrder: 1, allowanceMonths: 24, publicCare: false });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['insuredSalary', 'parent1Months', 'parent2Months', 'childOrder', 'allowanceMonths']) normalizeMoneyField(parental, k);
 const parentalResult = computed(() => calculateParentalBenefits(parental));
 const parentalChartItems = computed(() => [
   { label: '留停給付', value: parentalResult.value.leaveBenefit },
@@ -819,6 +835,8 @@ const parentalInsight = computed(() => parental.publicCare
     ? '留停那段時間收入還是不夠，建議把這個缺口算進至少 6 個月的家庭預備金。'
     : '目前沒有留停收入缺口；填入請領月數後，這裡會估算留停期間少領的收入。');
 const home = reactive({ assessedHouseValue: 2_000_000, houseTaxRate: 1.2, declaredLandValue: 1_500_000, landTaxRate: 0.2, mortgageBalance: 10_000_000, mortgageRate: 2.3, mortgageYears: 30, managementMonthly: 3_000, repairAnnual: 50_000, insuranceAnnual: 5_000 });
+// 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
+for (const k of ['mortgageYears']) normalizeMoneyField(home, k);
 const homeResult = computed(() => calculateHomeCost(home));
 // 房貸餘額負數不可靜默以 $0 計算（monthlyPayment 會把 ≤0 本金當 0 回傳）：
 // 顯示紅字提示，結果區改顯示「請先修正上方輸入再試算」。

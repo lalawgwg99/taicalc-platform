@@ -17,7 +17,7 @@
           <label for="pl-salary" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">
             {{ mode === 'salary' ? '你的月薪（稅前，NT$）' : '留停前 6 個月平均月投保薪資（NT$）' }}
           </label>
-          <input id="pl-salary" type="text" inputmode="decimal" v-model.number="selfInput"
+          <input id="pl-salary" type="text" inputmode="decimal" v-model="selfInput"
             class="w-full bg-paper-50 border border-ink-100 rounded-xl py-3 px-4 text-ink-800 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
           <p v-if="mode === 'salary'" class="mt-1.5 text-[11px] text-ink-400">
             對應投保級距 ${{ fmt(selfResolved.averageSalary) }}，以此為平均月投保薪資試算（假設前 6 個月同級距）。
@@ -52,7 +52,7 @@
             <label for="pl-spouse-salary" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">
               {{ mode === 'salary' ? '配偶月薪（稅前，NT$）' : '配偶平均月投保薪資（NT$）' }}
             </label>
-            <input id="pl-spouse-salary" type="text" inputmode="decimal" v-model.number="spouseInput"
+            <input id="pl-spouse-salary" type="text" inputmode="decimal" v-model="spouseInput"
               class="w-full bg-paper-50 border border-ink-100 rounded-xl py-3 px-4 text-ink-800 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
             <p v-if="mode === 'salary'" class="mt-1.5 text-[11px] text-ink-400">對應投保級距 ${{ fmt(spouseResolved.averageSalary) }}。</p>
           </div>
@@ -136,6 +136,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import {
   calculateParentalLeaveBenefit,
   resolveAverageInsuredSalary,
@@ -144,6 +145,8 @@ import {
 const mode = ref('salary');
 const selfInput = ref(45800);
 const spouseInput = ref(36300);
+// 千分位逗號不截斷（2026-12-29 巡檢第8組：填 45,800 被當 45 元）
+for (const r of [selfInput, spouseInput]) normalizeMoneyRef(r);
 const selfMonths = ref(6);
 const spouseMonths = ref(6);
 const bothParents = ref(false);

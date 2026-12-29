@@ -6,7 +6,7 @@
       <div class="grid gap-5">
         <div>
           <label for="bb-salary" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">媽媽月薪（稅前，NT$）</label>
-          <input id="bb-salary" type="text" inputmode="decimal" v-model.number="salary"
+          <input id="bb-salary" type="text" inputmode="decimal" v-model="salary"
             class="w-full bg-paper-50 border border-ink-100 rounded-lg py-3 px-4 text-ink-800 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
           <div class="quick-chips" role="group" aria-label="媽媽月薪快速選">
             <button v-for="v in [30900, 40000, 50000, 60000]" :key="v" type="button" class="quick-chip" :aria-pressed="salary === v" @click="salary = v">{{ v.toLocaleString() }}</button>
@@ -66,7 +66,7 @@
         <template v-if="bothParents">
           <div>
             <label for="bb-spouse-salary" class="block text-xs font-semibold text-ink-400 mb-2 uppercase tracking-wide">配偶月薪（稅前，NT$）</label>
-            <input id="bb-spouse-salary" type="text" inputmode="decimal" v-model.number="spouseSalary"
+            <input id="bb-spouse-salary" type="text" inputmode="decimal" v-model="spouseSalary"
               class="w-full bg-paper-50 border border-ink-100 rounded-lg py-3 px-4 text-ink-800 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all" />
             <p class="mt-1.5 text-[11px] text-ink-400">對應投保級距 ${{ fmt(spouseResolved.averageSalary) }}，每月領 ${{ fmt(result.spouseLeaveMonthly) }}。</p>
           </div>
@@ -158,9 +158,12 @@ import ResultExplainShare from '../ResultExplainShare.vue';
 import { calculateBirthBenefits } from '../../utils/calculators/birthBenefits';
 import { resolveAverageInsuredSalary } from '../../utils/calculators/parentalLeaveBenefit';
 import { buildShareUrl, readShareParams } from '../../utils/shareLink';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 
 const salary = ref(45800);
 const spouseSalary = ref(36300);
+// 千分位逗號不截斷（2026-12-29 巡檢第8組：填 45,800 被當 45 元）
+for (const r of [salary, spouseSalary]) normalizeMoneyRef(r);
 const babies = ref(1);
 const system = ref('2027');
 const tenure = ref(true);
