@@ -31,7 +31,7 @@
           <input
             id="kwhInput"
             type="text" inputmode="decimal"
-            v-model.number="kwh"
+            v-model="kwh"
             @blur="kwh = Number.isFinite(Number(kwh)) ? Math.max(0, Number(kwh)) : 0"
             class="w-full bg-white border border-ink-100 rounded-xl py-3 px-4 text-gray-900 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-ink-300"
           />
@@ -372,7 +372,7 @@
           <input
             id="acBtu"
             type="text" inputmode="decimal"
-            v-model.number="acBtu"
+            v-model="acBtu"
             min="3000"
             max="120000"
             step="500"
@@ -554,6 +554,7 @@ import {
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import ResultShare from '../ResultShare.vue';
 import ResultCardShare from '../ResultCardShare.vue';
 
@@ -597,6 +598,8 @@ const trimNum = (n) => {
   return Number.isInteger(r) ? r.toString() : r.toFixed(2).replace(/0$/, '');
 };
 const kwh = ref(400);
+// 千分位逗號不截斷（2026-12-29 巡檢第7組：填 1,000 被當 1 度）
+normalizeMoneyRef(kwh);
 // 預設季節跟著當下月份走（6～9 月夏月，其餘非夏月），避免 11 月進站還預設夏月費率
 const _nowMonth = new Date().getMonth() + 1;
 const isSummer = ref(_nowMonth >= 6 && _nowMonth <= 9);
@@ -605,6 +608,7 @@ const simulatedSave = ref(0);
 const acInputMode = ref('kw');
 const acPower = ref(1.2);
 const acBtu = ref(12000);
+normalizeMoneyRef(acBtu);
 const acCapacityKw = ref(3.5);
 const acEfficiencyType = ref('cop');
 const acEfficiencyValue = ref(3.8);

@@ -4,7 +4,7 @@
     <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" @clear="clearRememberedInputs" />
     
     <!-- 快速預設情境 (Apple Chip Selector) -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" style="mask-image: linear-gradient(to right, black 88%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 pb-1">
       <span class="text-xs font-semibold text-ink-400 flex-shrink-0">快速情境：</span>
       <button 
         v-for="p in presets" 
@@ -23,7 +23,7 @@
         <div class="relative max-w-xs mx-auto flex items-center justify-center">
           <span class="text-2xl font-semibold text-ink-400 mr-1">$</span>
           <input 
-            v-model.number="totalAmount" aria-label="總消費金額"
+            v-model="totalAmount" aria-label="總消費金額"
             type="text" inputmode="decimal" 
             class="w-full text-center text-4xl font-bold receipt-main-value border-b-2 border-ink-100 focus:border-brand-500 outline-none py-1.5 transition-colors bg-transparent"
             placeholder="0"
@@ -67,7 +67,7 @@
             </div>
             <input 
               v-model="m.name" :aria-label="`成員 ${idx + 1} 名字`"
-              class="flex-1 min-w-[120px] min-h-[44px] bg-transparent font-medium text-ink-900 text-base outline-none placeholder-ink-400" 
+              class="flex-1 min-w-[120px] max-w-[320px] min-h-[44px] bg-transparent font-medium text-ink-900 text-base outline-none placeholder-ink-400" 
               placeholder="名字"
             />
             
@@ -77,9 +77,9 @@
                 <div class="flex items-center">
                   <span class="text-xs text-ink-400 mr-0.5">$</span>
                   <input 
-                    v-model.number="m.paid" :aria-label="`${m.name || '成員 ' + (idx + 1)} 已先付金額`"
+                    v-model="m.paid" :aria-label="`${m.name || '成員 ' + (idx + 1)} 已先付金額`"
                     type="text" inputmode="decimal" 
-                    class="w-20 min-h-[44px] text-right text-base font-semibold font-mono bg-white border border-ink-100 rounded-md px-2 py-2 outline-none focus:border-brand-500" 
+                    class="w-28 min-h-[44px] text-right text-base font-semibold font-mono bg-white border border-ink-100 rounded-md px-2 py-2 outline-none focus:border-brand-500" 
                     placeholder="0"
                   />
                 </div>
@@ -186,9 +186,12 @@ import { computeSplitSettlement } from '../../utils/calculators/split';
 import { buildShareUrl, buildThreadsText, readShareParams } from '../../utils/shareLink';
 import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summarizeRemembered } from '../../utils/rememberInput';
 import LastInputNote from '../LastInputNote.vue';
+import { normalizeMoneyRef, normalizeMoneyField } from '../../utils/moneyInput';
 import ResultShare from '../ResultShare.vue';
 
 const totalAmount = ref(1200);
+// 千分位逗號不截斷（2026-12-29 巡檢第7組：填 3,600 被當 3 元）
+normalizeMoneyRef(totalAmount);
 const serviceRate = ref(0); // 服務費率 %，預設 0% 不改變舊行為
 const mode = ref('even'); // 'even' | 'weighted'
 const members = ref([
@@ -244,9 +247,18 @@ const applyPreset = (preset) => {
 
 const addMember = () => {
     const id = Date.now();
-    members.value.push({ id, name: '', paid: 0, weight: 1 });
+    const m = { id, name: '', paid: 0, weight: 1 };
+    normalizeMoneyField(m, 'paid');
+    members.value.push(m);
 };
 const removeMember = (idx) => members.value.splice(idx, 1);
+// 成員已付金額逗號不截斷：初始/情境/還原換入的新成員物件都要掛正規化
+const watchedMembers = new WeakSet();
+watch(members, (list) => {
+    for (const m of list) {
+        if (!watchedMembers.has(m)) { watchedMembers.add(m); normalizeMoneyField(m, 'paid'); }
+    }
+}, { immediate: true });
 
 // 服務費試算：應付總額 = 餐費 × (1 + 費率)，四捨五入到元
 const serviceFeeInfo = computed(() => {

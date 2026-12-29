@@ -77,8 +77,8 @@ export function calculateDeliveryIncome(input: DeliveryIncomeInputs): DeliveryIn
   // 年入袋估算：月入袋 × 12（未計淡旺季與獎勵波動）
   const annualNetDisplay = Math.round(Math.abs(netIncomeRaw * 12)).toLocaleString();
 
-  const hourlyRate = cWorkHours > 0 ? Math.round(netIncomeRaw / cWorkHours) : 0;
-  const perKm = cKilometers > 0 ? Math.round((netIncomeRaw / cKilometers) * 10) / 10 : 0;
+  const hourlyRate = cWorkHours > 0 ? Math.round(netIncomeRaw / cWorkHours) + 0 : 0; // +0 把 -0 歸 0，避免顯示 $-0
+  const perKm = cKilometers > 0 ? Math.round((netIncomeRaw / cKilometers) * 10) / 10 + 0 : 0;
 
   const fuelCostRatio = grossIncome > 0 ? Math.round((gasCostRaw / grossIncome) * 100) : 0;
   const profitMargin = grossIncome > 0 ? Math.round((netIncomeRaw / grossIncome) * 100) : 0;

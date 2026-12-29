@@ -41,7 +41,7 @@
           <input
             id="waterUsageInput"
             type="text" inputmode="decimal"
-            v-model.number="usage"
+            v-model="usage"
             @blur="usage = Number.isFinite(Number(usage)) ? Math.max(0, Number(usage)) : 0"
             class="w-full bg-white border border-ink-100 rounded-xl py-3 px-4 text-gray-900 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-ink-300"
           />
@@ -83,7 +83,7 @@
 
       <div class="mt-6 space-y-4">
         <label class="flex items-center gap-3 min-h-[44px] cursor-pointer">
-          <input type="checkbox" v-model="sewerConnected" class="w-5 h-5 accent-amber-500 shrink-0" />
+          <input type="checkbox" v-model="sewerConnected" @change="sewerTouched = true" class="w-5 h-5 accent-amber-500 shrink-0" />
           <span class="text-sm text-ink-600">有接污水下水道（每度 5 元）</span>
         </label>
         <div v-if="sewerConnected" class="pl-8">
@@ -266,6 +266,7 @@ import {
   TAIWAN_METER_OPTIONS,
   calcWaterBill
 } from '../../utils/calculators/waterBill';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 
 // 去掉浮點數尾巴：3.450000000000003 → 3.45
 const trimNum = (n) => {
@@ -276,8 +277,13 @@ const trimNum = (n) => {
 const supplier = ref('taiwan');
 const cycle = ref('bimonthly');
 const usage = ref(40);
+// 千分位逗號不截斷（2026-12-29 巡檢第7組：填 1,000 被當 1 度）
+normalizeMoneyRef(usage);
 const meterMm = ref(20);
-const sewerConnected = ref(true);
+// 台水多數縣市未接污水或單價不同，預設不勾避免高估；北水（台北市 5 元/度）預設勾。
+// 使用者手動切換後不再覆寫（2026-12-29 總監分派第 11 項）。
+const sewerConnected = ref(false);
+let sewerTouched = false;
 const sewerRate = ref(DEFAULT_SEWER_RATE_PER_M3);
 const cleaningRate = ref(0);
 
@@ -290,6 +296,7 @@ const meterOptions = computed(() =>
 // 換供水單位時，口徑選項不同：若現有口徑不在新單位的選項內，回到 20 mm
 watch(supplier, () => {
   if (!meterOptions.value.includes(meterMm.value)) meterMm.value = 20;
+  if (!sewerTouched) sewerConnected.value = supplier.value === 'taipei';
 });
 
 const summary = computed(() =>
@@ -323,7 +330,7 @@ onMounted(() => {
     if (data.cycle === 'monthly' || data.cycle === 'bimonthly') cycle.value = data.cycle;
     if (Number.isFinite(Number(data.usage))) usage.value = Math.max(0, Number(data.usage));
     if (Number.isFinite(Number(data.meterMm))) meterMm.value = Number(data.meterMm);
-    if (typeof data.sewerConnected === 'boolean') sewerConnected.value = data.sewerConnected;
+    if (typeof data.sewerConnected === 'boolean') { sewerConnected.value = data.sewerConnected; sewerTouched = true; }
     if (Number.isFinite(Number(data.sewerRate))) sewerRate.value = Math.max(0, Number(data.sewerRate));
     if (Number.isFinite(Number(data.cleaningRate))) cleaningRate.value = Math.max(0, Number(data.cleaningRate));
   } catch (_) {}

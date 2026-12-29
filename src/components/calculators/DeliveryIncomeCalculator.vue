@@ -14,7 +14,7 @@
             <input
               id="baseIncome"
               type="text" inputmode="decimal"
-              v-model.number="baseIncome"
+              v-model="baseIncome"
               class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
             />
           </div>
@@ -25,7 +25,7 @@
             <input
               id="incentive"
               type="text" inputmode="decimal"
-              v-model.number="incentive"
+              v-model="incentive"
               class="w-full bg-brand-50 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-800 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
               placeholder="0"
             />
@@ -36,7 +36,7 @@
               <input
                 id="kilometers"
                 type="text" inputmode="decimal"
-                v-model.number="kilometers"
+                v-model="kilometers"
                 class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-semibold focus:outline-none focus:border-brand-500"
               />
             </div>
@@ -45,7 +45,7 @@
               <input
                 id="workHours"
                 type="text" inputmode="decimal"
-                v-model.number="workHours"
+                v-model="workHours"
                 class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 font-semibold focus:outline-none focus:border-brand-500"
               />
             </div>
@@ -100,7 +100,7 @@
                 <input
                   id="insuranceMonthly"
                   type="text" inputmode="decimal"
-                  v-model.number="insuranceMonthly"
+                  v-model="insuranceMonthly"
                   class="w-full bg-paper-50 border border-ink-100 rounded-xl py-2.5 px-3 text-ink-800 focus:outline-none focus:border-brand-500"
                 />
               </div>
@@ -200,6 +200,7 @@ import { clearRemembered, createSaveGate, loadRemembered, saveRemembered, summar
 import LastInputNote from '../LastInputNote.vue';
 import ResultShare from '../ResultShare.vue';
 import { calculateDeliveryIncome } from '../../utils/calculators/deliveryIncome';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import {
   Chart,
   DoughnutController,
@@ -219,6 +220,8 @@ const kmPerLiter = ref(35);
 const workHours = ref(0);
 const maintenancePerKm = ref(0.8);
 const insuranceMonthly = ref(0);
+// 千分位逗號不截斷（2026-12-29 巡檢第7組：填 60,000 被當 60 元）；油價/油耗/保養等小數欄保留 .number
+for (const r of [baseIncome, incentive, kilometers, workHours, insuranceMonthly]) normalizeMoneyRef(r);
 
 // ── 記住上次輸入（共用模組 rememberInput，第一層第 14 項）────────────────
 // URL 分享參數優先於 localStorage（第 7 項已定）；帶參數開啟時不讀、不顯示提示。

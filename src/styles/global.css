@@ -1178,6 +1178,7 @@ button, a, input, select, textarea {
 
 .skip-link {
     position: fixed;
+    min-height: 44px;
     z-index: 100;
     top: .75rem;
     left: .75rem;
@@ -1397,6 +1398,7 @@ h1, h2, h3, h4, h5, h6 {
 .site-logo {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
     gap: .55rem;
     color: var(--ledger-ink);
 }
@@ -1472,6 +1474,7 @@ h1, h2, h3, h4, h5, h6 {
     display: inline-flex;
     align-items: center;
     align-self: center;
+    min-height: 44px;
     margin-left: .5rem;
     padding: .38rem .85rem;
     border-radius: 9999px;

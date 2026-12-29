@@ -48,7 +48,7 @@ const faqs = [
     },
     {
         q: "Uber 和熊貓，專法後哪家比較划算？",
-        a: "不能只比平台公告的漲幅，要比扣成本、含等單時間的淨時薪。毛數字方面，據三立新聞網 2026-10-30 報導，Uber Eats 服務期間平均每小時報酬由 330 元提高至 420 元；foodpanda 平均每單報酬增加 38%，但等單時間也增加 43%，單量少了會抵銷單價漲幅。淨時薪算法：（跑單總收入 − 油錢 − 保養維修攤提 − 保險攤提）÷ 含等單、取餐、送餐、回程的實際上線時數。本頁下方對照表就是同樣 180 小時的兩種跑法：A 專法前常見跑法淨時薪 220 元，B 等單拉長、獎金減半淨時薪 181 元。報導數字是毛數字，不會寫入本頁計算機預設；要比哪家划算，把你上個月的實際數字代入計算機最準。"
+        a: "不能只比平台公告的漲幅，要比扣成本、含等單時間的淨時薪。毛數字方面，據三立新聞網 2026-10-30 報導，Uber Eats 服務期間平均每小時報酬由 330 元提高至 420 元；foodpanda 平均每單報酬增加 38%，但等單時間也增加 43%，單量少了會抵銷單價漲幅。淨時薪算法：（跑單總收入 − 油錢 − 保養維修攤提 − 保險攤提）÷ 含等單、取餐、送餐、回程的實際上線時數。本頁下方對照表就是同樣 180 小時的兩種跑法：A 專法前常見跑法淨時薪 219 元，B 等單拉長、獎金減半淨時薪 181 元。報導數字是毛數字，不會寫入本頁計算機預設；要比哪家划算，把你上個月的實際數字代入計算機最準。"
     },
     {
         q: "2027 年工會勞健保調漲，外送員每月多繳多少？",
@@ -56,7 +56,7 @@ const faqs = [
     },
     {
         q: "兼職跑外送，每月跑幾小時才打平固定成本？",
-        a: "用本頁速查表的假設試算（每服務小時毛收入 400 元、每小時約跑 18 公里、油價 30 元、油耗 35 公里/公升、保養攤提 0.8 元/公里）：每跑 1 小時，先扣油錢與保養約 30 元，剩下約 370 元攤固定成本。只算營業用保險每月 1,500 元，約跑 4 小時就打平；全職外送員再加工會勞健保（2026 年約 2,986 元、2027 年約 3,221 元），固定成本約 4,486～4,721 元，約跑 12～13 小時打平。打平只是不虧固定成本，之後每多跑 1 小時約多入袋 370 元（未計稅與等單空轉）。單均價或里程不同，把實際數字代入本頁計算機重算。"
+        a: "用本頁速查表的假設試算（每服務小時毛收入 400 元、每小時約跑 18 公里、油價 31.2 元、油耗 35 公里/公升、保養攤提 0.8 元/公里）：每跑 1 小時，先扣油錢與保養約 30 元，剩下約 370 元攤固定成本。只算營業用保險每月 1,500 元，約跑 4 小時就打平；全職外送員再加工會勞健保（2026 年約 2,986 元、2027 年約 3,221 元），固定成本約 4,486～4,721 元，約跑 12～13 小時打平。打平只是不虧固定成本，之後每多跑 1 小時約多入袋 370 元（未計稅與等單空轉）。單均價或里程不同，把實際數字代入本頁計算機重算。"
     },
 ];
 
@@ -74,7 +74,7 @@ const sources = [
     <DeliveryIncomeCalculator client:load slot="tool" />
 
     <div slot="after-tool">
-        <DataFigure compact title="跑越多，淨時薪越高一點" caption="每月估計淨收入；假設每服務小時 400 元、保險折舊每月 1,500 元。專職已打八折（173 小時→138 小時）。" source="明細見下方「算法和規定」速查表。" items={[{label:'假日兼職 40 小時（淨時薪約 333 元）',value:13307,display:'約 13,307 元'},{label:'下班兼職 60 小時（淨時薪約 345 元）',value:20710,display:'約 20,710 元'},{label:'專職衝刺 138 小時（淨時薪約 359 元）',value:49584,display:'約 49,584 元'}]} />
+        <DataFigure compact title="跑越多，淨時薪越高一點" caption="每月估計淨收入；假設每服務小時 400 元、保險折舊每月 1,500 元。專職已打八折（173 小時→138 小時）。" source="明細見下方「算法和規定」速查表。" items={[{label:'假日兼職 40 小時（淨時薪約 332 元）',value:13282,display:'約 13,282 元'},{label:'下班兼職 60 小時（淨時薪約 345 元）',value:20673,display:'約 20,673 元'},{label:'專職衝刺 138 小時（淨時薪約 359 元）',value:49498,display:'約 49,498 元'}]} />
         <AffiliateSlotSection
             section="delivery_result_next"
             toolId="delivery-income-calculator"
@@ -89,21 +89,21 @@ const sources = [
 
     <div slot="article">
         <h3>3 種跑法月收速查</h3>
-        <p>假設：每小時約跑 18 公里、油價 30 元、油耗 35 公里／公升、保養攤提 0.8 元／公里。詳細算式見<a href="/blog/2026-delivery-monthly-income-after-new-act">外送員一個月賺多少？專法後月收試算</a>。</p>
+        <p>假設：每小時約跑 18 公里、油價 31.2 元（中油 92 無鉛，2026-12-28 起一週）、油耗 35 公里／公升、保養攤提 0.8 元／公里。詳細算式見<a href="/blog/2026-delivery-monthly-income-after-new-act">外送員一個月賺多少？專法後月收試算</a>。</p>
         <div class="overflow-x-auto">
         <table>
             <thead><tr><th class="whitespace-nowrap">跑法</th><th class="whitespace-nowrap">月服務時數</th><th class="whitespace-nowrap">毛收入（每月）</th><th class="whitespace-nowrap">估計淨收入（每月）</th><th class="whitespace-nowrap">淨時薪</th></tr></thead>
             <tbody>
-                <tr><td class="whitespace-nowrap">假日兼職（週六日各 5 小時）</td><td class="whitespace-nowrap">40 小時</td><td class="whitespace-nowrap">16,000 元</td><td class="whitespace-nowrap">約 13,307 元</td><td class="whitespace-nowrap">約 333 元</td></tr>
-                <tr><td class="whitespace-nowrap">下班兼職（平日每晚 3 小時）</td><td class="whitespace-nowrap">60 小時</td><td class="whitespace-nowrap">24,000 元</td><td class="whitespace-nowrap">約 20,710 元</td><td class="whitespace-nowrap">約 345 元</td></tr>
-                <tr><td class="whitespace-nowrap">專職衝刺（打八折後）</td><td class="whitespace-nowrap">138 小時</td><td class="whitespace-nowrap">55,200 元</td><td class="whitespace-nowrap">約 49,584 元</td><td class="whitespace-nowrap">約 359 元</td></tr>
+                <tr><td class="whitespace-nowrap">假日兼職（週六日各 5 小時）</td><td class="whitespace-nowrap">40 小時</td><td class="whitespace-nowrap">16,000 元</td><td class="whitespace-nowrap">約 13,282 元</td><td class="whitespace-nowrap">約 332 元</td></tr>
+                <tr><td class="whitespace-nowrap">下班兼職（平日每晚 3 小時）</td><td class="whitespace-nowrap">60 小時</td><td class="whitespace-nowrap">24,000 元</td><td class="whitespace-nowrap">約 20,673 元</td><td class="whitespace-nowrap">約 345 元</td></tr>
+                <tr><td class="whitespace-nowrap">專職衝刺（打八折後）</td><td class="whitespace-nowrap">138 小時</td><td class="whitespace-nowrap">55,200 元</td><td class="whitespace-nowrap">約 49,498 元</td><td class="whitespace-nowrap">約 359 元</td></tr>
             </tbody>
         </table>
         </div>
         <p>淨時薪隨時數上升，是因為每月 <span class="whitespace-nowrap">1,500 元</span>保險折舊被更多時數攤薄。數字皆為試算，實際以你的車況與跑法為準。</p>
 
         <h3>每月跑幾小時才打平固定成本？</h3>
-        <p>用上表假設拆開看：每跑 1 小時毛收入 400 元，油錢約 15 元（18 公里 ÷ 35 公里/公升 × 30 元）、保養攤提約 14 元（18 公里 × 0.8 元），剩下約 370 元用來攤固定成本。固定成本分兩種情境：</p>
+        <p>用上表假設拆開看：每跑 1 小時毛收入 400 元，油錢約 16 元（18 公里 ÷ 35 公里/公升 × 31.2 元）、保養攤提約 14 元（18 公里 × 0.8 元），剩下約 370 元用來攤固定成本。固定成本分兩種情境：</p>
         <ul class="list-disc pl-5 space-y-2">
             <li><strong>兼職（勞健保掛正職公司）：</strong>固定成本只有營業用保險每月 1,500 元，約跑 4 小時打平，之後每小時約多入袋 370 元。</li>
             <li><strong>全職（職業工會自保勞健保）：</strong>2026 年工會勞保＋職災＋健保每月約 2,986 元，加保險共約 4,486 元，約跑 12 小時打平；2027 年起勞保費率調到 12%、投保級距逕調 30,900 元，工會保費每月約 3,221 元，固定成本約 4,721 元，約跑 13 小時打平。</li>
@@ -124,17 +124,17 @@ const sources = [
         <p><strong>專法上路後，毛時薪數字會騙人：</strong>據三立新聞網 2026-10-30 報導，foodpanda 平均每單報酬增加 38%、等單時間卻也增加 43%，Uber Eats 服務期間平均每小時報酬由 330 元提高至 420 元。這些都是未扣成本的毛數字；等單拉長、趟次獎金變動都會吃掉漲幅。算淨時薪要用（跑單總收入 − 油錢 − 保養維修攤提 − 保險攤提 − 勞健保自付額）÷ 實際上線時數，等單、取餐、送餐、回程的時間全部計入，才是真正落袋的時薪。上述報導數字僅為背景新聞，不會寫入本站計算機預設。</p>
 
         <h3>同樣每月上線 180 小時，兩種跑法對照（假設試算）</h3>
-        <p>下表用本頁計算機公式實算（油價 30 元、油耗 35 公里／公升、保養攤提 0.8 元／公里、保險每月 1,500 元）。A 是專法前常見跑法；B 假設等單拉長使單量少一成、趟次獎金減半。數字是假設情境、不是平台官方數據，重點是看「等單與獎金」怎麼吃掉漲幅。</p>
+        <p>下表用本頁計算機公式實算（油價 31.2 元、油耗 35 公里／公升、保養攤提 0.8 元／公里、保險每月 1,500 元）。A 是專法前常見跑法；B 假設等單拉長使單量少一成、趟次獎金減半。數字是假設情境、不是平台官方數據，重點是看「等單與獎金」怎麼吃掉漲幅。</p>
         <div class="overflow-x-auto">
         <table>
             <thead><tr><th class="whitespace-nowrap">跑法</th><th class="whitespace-nowrap">毛收入（每月）</th><th class="whitespace-nowrap">油錢</th><th class="whitespace-nowrap">保養攤提</th><th class="whitespace-nowrap">淨所得（每月）</th><th class="whitespace-nowrap">淨時薪</th></tr></thead>
             <tbody>
-                <tr><td class="whitespace-nowrap">A：專法前常見跑法</td><td class="whitespace-nowrap">45,000 元（38,000＋7,000）</td><td class="whitespace-nowrap">2,057 元</td><td class="whitespace-nowrap">1,920 元</td><td class="whitespace-nowrap">39,523 元</td><td class="whitespace-nowrap">220 元</td></tr>
-                <tr><td class="whitespace-nowrap">B：等單拉長、獎金減半</td><td class="whitespace-nowrap">37,700 元（34,200＋3,500）</td><td class="whitespace-nowrap">1,851 元</td><td class="whitespace-nowrap">1,728 元</td><td class="whitespace-nowrap">32,621 元</td><td class="whitespace-nowrap">181 元</td></tr>
+                <tr><td class="whitespace-nowrap">A：專法前常見跑法</td><td class="whitespace-nowrap">45,000 元（38,000＋7,000）</td><td class="whitespace-nowrap">2,139 元</td><td class="whitespace-nowrap">1,920 元</td><td class="whitespace-nowrap">39,441 元</td><td class="whitespace-nowrap">219 元</td></tr>
+                <tr><td class="whitespace-nowrap">B：等單拉長、獎金減半</td><td class="whitespace-nowrap">37,700 元（34,200＋3,500）</td><td class="whitespace-nowrap">1,925 元</td><td class="whitespace-nowrap">1,728 元</td><td class="whitespace-nowrap">32,547 元</td><td class="whitespace-nowrap">181 元</td></tr>
             </tbody>
         </table>
         </div>
-        <p>同樣 180 小時，淨所得少 <span class="whitespace-nowrap">6,902 元</span>（約 17.5%）、淨時薪從 220 元掉到 181 元。每單漲幅要先扣掉「少跑的單」和「被砍的獎金」才算數；把你上個月的實際數字代入本頁計算機，比看平台公告的漲幅準。想對照正職收入，可用<a href="/tools/salary-calculator">薪資實拿計算機</a>算月薪實拿，再跟淨時薪換算的月收比較。</p>
+        <p>同樣 180 小時，淨所得少 <span class="whitespace-nowrap">6,894 元</span>（約 17.5%）、淨時薪從 219 元掉到 181 元。每單漲幅要先扣掉「少跑的單」和「被砍的獎金」才算數；把你上個月的實際數字代入本頁計算機，比看平台公告的漲幅準。想對照正職收入，可用<a href="/tools/salary-calculator">薪資實拿計算機</a>算月薪實拿，再跟淨時薪換算的月收比較。</p>
 
         <h3>新手最常忽略的三筆錢</h3>
         <ul class="list-disc pl-5 space-y-2">
