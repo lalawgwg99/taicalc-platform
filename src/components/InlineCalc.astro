@@ -33,8 +33,10 @@ interface Props {
   defaultValue?: number;
   // 雙輸入類型（如 etf-dividend 的每股配息）才用，見 REGISTRY 的 second
   defaultValue2?: number;
+  // etf-dividend 配息頻率（年配 1／半年配 2／季配 4／月配 12），未填維持半年配 2
+  freq?: number;
 }
-const { type, defaultValue, defaultValue2 } = Astro.props;
+const { type, defaultValue, defaultValue2, freq } = Astro.props;
 
 const premium = (grade: number) => Math.round(grade * 0.0517 * 0.3);
 const gradeOf = (salary: number, table: readonly number[]) =>
@@ -118,7 +120,7 @@ const REGISTRY: Record<string, {
     unit: '股',
     defaultValue: 10000,
     step: '1000',
-    second: { inputLabel: '這次每股配息', unit: '元', defaultValue: 1, step: '0.01' },
+    second: { inputLabel: '這次每股配息', unit: '元', defaultValue: 1, step: '0.001' },
     toolHref: '/tools/etf-dividend-calculator?sh=10000&dps=1&freq=2',
     toolLabel: '連一年配息與配息率一起算 →',
     saveName: 'ETF 配息試算（文章內嵌）',
@@ -355,13 +357,22 @@ const cfg = REGISTRY[type];
 if (!cfg) throw new Error(`InlineCalc: unknown type "${type}"，請先在 InlineCalc.astro REGISTRY 註冊`);
 const start = defaultValue ?? cfg.defaultValue;
 const start2 = defaultValue2 ?? cfg.second?.defaultValue ?? 0;
+// etf-dividend 配息頻率：frontmatter 有填才換（月配 12 等），未填維持半年配 2，舊文不受影響
+const etfFreq = freq === 1 || freq === 2 || freq === 4 || freq === 12 ? freq : 2;
+// 有填 freq 的 etf 文（非 0050 半年配預設情境）hint/note 依預設值組字，不出現 0050 字樣
+const hint = type === 'etf-dividend' && freq !== undefined
+  ? `輸入持有單位數（1 張＝1,000 單位）和這次每單位配息，馬上看扣完二代健保補充保費後實領多少，不用跳頁。預設是 ${(start / 1000).toLocaleString('zh-TW')} 張、每單位配 ${start2} 元，改成你自己的單位數和配息金額就好。`
+  : cfg.hint;
+const note = type === 'etf-dividend' && freq !== undefined
+  ? '這裡算單次配息：股利所得（54C）單次達 20,000 元（含）整筆扣 2.11% 補充保費（計費上限 1,000 萬元），未達不扣；以整筆都是股利所得（54C）估算，實際只扣 54C 那一塊，資本利得與收益平準金不扣，看配息通知書組成。完整版的一年金額假設每次配一樣多，每次金額不同時把各次分別算再加總。'
+  : cfg.note;
 const initialToolHref =
   type === 'child-allowance'
     ? `/tools/childcare-benefit-calculator?children=${Math.min(3, Math.max(1, start))}`
     : type === 'nhi-2027' || type === 'nhi-premium'
       ? `/tools/insurance-calculator?salary=${Math.max(0, start)}`
       : type === 'etf-dividend'
-        ? `/tools/etf-dividend-calculator?sh=${Math.max(0, start)}&dps=${Math.max(0, start2)}&freq=2`
+        ? `/tools/etf-dividend-calculator?sh=${Math.max(0, start)}&dps=${Math.max(0, start2)}&freq=${etfFreq}`
         : type === 'year-end-bonus'
           ? `/tools/year-end-bonus-calculator?bonus=${Math.min(100000000, Math.max(0, start))}&ins=${Math.min(313000, Math.max(0, start2))}`
             : type === 'electricity'
@@ -586,9 +597,9 @@ const taxBrackets = JSON.stringify(TAX_BRACKETS.map((bracket) => ({ max: Number.
 const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_SINGLE, SALARY_SPECIAL_MAX]);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-pension-grades={pensionGrades} data-withhold-threshold={type === 'year-end-bonus' ? WITHHOLD_THRESHOLD : undefined} data-withhold-rate={type === 'year-end-bonus' ? WITHHOLD_RATE : undefined} data-summer-rates={type === 'electricity' ? summerRates : undefined} data-min-charge={type === 'electricity' ? MINIMUM_MONTHLY_CHARGE : undefined} data-tax-brackets={type === 'income-tax' ? taxBrackets : undefined} data-income-tax-parts={type === 'income-tax' ? incomeTaxParts : undefined} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-freq={type === 'etf-dividend' ? etfFreq : undefined} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-pension-grades={pensionGrades} data-withhold-threshold={type === 'year-end-bonus' ? WITHHOLD_THRESHOLD : undefined} data-withhold-rate={type === 'year-end-bonus' ? WITHHOLD_RATE : undefined} data-summer-rates={type === 'electricity' ? summerRates : undefined} data-min-charge={type === 'electricity' ? MINIMUM_MONTHLY_CHARGE : undefined} data-tax-brackets={type === 'income-tax' ? taxBrackets : undefined} data-income-tax-parts={type === 'income-tax' ? incomeTaxParts : undefined} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
-  <p class="inline-calc-hint">{cfg.hint}</p>
+  <p class="inline-calc-hint">{hint}</p>
   {type === 'child-allowance' ? (
     <div class="inline-calc-choices" role="group" aria-label={cfg.inputLabel}>
       {[1, 2, 3].map((n) => (
@@ -624,7 +635,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
   )}
   <p class="inline-calc-result" data-result-main>{resultMain}</p>
   <p class="inline-calc-sub" data-result-sub>{resultSub}</p>
-  <p class="inline-calc-note">{cfg.note}</p>
+  <p class="inline-calc-note">{note}</p>
   <div class="inline-calc-actions">
     <button type="button" class="inline-calc-save" data-save-btn>存下這次試算</button>
     <a class="inline-calc-tool" data-tool-link href={initialToolHref}>{cfg.toolLabel}</a>
@@ -804,6 +815,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
       } else if (type === 'etf-dividend') {
         var sharesInput = root.querySelector('.inline-calc-input');
         var dpsInput = root.querySelector('[data-second-input]');
+        var freq = root.getAttribute('data-freq') || '2';
         var updateEtf = function () {
           // 與工具頁同公式與同上限：股數上限 1 億、每股配息上限 1,000
           var shares = Math.min(100000000, Math.max(0, Number(sharesInput.value) || 0));
@@ -819,7 +831,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
               ? '配息 ' + fmt(total) + ' 元，扣補充保費 ' + fmt(fee) + ' 元（假設整筆都是股利所得 54C，54C 達 20,000 元整筆扣 2.11%，是扣最多上限）'
               : '配息 ' + fmt(total) + ' 元，未達單次 20,000 元門檻，補充保費 0 元';
           }
-          if (toolLink) toolLink.href = '/tools/etf-dividend-calculator?sh=' + shares + '&dps=' + dps + '&freq=2';
+          if (toolLink) toolLink.href = '/tools/etf-dividend-calculator?sh=' + shares + '&dps=' + dps + '&freq=' + freq;
           if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
         };
