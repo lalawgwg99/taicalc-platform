@@ -218,3 +218,21 @@ describe('mortgage calculator rules', () => {
     expect(result.noGraceTotalInterest).toBe(result.totalInterest);
   });
 });
+
+describe('mortgage 金額上限（2026-12-30 巡檢）', () => {
+  const base = { amountWan: 1000, years: 30, graceYears: 0, rate1: 2, rate2: 2, twoStageMode: false, stage1Months: 12, prepaymentMode: false, extraMonthly: 0, extraLump: 0, lumpYear: 3 };
+  it('貸款總額超過 10,000 萬按上限計算（與 1 億元同結果）', () => {
+    const over = calculateMortgageResults({ ...base, amountWan: 999999 });
+    const cap = calculateMortgageResults({ ...base, amountWan: 10000 });
+    expect(over.basePay).toBe(cap.basePay);
+    expect(Number.isFinite(over.totalPayment)).toBe(true);
+  });
+  it('負金額／負利率不產生負月付', () => {
+    const r = calculateMortgageResults({ ...base, amountWan: -1000, rate1: -5 });
+    expect(r.basePay).toBeGreaterThanOrEqual(0);
+    expect(r.totalInterest).toBeGreaterThanOrEqual(0);
+  });
+  it('年限超過 50 年按 50 年計算', () => {
+    expect(calculateMortgageResults({ ...base, years: 999 }).finalMonths).toBe(600);
+  });
+});

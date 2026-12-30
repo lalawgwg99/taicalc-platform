@@ -29,14 +29,18 @@ export function fireProgressPercent(currentNetWorth: number, target: number): nu
 }
 
 // 核心計算：距離目標的年數（實質報酬率月複利）
+const clampMoney = (v: number, max: number) => Math.min(max, Math.max(0, Number.isFinite(v) ? v : 0));
+
 export function yearsToFireTarget(
   start: number,
   target: number,
   monthlySave: number,
   realReturnRate: number,
 ): number {
+  start = clampMoney(start, 1e12); target = clampMoney(target, 1e13); monthlySave = clampMoney(monthlySave, 1e9);
   if (start >= target) return 0;
-  if (monthlySave <= 0 && start <= 0) return 999;
+  // 月存 0 且實質報酬 <=0：資產不會長大，永遠達不到（舊版負報酬會算出負年數誤判已達成）
+  if (monthlySave <= 0 && (start <= 0 || !(realReturnRate > 0))) return 999;
   const r = realReturnRate / 12;
   if (Math.abs(r) < 1e-9) {
     if (monthlySave <= 0) return 999;
@@ -47,6 +51,7 @@ export function yearsToFireTarget(
   if (den <= 0) return 999;
   const nMonths = Math.log(num / den) / Math.log(1 + r);
   const years = nMonths / 12;
+  if (!Number.isFinite(years) || years < 0) return 999;
   return years > 100 ? 100 : Math.ceil(years * 10) / 10;
 }
 
@@ -62,6 +67,15 @@ export interface FireResult {
 }
 
 export function calculateFire(input: FireInputs): FireResult {
+  // 金額上限箝制（2026-12-30 巡檢）：超大值避免結果溢出成天文數字／Infinity
+  input = { ...input,
+    currentNetWorth: clampMoney(input.currentNetWorth, 1e12),
+    monthlyExpense: clampMoney(input.monthlyExpense, 1e9),
+    monthlySavings: clampMoney(input.monthlySavings, 1e9),
+    annualReturn: Math.min(50, Math.max(-50, Number.isFinite(input.annualReturn) ? input.annualReturn : 0)),
+    inflationRate: Math.min(50, Math.max(-10, Number.isFinite(input.inflationRate) ? input.inflationRate : 0)),
+    withdrawalRate: Math.min(100, Math.max(0, Number.isFinite(input.withdrawalRate) ? input.withdrawalRate : 0)),
+  };
   const target = fireNumber(input.monthlyExpense, input.withdrawalRate);
   const realRate = fireRealReturnRate(input.annualReturn, input.inflationRate);
   const realSavings = input.monthlySavings + (input.coffeeMode ? COFFEE_MONTHLY_EXTRA : 0);
@@ -105,6 +119,7 @@ export function fireProjection(
   const labels: number[] = [];
   const balances: number[] = [];
   const targets: number[] = [];
+  input = { ...input, currentAge: Math.min(100, Math.max(18, Number.isFinite(input.currentAge) ? input.currentAge : 30)) };
   const totalYears = Math.min(60, Math.ceil(result.yearsToFreedom) + 5);
   let balance = input.currentNetWorth;
   const r = result.realReturnRate / 12;

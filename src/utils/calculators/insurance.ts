@@ -50,7 +50,7 @@ export interface InsuranceCalculationResult {
   effectiveDependents: number;
 }
 
-const normalizeSalary = (salary: number): number => (Number.isFinite(salary) ? Math.max(0, salary) : 0);
+const normalizeSalary = (salary: number): number => (Number.isFinite(salary) ? Math.min(999_999_999, Math.max(0, salary)) : 0);
 
 interface InsuranceParamSet {
   laborGrades: readonly number[];

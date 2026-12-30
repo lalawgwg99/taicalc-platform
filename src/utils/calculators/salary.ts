@@ -84,7 +84,8 @@ const calculateSalaryBreakdownWithParams = (
   input: SalaryCalculationInput,
   params: SalaryParamSet
 ): SalaryCalculationResult => {
-  const salary = new Decimal(Number.isFinite(input.salary) ? Math.max(0, input.salary) : 0);
+  // 月薪上限 999,999,999（2026-12-30 巡檢）：超大值箝制避免實拿溢出版面；0 維持全 0 不套最低級距
+  const salary = new Decimal(Number.isFinite(input.salary) ? Math.min(999_999_999, Math.max(0, input.salary)) : 0);
   const bonusMonths = new Decimal(Number.isFinite(input.bonusMonths) ? Math.min(24, Math.max(0, input.bonusMonths)) : 0);
   // 勞退自提法定上限 6%：localStorage 還原或外部呼叫傳入超限值時箝制，避免自提吃掉整份薪水出現負實拿（2026-11-16 稽核）
   const pensionRate = new Decimal(Number.isFinite(input.pensionRate) ? Math.min(6, Math.max(0, input.pensionRate)) : 0);

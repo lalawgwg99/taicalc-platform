@@ -312,11 +312,11 @@ describe('calculateRetirementCombined', () => {
     expect(cleared.laborInsurance.startAge).toBe(at65.laborInsurance.startAge);
   });
 
-  it('caps yearsToRetirement at 50 when currentAge is cleared or negative', () => {
+  it('clamps currentAge to 18 when cleared or negative (2026-12-30 巡檢，取代舊 50 年上限口徑)', () => {
     // 2026-12-14 巡檢第2組：currentAge 清空／負數被歸 0，累積期曾灌水成 65 年
     for (const badAge of [0, -5, NaN]) {
       const result = calculateRetirementCombined({ ...baseInput, currentAge: badAge });
-      expect(result.yearsToRetirement).toBe(50);
+      expect(result.yearsToRetirement).toBe(47); // 18 歲箝制 → 65 歲退休
       expect(Number.isFinite(result.totalMonthly)).toBe(true);
     }
   });
@@ -362,5 +362,13 @@ describe('calculateRetirementCombined', () => {
     expect(result.laborSavings.monthly).toBe(0);
     expect(result.nationalPension.monthly).toBe(0);
     expect(Number.isFinite(result.requiredMonthlySaving)).toBe(true);
+  });
+});
+
+describe('退休年齡邊界（2026-12-30 巡檢）', () => {
+  it('目前年齡 0 箝制為 18 歲，不灌水累積期', () => {
+    const zero = calculateRetirementCombined({ ...baseInput, currentAge: 0 });
+    const eighteen = calculateRetirementCombined({ ...baseInput, currentAge: 18 });
+    expect(zero).toEqual(eighteen);
   });
 });

@@ -50,3 +50,21 @@ describe('FIRE 目標試算（合併自 FIRE 頁）', () => {
     expect(p.balances.length).toBe(p.labels.length);
   });
 });
+
+describe('FIRE 邊界（2026-12-30 巡檢）', () => {
+  it('月存 0 且實質報酬為負：永遠達不到回 999，不可回負年數', () => {
+    expect(yearsToFireTarget(1_000_000, 12_000_000, 0, -0.02)).toBe(999);
+    const r = calculateFire({ ...defaults, monthlySavings: 0, annualReturn: 0, inflationRate: 2 });
+    expect(r.yearsToFreedom).toBe(999);
+  });
+  it('月存 0 但資產成長：以複利成長估年數（600萬→1200萬、實質約3.92%約18年）', () => {
+    const rate = calculateFire(defaults).realReturnRate;
+    const y = yearsToFireTarget(6_000_000, 12_000_000, 0, rate);
+    expect(y).toBeGreaterThan(17); expect(y).toBeLessThan(19);
+  });
+  it('超大金額箝制後結果有限', () => {
+    const r = calculateFire({ ...defaults, currentNetWorth: 1e15, monthlyExpense: 1e12, monthlySavings: 1e12 });
+    expect(Number.isFinite(r.fireNumber)).toBe(true);
+    expect(Number.isFinite(r.monthlyPassiveIncome)).toBe(true);
+  });
+});

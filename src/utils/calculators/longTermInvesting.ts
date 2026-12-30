@@ -11,8 +11,9 @@
 export const safe = (n: number): number => Math.max(0, Number.isFinite(n) ? n : 0);
 export const capped = (n: number, max: number): number => Math.min(max, safe(n));
 
-const capPrincipal = (principal: number) => capped(principal, 1e12);
-const capMonthly = (monthly: number) => capped(monthly, 1e9);
+// 上限（2026-12-30 巡檢下修）：本金 100 億、月投 1,000 萬，結果千分位不溢出版面
+const capPrincipal = (principal: number) => capped(principal, 1e10);
+const capMonthly = (monthly: number) => capped(monthly, 1e7);
 const capRate = (n: number) => capped(n, 100);
 
 export interface LongTermInvestingInput {

@@ -130,7 +130,8 @@ export interface RetirementCombinedInput {
   continueWorking?: boolean;
 }
 
-const clampAge = (value: number) => Math.min(100, fin(value));
+// 目前年齡下限 18（2026-12-30 巡檢）：填 0/清空舊版累積期灌水至 50 年上限、合計高估
+const clampAge = (value: number) => Math.min(100, Math.max(18, fin(value)));
 
 export function calculateRetirementCombined(input: RetirementCombinedInput) {
   const currentAge = clampAge(input.currentAge);

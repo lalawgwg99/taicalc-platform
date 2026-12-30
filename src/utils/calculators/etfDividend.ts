@@ -36,7 +36,14 @@ export interface EtfDividendResult {
 }
 
 export function calculateEtfDividend(input: EtfDividendInput): EtfDividendResult {
-  const frequency = input.frequency || 1;
+  // 輸入上限箝制（2026-12-30 巡檢，與分享連結/存檔上限一致）：配息次數只准 1/2/4/12，
+  // 異常次數舊版會逐次迴圈放大年配息甚至凍結分頁。
+  input = { ...input,
+    shares: Math.min(100_000_000, num(input.shares)),
+    dividendPerShare: Math.min(1000, num(input.dividendPerShare)),
+    price: Math.min(100_000, num(input.price)),
+  };
+  const frequency = [1, 2, 4, 12].includes(input.frequency ?? 1) ? (input.frequency as number) : 1;
   const totalDividend = Math.round(num(input.shares) * num(input.dividendPerShare));
   const suppFee =
     totalDividend >= SUPP_THRESHOLD

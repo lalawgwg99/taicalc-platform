@@ -67,11 +67,26 @@ export const calculatePayment = (
 };
 
 export const calculateMortgageResults = (
-  input: MortgageCalculationInput
+  rawInput: MortgageCalculationInput
 ): MortgageCalculationResult => {
+  // 輸入上限箝制（2026-12-30 巡檢）：與元件驗證同口徑放進純函式，
+  // 超大貸款/年限/利率/提前還款不溢出、負值不產生負月付。
+  const clamp = (v: number, max: number) => Math.min(max, Math.max(0, Number.isFinite(v) ? v : 0));
+  const input: MortgageCalculationInput = { ...rawInput,
+    amountWan: clamp(rawInput.amountWan, 10000),
+    years: clamp(rawInput.years, 50),
+    graceYears: clamp(rawInput.graceYears, 10),
+    rate1: clamp(rawInput.rate1, 20),
+    rate2: clamp(rawInput.rate2, 20),
+    stage1Months: clamp(rawInput.stage1Months, 600),
+    extraMonthly: clamp(rawInput.extraMonthly, 10_000_000),
+    extraLump: clamp(rawInput.extraLump, 10000),
+    lumpYear: clamp(rawInput.lumpYear, 50),
+    rateSteps: (rawInput.rateSteps ?? []).map((s) => ({ fromMonth: clamp(s.fromMonth, 600), rate: clamp(s.rate, 20) })),
+  };
   const loan = new Decimal(input.amountWan || 0).mul(10000);
-  const totalMonths = (input.years || 0) * 12;
-  const graceMonths = (input.graceYears || 0) * 12;
+  const totalMonths = Math.round((input.years || 0) * 12);
+  const graceMonths = Math.min(totalMonths, Math.round((input.graceYears || 0) * 12));
   const changeMonth = input.twoStageMode ? input.stage1Months : Number.MAX_SAFE_INTEGER;
   const rateSteps = (input.rateSteps ?? [])
     .filter((step) => Number.isFinite(step.fromMonth) && Number.isFinite(step.rate))

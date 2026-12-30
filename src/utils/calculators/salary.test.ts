@@ -263,3 +263,19 @@ describe('補充保費費基上限與年終月數箝制（2026-12-28 稽核）',
     expect(estimateAnnualSalaryIncome(50000, 500)).toBe(50000 * 36);
   });
 });
+
+describe('薪資邊界（2026-12-30 巡檢）', () => {
+  it('月薪 30,900（2026 口徑）：套 31,800 級距，勞保 795＋健保 493，實拿 29,612，不為 0', () => {
+    const r = calculateSalaryBreakdown({ salary: 30900, bonusMonths: 0, pensionRate: 0 });
+    expect(r.laborGrade).toBe(31800); expect(r.labor).toBe(795); expect(r.health).toBe(493); expect(r.mNet).toBe(29612);
+  });
+  it('月薪低於最低級距（20,000）：套最低級距 29,500 計保費', () => {
+    const r = calculateSalaryBreakdown({ salary: 20000, bonusMonths: 0, pensionRate: 0 });
+    expect(r.laborGrade).toBe(29500); expect(r.labor).toBe(738); expect(r.health).toBe(458);
+  });
+  it('超大月薪箝制 999,999,999，結果有限', () => {
+    const over = calculateSalaryBreakdown({ salary: 1e15, bonusMonths: 0, pensionRate: 0 });
+    const cap = calculateSalaryBreakdown({ salary: 999_999_999, bonusMonths: 0, pensionRate: 0 });
+    expect(over.mNet).toBe(cap.mNet); expect(Number.isFinite(over.yNet)).toBe(true);
+  });
+});
