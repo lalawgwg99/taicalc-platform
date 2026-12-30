@@ -158,6 +158,7 @@ const INLINE_CALC_TOOL: Record<string, string> = {
     'nhi-2027': '/tools/insurance-calculator',
     'nhi-premium': '/tools/insurance-calculator',
     'child-allowance': '/tools/childcare-benefit-calculator',
+    'growth-allowance': '/tools/childcare-benefit-calculator',
     'welfare-increase': '/tools/national-pension-calculator',
     'pension-early-late': '/tools/retirement-combined-calculator',
     'etf-dividend': '/tools/etf-dividend-calculator',
@@ -232,7 +233,7 @@ const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : 
             <p class="article-lead">{post.data.excerpt}</p>
             {post.data.inlineCalc && (
                 <div class="article-inline-front text-left">
-                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} defaultValue2={post.data.inlineCalc.defaultValue2} freq={post.data.inlineCalc.freq} />
+                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} defaultValue2={post.data.inlineCalc.defaultValue2} />
                 </div>
             )}
             

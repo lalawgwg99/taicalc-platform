@@ -91,6 +91,19 @@ const REGISTRY: Record<string, {
     saveName: '育兒津貼試算（文章內嵌）',
     note: '成長津貼每人每月 5,000 元（2027 年上路規劃）；育兒津貼第 1 胎 5,000、第 2 胎 6,000、第 3 胎以上 7,000 元。托育補助與實際資格以公告為準。',
   },
+  'growth-allowance': {
+    title: '先算你家的：孩子領到 18 歲共多少',
+    hint: '填孩子在 2027 年 1 月的年齡，馬上看每月領多少、領到滿 18 歲總共多少、專戶存多少。',
+    inputLabel: '孩子年齡',
+    unit: '歲',
+    defaultValue: 3,
+    step: '1',
+    second: { inputLabel: '再加', unit: '個月', defaultValue: 0, step: '1' },
+    toolHref: '/tools/childcare-benefit-calculator?children=1',
+    toolLabel: '連育兒津貼疊加一起算 →',
+    saveName: '成長津貼領到 18 歲試算（文章內嵌）',
+    note: '以 2027 年 1 月起領、領到滿 18 歲為止估算：未滿 6 歲每月 5,000 元現金；6 到 18 歲每月 2,500 元現金＋2,500 元存入專戶，專戶只算本金、未計投資收益。經費待 116 年度總預算三讀，申請方式與首撥日以社家署正式公告為準；育兒津貼另計，可疊加。',
+  },
   'welfare-increase': {
     title: '先算你家的：六大社福津貼調增後每月多少',
     hint: '輸入你現在每月領的六大社福津貼金額（身障生活補助、中低收入老人生活津貼、弱勢兒少扶助、低收入戶家庭／兒童／就學生活補助），馬上看調增 23.5% 後每月多少。',
@@ -443,6 +456,17 @@ if (type === 'nhi-2027') {
   const yearly = Math.round(amt * 0.02335);
   resultMain = `一年利息約 ${yearly.toLocaleString('zh-TW')} 元`;
   resultSub = `借 ${amt.toLocaleString('zh-TW')} 元、年利率 2.335%，本金未還時每月平均約 ${Math.round(yearly / 12).toLocaleString('zh-TW')} 元，3 年優惠期合計約 ${Math.round(amt * 0.02335 * 3).toLocaleString('zh-TW')} 元；期滿未還恢復原保單利率`;
+} else if (type === 'growth-allowance') {
+  const ageMonths = Math.min(216, Math.max(0, Math.round(start) * 12 + Math.min(11, Math.max(0, Math.round(start2)))));
+  const under6 = Math.max(0, 72 - ageMonths);
+  const over6 = Math.max(0, 216 - Math.max(72, ageMonths));
+  const total = under6 * 5000 + over6 * 5000;
+  const account = over6 * 2500;
+  const cash = total - account;
+  resultMain = `領到 18 歲共 ${total.toLocaleString('zh-TW')} 元`;
+  resultSub = ageMonths >= 216
+    ? '孩子已滿 18 歲，不在成長津貼範圍內。'
+    : `2027 年 1 月起每月${ageMonths < 72 ? '領 5,000 元現金' : '領 2,500 元現金，另 2,500 元存專戶'}；之後現金合計 ${cash.toLocaleString('zh-TW')} 元，專戶本金 ${account.toLocaleString('zh-TW')} 元（滿 18 歲一次領回，未計收益）`;
 } else if (type === 'child-allowance') {
   const childcare = [5000, 11000, 18000][Math.min(3, Math.max(1, start)) - 1];
   const total = start * 5000 + childcare;
@@ -640,6 +664,18 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
     <button type="button" class="inline-calc-save" data-save-btn>存下這次試算</button>
     <a class="inline-calc-tool" data-tool-link href={initialToolHref}>{cfg.toolLabel}</a>
   </div>
+  {type === 'growth-allowance' && (
+    <div class="growth-share">
+      <button type="button" class="growth-share-btn" data-growth-share>做一張分享卡，傳給家人看</button>
+      <p class="growth-share-status" data-growth-share-status aria-live="polite"></p>
+      <nav class="growth-related" aria-label="相關試算">
+        <span>接著算這三筆</span>
+        <a href="/tools/parental-leave-benefit-calculator">育嬰留停津貼</a>
+        <a href="/tools/birth-benefits-calculator?salary=45800">生育補助三筆錢</a>
+        <a href="/tools/income-tax-calculator">報稅扶養扣除</a>
+      </nav>
+    </div>
+  )}
   <p class="inline-calc-saved" data-save-note hidden>已存到<a href="/track">我的試算</a>，只存在這台裝置。</p>
 </section>
 
@@ -664,6 +700,12 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
   .inline-calc-save:disabled { opacity: .75; cursor: default; }
   .inline-calc-saved { font-size: .88rem; color: #1D4B34; margin: .5rem 0 0; }
   .inline-calc-saved a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .growth-share { margin-top: 1rem; }
+  .growth-share-btn { min-height: 48px; padding: .65rem 1.1rem; font-size: 1rem; font-weight: 800; color: #fff; background: #1D4B34; border: 1px solid #1D4B34; border-radius: 0; cursor: pointer; }
+  .growth-share-btn:disabled { opacity: .7; cursor: default; }
+  .growth-share-status { font-size: .88rem; color: #1D4B34; margin: .45rem 0 0; min-height: 1.2em; }
+  .growth-related { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .5rem; font-size: .95rem; color: #39362F; }
+  .growth-related a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
   .inline-calc-tool { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
 </style>
 
@@ -1222,6 +1264,78 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           }
           if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
+        });
+      } else if (type === 'growth-allowance') {
+        var ageInput = root.querySelector('.inline-calc-input');
+        var monthInput = root.querySelector('[data-second-input]');
+        var shareBtn = root.querySelector('[data-growth-share]');
+        var shareStatus = root.querySelector('[data-growth-share-status]');
+        var current = null;
+        function calcGrowth() {
+          var years = Math.min(18, Math.max(0, Math.round(Number(ageInput.value) || 0)));
+          var months = Math.min(11, Math.max(0, Math.round(Number(monthInput.value) || 0)));
+          var ageMonths = Math.min(216, years * 12 + months);
+          var under6 = Math.max(0, 72 - ageMonths);
+          var over6 = Math.max(0, 216 - Math.max(72, ageMonths));
+          var total = (under6 + over6) * 5000;
+          var account = over6 * 2500;
+          var cash = total - account;
+          current = { years: years, months: months, ageMonths: ageMonths, total: total, account: account, cash: cash };
+          main.textContent = ageMonths >= 216 ? '已滿 18 歲，不在範圍內' : '領到 18 歲共 ' + fmt(total) + ' 元';
+          sub.textContent = ageMonths >= 216
+            ? '成長津貼領到滿 18 歲為止，這個年齡已超過。'
+            : '2027 年 1 月起每月' + (ageMonths < 72 ? '領 5,000 元現金' : '領 2,500 元現金，另 2,500 元存專戶') + '；之後現金合計 ' + fmt(cash) + ' 元，專戶本金 ' + fmt(account) + ' 元（滿 18 歲一次領回，未計收益）';
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+        }
+        ageInput.addEventListener('input', function () { calcGrowth(); interact(); });
+        monthInput.addEventListener('input', function () { calcGrowth(); interact(); });
+        calcGrowth();
+        if (shareBtn) shareBtn.addEventListener('click', function () {
+          if (!current || current.ageMonths >= 216) { shareStatus.textContent = '先填未滿 18 歲的年齡，再做分享卡。'; return; }
+          shareBtn.disabled = true; shareStatus.textContent = '分享卡製作中…';
+          fetch('/growth-share-bg.txt').then(function (r) { return r.text(); }).then(function (b64) {
+            return new Promise(function (resolve, reject) {
+              var img = new Image();
+              img.onload = function () { resolve(img); };
+              img.onerror = reject;
+              img.src = 'data:image/webp;base64,' + b64.trim();
+            });
+          }).then(function (img) {
+            var c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+            var x = c.getContext('2d');
+            x.drawImage(img, 0, 0, 1080, 1350);
+            var grad = x.createLinearGradient(0, 0, 0, 560);
+            grad.addColorStop(0, 'rgba(246,240,228,0.96)'); grad.addColorStop(1, 'rgba(246,240,228,0)');
+            x.fillStyle = grad; x.fillRect(0, 0, 1080, 560);
+            x.textAlign = 'center'; x.fillStyle = '#1D4B34';
+            x.font = '700 44px "Noto Sans TC", sans-serif';
+            x.fillText('我家孩子領到 18 歲', 540, 105);
+            x.font = '900 118px "Noto Sans TC", sans-serif';
+            var wan = (current.total / 10000).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
+            x.fillText('共 ' + wan + ' 萬元', 540, 245);
+            x.font = '600 40px "Noto Sans TC", sans-serif'; x.fillStyle = '#39362F';
+            x.fillText('現金 ' + fmt(current.cash) + ' 元・專戶本金 ' + fmt(current.account) + ' 元', 540, 325);
+            x.font = '500 32px "Noto Sans TC", sans-serif'; x.fillStyle = '#5C665D';
+            x.fillText('2027 成長津貼規劃・經費待總預算三讀', 540, 385);
+            x.fillStyle = 'rgba(246,240,228,0.92)';
+            x.beginPath(); x.roundRect(330, 1248, 420, 64, 32); x.fill();
+            x.font = '700 34px "Noto Sans TC", sans-serif'; x.fillStyle = '#1D4B34';
+            x.fillText('TaiCalc・taicalc.com', 540, 1292);
+            return new Promise(function (resolve) { c.toBlob(resolve, 'image/png'); });
+          }).then(function (blob) {
+            var file = new File([blob], 'growth-allowance-share.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              return navigator.share({ files: [file], title: '我家孩子領到 18 歲共多少', text: '2027 成長津貼，我家孩子領到 18 歲共 ' + fmt(current.total) + ' 元，你家呢？ https://taicalc.com/blog/2027-child-growth-allowance-5000-guide' });
+            }
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = 'growth-allowance-share.png'; a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          }).then(function () {
+            shareStatus.textContent = '分享卡好了，傳到家長群組吧。';
+            track('growth_share_card');
+          }).catch(function (e) {
+            shareStatus.textContent = e && e.name === 'AbortError' ? '已取消分享。' : '分享卡做不出來，請再試一次。';
+          }).finally(function () { shareBtn.disabled = false; });
         });
       } else if (type === 'child-allowance') {
         var childcare = [5000, 11000, 18000];
