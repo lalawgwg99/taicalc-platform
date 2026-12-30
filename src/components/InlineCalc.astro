@@ -93,16 +93,16 @@ const REGISTRY: Record<string, {
   },
   'growth-allowance': {
     title: '先算你家的：孩子領到 18 歲共多少',
-    hint: '填孩子在 2027 年 1 月的年齡，馬上看每月領多少、領到滿 18 歲總共多少、專戶存多少。',
-    inputLabel: '孩子年齡',
+    hint: '孩子現在幾歲幾個月？照孩子現在的年齡填就好，我們幫你算到 18 歲（例：3 歲 6 個月）。',
+    inputLabel: '孩子現在',
     unit: '歲',
     defaultValue: 3,
     step: '1',
-    second: { inputLabel: '再加', unit: '個月', defaultValue: 0, step: '1' },
+    second: { inputLabel: '', unit: '個月', defaultValue: 0, step: '1' },
     toolHref: '/tools/childcare-benefit-calculator?children=1',
     toolLabel: '連育兒津貼疊加一起算 →',
     saveName: '成長津貼領到 18 歲試算（文章內嵌）',
-    note: '以 2027 年 1 月起領、領到滿 18 歲為止估算：未滿 6 歲每月 5,000 元現金；6 到 18 歲每月 2,500 元現金＋2,500 元存入專戶，專戶只算本金、未計投資收益。經費待 116 年度總預算三讀，申請方式與首撥日以社家署正式公告為準；育兒津貼另計，可疊加。',
+    note: '算法照官方規劃：2027 年 1 月起領，未滿 6 歲每月 5,000 元現金；滿 6 歲當月起每月 2,500 元現金＋2,500 元存入專戶，領滿 18 年共 216 個月、本金 108 萬元。專戶只算本金，保底收益另計、未含在內。衛福部說法為領至滿 18 歲當月，正式作業要點未公布，剛滿 18 歲的邊界可能差一期 5,000 元，公告後我們會更新。經費待 116 年度總預算三讀，申請方式與首撥日以社家署正式公告為準；育兒津貼另計，可疊加。',
   },
   'welfare-increase': {
     title: '先算你家的：六大社福津貼調增後每月多少',
@@ -706,6 +706,9 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
   .growth-share-status { font-size: .88rem; color: #1D4B34; margin: .45rem 0 0; min-height: 1.2em; }
   .growth-related { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .5rem; font-size: .95rem; color: #39362F; }
   .growth-related a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
+  .inline-calc[data-inline-calc="growth-allowance"] .inline-calc-fields { flex-wrap: nowrap; gap: .5rem; align-items: center; }
+  .inline-calc[data-inline-calc="growth-allowance"] .inline-calc-field { flex-wrap: nowrap; gap: .4rem; min-width: 0; }
+  .inline-calc[data-inline-calc="growth-allowance"] .inline-calc-input { width: 4.25rem; min-width: 0; }
   .inline-calc-tool { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #1D4B34; text-decoration: underline; text-underline-offset: 3px; }
 </style>
 
