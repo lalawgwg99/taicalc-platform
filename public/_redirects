@@ -47,9 +47,9 @@
 /tools/ipo-lottery-calculator /tools/stock-calculator?mode=ipo 301
 /tools/ipo-lottery-calculator/ /tools/stock-calculator?mode=ipo 301
 
-# 訂閱管家獨立出去（2026-12-10）：TaiCalc 頁 → sub-tracker 獨立站
-/tools/subscription-tracker https://sub-tracker-83g.pages.dev 301
-/tools/subscription-tracker/ https://sub-tracker-83g.pages.dev 301
+# 繳費管家獨立站（2026-12-30 改指自有網域）：TaiCalc 舊訂閱頁 → due.taicalc.com
+/tools/subscription-tracker https://due.taicalc.com/ 301
+/tools/subscription-tracker/ https://due.taicalc.com/ 301
 
 # 分類重排（2026-12-15）：/tools 恢復完整目錄頁；舊分類 slug 301 到新 7 類
 /category/buy-house /category/housing 301
