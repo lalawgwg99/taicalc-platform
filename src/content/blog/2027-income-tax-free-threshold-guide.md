@@ -84,3 +84,7 @@ faqs:
 ## 結語
 
 2027 年報稅的關鍵字是「門檻墊高」：單身 46.4 萬、四口之家 133.4 萬以下免繳稅，不是口號，是免稅額、薪扣與基本生活費差額逐項加出來的數字。先用試算機確認你家的位置，再決定扶養申報與列舉或標準扣除的策略，比 5 月臨時抱佛腳有效。
+
+接案的人常有自己的網站接客人。稅算清楚了，網站如果搜尋不到，客人也找不上門。你有自己的網站嗎？貼網址免費查搜尋不到卡在哪，每件附證據，施工單可複製給 AI 修。
+
+<p><a href="https://audit.taicalc.com/zh/?utm_source=taicalc&utm_medium=article&utm_campaign=auditgo-freelance" style="display:inline-block;padding:12px 0;min-height:44px;line-height:1.5">貼網址免費查網站搜尋不到卡在哪 →</a></p>

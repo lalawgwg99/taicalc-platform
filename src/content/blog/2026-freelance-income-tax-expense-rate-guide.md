@@ -165,6 +165,10 @@ faqs:
 
 接案報稅的核心不是背費用率，而是把三件事分開：收入要用給付總額，扣繳稅是預繳，補充保費是健保費用；必要費用再依費用率或核實法二選一比較。只要平時把帳與憑證留好，5 月就不是憑感覺猜退稅，而是用全年數字算出答案。
 
+接案的人常有自己的網站接客人。稅算清楚了，網站如果搜尋不到，客人也找不上門。你有自己的網站嗎？貼網址免費查搜尋不到卡在哪，每件附證據，施工單可複製給 AI 修。
+
+<p><a href="https://audit.taicalc.com/zh/?utm_source=taicalc&utm_medium=article&utm_campaign=auditgo-freelance" style="display:inline-block;padding:12px 0;min-height:44px;line-height:1.5">貼網址免費查網站搜尋不到卡在哪 →</a></p>
+
 ## 參考來源
 
 - 財政部：[一百十四年度執行業務者費用標準](https://law-out.mof.gov.tw/LawContent.aspx?id=GL011721)
