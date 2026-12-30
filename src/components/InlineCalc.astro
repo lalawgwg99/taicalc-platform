@@ -352,6 +352,43 @@ const REGISTRY: Record<string, {
     saveName: '夏月電費試算（文章內嵌）',
     note: '夏月（6 到 9 月）口徑：表燈非時間電價六段級距，各級距計至角、總額四捨五入至元，每月最低收費 100 元，與完整版同公式。費率 2025 年 10 月 1 日起實施、2026 年維持；非夏月費率較低，同度數電費會少一些。實際帳單以台電為準。',
   },
+  'delivery-union-insurance': {
+    title: '先算你自己的：掛工會每月繳多少',
+    hint: '填你的月投保薪資（最低級距 29,500 元、最高 45,800 元），馬上看勞保加職災加健保每月自付多少，不用跳頁。',
+    inputLabel: '月投保薪資',
+    unit: '元',
+    defaultValue: 29500,
+    step: '100',
+    toolHref: '/tools/delivery-income-calculator',
+    toolLabel: '把保費填進成本算入袋 →',
+    saveName: '外送員工會勞健保試算（文章內嵌）',
+    note: '2026 年費率：勞保普通事故 11.5%、健保 5.17%，工會會員自付 60%；職災以郵政及遞送服務業 0.13% 加上下班災害 0.07% 合計 0.20% 試算，實際依工會申報行業別。投保薪資按實際收入申報級距，高薪低報違法；2027 年最低級距與勞保費率調升後每月約多 235 元，見本文表 3。實際金額以勞保局、健保署費額表為準。',
+  },
+  'elderly-nhi-free': {
+    title: '先算你家的：長輩健保費一年省多少',
+    hint: '填長輩現在每月繳的健保費和符合資格的人數，馬上看補助上路後一年省多少。不知道金額先用平均 826 元估。',
+    inputLabel: '每位每月健保費',
+    unit: '元',
+    defaultValue: 826,
+    step: '1',
+    second: { inputLabel: '符合資格長輩', unit: '位', defaultValue: 2, step: '1' },
+    toolHref: '/tools/income-tax-calculator',
+    toolLabel: '先確認長輩稅率未達 20% →',
+    saveName: '老人健保費補助試算（文章內嵌）',
+    note: '資格：65 歲以上，且最近 1 年綜合所得稅率未達 20% 或所得總額未達申報標準，由稅捐稽徵機關核定。施行辦法與上路時程待主管機關公告，公告前照常繳、不要停繳；已有縣市補助者，實際多省的是中央補助與原補助的差額。',
+  },
+  'parental-leave-80': {
+    title: '先算你自己的：育嬰留停每月領多少',
+    hint: '填育嬰留停前 6 個月平均月投保薪資（上限 45,800 元，不是實領薪資），馬上看每月領多少、領滿 6 個月共多少。',
+    inputLabel: '平均月投保薪資',
+    unit: '元',
+    defaultValue: 40000,
+    step: '100',
+    toolHref: '/tools/parental-benefit-calculator',
+    toolLabel: '連配偶與托育一起算完整版 →',
+    saveName: '育嬰留停津貼 80% 試算（文章內嵌）',
+    note: '就業保險育嬰留停津貼 60% 加政府薪資補助 20%，合計平均月投保薪資 80%，每位家長就同一名子女最長 6 個月、雙親合計最長 12 個月。未滿 1 個月按日比例（以 30 日換算 1 個月）。實際核定以勞保局投保紀錄與資格審查為準。',
+  },
   'income-tax': {
     title: '先算你自己的：年薪這樣，所得稅多少',
     hint: '輸入年薪（全年薪資總額），馬上看單身、無扶養親屬時一年所得稅約多少，不用跳頁。',
@@ -599,6 +636,23 @@ else if (type === 'foreign-caregiver') {
   const diff = summary.totalCost - ref300;
   resultMain = `夏月電費 ${summary.totalCost.toLocaleString('zh-TW')} 元`;
   resultSub = `每月 ${kwh.toLocaleString('zh-TW')} 度，比每月 300 度（${ref300.toLocaleString('zh-TW')} 元）${diff > 0 ? `多 ${diff.toLocaleString('zh-TW')} 元` : diff < 0 ? `少 ${Math.abs(diff).toLocaleString('zh-TW')} 元` : '一樣多'}${summary.minimumChargeApplied > 0 ? '；未達每月最低收費 100 元，按 100 元計' : ''}`;
+} else if (type === 'delivery-union-insurance') {
+  const insured = Math.min(45800, Math.max(29500, start));
+  const labor = Math.round(insured * 0.115 * 0.6);
+  const occ = Math.round(insured * 0.002 * 0.6);
+  const nhi = Math.round(insured * 0.0517 * 0.6);
+  resultMain = `每月自付約 ${(labor + occ + nhi).toLocaleString('zh-TW')} 元`;
+  resultSub = `投保薪資 ${insured.toLocaleString('zh-TW')} 元：勞保 ${labor.toLocaleString('zh-TW')} 元＋職災 ${occ.toLocaleString('zh-TW')} 元＋健保 ${nhi.toLocaleString('zh-TW')} 元，一年約 ${((labor + occ + nhi) * 12).toLocaleString('zh-TW')} 元（工會自付 60%）`;
+} else if (type === 'elderly-nhi-free') {
+  const premium = Math.max(0, start);
+  const persons = Math.min(10, Math.max(0, Math.round(start2)));
+  resultMain = `一年約省 ${(premium * persons * 12).toLocaleString('zh-TW')} 元`;
+  resultSub = `${persons} 位長輩 × 每月 ${premium.toLocaleString('zh-TW')} 元 × 12 個月；施行辦法未公告前照常繳，不要停繳`;
+} else if (type === 'parental-leave-80') {
+  const insured = Math.min(45800, Math.max(0, start));
+  const monthly = Math.round(insured * 0.8);
+  resultMain = `每月約領 ${monthly.toLocaleString('zh-TW')} 元`;
+  resultSub = `平均月投保薪資 ${insured.toLocaleString('zh-TW')} 元 × 80%，一人領滿 6 個月共 ${(monthly * 6).toLocaleString('zh-TW')} 元；按日申請約每天 ${Math.round(monthly / 30).toLocaleString('zh-TW')} 元`;
 } else if (type === 'income-tax') {
   // 單身無扶養 115 年度：免稅額＋標扣＋薪扣先扣，稅額捨入照 incomeTax util（calculateProgressiveIncomeTax 四捨五入至元）
   const salary = Math.max(0, start);
@@ -1245,6 +1299,33 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();
         });
+      } else if (type === 'delivery-union-insurance' || type === 'elderly-nhi-free' || type === 'parental-leave-80') {
+        var hotInput = root.querySelector('.inline-calc-input');
+        var hotSecond = root.querySelector('[data-second-input]');
+        var updateHot = function () {
+          var v = Math.max(0, Number(String(hotInput.value).replace(/,/g, '')) || 0);
+          if (type === 'delivery-union-insurance') {
+            var insured = Math.min(45800, Math.max(29500, v));
+            var labor = Math.round(insured * 0.115 * 0.6);
+            var occ = Math.round(insured * 0.002 * 0.6);
+            var nhi = Math.round(insured * 0.0517 * 0.6);
+            main.textContent = '每月自付約 ' + fmt(labor + occ + nhi) + ' 元';
+            sub.textContent = '投保薪資 ' + fmt(insured) + ' 元：勞保 ' + fmt(labor) + ' 元＋職災 ' + fmt(occ) + ' 元＋健保 ' + fmt(nhi) + ' 元，一年約 ' + fmt((labor + occ + nhi) * 12) + ' 元（工會自付 60%）';
+          } else if (type === 'elderly-nhi-free') {
+            var persons = Math.min(10, Math.max(0, Math.round(Number(hotSecond && hotSecond.value) || 0)));
+            main.textContent = '一年約省 ' + fmt(v * persons * 12) + ' 元';
+            sub.textContent = persons + ' 位長輩 × 每月 ' + fmt(v) + ' 元 × 12 個月；施行辦法未公告前照常繳，不要停繳';
+          } else {
+            var insured2 = Math.min(45800, v);
+            var monthly = Math.round(insured2 * 0.8);
+            main.textContent = '每月約領 ' + fmt(monthly) + ' 元';
+            sub.textContent = '平均月投保薪資 ' + fmt(insured2) + ' 元 × 80%，一人領滿 6 個月共 ' + fmt(monthly * 6) + ' 元；按日申請約每天 ' + fmt(Math.round(monthly / 30)) + ' 元';
+          }
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        };
+        hotInput.addEventListener('input', updateHot);
+        if (hotSecond) hotSecond.addEventListener('input', updateHot);
       } else if (type === 'income-tax') {
         var annualInput = root.querySelector('.inline-calc-input');
         var brackets = JSON.parse(root.getAttribute('data-tax-brackets'));
