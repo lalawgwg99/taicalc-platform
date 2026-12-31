@@ -27,7 +27,6 @@ const items = [
 <ToolLayout kicker="先去官方網站查，查到外流再照清單一項項換。" title={title} description={description} keywords={keywords} category="生活費用" faqs={faqs} lastUpdated="2026-12-31">
  <section slot="tool" class="wrap">
   <p>2026年12月16日，數發部發現MyData系統異常，45萬8,986戶的戶籍資料可能被不當下載或讀取，約占全台戶籍4.6%。外流的是戶籍謄本欄位，不含銀行帳戶、信用卡、手機號碼和Email。所以要自己去官方網站查，你的資料有沒有在這45萬多戶裡面；查到有，再照下面清單換證。</p>
-  <div class="btns"><button id="share" type="button">分享給家人</button></div>
   <h2>官方查詢：3步驟</h2>
   <ol>
    <li>自己輸入網址 <a href="https://check.moda.gov.tw" target="_blank" rel="noopener"><strong>check.moda.gov.tw</strong></a>，不要點別人傳來的連結。</li>
@@ -61,11 +60,6 @@ const items = [
  const prog=document.getElementById('progress');
  const upd=()=>prog.textContent=`已勾 ${boxes.filter(b=>b.checked).length}／${boxes.length}`;
  boxes.forEach(b=>b.addEventListener('change',upd));
- document.getElementById('share').onclick=async()=>{
-  const data={title:'個資外洩查詢與換證清單',text:'MyData戶籍資料外洩45.8萬戶，先查你有沒有中，查到照清單換證。',url:location.href};
-  if(navigator.share){try{await navigator.share(data);}catch{}}
-  else{try{await navigator.clipboard.writeText(data.text+' '+data.url);document.getElementById('msg').textContent='連結已複製，貼給家人就可以。';}catch{document.getElementById('msg').textContent=data.url;}}
- };
  document.getElementById('print').onclick=()=>window.print();
  document.getElementById('copy').onclick=async()=>{
   const text='換證清單（先換身分證字號）\n'+boxes.map(b=>`${b.checked?'☑':'☐'} ${b.dataset.name}`).join('\n');
