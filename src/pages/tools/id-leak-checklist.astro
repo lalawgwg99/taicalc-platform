@@ -26,12 +26,17 @@ const items = [
 ---
 <ToolLayout kicker="先去官方網站查，查到外流再照清單一項項換。" title={title} description={description} keywords={keywords} category="生活費用" faqs={faqs} lastUpdated="2026-12-31">
  <section slot="tool" class="wrap">
+  <p>2026年12月16日，數發部發現MyData系統異常，45萬8,986戶的戶籍資料可能被不當下載或讀取，約占全台戶籍4.6%。外流的是戶籍謄本欄位，不含銀行帳戶、信用卡、手機號碼和Email。所以要自己去官方網站查，你的資料有沒有在這45萬多戶裡面；查到有，再照下面清單換證。</p>
   <h2>官方查詢：3步驟</h2>
   <ol>
    <li>自己輸入網址 <a href="https://check.moda.gov.tw" target="_blank" rel="noopener"><strong>check.moda.gov.tw</strong></a>，不要點別人傳來的連結。</li>
    <li>輸入身分證號、姓名、出生年月日（民國年），逐字核對。</li>
    <li>完成真人驗證，按「開始查詢」。</li>
   </ol>
+  <figure class="shot">
+   <img src="/images/moda-check-official.jpg" alt="數發部官方資料比對查詢系統畫面：第一識別碼、比對名稱、民國日期與開始查詢按鈕" width="753" height="586" loading="lazy" />
+   <figcaption>這是官方查詢畫面，點上面連結會去這裡，長這樣才對。畫面來源：數位發展部（中央社2026-12-30報導附圖）。</figcaption>
+  </figure>
   <p class="warn"><strong>防詐騙：</strong>官方不會用簡訊、Email、LINE通知你。查詢只要上面3項；要你填信用卡號、網銀密碼、簡訊驗證碼的頁面立刻關掉。有疑問打165，MyData客服0800-009-868。</p>
   <p>本站不收身分證號、不代查、不存個資。家人各自查。</p>
 
@@ -68,6 +73,9 @@ const items = [
  .wrap{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:16px;line-height:1.7}
  h2{font-size:26px;margin:28px 0 12px}
  .warn{border-left:4px solid #b42318;padding:8px 12px;background:rgba(180,35,24,.06)}
+ .shot{margin:16px 0}
+ .shot img{max-width:100%;height:auto;display:block;border:1px solid #ddd}
+ .shot figcaption{color:#555;font-size:14px;margin-top:6px}
  .item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #ddd;min-height:44px;align-items:flex-start;cursor:pointer}
  .item input{width:24px;height:24px;flex:none;margin-top:4px}
  .btns{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap}
