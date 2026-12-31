@@ -57,6 +57,14 @@ describe('手機長頁優化結構', () => {
     expect(annual).toContain('annual-list');
   });
 
+  it('工具列表連結不可用 .book-tool（那是 ToolLayout 容器底色，會在米色卡上刷出白框）', () => {
+    for (const f of ['src/pages/index.astro', 'src/pages/tools/index.astro', 'src/pages/category/[slug].astro']) {
+      const src = read(f);
+      expect(src, f).not.toContain('class="book-tool"');
+      expect(src, f).toContain('class="book-tool-row"');
+    }
+  });
+
   it('文章：目錄錨點＋閱讀進度＋內嵌試算在封面之前＋封面懶載入', () => {
     const blog = read('src/pages/blog/[slug].astro');
     expect(blog).toContain('article-toc');

@@ -162,12 +162,12 @@ const itemListSchema = JSON.stringify({
     .book-group-desc { color: #5C665D; font-size: .86rem; }
     .book-list { margin-top: 1.15rem; border-top: 1px solid #E3DCCB; list-style: none; padding: 0; }
     .book-list li.hidden { display: none; }
-    .book-tool { display: flex; align-items: baseline; gap: 1rem; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
-    .book-tool-body { flex: 1; min-width: 0; }
-    .book-tool-arrow { margin-left: auto; color: #1D4B34; font-weight: 700; flex-shrink: 0; }
-    .book-tool-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
-    .book-tool:hover .book-tool-title { text-decoration: underline; text-underline-offset: 3px; }
-    .book-tool-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #78716C; }
+    .book-tool-row { display: flex; align-items: baseline; gap: 1rem; padding: .95rem 0; border-bottom: 1px solid #E3DCCB; text-decoration: none; }
+    .book-tool-row-body { flex: 1; min-width: 0; }
+    .book-tool-row-arrow { margin-left: auto; color: #1D4B34; font-weight: 700; flex-shrink: 0; }
+    .book-tool-row-title { display: block; font-size: 1rem; font-weight: 600; color: #1C1B1A; }
+    .book-tool-row:hover .book-tool-row-title { text-decoration: underline; text-underline-offset: 3px; }
+    .book-tool-row-desc { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.7; color: #78716C; }
 
     /* 手機長頁優化（2026-12-18）：分類工具橫滑、篩選列橫滑；桌機不動 */
     @media (max-width: 767px) {
@@ -181,7 +181,7 @@ const itemListSchema = JSON.stringify({
         }
         .book-list::-webkit-scrollbar { display: none; }
         .book-list li { flex: 0 0 80%; max-width: 20rem; scroll-snap-align: start; background: #F6F0E4; border-top: 2px solid #A58436; padding: .95rem 1rem; }
-        .book-tool { border-bottom: 0; padding: 0; }
+        .book-tool-row { border-bottom: 0; padding: 0; }
     }
 </style>
 
@@ -248,12 +248,12 @@ const itemListSchema = JSON.stringify({
                             const searchText = [tool.label, tool.desc, tool.category, ...(tool.tags ?? []), ...(tool.audience ?? [])].join(' ').toLowerCase();
                             return (
                                 <li data-tool-item data-tool-href={tool.href} data-search-text={searchText}>
-                                    <a href={tool.href} class="book-tool">
-                                        <span class="book-tool-body">
-                                            <span class="book-tool-title">{shortLabel(tool.label)}</span>
-                                            <span class="book-tool-desc">{tool.desc}</span>
+                                    <a href={tool.href} class="book-tool-row">
+                                        <span class="book-tool-row-body">
+                                            <span class="book-tool-row-title">{shortLabel(tool.label)}</span>
+                                            <span class="book-tool-row-desc">{tool.desc}</span>
                                         </span>
-                                        <span class="book-tool-arrow" aria-hidden="true">→</span>
+                                        <span class="book-tool-row-arrow" aria-hidden="true">→</span>
                                     </a>
                                 </li>
                             );
@@ -262,12 +262,12 @@ const itemListSchema = JSON.stringify({
                             const searchText = [link.label, link.desc, group.title, '買房', '持有成本', '養房', '房屋稅', '地價稅', '管理費'].join(' ').toLowerCase();
                             return (
                                 <li data-tool-item data-tool-href={link.href} data-search-text={searchText}>
-                                    <a href={link.href} class="book-tool">
-                                        <span class="book-tool-body">
-                                            <span class="book-tool-title">{link.label}</span>
-                                            <span class="book-tool-desc">{link.desc}</span>
+                                    <a href={link.href} class="book-tool-row">
+                                        <span class="book-tool-row-body">
+                                            <span class="book-tool-row-title">{link.label}</span>
+                                            <span class="book-tool-row-desc">{link.desc}</span>
                                         </span>
-                                        <span class="book-tool-arrow" aria-hidden="true">→</span>
+                                        <span class="book-tool-row-arrow" aria-hidden="true">→</span>
                                     </a>
                                 </li>
                             );
