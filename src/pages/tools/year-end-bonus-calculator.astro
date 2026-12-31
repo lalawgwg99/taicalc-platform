@@ -5,7 +5,7 @@ import YearEndBonusCalculator from '../../components/calculators/YearEndBonusCal
 import DataFigure from '../../components/DataFigure.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { calculateNetBonus, calculateSuppFee, calculateWithholdingTax } from '../../utils/calculators/yearEndBonus';
-import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
+import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_GRADES_2026, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
 
 // 實拿對照表：以站上年終公式逐格實算（投保金額依健保分級表、今年已領其他獎金 0 元、在職 12 個月）
 const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
@@ -28,7 +28,7 @@ const fmt = (n: number) => n.toLocaleString('zh-TW');
 // 116 年健保 57 級仍是草案，數字暫估；116 年扣繳稅額表已發布（國稅局 PDF），起扣點維持 90,501 元。
 const compare116Rows = [30300, 40000, 50000].map((salary) => {
     const bonus = salary * 5;
-    const insured2026 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_MAX);
+    const insured2026 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES_2026, HEALTH_INSURANCE_MAX);
     const insured2027 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX);
     return {
         salary,
@@ -55,7 +55,7 @@ const keywords = "年終獎金計算,年終扣稅,年終獎金稅,年終實拿,�
 const sources = [
   { label: '財政部｜各類所得扣繳率標準（非每月給付薪資預扣）', href: 'https://law-out.mof.gov.tw/LawContent.aspx?id=FL005962' },
   { label: '健保署｜補充保險費計算公式（費率 2.11%）', href: 'https://www.nhi.gov.tw/ch/cp-4516-74b0f-2613-1.html' },
-  { label: '健保署（115 年投保金額分級表）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+  { label: '健保署（116 年保險費負擔金額表，表頭標草案）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
 ];
 
 const faqs = [
@@ -105,7 +105,7 @@ const faqs = [
     },
     {
         q: "軍公教年終獎金幾個月？",
-        a: "原則 1.5 個月薪俸，115 年度於 2027/1/27 發放；另依考績加 0.5–1 個月，最高 2.5 個月。"
+        a: "原則 1.5 個月薪俸，115 年度於 2027/1/27 發放；另依考績加 0.5–1 個月，最高 2.5 個月。月薪俸 60,000 元年終 90,000 元免預扣；70,000 元年終 105,000 元預扣 5% 後入帳 99,750 元（補充保費另計）。"
     },
     {
         q: "2027 年 1 月發的年終算哪一年所得？",
@@ -157,7 +157,7 @@ const faqs = [
                 ))}
             </tbody>
         </table></div>
-        <p>上表假設今年沒有領過其他獎金；全年獎金要累計，領過三節或績效獎金的人，用上方計算機填「今年已領其他獎金」重算。雇主那邊 116 年每月多付多少，見<a href="/blog/2027-employer-labor-cost-minimum-wage-guide">2027 雇主成本試算</a>；自己的月薪實拿變化，用<a href="/tools/salary-calculator">薪資實拿計算機</a>的 116 年對照看。</p>
+        <p>上表假設今年沒有領過其他獎金；全年獎金要累計，領過三節或績效獎金的人，用上方計算機填「今年已領其他獎金」重算。軍公教 115 年度年終原則 1.5 個月薪俸、2027 年 1 月 27 日發放：月薪俸 60,000 元的人年終 90,000 元，未達 90,501 元起扣點、免預扣；月薪俸 70,000 元的人年終 105,000 元，達門檻預扣 5% 即 5,250 元，入帳 99,750 元（補充保費另看全年獎金是否逾投保金額 4 倍）。雇主那邊 116 年每月多付多少，見<a href="/blog/2027-employer-labor-cost-minimum-wage-guide">2027 雇主成本試算</a>；自己的月薪實拿變化，用<a href="/tools/salary-calculator">薪資實拿計算機</a>的 116 年對照看。</p>
 
         <DataFigure title="年終多領 1,000 元，入帳反而可能少 3,550 元" caption="單次年終剛跨過 90,501 元，雇主就要先預扣總額 5%；隔年報稅時多退少補。" source="以下只看預扣稅，補充保費另計。" items={[{label:'年終 90,000 元',value:90000,display:'實拿 90,000 元'},{label:'年終 90,500 元',value:90500,display:'實拿 90,500 元'},{label:'年終 90,501 元',value:85976,display:'實拿 85,976 元'},{label:'年終 100,000 元',value:95000,display:'實拿 95,000 元'}]} />
         <h2>年終入帳前，會先被扣哪兩筆？</h2>
@@ -273,7 +273,7 @@ const faqs = [
             </tbody>
         </table></div>
         <p>未滿一年的換算金額多半還沒到 90,501 元起扣點，發放時免預扣，但仍須併入當年度薪資所得申報。</p>
-        <p>想看更多：<a href="/blog/2026-year-end-bonus-how-many-months-guide">2026 年終獎金幾個月才正常？</a>對照各行業月數與實拿；<a href="/blog/2026-year-end-bonus-tax-withholding-guide">2026 年終獎金課稅怎麼算？</a>拆解扣繳 5% 門檻與常見誤區。</p>
+        <p>想看更多：<a href="/blog/2026-year-end-bonus-how-many-months-guide">年終獎金幾個月才正常？</a>對照各行業月數與實拿；<a href="/blog/2026-year-end-bonus-tax-withholding-guide">年終獎金課稅怎麼算？</a>拆解扣繳 5% 門檻與常見誤區。</p>
 
     </div>
 </ToolLayout>

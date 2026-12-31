@@ -24,7 +24,7 @@
           </button>
         </div>
         <p class="mt-2 text-xs text-ink-400">
-          成長津貼是行政院規劃，目標 2027/1/1 上路，經費已編入 116 年度總預算、待立法院審議；申請方式與首次撥款日尚未公告。切到現行制，就只算現在已經領得到的錢。
+          預設先算現在領得到的錢。成長津貼 2027 年 1 月 4 日起線上申請，經費待 116 年度總預算審議、先受理後撥款；切到 2027 規劃版看加上成長津貼差多少。
         </p>
       </div>
 
@@ -155,7 +155,7 @@
       <div class="border-l-2 border-[#A58436] pl-3 py-1 text-sm text-ink-600 font-medium flex gap-2 items-start">
         <span>👶</span>
         <span v-if="version === 'plan2027'">
-          成長津貼是規劃中的錢，還沒開始發：目標 2027/1/1 上路，要等立法院審完 116 年度總預算，申請方式也還沒公告。現在先按規劃方案算給你看，不要當成已經入帳。
+          成長津貼還沒入帳：2027 年 1 月 4 日起線上申請，要等立法院審完 116 年度總預算後撥款、追溯自 1 月。先按公布方案算給你看，不要當成已經入帳。
         </span>
         <span v-else>
           現行制只算現在已經領得到的錢：育兒津貼、托育補助、幼兒園月繳上限。想看 2027 規劃加了成長津貼差多少，切回「2027 規劃版」。
@@ -220,7 +220,7 @@
     <footer class="border-t border-[#E3DCCB] pt-4 text-xs text-ink-400">
       <p class="font-bold text-ink-500 mb-2">資料版本與說明</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-ink-400">
-        <div class="md:col-span-2">成長津貼：行政院「臺灣人口對策新戰略—家庭支持篇」（115/5/28 通過），目標 2027/1/1 上路、經費已編入 116 年度總預算待立法院審議，申請方式與首次撥款日尚未公告；專戶投資與保底細則未定，總額只算本金。</div>
+        <div class="md:col-span-2">成長津貼：衛福部 2026/12/31 公布 2027 年 1 月 4 日起線上申請，經費編入 116 年度總預算待立法院審議、先受理後撥款；專戶總額只算本金。</div>
         <div class="md:col-span-2">育兒津貼、托育補助、幼兒園月繳上限、生育補助補足 10 萬元皆為現行制（2026），金額以行政院、衛福部、國發會公告為準；地方加碼與生育津貼各縣市不同，另計。</div>
       </div>
     </footer>
@@ -231,7 +231,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { calcChildcareBenefit } from '../../utils/calculators/childcareBenefit';
 
-const version = ref('plan2027');
+const version = ref('current2026');
 const children = ref([
   { ageYears: 0, birthOrder: 1, care0to2: 'self', kindergarten: 'public' },
 ]);

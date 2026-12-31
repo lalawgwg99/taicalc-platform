@@ -70,8 +70,8 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     ],
   },
   electricity: {
-    version: 'ELECTRICITY-2026.12',
-    dataYear: '2026 年度',
+    version: 'ELECTRICITY-2027.01',
+    dataYear: '2027 年度（3 月底前電價不調整）',
     updatedAt: toolLastUpdated['/tools/electricity-calculator'],
     sources: [
       { label: '經濟部（2026-12-16 電價審議會決議：115 年下半年電價不調整）', href: 'https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=124874' },
@@ -103,8 +103,8 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     ],
   },
   childcareBenefit: {
-    version: 'CHILDCARE-BENEFIT-2026.12',
-    dataYear: '2026 現行制＋2027 規劃（成長津貼待預算審議）',
+    version: 'CHILDCARE-BENEFIT-2027.01',
+    dataYear: '現行制＋2027 成長津貼（1/4 起申請、待預算審議撥款）',
     updatedAt: toolLastUpdated['/tools/childcare-benefit-calculator'],
     sources: [
       { label: '行政院（人口對策新戰略—家庭支持篇：成長津貼、生育補足 10 萬、托育與就學費用）', href: 'https://www.ey.gov.tw/Page/5A8A0CB5B41DA11E/be12aa24-b1b9-40dc-8432-1f549a23bf02' },

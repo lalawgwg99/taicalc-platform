@@ -110,7 +110,7 @@
 
       <!-- 輸入 -->
       <div class="order-2 lg:order-1">
-        <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成你的租屋地點與家庭狀況。所得門檻與金額依國土管理署作業規定，2027 年新制已公告可先算。</p>
+        <p class="text-sm leading-relaxed text-ink-500">以下為範例數字，請改成你的租屋地點與家庭狀況。所得門檻與金額依國土管理署 116 年度公告，預設以 2027 年申請試算。</p>
 
         <section class="mt-6">
           <h3 class="calculator-section-title">先快篩：3 題判能不能領</h3>
@@ -258,7 +258,7 @@ const minorChildren = ref(0);
 const newbornAfter2026 = ref(false);
 const socialWeak = ref(false);
 const legalHousing = ref(true);
-const year = ref<2026 | 2027>(2026);
+const year = ref<2026 | 2027>(2027);
 const screenNoHouse = ref(true);
 const screenNoDuplicate = ref(true);
 const taxRate = ref(0.05);

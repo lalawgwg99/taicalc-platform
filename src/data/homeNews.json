@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "date": "2026-12-31",
+      "source": "中央廣播電臺",
+      "title": "兒少成長津貼 1 月 4 日起依尾數分流申請，每月 5,000 元先受理後撥款",
+      "tool": "/tools/childcare-benefit-calculator",
+      "toolLabel": "育兒補助總額試算",
+      "url": "https://www.rti.org.tw/news?uid=3&pid=1060782",
+      "why": "0 到 18 歲每月 5,000 元，1 月 4 日上午 10 時起依申請人身分證尾數分流線上申請、1 月 9 日起不分尾數，2027 年內申請追溯自 1 月。先算你家兩筆合計每月領多少。"
+    },
+    {
       "date": "2026-12-30",
       "source": "中央社",
       "title": "MyData 系統逾 45 萬戶資料恐被駭，官方開放查詢是否外洩",
@@ -17,16 +26,7 @@
       "toolLabel": "薪資實拿計算機",
       "url": "https://www.storm.mg/lifestyle/11196108",
       "why": "2027 年 1 月 1 日起就保上限 45,800 元提高到 50,600 元，月薪 5 萬實拿變 48,015 元。"
-    },
-    {
-      "date": "2026-12-28",
-      "source": "ETtoday 健康雲",
-      "title": "衛福部元旦新制：兒少成長津貼每月最高5,000元、健保投保下限升至30,900元",
-      "tool": "/tools/birth-benefits-calculator",
-      "toolLabel": "生育補助試算",
-      "url": "https://health.ettoday.net/news/3295725",
-      "why": "未滿 6 歲每月現金 5,000 元，6 至 18 歲現金 2,500 元加專戶 2,500 元；經費待總預算審議，首撥日以公告為準。"
     }
   ],
-  "updatedAt": "2026-12-31"
+  "updatedAt": "2027-01-01"
 }
