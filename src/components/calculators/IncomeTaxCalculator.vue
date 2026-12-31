@@ -193,14 +193,14 @@
     <div class="calc-result-col">
     <div class="receipt-card">
       <div class="receipt-head">
-        <p class="receipt-title">預估要繳的稅</p>
+        <p class="receipt-title">{{ totalTax < 0 ? '預估退稅' : '預估要繳的稅' }}</p>
         <span class="data-pill !px-2.5 !py-1 text-brand-700 bg-brand-50 border-brand-200">綜合所得稅</span>
       </div>
       <hr class="receipt-divider" />
       <div class="flex items-start justify-between mb-5">
         <div>
           <p class="stat-value-lg" aria-live="polite" :class="totalTax > 0 ? 'text-ink-700' : 'text-green-700'">
-            {{ totalTax > 0 ? '$' + fmt(totalTax) : '免稅 ✓' }}
+            {{ totalTax > 0 ? '$' + fmt(totalTax) : totalTax < 0 ? '退稅 $' + fmt(-totalTax) : '免稅 ✓' }}
           </p>
         </div>
         <button @click="copyResult"
@@ -216,7 +216,7 @@
 
       <!-- 判斷句＋假設（2026-12-21 設計課守則）：稅佔收入%、攤到每月，心算替客人做完 -->
       <div v-if="totalIncomeForDisplay > 0" class="border-t border-paper-300 pt-3 mb-4" :data-mobile-verdict="`稅佔 ${effectiveRate}%`">
-        <p class="text-[17px] leading-snug font-bold text-ink-800">全年收入 ${{ fmt(totalIncomeForDisplay) }}，稅佔 {{ effectiveRate }}%，攤到每月約 ${{ fmt(Math.round(totalTax / 12)) }}。</p>
+        <p class="text-[17px] leading-snug font-bold text-ink-800">全年收入 ${{ fmt(totalIncomeForDisplay) }}，{{ totalTax < 0 ? '股利可抵減超過應納稅額，預估退稅 $' + fmt(-totalTax) + '。' : '稅佔 ' + effectiveRate + '%，攤到每月約 $' + fmt(Math.round(totalTax / 12)) + '。' }}</p>
         <p class="text-[13px] text-ink-500 mt-1">假設：{{ filingStatus === 'married' ? '已婚合併申報' : '單身申報' }}、扶養 {{ dependents }} 人、{{ deductionType === 'standard' ? '標準' : '列舉' }}扣除。</p>
       </div>
 
@@ -292,8 +292,8 @@
           <span class="tabular-nums text-ink-700 whitespace-nowrap">+ ${{ fmt(dividendSeparateTax) }}</span>
         </div>
         <div class="flex justify-between items-center py-2 font-semibold">
-          <span class="text-ink-700">總共要繳的稅</span>
-          <span class="tabular-nums text-ink-800 whitespace-nowrap">${{ fmt(totalTax) }}</span>
+          <span class="text-ink-700">{{ totalTax < 0 ? '預估退稅' : '總共要繳的稅' }}</span>
+          <span class="tabular-nums text-ink-800 whitespace-nowrap">${{ fmt(Math.abs(totalTax)) }}</span>
         </div>
       </div>
 
@@ -316,8 +316,8 @@
           <p class="text-base font-bold text-ink-700">{{ effectiveRate }}%</p>
         </div>
         <div class="py-3 text-center">
-          <p class="text-ink-400 mb-0.5">平均每月繳</p>
-          <p class="text-base font-bold text-ink-700 tabular-nums whitespace-nowrap">${{ fmt(Math.round(totalTax / 12)) }}</p>
+          <p class="text-ink-400 mb-0.5">{{ totalTax < 0 ? '平均每月退' : '平均每月繳' }}</p>
+          <p class="text-base font-bold text-ink-700 tabular-nums whitespace-nowrap">${{ fmt(Math.abs(Math.round(totalTax / 12))) }}</p>
         </div>
         <div class="py-3 text-center">
           <p class="text-ink-400 mb-0.5">實拿比例</p>
@@ -522,7 +522,7 @@ const netTax = computed(() => taxResult.value.netTax);
 const isCurrentBracket = (bracket) => bracket === currentBracket.value && taxableIncome.value > 0;
 
 const copyResult = async () => {
-  const text = `TaiCalc 綜合所得稅試算結果\n── 2026 年度 ──\n全年所得：$${fmt(totalIncomeForDisplay.value)}\n應納稅額：$${fmt(totalTax.value)}\n有效稅率：${effectiveRate.value}%\n（以上為估算，詳見 taicalc.com）`;
+  const text = `TaiCalc 綜合所得稅試算結果\n── 2026 年度 ──\n全年所得：$${fmt(totalIncomeForDisplay.value)}\n${totalTax.value < 0 ? '預估退稅' : '應納稅額'}：$${fmt(Math.abs(totalTax.value))}\n有效稅率：${effectiveRate.value}%\n（以上為估算，詳見 taicalc.com）`;
 
   const ok = await copyTextWithFallback(text);
   if (ok) {

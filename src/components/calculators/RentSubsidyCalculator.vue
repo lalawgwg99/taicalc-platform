@@ -316,6 +316,8 @@ const result = computed(() => calculateRentSubsidy({
   newbornAfter2026: newbornAfter2026.value,
   socialWeak: socialWeak.value,
   legalHousing: legalHousing.value,
+  noOwnHouse: screenNoHouse.value,
+  noDuplicateSubsidy: screenNoDuplicate.value,
 }));
 
 const deductibleRent = computed(() => Math.min(180000, Math.max(0, num(monthlyRent.value) * 12 - result.value.annualSubsidy)));

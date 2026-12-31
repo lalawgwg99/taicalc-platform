@@ -332,7 +332,8 @@ export const calculateIncomeTax = (
       return Math.max(0, baseTax + Math.round(dividendIncome * SEPARATE_DIVIDEND_TAX_RATE));
     }
     const credit = Math.min(DIVIDEND_CREDIT_MAX, Math.round(dividendIncome * DIVIDEND_CREDIT_RATE));
-    return Math.max(0, baseTax - credit);
+    // 合併計稅：可抵減稅額超過應納稅額者應退還（所得稅法第 15 條），負值＝退稅，不夾 0
+    return baseTax - credit;
   };
 
   let taxMethod: TaxMethod = 'combined';

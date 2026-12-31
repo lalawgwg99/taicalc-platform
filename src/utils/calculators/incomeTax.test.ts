@@ -194,3 +194,11 @@ describe('incomeTax 排富與新制（2026-12-07 稽核修復）', () => {
     expect(r.countsClamped).toBe(true);
   });
 });
+
+describe('巡檢 2026-12-31：股利合併計稅退稅', () => {
+  it('薪資 60 萬＋股利 50 萬合併 → 可抵減超過應納稅額，退稅 8,880（所得稅法第 15 條）', () => {
+    const r = calculateIncomeTax({ ...base, salaryIncome: 600_000, dividendIncome: 500_000 });
+    expect(r.totalTax).toBe(-8_880);
+    expect(r.afterTaxIncome).toBe(1_108_880);
+  });
+});

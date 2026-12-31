@@ -172,10 +172,14 @@ export interface RentSubsidyInput {
   socialWeak?: boolean;
   // 合法住宅：有房屋稅籍（住家用稅率）或已保存登記且登記用途含住／套房／公寓／宿舍
   legalHousing: boolean;
+  // 快篩：家庭成員均無自有住宅（未傳視為符合，維持舊呼叫相容）
+  noOwnHouse?: boolean;
+  // 快篩：未同時領取其他住宅補貼（未傳視為符合）
+  noDuplicateSubsidy?: boolean;
 }
 
 export interface RentSubsidyReason {
-  code: 'age' | 'income' | 'rentCap' | 'legalHousing';
+  code: 'age' | 'income' | 'rentCap' | 'legalHousing' | 'ownHouse' | 'duplicateSubsidy';
   text: string;
 }
 
@@ -229,6 +233,8 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
   const rentCapOk = monthlyRent <= county.rentCap;
   const ageOk = applicantAge >= 18;
   const legalOk = Boolean(input.legalHousing);
+  const ownHouseOk = input.noOwnHouse !== false;
+  const duplicateOk = input.noDuplicateSubsidy !== false;
 
   const reasons: RentSubsidyReason[] = [];
   if (!ageOk) {
@@ -253,7 +259,20 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
     });
   }
 
-  const eligible = ageOk && incomeOk && rentCapOk && legalOk;
+  if (!ownHouseOk) {
+    reasons.push({
+      code: 'ownHouse',
+      text: '家庭成員持有自有住宅者不符合申請資格（須家庭成員均無自有住宅）。',
+    });
+  }
+  if (!duplicateOk) {
+    reasons.push({
+      code: 'duplicateSubsidy',
+      text: '已同時領取其他住宅補貼者不得重複申請本補貼。',
+    });
+  }
+
+  const eligible = ageOk && incomeOk && rentCapOk && legalOk && ownHouseOk && duplicateOk;
 
   // 級別（附表四）：第一級＝2 人以上含低收入戶，或 3 人以上含中低收入戶；
   // 第三級＝家庭成員 1 人、未滿 40 歲、未具經濟或社會弱勢身分；其餘第二級。

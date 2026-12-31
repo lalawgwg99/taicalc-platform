@@ -230,3 +230,18 @@ describe('116 年度（2027）', () => {
     expect(r.monthlySubsidy).toBeLessThanOrEqual(100);
   });
 });
+
+describe('巡檢 2026-12-31：快篩資格接判定', () => {
+  it('有自有住宅（noOwnHouse=false）→ 不符合、補助 0', () => {
+    const r = calculateRentSubsidy({ ...base, noOwnHouse: false });
+    expect(r.eligible).toBe(false);
+    expect(r.monthlySubsidy).toBe(0);
+    expect(r.reasons.some((x) => x.code === 'ownHouse')).toBe(true);
+  });
+  it('重複領其他住宅補貼（noDuplicateSubsidy=false）→ 不符合、補助 0', () => {
+    const r = calculateRentSubsidy({ ...base, noDuplicateSubsidy: false });
+    expect(r.eligible).toBe(false);
+    expect(r.monthlySubsidy).toBe(0);
+    expect(r.reasons.some((x) => x.code === 'duplicateSubsidy')).toBe(true);
+  });
+});
