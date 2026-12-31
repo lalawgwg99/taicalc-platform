@@ -28,8 +28,8 @@ describe('annualChecklist', () => {
     }
   });
 
-  it('不進 toolCatalog、工具數維持 41', () => {
-    expect(toolCatalog).toHaveLength(41);
+  it('不進 toolCatalog、工具數維持 42', () => {
+    expect(toolCatalog).toHaveLength(42);
     expect(toolCatalog.some((t) => t.href === '/annual-checklist')).toBe(false);
   });
 

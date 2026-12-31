@@ -1,0 +1,77 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = "個資外洩查詢與換證清單｜TaiCalc";
+const description = "MyData戶籍資料外洩官方查詢入口check.moda.gov.tw三步驟，查到外流後換身分證字號、健保卡、駕照、護照與銀行帳戶的順序、去哪辦、規費、帶什麼，一張清單勾選列印。本站不收身分證號、不代查。";
+const keywords = "個資外洩查詢,MyData外洩,戶籍資料外洩,check.moda.gov.tw,身分證字號變更,換身分證,換證清單,健保卡換發,駕照換發";
+const faqs = [
+ {q:"在哪裡查有沒有外洩？",a:"自己在瀏覽器輸入 check.moda.gov.tw，輸入身分證號、姓名、出生年月日，完成真人驗證按開始查詢。本站不收身分證號、不代查。"},
+ {q:"官方會傳簡訊或LINE通知嗎？",a:"不會。收到要你點連結查詢的簡訊、Email或LINE，先當詐騙，有疑問打165。"},
+ {q:"查到外流，換身分證字號要錢嗎？",a:"本次受影響者向戶籍地戶政事務所申請變更統一編號並換發身分證、戶口名簿，免收規費；帶身分證、相片（可沿用檔存相片）、戶口名簿。出發前先電話確認。"},
+ {q:"換了字號還要改哪些？",a:"健保卡、駕照、行照、護照、銀行與證券帳戶、保險、電信、勞健保與公司人事、稅務與地政等都要逐一更新，用本頁清單勾選。"},
+];
+const items = [
+ ["1","國民身分證（變更統一編號）","戶籍地戶政事務所","受影響者免規費","身分證、相片或沿用檔存相片、戶口名簿"],
+ ["2","戶口名簿","同上，一併換發","受影響者免規費","同上"],
+ ["3","健保卡","健保署服務中心、郵局、健保快易通App，或戶所聯辦","200元","新身分證、2吋照片"],
+ ["4","駕照（汽／機車）","監理所／站","每張200元","新身分證正本、1吋照片、舊駕照"],
+ ["5","行車執照","監理所／站或監理服務網","汽車200元、機車150元","新身分證、行照；強制險效期先確認"],
+ ["6","護照","外交部領事事務局或辦事處","14歲以上1,300元、未滿14歲900元","新身分證正本、照片2張、舊護照"],
+ ["7","銀行帳戶與信用卡","各開戶銀行（先電話問）","以各銀行公告為準","新身分證、存摺、印章"],
+ ["8","證券、基金、保險","各券商／保險公司","以各公司公告為準","新身分證、舊證件影本先問"],
+ ["9","電信門號","各電信門市或客服","以各電信公告為準","新身分證"],
+ ["10","公司人事、勞健保、勞退","公司人事單位","免規費","新身分證影本"],
+ ["11","自然人憑證、健保快易通、行動支付","憑證／App內重新綁定","以公告為準","新身分證、手機"],
+ ["12","稅務、地政、車輛、學校等登記","各主管機關先電話問","以公告為準","新身分證、相關文件"],
+];
+---
+<ToolLayout kicker="先去官方網站查，查到外流再照清單一項項換。" title={title} description={description} keywords={keywords} category="生活費用" faqs={faqs} lastUpdated="2026-12-31">
+ <section slot="tool" class="wrap">
+  <h2>官方查詢：3步驟</h2>
+  <ol>
+   <li>自己輸入網址 <a href="https://check.moda.gov.tw" target="_blank" rel="noopener"><strong>check.moda.gov.tw</strong></a>，不要點別人傳來的連結。</li>
+   <li>輸入身分證號、姓名、出生年月日（民國年），逐字核對。</li>
+   <li>完成真人驗證，按「開始查詢」。</li>
+  </ol>
+  <p class="warn"><strong>防詐騙：</strong>官方不會用簡訊、Email、LINE通知你。查詢只要上面3項；要你填信用卡號、網銀密碼、簡訊驗證碼的頁面立刻關掉。有疑問打165，MyData客服0800-009-868。</p>
+  <p>本站不收身分證號、不代查、不存個資。家人各自查。</p>
+
+  <h2>換證清單：勾選後列印或複製</h2>
+  <p id="progress">已勾 0／{items.length}</p>
+  <div id="list">
+   {items.map(([n,name,where,fee,bring]) => (
+    <label class="item"><input type="checkbox" data-name={`${n}. ${name}｜${where}｜${fee}｜帶：${bring}`} />
+     <span><strong>{n}. {name}</strong><br/>去哪：{where}<br/>規費：{fee}<br/>帶什麼：{bring}</span>
+    </label>
+   ))}
+  </div>
+  <div class="btns">
+   <button id="copy" type="button">複製清單</button>
+   <button id="print" type="button">列印清單</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <p class="note">順序：先換身分證字號，再辦其他證件與帳戶。規費查核於2026-12-31，實際以各機關公告為準；出發前先電話確認要帶什麼，少跑一趟。</p>
+<script is:inline>
+ const boxes=[...document.querySelectorAll('#list input')];
+ const prog=document.getElementById('progress');
+ const upd=()=>prog.textContent=`已勾 ${boxes.filter(b=>b.checked).length}／${boxes.length}`;
+ boxes.forEach(b=>b.addEventListener('change',upd));
+ document.getElementById('print').onclick=()=>window.print();
+ document.getElementById('copy').onclick=async()=>{
+  const text='換證清單（先換身分證字號）\n'+boxes.map(b=>`${b.checked?'☑':'☐'} ${b.dataset.name}`).join('\n');
+  try{await navigator.clipboard.writeText(text);document.getElementById('msg').textContent='已複製，貼到 LINE 或記事本就可以。';}
+  catch{document.getElementById('msg').textContent=text;}
+ };
+</script>
+ </section>
+</ToolLayout>
+<style>
+ .wrap{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:16px;line-height:1.7}
+ h2{font-size:26px;margin:28px 0 12px}
+ .warn{border-left:4px solid #b42318;padding:8px 12px;background:rgba(180,35,24,.06)}
+ .item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #ddd;min-height:44px;align-items:flex-start;cursor:pointer}
+ .item input{width:24px;height:24px;flex:none;margin-top:4px}
+ .btns{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap}
+ button{min-height:44px;padding:10px 20px;font-size:16px;cursor:pointer}
+ .note{color:#555}
+ @media print{.btns,#msg{display:none}}
+</style>

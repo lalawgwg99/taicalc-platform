@@ -12,9 +12,9 @@ describe('buildLlmsTxt', () => {
     '2026-12-18',
   );
 
-  it('41 支工具全列、每支都有直達連結', () => {
-    expect(toolCatalog.length).toBe(41);
-    expect(txt).toContain('共 41 支');
+  it('42 支工具全列、每支都有直達連結', () => {
+    expect(toolCatalog.length).toBe(42);
+    expect(txt).toContain('共 42 支');
     for (const tool of toolCatalog) {
       expect(txt, tool.href).toContain(`https://taicalc.com${tool.href})`);
     }

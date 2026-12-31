@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { getRelatedTools, relatedToolsMap, toolCatalog } from './toolCatalog';
 
-// 「順便一起算」逐支對題（2026-12-25）：41 支各配 4 支，不推自己、連結都存在。
+// 「順便一起算」逐支對題（2026-12-25）：42 支各配 4 支，不推自己、連結都存在。
 // 已知錯題釘死：care 不推育兒、股票/ETF 不推信貸、租屋補助不推房貸/買車。
 describe('related tools 逐支對題', () => {
-  it('41 支都有配對表、每支 4 個真工具且不含自己', () => {
+  it('42 支都有配對表、每支 4 個真工具且不含自己', () => {
     const hrefs = new Set(toolCatalog.map((tool) => tool.href));
     expect(Object.keys(relatedToolsMap)).toHaveLength(toolCatalog.length);
     for (const tool of toolCatalog) {

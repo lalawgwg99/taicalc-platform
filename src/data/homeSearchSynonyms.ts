@@ -12,6 +12,7 @@ export interface HomeSearchSynonym {
 }
 
 export const homeSearchSynonyms: HomeSearchSynonym[] = [
+  { keywords: ['個資外洩','外洩查詢','MyData','換身分證','換證'], hrefs: ['/tools/id-leak-checklist'] },
   { keywords: ['薪水', '月薪', '實拿', '扣完剩多少'], hrefs: ['/tools/salary-calculator'] },
   { keywords: ['冷氣', '冷氣電費', '幾坪'], hrefs: ['/tools/aircon-sizing-calculator', '/tools/electricity-calculator'] },
   { keywords: ['卡債', '欠卡費', '債務', '還不出來'], hrefs: ['/tools/debt-consolidation-calculator'] },

@@ -107,6 +107,17 @@ export const toolCatalog: ToolCatalogItem[] = [
     tags: ['分帳', '分帳計算機', '分錢', '分錢計算機', 'AA制', '聚餐拆帳', '旅遊分帳'],
   },
   {
+    href: '/tools/id-leak-checklist',
+    label: '個資外洩查詢與換證清單',
+    desc: '官方查詢入口三步驟，換證順序規費帶什麼勾選列印',
+    category: '生活費用',
+    audience: ['上班族', '退休族'],
+    scenario: '查戶籍資料有沒有外洩、換身分證字號前',
+    cta: '查官方入口與換證清單',
+    icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    tags: ['個資外洩查詢','MyData外洩','戶籍資料外洩','身分證字號變更','換證清單','check.moda.gov.tw'],
+  },
+  {
     href: '/tools/delivery-income-calculator',
     label: '外送收入計算 (Foodpanda / UberEats)',
     desc: '跑單收入扣成本，實拿與淨時薪',
@@ -499,7 +510,7 @@ export const homeToolGroups: HomeToolGroup[] = [
   { title: '買房租屋與車', desc: '房貸、房屋稅、租屋補助、養車成本', icon: 'house', slug: 'housing', hrefs: ['/tools/mortgage-calculator', '/tools/house-tax-calculator', '/tools/real-estate-gains-tax-calculator', '/tools/rent-subsidy-calculator', '/tools/car-cost-calculator'], extraLinks: [{ href: '/tools/mortgage-calculator?tab=owncost', label: '買房持有成本', desc: '房貸加房屋稅、地價稅、管理費，每月養房多少' }] },
   { title: '存錢投資與還債', desc: '股票、ETF、長期投資、信貸學貸', icon: 'invest', slug: 'money', hrefs: ['/tools/stock-calculator', '/tools/etf-dividend-calculator', '/tools/long-term-investing-calculator', '/tools/personal-loan-calculator', '/tools/debt-consolidation-calculator', '/tools/debt-snowball-avalanche-calculator', '/tools/student-loan-calculator'] },
   { title: '家庭照顧', desc: '育兒補助、留停津貼、長照費用', icon: 'family', slug: 'family', hrefs: ['/tools/birth-benefits-calculator', '/tools/childcare-benefit-calculator', '/tools/parental-benefit-calculator', '/tools/parental-leave-benefit-calculator', '/care/foreign-caregiver', '/care/institution-subsidy', '/care/home-vs-institution'] },
-  { title: '生活費用', desc: '電費、水費、分帳、冷氣選購', icon: 'rent', slug: 'life', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/aircon-sizing-calculator', '/tools/overseas-card-calculator'] },
+  { title: '生活費用', desc: '電費、水費、分帳、冷氣選購', icon: 'rent', slug: 'life', hrefs: ['/tools/electricity-calculator', '/tools/water-bill-calculator', '/tools/split-calculator', '/tools/aircon-sizing-calculator', '/tools/id-leak-checklist', '/tools/overseas-card-calculator'] },
 ];
 
 /**
@@ -551,6 +562,7 @@ export const relatedToolsMap: Record<string, string[]> = {
   '/care/foreign-caregiver': ['/care/home-vs-institution', '/care/institution-subsidy', '/tools/split-calculator', '/tools/insurance-calculator'],
   '/care/institution-subsidy': ['/care/home-vs-institution', '/care/foreign-caregiver', '/tools/split-calculator', '/tools/retirement-combined-calculator'],
   '/care/home-vs-institution': ['/care/institution-subsidy', '/care/foreign-caregiver', '/tools/split-calculator', '/tools/insurance-calculator'],
+  '/tools/id-leak-checklist': ['/tools/salary-calculator', '/tools/insurance-calculator', '/tools/income-tax-calculator', '/tools/split-calculator'],
 };
 
 export const getRelatedTools = (currentHref: string, limit = 4): ToolCatalogItem[] => {
@@ -750,6 +762,10 @@ export const nextSteps: Record<string, NextStep> = {
   '/care/institution-subsidy': {
     href: '/tools/split-calculator',
     text: '補助缺口算出來了，兄弟姊妹一起出錢的話，每人分多少先講好。',
+  },
+  '/tools/id-leak-checklist': {
+    href: '/tools/insurance-calculator',
+    text: '證件換完了，勞健保自付多少順便對一次。',
   },
   // 終點（不顯示下一步）：/tools/retirement-planning、/tools/debt-snowball-avalanche-calculator
 };
