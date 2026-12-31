@@ -2,21 +2,21 @@
   "items": [
     {
       "date": "2026-12-30",
+      "source": "中央社",
+      "title": "MyData 系統逾 45 萬戶資料恐被駭，官方開放查詢是否外洩",
+      "tool": "/tools/id-leak-checklist",
+      "toolLabel": "外洩查詢與換證清單",
+      "url": "https://www.cna.com.tw/news/afe/202612300074.aspx",
+      "why": "45 萬 8,986 戶戶籍資料可能外流，不含銀行與信用卡。先查你有沒有中，查到有再照清單換證。"
+    },
+    {
+      "date": "2026-12-30",
       "source": "風傳媒",
       "title": "就保投保薪資上限 50,600 元正式發布，2027 年 1 月 1 日起月薪逾 48,200 元每月多扣 9 元",
       "tool": "/tools/salary-calculator",
       "toolLabel": "薪資實拿計算機",
       "url": "https://www.storm.mg/lifestyle/11196108",
       "why": "2027 年 1 月 1 日起就保上限 45,800 元提高到 50,600 元，月薪 5 萬實拿變 48,015 元。"
-    },
-    {
-      "date": "2026-12-29",
-      "source": "中央社",
-      "title": "中研院調查：通膨預期升溫，逾 6 成看 1 年後 CPI 漲幅逾 2%",
-      "tool": "/tools/salary-calculator",
-      "toolLabel": "薪資實拿計算機",
-      "url": "https://www.cna.com.tw/news/afe/202612290169.aspx",
-      "why": "CPI 年增率 11 月達 2.53%，逾 6 成預期 1 年後漲幅逾 2%。"
     },
     {
       "date": "2026-12-28",

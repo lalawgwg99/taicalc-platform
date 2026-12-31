@@ -8,9 +8,13 @@ const title = "TaiCalc 專欄｜財務 · 稅務 · 退休規劃";
 const description = "TaiCalc 財經專欄，提供薪資稅務、買房規劃、FIRE 退休等實用攻略。";
 
 // 預設熱門在前（GA 流量排序，見 src/data/blogHot.ts），其餘依日期新到舊；可切「最新」。
+// 置頂：時效事件文不管熱門/最新都排第一，事件過了把 slug 清空即可。
+const PINNED_SLUG = '2026-mydata-id-leak-check-guide';
 const posts = (await getCollection('blog'))
     .filter((post) => !post.data.unlisted)
     .sort((a, b) => {
+        if (a.id === PINNED_SLUG) return -1;
+        if (b.id === PINNED_SLUG) return 1;
         const rankDiff = blogHotRank(a.id) - blogHotRank(b.id);
         if (rankDiff !== 0) return rankDiff;
         return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
@@ -23,6 +27,8 @@ for (const post of posts) {
 }
 const categories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
 const hotPosts = posts.filter((p) => blogHotRank(p.id) !== Number.MAX_SAFE_INTEGER).slice(0, 5);
+const pinnedPost = posts.find((p) => p.id === PINNED_SLUG);
+const hotCards = pinnedPost ? [pinnedPost, ...hotPosts].slice(0, 3) : hotPosts.slice(0, 3);
 
 // 縮圖大數字：與封面產生器同一套抓法（金額 > 百分比 > 週/月 > 年份）
 const keyNumber = (t: string): string => {
@@ -129,7 +135,7 @@ const searchSvg = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
 
             <!-- 手機熱門大封面橫滑 -->
             <div class="blog-hot-cards" id="blog-hot-cards" aria-label="熱門文章">
-                {hotPosts.slice(0, 3).map((post) => (
+                {hotCards.map((post) => (
                     <a href={`/blog/${post.id}`} class="blog-hot-card" aria-label={post.data.title}>
                         {SHOW_BLOG_COVERS && (
                             <img src={blogCoverPath(post.id)} alt="" width="1200" height="630" loading="eager" decoding="async" />
@@ -156,13 +162,14 @@ const searchSvg = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
                            data-search-text={searchText}
                            data-blog-date={post.data.date}
                            data-blog-hot={blogHotRank(post.id)}
+                           data-blog-pinned={post.id === PINNED_SLUG ? '1' : undefined}
                            class="blog-story group">
                             <span class="blog-thumb" style={`background:${catHex[cat] ?? '#57534E'}`} aria-hidden="true">
                                 <strong>{keyNumber(post.data.title)}</strong>
                                 <small>{cat}</small>
                             </span>
                             <span class="blog-story-body">
-                                <span class="blog-story-meta">{cat} · {post.data.date}</span>
+                                <span class="blog-story-meta">{post.id === PINNED_SLUG ? '置頂 · ' : ''}{cat} · {post.data.date}</span>
                                 <h2>{post.data.title}</h2>
                                 {post.data.excerpt && <p>{post.data.excerpt}</p>}
                             </span>
@@ -413,6 +420,8 @@ sortBtns.forEach((btn) => {
         if (!listEl) return;
         const mode = btn.dataset.blogSort;
         const sorted = [...items].sort((a, b) => {
+            const pinDiff = Number(b.dataset.blogPinned || 0) - Number(a.dataset.blogPinned || 0);
+            if (pinDiff !== 0) return pinDiff;
             if (mode === 'latest') return (b.dataset.blogDate || '').localeCompare(a.dataset.blogDate || '');
             const rankDiff = Number(a.dataset.blogHot) - Number(b.dataset.blogHot);
             return rankDiff !== 0 ? rankDiff : (b.dataset.blogDate || '').localeCompare(a.dataset.blogDate || '');
