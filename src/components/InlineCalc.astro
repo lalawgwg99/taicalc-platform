@@ -9,10 +9,11 @@
 // （每工作階段每種類型一次），參數帶 inline_calc_type，page_path 由
 // Layout 的 taicalcTrackEvent 自動帶入，可分出每篇文章的試算完成數。
 import {
-  HEALTH_INSURANCE_GRADES,
+  HEALTH_INSURANCE_GRADES_2026,
   HEALTH_INSURANCE_GRADES_2027_DRAFT,
+  EMPLOYMENT_INSURANCE_GRADES,
   SUPPLEMENTARY_HEALTH_RATE,
-  LABOR_INSURANCE_GRADES,
+  LABOR_INSURANCE_GRADES_2026,
   LABOR_INSURANCE_GRADES_2027,
   calcSplitLaborPremium,
 } from '../data/calculators/taiwanInsurance';
@@ -67,7 +68,7 @@ const REGISTRY: Record<string, {
     toolHref: '/tools/insurance-calculator?salary=30000',
     toolLabel: '連勞保一起算完整版 →',
     saveName: '2027 勞健保實拿試算（文章內嵌）',
-    note: '同月薪比較：勞保 2027 年費率 13%（普通事故 12%＋就保 1%）、勞工自付 20%，勞保分級表已公告；就保投保上限 50,600 元為草案、本試算未含入（照案實施月薪逾 48,200 元再少 9 元），正式發布後更新；健保依健保署 116 年負擔金額表（表頭標草案，第 1 級 30,900 元本人 479 元），正式公告後核對，費率 5.17%、本人負擔 30%，不含眷屬與勞退自提。領最低工資者 2027 年月薪本身先漲到 30,900 元，不在此差額內。',
+    note: '同月薪比較：勞保 2027 年費率 13%（普通事故 12%＋就保 1%）、勞工自付 20%，勞保分級表已公告；就保投保上限 50,600 元已正式發布、本試算已含入；健保依健保署 116 年負擔金額表（表頭標草案，第 1 級 30,900 元本人 479 元），正式公告後核對，費率 5.17%、本人負擔 30%，不含眷屬與勞退自提。領最低工資者 2027 年月薪本身先漲到 30,900 元，不在此差額內。',
   },
   'nhi-premium': {
     title: '先算你自己的：本人健保費每月多少',
@@ -354,15 +355,15 @@ const REGISTRY: Record<string, {
   },
   'delivery-union-insurance': {
     title: '先算你自己的：掛工會每月繳多少',
-    hint: '填你的月投保薪資（最低級距 29,500 元、最高 45,800 元），馬上看勞保加職災加健保每月自付多少，不用跳頁。',
+    hint: '填你的月投保薪資（最低級距 30,900 元、最高 45,800 元），馬上看勞保加職災加健保每月自付多少，不用跳頁。',
     inputLabel: '月投保薪資',
     unit: '元',
-    defaultValue: 29500,
+    defaultValue: 30900,
     step: '100',
     toolHref: '/tools/delivery-income-calculator',
     toolLabel: '把保費填進成本算入袋 →',
     saveName: '外送員工會勞健保試算（文章內嵌）',
-    note: '2026 年費率：勞保普通事故 11.5%、健保 5.17%，工會會員自付 60%；職災以郵政及遞送服務業 0.13% 加上下班災害 0.07% 合計 0.20% 試算，實際依工會申報行業別。投保薪資按實際收入申報級距，高薪低報違法；2027 年最低級距與勞保費率調升後每月約多 235 元，見本文表 3。實際金額以勞保局、健保署費額表為準。',
+    note: '2027 年費率：勞保普通事故 12%、健保 5.17%，工會會員自付 60%；職災以郵政及遞送服務業 0.13% 加上下班災害 0.07% 合計 0.20% 試算，實際依工會申報行業別。最低級距 30,900 元每月自付約 3,221 元。實際金額以勞保局、健保署費額表為準。',
   },
   'elderly-nhi-free': {
     title: '先算你家的：補助後長輩每月還繳多少',
@@ -435,17 +436,17 @@ const initialToolHref =
 let resultMain = '';
 let resultSub = '';
 if (type === 'nhi-2027') {
-  const h26 = gradeOf(start, HEALTH_INSURANCE_GRADES);
+  const h26 = gradeOf(start, HEALTH_INSURANCE_GRADES_2026);
   const h27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
-  const l26 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES), 0.2, 0.115);
-  const l27 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES_2027), 0.2, 0.12);
+  const l26 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES_2026), 0.2, 0.115);
+  const l27 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES_2027), 0.2, 0.12, gradeOf(start, EMPLOYMENT_INSURANCE_GRADES));
   const total26 = l26 + premium(h26);
   const total27 = l27 + premium(h27);
   const diff = total27 - total26;
   resultMain = diff === 0 ? '實拿每月不變' : `實拿每月${diff > 0 ? '少' : '多'} ${Math.abs(diff).toLocaleString('zh-TW')} 元`;
   resultSub = `勞保自付 ${l26.toLocaleString('zh-TW')} → ${l27.toLocaleString('zh-TW')} 元、本人健保費 ${premium(h26).toLocaleString('zh-TW')} → ${premium(h27).toLocaleString('zh-TW')} 元，合計每月扣 ${total26.toLocaleString('zh-TW')} → ${total27.toLocaleString('zh-TW')} 元`;
 } else if (type === 'nhi-premium') {
-  const g26 = gradeOf(start, HEALTH_INSURANCE_GRADES);
+  const g26 = gradeOf(start, HEALTH_INSURANCE_GRADES_2026);
   const g27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
   const ha = premium(g26);
   const hb = premium(g27);
@@ -637,8 +638,8 @@ else if (type === 'foreign-caregiver') {
   resultMain = `夏月電費 ${summary.totalCost.toLocaleString('zh-TW')} 元`;
   resultSub = `每月 ${kwh.toLocaleString('zh-TW')} 度，比每月 300 度（${ref300.toLocaleString('zh-TW')} 元）${diff > 0 ? `多 ${diff.toLocaleString('zh-TW')} 元` : diff < 0 ? `少 ${Math.abs(diff).toLocaleString('zh-TW')} 元` : '一樣多'}${summary.minimumChargeApplied > 0 ? '；未達每月最低收費 100 元，按 100 元計' : ''}`;
 } else if (type === 'delivery-union-insurance') {
-  const insured = Math.min(45800, Math.max(29500, start));
-  const labor = Math.round(insured * 0.115 * 0.6);
+  const insured = Math.min(45800, Math.max(30900, start));
+  const labor = Math.round(insured * 0.12 * 0.6);
   const occ = Math.round(insured * 0.002 * 0.6);
   const nhi = Math.round(insured * 0.0517 * 0.6);
   resultMain = `每月自付約 ${(labor + occ + nhi).toLocaleString('zh-TW')} 元`;
@@ -652,7 +653,7 @@ else if (type === 'foreign-caregiver') {
   resultMain = remain > 0 ? `補助後每位每月還繳 ${remain.toLocaleString('zh-TW')} 元` : '補助後每位每月不用繳';
   resultSub = `投保金額 ${insured.toLocaleString('zh-TW')} 元：每位每月保費 ${premium.toLocaleString('zh-TW')} 元，補助 ${subsidy.toLocaleString('zh-TW')} 元（上限 826 元）；${persons} 位一年約省 ${(subsidy * persons * 12).toLocaleString('zh-TW')} 元`;
 } else if (type === 'parental-leave-80') {
-  const insured = Math.min(45800, Math.max(0, start));
+  const insured = Math.min(50600, Math.max(0, start));
   const monthly = Math.round(insured * 0.8);
   resultMain = `每月約領 ${monthly.toLocaleString('zh-TW')} 元`;
   resultSub = `平均月投保薪資 ${insured.toLocaleString('zh-TW')} 元 × 80%，一人領滿 6 個月共 ${(monthly * 6).toLocaleString('zh-TW')} 元；按日申請約每天 ${Math.round(monthly / 30).toLocaleString('zh-TW')} 元`;
@@ -667,9 +668,10 @@ else if (type === 'foreign-caregiver') {
     ? `年薪 ${salary.toLocaleString('zh-TW')} 元先扣 ${deduction.toLocaleString('zh-TW')} 元（免稅額 ${EXEMPTION_PER_PERSON.toLocaleString('zh-TW')} 元＋標準扣除額 ${STANDARD_DEDUCTION_SINGLE.toLocaleString('zh-TW')} 元＋薪資扣除 ${SALARY_SPECIAL_MAX.toLocaleString('zh-TW')} 元），課稅所得 ${taxable.toLocaleString('zh-TW')} 元，適用稅率 ${Math.round(getIncomeTaxBracket(taxable).rate * 100)}%`
     : `年薪 ${salary.toLocaleString('zh-TW')} 元先扣 ${deduction.toLocaleString('zh-TW')} 元後課稅所得 0 元，不用繳所得稅`;
 }
-const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES);
+const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES_2026);
 const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
-const laborGrades26 = JSON.stringify(LABOR_INSURANCE_GRADES);
+const laborGrades26 = JSON.stringify(LABOR_INSURANCE_GRADES_2026);
+const employmentGrades27 = JSON.stringify(EMPLOYMENT_INSURANCE_GRADES);
 const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
 import { PENSION_GRADES } from '../utils/calculators/pensionGrade';
 const pensionGrades = JSON.stringify(PENSION_GRADES);
@@ -678,7 +680,7 @@ const taxBrackets = JSON.stringify(TAX_BRACKETS.map((bracket) => ({ max: Number.
 const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_SINGLE, SALARY_SPECIAL_MAX]);
 ---
 
-<section class="inline-calc" data-inline-calc={type} data-freq={type === 'etf-dividend' ? etfFreq : undefined} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-pension-grades={pensionGrades} data-withhold-threshold={type === 'year-end-bonus' ? WITHHOLD_THRESHOLD : undefined} data-withhold-rate={type === 'year-end-bonus' ? WITHHOLD_RATE : undefined} data-summer-rates={type === 'electricity' ? summerRates : undefined} data-min-charge={type === 'electricity' ? MINIMUM_MONTHLY_CHARGE : undefined} data-tax-brackets={type === 'income-tax' ? taxBrackets : undefined} data-income-tax-parts={type === 'income-tax' ? incomeTaxParts : undefined} aria-label={cfg.title}>
+<section class="inline-calc" data-inline-calc={type} data-freq={type === 'etf-dividend' ? etfFreq : undefined} data-save-name={cfg.saveName} data-tool-href={initialToolHref} data-grades26={grades26} data-grades27={grades27} data-supp-rate={SUPPLEMENTARY_HEALTH_RATE} data-labor26={laborGrades26} data-labor27={laborGrades27} data-employment27={employmentGrades27} data-pension-grades={pensionGrades} data-withhold-threshold={type === 'year-end-bonus' ? WITHHOLD_THRESHOLD : undefined} data-withhold-rate={type === 'year-end-bonus' ? WITHHOLD_RATE : undefined} data-summer-rates={type === 'electricity' ? summerRates : undefined} data-min-charge={type === 'electricity' ? MINIMUM_MONTHLY_CHARGE : undefined} data-tax-brackets={type === 'income-tax' ? taxBrackets : undefined} data-income-tax-parts={type === 'income-tax' ? incomeTaxParts : undefined} aria-label={cfg.title}>
   <h2 class="inline-calc-title">{cfg.title}</h2>
   <p class="inline-calc-hint">{hint}</p>
   {type === 'child-allowance' ? (
@@ -833,9 +835,10 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
         var g27 = JSON.parse(root.getAttribute('data-grades27'));
         var lg26 = JSON.parse(root.getAttribute('data-labor26'));
         var lg27 = JSON.parse(root.getAttribute('data-labor27'));
+        var eg27 = JSON.parse(root.getAttribute('data-employment27'));
         var gradeOf = function (s, t) { for (var i = 0; i < t.length; i++) if (t[i] >= s) return t[i]; return t[t.length - 1]; };
         var premium = function (g) { return Math.round(g * 0.0517 * 0.3); };
-        var labor = function (g, ordinary) { return Math.round(g * ordinary * 0.2) + Math.round(g * 0.01 * 0.2); };
+        var labor = function (g, ordinary, eg) { return Math.round(g * ordinary * 0.2) + Math.round((eg || g) * 0.01 * 0.2); };
         var input = root.querySelector('.inline-calc-input');
         input.addEventListener('input', function () {
           var salary = Math.min(100000000, Math.max(0, Number(input.value) || 0));
@@ -848,7 +851,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
             return;
           }
           var ha = premium(gradeOf(salary, g26)), hb = premium(gradeOf(salary, g27));
-          var la = labor(gradeOf(salary, lg26), 0.115), lb = labor(gradeOf(salary, lg27), 0.12);
+          var la = labor(gradeOf(salary, lg26), 0.115), lb = labor(gradeOf(salary, lg27), 0.12, gradeOf(salary, eg27));
           var diff = (lb + hb) - (la + ha);
           main.textContent = diff === 0 ? '實拿每月不變' : '實拿每月' + (diff > 0 ? '少' : '多') + ' ' + fmt(Math.abs(diff)) + ' 元';
           sub.textContent = '勞保自付 ' + fmt(la) + ' → ' + fmt(lb) + ' 元、本人健保費 ' + fmt(ha) + ' → ' + fmt(hb) + ' 元，合計每月扣 ' + fmt(la + ha) + ' → ' + fmt(lb + hb) + ' 元';
@@ -1308,8 +1311,8 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
         var updateHot = function () {
           var v = Math.max(0, Number(String(hotInput.value).replace(/,/g, '')) || 0);
           if (type === 'delivery-union-insurance') {
-            var insured = Math.min(45800, Math.max(29500, v));
-            var labor = Math.round(insured * 0.115 * 0.6);
+            var insured = Math.min(45800, Math.max(30900, v));
+            var labor = Math.round(insured * 0.12 * 0.6);
             var occ = Math.round(insured * 0.002 * 0.6);
             var nhi = Math.round(insured * 0.0517 * 0.6);
             main.textContent = '每月自付約 ' + fmt(labor + occ + nhi) + ' 元';
@@ -1323,7 +1326,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
             main.textContent = remain > 0 ? '補助後每位每月還繳 ' + fmt(remain) + ' 元' : '補助後每位每月不用繳';
             sub.textContent = '投保金額 ' + fmt(insuredAmt) + ' 元：每位每月保費 ' + fmt(premium) + ' 元，補助 ' + fmt(subsidy) + ' 元（上限 826 元）；' + persons + ' 位一年約省 ' + fmt(subsidy * persons * 12) + ' 元';
           } else {
-            var insured2 = Math.min(45800, v);
+            var insured2 = Math.min(50600, v);
             var monthly = Math.round(insured2 * 0.8);
             main.textContent = '每月約領 ' + fmt(monthly) + ' 元';
             sub.textContent = '平均月投保薪資 ' + fmt(insured2) + ' 元 × 80%，一人領滿 6 個月共 ' + fmt(monthly * 6) + ' 元；按日申請約每天 ' + fmt(Math.round(monthly / 30)) + ' 元';

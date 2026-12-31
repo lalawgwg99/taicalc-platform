@@ -95,10 +95,10 @@ describe('real-world calculator scenarios', () => {
           "totalTax": 26800,
         },
         "insurance": {
-          "employerTotal": 9493,
+          "employerTotal": 9686,
           "healthBracket": 50600,
           "laborBracket": 45800,
-          "workerTotal": 1930,
+          "workerTotal": 1985,
         },
         "mortgage": {
           "afterGracePay": 36962,
@@ -108,11 +108,11 @@ describe('real-world calculator scenarios', () => {
         },
         "salary": {
           "annualSalaryIncome": 600000,
-          "employerCost": 9493,
+          "employerCost": 9686,
           "health": 785,
-          "labor": 1145,
-          "monthlyNet": 48070,
-          "yearlyNet": 576840,
+          "labor": 1200,
+          "monthlyNet": 48015,
+          "yearlyNet": 576180,
         },
       }
     `);

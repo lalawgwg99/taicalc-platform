@@ -44,23 +44,23 @@ describe('育嬰留職停薪津貼', () => {
     expect(r.self.monthlyTotal).toBe(32_080);
   });
 
-  it('月薪超過上限：60,000 → 按就保上限 45,800 計算並標示 capped', () => {
+  it('月薪超過上限：60,000 → 按就保上限 50,600 計算並標示 capped', () => {
     const resolved = resolveAverageInsuredSalary({ mode: 'salary', salary: 60_000 });
-    expect(resolved.grade).toBe(45_800);
+    expect(resolved.grade).toBe(50_600);
     expect(resolved.capped).toBe(true);
     const r = calculateParentalLeaveBenefit({ self: { averageSalary: resolved.averageSalary, months: 6 } });
-    expect(r.self.monthlyTotal).toBe(36_640);
+    expect(r.self.monthlyTotal).toBe(40_480);
   });
 
-  it('月薪低於最低級距：25,000 → 按最低級距 29,500 並標示 floored', () => {
+  it('月薪低於最低級距：25,000 → 按最低級距 30,900 並標示 floored', () => {
     const resolved = resolveAverageInsuredSalary({ mode: 'salary', salary: 25_000 });
-    expect(resolved.grade).toBe(29_500);
+    expect(resolved.grade).toBe(30_900);
     expect(resolved.floored).toBe(true);
   });
 
-  it('直接輸入平均月投保薪資：超過上限按 45,800、小數四捨五入至元', () => {
+  it('直接輸入平均月投保薪資：超過上限按 50,600、小數四捨五入至元', () => {
     const over = resolveAverageInsuredSalary({ mode: 'average', averageSalary: 52_000 });
-    expect(over.averageSalary).toBe(45_800);
+    expect(over.averageSalary).toBe(50_600);
     expect(over.capped).toBe(true);
     // 36,300.5 元以下四捨五入 → 36,301
     const frac = resolveAverageInsuredSalary({ mode: 'average', averageSalary: 36_300.5 });
@@ -94,7 +94,7 @@ describe('育嬰留職停薪津貼', () => {
     expect(r.combinedTotal).toBe(394_080);
   });
 
-  it('2027 新制 6+3 預估：雙親各 9 個月合計 591,120（尚未生效，僅預估）', () => {
+  it('2027 新制 6+3：雙親各 9 個月合計 591,120（2027-01-01 施行）', () => {
     // 本人 36,640 × 9＝329,760（多領 3 個月＝109,920）；配偶 29,040 × 9＝261,360（多領 87,120）；合計 591,120
     const r = calculateParentalLeaveBenefit({
       self: { averageSalary: 45_800, months: 6 },
@@ -112,8 +112,8 @@ describe('育嬰留職停薪津貼', () => {
     expect(calculateParentalLeaveBenefit({ self: { averageSalary: -10_000, months: 6 } }).self.monthlyTotal).toBe(0);
     expect(calculateParentalLeaveBenefit({ self: { averageSalary: NaN, months: NaN } }).self.total).toBe(0);
     const huge = calculateParentalLeaveBenefit({ self: { averageSalary: 500_000, months: 6 } });
-    expect(huge.self.appliedSalary).toBe(45_800);
-    expect(huge.self.monthlyTotal).toBe(36_640);
+    expect(huge.self.appliedSalary).toBe(50_600);
+    expect(huge.self.monthlyTotal).toBe(40_480);
     expect(resolveAverageInsuredSalary({ mode: 'salary', salary: 0 }).averageSalary).toBe(0);
     expect(resolveAverageInsuredSalary({ mode: 'average', averageSalary: NaN }).averageSalary).toBe(0);
   });

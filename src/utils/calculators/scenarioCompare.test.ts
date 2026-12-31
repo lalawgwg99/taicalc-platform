@@ -158,21 +158,21 @@ describe('情境 c 換工作 vs 留任', () => {
     expect(r.nationalPremiumTotal).toBe(15948);
   });
 
-  it('C2 升薪＋短中斷 6 個月：合計月差約 +6,225、國保保費 7,974', () => {
+  it('C2 升薪＋短中斷 6 個月：合計月差約 +5,994、國保保費 7,974', () => {
     const r = calculateJobChangeCompare({
       currentAge: 55, currentLaborYears: 12, currentMonthlySalary: 30300,
       newMonthlySalary: 60000, gapMonths: 6, annualReturnRate: 4,
     });
     expect(r.stay.laborYears).toBe(22);
-    near(r.stay.laborMonthly, 10332);
-    near(r.stay.pensionAccountAt65, 267700, 5);
+    near(r.stay.laborMonthly, 10537); // 現職月薪30,300對2027級距30,900
+    near(r.stay.pensionAccountAt65, 273001, 5);
     expect(r.change.laborYears).toBe(21.5);
     expect(r.change.avgInsuredSalary).toBe(45800);
     near(r.change.laborMonthly, 15263);
     near(r.change.nationalMonthly, 137);
     near(r.change.pensionAccountAt65, 504913, 5);
-    near(r.accountDiff, 237213, 5);
-    near(r.totalMonthlyDiff, 6225, 3);
+    near(r.accountDiff, 231912, 5);
+    near(r.totalMonthlyDiff, 5994, 3);
     expect(r.nationalPremiumTotal).toBe(7974);
   });
 

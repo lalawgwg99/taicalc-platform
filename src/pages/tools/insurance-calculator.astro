@@ -21,23 +21,23 @@ const laborGradeRows = LABOR_INSURANCE_GRADES_2027.map((g) => ({
     employer: calcSplitLaborPremiumParts(g, 0.7, 0.12),
 }));
 
-const title = "2026 勞健保計算機｜116 年勞保 13% 對照：月薪 4 萬每月多繳 40 元 - TaiCalc";
-const description = "輸入月薪試算勞保、健保本人與雇主各付多少，並即時對照 116 年：月薪 4 萬本人每月多繳 40 元（勞保 1,002→1,042 元）、月薪 5 萬多繳 46 元。含 116 年勞保 10 級全表與健保署 116 年負擔金額表（表頭標草案）說明。";
-const keywords = "勞健保計算,2026勞健保,116年勞健保,2027勞保13%,投保級距,勞保費用,健保費用,勞工保險,健保投保,職業工會保費,雇主保費,員工保費";
+const title = "2027 勞健保計算機｜勞保 13%：月薪 4 萬自付 1,664 元 - TaiCalc";
+const description = "輸入月薪試算 2027 年勞保、健保本人與雇主各付多少：月薪 4 萬本人每月繳 1,664 元、5 萬繳 1,985 元。含 116 年勞保 10 級全表與健保署 116 年負擔金額表（表頭標草案）說明。";
+const keywords = "勞健保計算,2027勞健保,116年勞健保,2027勞保13%,投保級距,勞保費用,健保費用,勞工保險,健保投保,職業工會保費,雇主保費,員工保費";
 const governance = coreToolGovernance.insurance;
 
 const faqs = [
     {
-        q: "2026 年勞保費率是多少？",
-        a: "2026 年（民國 115 年）勞工保險普通事故保險費率為 11.5%，加計就業保險費率 1%，合計 12.5%。一般受僱勞工由勞工、雇主、政府按 2：7：1 分擔，勞工自付 20%。另注意：2027 年起費率將再調升至 13%（勞保 12%＋就保 1%），達到法定上限。"
+        q: "2027 年勞保費率是多少？",
+        a: "2027 年（民國 116 年）勞工保險普通事故保險費率 12%，加計就業保險費率 1%，合計 13%。一般受僱勞工由勞工、雇主、政府按 2：7：1 分擔，勞工自付 20%。"
     },
     {
-        q: "2026 年健保費率是多少？",
+        q: "2027 年健保費率是多少？",
         a: "健保費率為投保金額的5.17%，一般受僱者本人負擔30%、雇主60%、政府10%；眷屬依附加保會增加保費，獎金等特定所得另扣2.11%補充保費。"
     },
     {
-        q: "2026 年勞健保投保薪資最高是多少？",
-        a: "勞保投保薪資最高45,800元，超過仍以45,800元計收；健保投保金額最高313,000元。最低連動基本工資，2026年基本工資月薪29,500元。"
+        q: "2027 年勞健保投保薪資最高是多少？",
+        a: "勞保普通事故投保薪資最高 45,800 元、就業保險最高 50,600 元、健保投保金額最高 313,000 元。最低一級 30,900 元，連動最低工資。"
     },
     {
         q: "2027 年健保級距變成幾級？正式公告了嗎？",
@@ -45,7 +45,7 @@ const faqs = [
     },
     {
         q: "2027 年就業保險投保上限 50,600 元是真的嗎？",
-        a: "是草案、還沒正式公告。勞動部 2026 年 12 月 3 日預告就業保險投保薪資分級表草案，上限由 45,800 元調高到 50,600 元，與勞保上限 45,800 元脫鉤；正式公告後預定 2027 年 1 月 1 日生效。照草案實施，月薪 50,600 元以上者就保費每月自付再多約 9 元。公告前本站試算維持現行上限 45,800 元，公告後更新。"
+        a: "是真的，已正式發布。勞動部 2026 年 12 月 30 日以勞動保 1 字第 1150102990 號令發布就業保險投保薪資分級表，上限由 45,800 元調高到 50,600 元，與勞保上限 45,800 元脫鉤，2027 年 1 月 1 日起實施。月薪逾 48,200 元者就保費每月自付多約 9 元，本站試算已同步。"
     },
     {
         q: "雇主沒幫我保勞健保怎麼辦？",
@@ -57,7 +57,7 @@ const faqs = [
     },
     {
         q: "116 年勞保費率 13% 後，每月多繳多少？",
-        a: "勞保普通事故費率 2027 年 1 月 1 日起由 11.5% 升到 12%，加就業保險 1% 合計 13%（已正式公告）。月薪不變的話，一般受僱勞工每月多繳：月薪 4 萬多 40 元（勞保自付 1,002→1,042 元）、月薪 4.5 萬以上多 46 元（1,145→1,191 元，勞保投保薪資上限 45,800 元）。輸入月薪，上方計算區會逐項對照你自己的 2026 與 116 年差額；八個級距全表在本頁下方。"
+        a: "勞保普通事故費率 2027 年 1 月 1 日起由 11.5% 升到 12%，加就業保險 1% 合計 13%。跟 2026 年同月薪比，一般受僱勞工每月多繳：月薪 4 萬多 40 元（勞保自付 1,042 元）、5 萬多 55 元（勞保自付 1,200 元，含就保上限提高）。八個級距保費表在本頁下方。"
     },
     {
         q: "116 年健保費為什麼寫草案？",
@@ -84,30 +84,26 @@ const faqs = [
     <InsuranceCalculator client:load slot="tool" />
 
     <div slot="after-tool" id="insurance-2027" class="card-surface mt-6 p-5">
-        <h3 class="text-lg font-bold text-ink-800 mb-2">116 年保費對照：月薪 4 萬多繳 40 元、5 萬多繳 46 元</h3>
-        <p class="text-sm text-ink-600 leading-relaxed mb-3">結論先講：2027 年 1 月 1 日起勞保費率 12.5% 升到 13%（已公告），月薪不變的人每月多繳 40～46 元，老闆同步多付。下表八個級距逐筆實算（一般受僱勞工、無眷屬）；健保欄依健保署 116 年負擔金額表（表頭標草案），正式公告後再核對。就保上限維持 45,800 元時少 46 元，就保草案上限 50,600 元照案時共少 55 元，兩種口徑並排於表下註。輸入你的月薪，上方計算區會即時逐項對照。</p>
+        <h3 class="text-lg font-bold text-ink-800 mb-2">116 年保費表</h3>
+        <p class="text-sm text-ink-600 leading-relaxed mb-3">2027 年 1 月 1 日起勞保費率 13%、就保上限 50,600 元。跟 2026 年同月薪比，月薪 4 萬每月多繳 40 元、5 萬多繳 55 元。下表八個級距逐筆實算（一般受僱勞工、無眷屬）；健保依健保署 116 年負擔金額表（表頭標草案），正式公告後再核對。</p>
         <details class="advanced-fold">
             <summary>116 年八級距對照表與勞保分級表（點開看）</summary>
-        <DataFigure compact title="沒加薪，2027 年每月保費多多少" caption="一般受僱勞工、無眷屬；差額來自勞保費率 12.5% 升到 13%（就保上限維持 45,800 元口徑）。" source="逐級數字見下方對照表。" items={[{label:'月薪 40,000 元',value:40,display:'多 40 元'},{label:'月薪 45,000 元',value:46,display:'多 46 元'},{label:'月薪 50,000 元',value:46,display:'多 46 元'},{label:'月薪 60,000 元',value:46,display:'多 46 元'}]} />
+        <DataFigure compact title="沒加薪，2027 年每月保費多多少" caption="一般受僱勞工、無眷屬；跟 2026 年同月薪比，差額來自勞保費率升到 13% 與就保上限提高。" source="逐級數字見下方保費表。" items={[{label:'月薪 40,000 元',value:40,display:'多 40 元'},{label:'月薪 45,000 元',value:46,display:'多 46 元'},{label:'月薪 50,000 元',value:55,display:'多 55 元'},{label:'月薪 60,000 元',value:55,display:'多 55 元'}]} />
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
                 <thead>
                     <tr class="border-b border-paper-300 text-left text-ink-400">
                         <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪</th>
-                        <th class="py-2 pr-3 font-medium whitespace-nowrap">你繳（2026）</th>
                         <th class="py-2 pr-3 font-medium whitespace-nowrap">你繳（116 年）</th>
-                        <th class="py-2 pr-3 font-medium whitespace-nowrap">你多繳</th>
-                        <th class="py-2 font-medium whitespace-nowrap">老闆多付</th>
+                        <th class="py-2 font-medium whitespace-nowrap">老闆繳（116 年）</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-paper-200 text-ink-600 tabular-nums">
                     {compareRows.map((r) => (
                         <tr>
                             <td class="py-2 pr-3 whitespace-nowrap">{fmtN(r.s)} 元</td>
-                            <td class="py-2 pr-3 whitespace-nowrap">{fmtN(r.a.workerTotal)} 元</td>
                             <td class="py-2 pr-3 whitespace-nowrap font-semibold text-ink-800">{fmtN(r.b.workerTotal)} 元</td>
-                            <td class="py-2 pr-3 whitespace-nowrap">{r.diff > 0 ? `多 ${fmtN(r.diff)} 元` : r.diff < 0 ? `少 ${fmtN(Math.abs(r.diff))} 元` : '不變'}</td>
-                            <td class="py-2 whitespace-nowrap">{r.empDiff > 0 ? `多 ${fmtN(r.empDiff)} 元` : r.empDiff < 0 ? `少 ${fmtN(Math.abs(r.empDiff))} 元` : '不變'}</td>
+                            <td class="py-2 whitespace-nowrap">{fmtN(r.b.employerTotal)} 元</td>
                         </tr>
                     ))}
                 </tbody>
@@ -137,7 +133,7 @@ const faqs = [
                 </tbody>
             </table>
         </div>
-        <p class="text-xs text-ink-500 leading-relaxed mt-3">就業保險投保薪資上限 50,600 元為勞動部 2026 年 12 月 3 日預告草案，正式公告後 2027 年 1 月 1 日生效；照案實施時月薪 50,600 元以上就保費每月再多約 9 元，上表暫以現行上限 45,800 元計算。健保草案逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>；實拿差多少見<a href="/tools/salary-calculator#salary-2027" class="underline underline-offset-2">薪資頁 116 年實拿對照</a>。</p>
+        <p class="text-xs text-ink-500 leading-relaxed mt-3">就業保險投保薪資分級表已由勞動部 2026 年 12 月 30 日正式發布，上限 50,600 元，2027 年 1 月 1 日起實施；上表勞保自付含就保，月薪逾 48,200 元按 50,600 元級計。健保草案逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>；實拿差多少見<a href="/tools/salary-calculator#salary-2027" class="underline underline-offset-2">薪資頁 116 年實拿表</a>。</p>
         </details>
     </div>
 

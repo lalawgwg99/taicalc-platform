@@ -12,8 +12,9 @@ import {
   LABOR_INSURANCE_GRADES,
   LABOR_INSURANCE_GRADES_2027,
   LABOR_INSURANCE_MAX,
+  EMPLOYMENT_INSURANCE_GRADES,
+  EMPLOYMENT_INSURED_SALARY_CAP,
   LABOR_ORDINARY_INSURANCE_RATE_2027,
-  LABOR_PENSION_MAX,
   NON_EMPLOYEE_LABOR_INSURANCE_RATE,
   NON_EMPLOYEE_LABOR_INSURANCE_RATE_2027,
   UNION_HEALTH_SHARE,
@@ -23,6 +24,7 @@ import {
   getInsuredSalary,
   type InsuranceRole
 } from '../../data/calculators/taiwanInsurance';
+import { getPensionGrade } from './pensionGrade';
 
 export interface InsuranceCalculationInput {
   salary: number;
@@ -54,6 +56,7 @@ const normalizeSalary = (salary: number): number => (Number.isFinite(salary) ? M
 
 interface InsuranceParamSet {
   laborGrades: readonly number[];
+  employmentGrades: readonly number[];
   healthGrades: readonly number[];
   ordinaryRate: number | undefined;
   nonEmployeeRate: number;
@@ -61,6 +64,7 @@ interface InsuranceParamSet {
 
 const PARAMS_2026: InsuranceParamSet = {
   laborGrades: LABOR_INSURANCE_GRADES,
+  employmentGrades: EMPLOYMENT_INSURANCE_GRADES,
   healthGrades: HEALTH_INSURANCE_GRADES,
   ordinaryRate: undefined,
   nonEmployeeRate: NON_EMPLOYEE_LABOR_INSURANCE_RATE
@@ -70,6 +74,7 @@ const PARAMS_2026: InsuranceParamSet = {
 // 健保 57 級草案暫估（正式公告未發布，呈現時必須明示）。
 const PARAMS_2027: InsuranceParamSet = {
   laborGrades: LABOR_INSURANCE_GRADES_2027,
+  employmentGrades: EMPLOYMENT_INSURANCE_GRADES,
   healthGrades: HEALTH_INSURANCE_GRADES_2027_DRAFT,
   ordinaryRate: LABOR_ORDINARY_INSURANCE_RATE_2027,
   nonEmployeeRate: NON_EMPLOYEE_LABOR_INSURANCE_RATE_2027
@@ -93,10 +98,8 @@ const calculateInsurancePremiumsWithParams = (
   }
   const laborBracket = getInsuredSalary(salary, params.laborGrades, LABOR_INSURANCE_MAX);
   const healthBracket = getInsuredSalary(salary, params.healthGrades, HEALTH_INSURANCE_MAX);
-  const pensionBasis = Math.min(
-    getInsuredSalary(salary, params.healthGrades, LABOR_PENSION_MAX),
-    LABOR_PENSION_MAX
-  );
+  const pensionBasis = getPensionGrade(salary);
+  const employmentBracket = getInsuredSalary(salary, params.employmentGrades, EMPLOYMENT_INSURED_SALARY_CAP);
 
   let workerLabor = 0;
   let workerLaborOrdinary = 0;
@@ -110,7 +113,7 @@ const calculateInsurancePremiumsWithParams = (
 
   if (input.role === 'employee') {
     // 勞保費＝勞保普通事故費＋就業保險費，各自四捨五入再相加（勞保局分擔表算法）
-    const workerParts = calcSplitLaborPremiumParts(laborBracket, EMPLOYEE_LABOR_SHARE, params.ordinaryRate);
+    const workerParts = calcSplitLaborPremiumParts(laborBracket, EMPLOYEE_LABOR_SHARE, params.ordinaryRate, employmentBracket);
     workerLabor = workerParts.total;
     workerLaborOrdinary = workerParts.ordinary;
     workerLaborEmployment = workerParts.employment;
@@ -119,7 +122,7 @@ const calculateInsurancePremiumsWithParams = (
     workerHealth =
       Math.round(healthBracket * HEALTH_INSURANCE_RATE * EMPLOYEE_HEALTH_SHARE) *
       (1 + effectiveDependents);
-    const employerParts = calcSplitLaborPremiumParts(laborBracket, EMPLOYER_LABOR_SHARE, params.ordinaryRate);
+    const employerParts = calcSplitLaborPremiumParts(laborBracket, EMPLOYER_LABOR_SHARE, params.ordinaryRate, employmentBracket);
     employerLabor = employerParts.total;
     employerLaborOrdinary = employerParts.ordinary;
     employerLaborEmployment = employerParts.employment;
@@ -159,7 +162,7 @@ const calculateInsurancePremiumsWithParams = (
   };
 };
 
-/** 現行（2026）參數試算，行為與參數化前完全一致。 */
+/** 現行（2027）參數試算。 */
 export const calculateInsurancePremiums = (
   input: InsuranceCalculationInput
 ): InsuranceCalculationResult => calculateInsurancePremiumsWithParams(input, PARAMS_2026);

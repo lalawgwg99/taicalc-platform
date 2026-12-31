@@ -796,7 +796,7 @@ const nationalPensionInsight = computed(() => {
     ? `年資 ${r.years.toFixed(1)} 年，A 式有 4,049 元加計金額所以較高；年資到約 29.5 年後換 B 式較高。`
     : `年資 ${r.years.toFixed(1)} 年已超過約 29.5 年分界，B 式較高；A 式加計金額 4,049 元已經追不上。`;
 });
-const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, minorSiblings: 0, minorSiblingYears: 0, dutyDeath: false, year: 115 });
+const tax = reactive({ type: 'estate', gross: 30_000_000, debts: 2_000_000, spouse: true, children: 2, parents: 0, disabled: 0, otherDeductions: 0, minorChildren: 0, minorYears: 0, siblings: 0, minorSiblings: 0, minorSiblingYears: 0, dutyDeath: false, year: 116 });
 // 千分位逗號不截斷（2026-12-29 巡檢第8組同型掃除）
 for (const k of ['gross', 'debts', 'children', 'parents', 'disabled', 'minorChildren', 'siblings', 'minorSiblings', 'otherDeductions']) normalizeMoneyField(tax, k);
 watch(() => tax.type, (type) => {
@@ -965,7 +965,7 @@ const applyScenarioPayload = (payload) => {
     case 'estate-tax':
       assignKnown(tax, payload.tax);
       if (tax.type !== 'estate' && tax.type !== 'gift') tax.type = 'estate';
-      if (tax.year !== 115 && tax.year !== 116) tax.year = 115;
+      if (tax.year !== 115 && tax.year !== 116) tax.year = 116;
       break;
     case 'parental':
       assignKnown(parental, payload.parental);

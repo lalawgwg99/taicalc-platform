@@ -11,12 +11,13 @@
 // （勞保條例施行細則第 55 條）。津貼 60% 與補助 20% 分別計算至元後相加。
 // 2027 新制（6+3）：性別平等工作法與就業保險法修正 2026-11-13 三讀通過，雙親各
 // 領滿 6 個月可各再領 3 個月（每人最長 9 個月、合計 18 個月）；行政院
-// 2026-12-16 發布施行令，2027-01-01 施行。本工具以現行 6 個月為準，9 個月僅作新制預估。
+// 2026-12-16 發布施行令，2027-01-01 施行。就保年資門檻滿 6 個月、子女未滿
+// 9 歲；就保投保薪資上限 50,600 元（勞動部 115/12/30 令）。
 
 import Decimal from 'decimal.js';
 import {
   EMPLOYMENT_INSURED_SALARY_CAP,
-  LABOR_INSURANCE_GRADES,
+  EMPLOYMENT_INSURANCE_GRADES,
   getInsuredSalary,
 } from '../../data/calculators/taiwanInsurance';
 
@@ -50,12 +51,12 @@ export function resolveAverageInsuredSalary(input: {
   if (input.mode === 'salary') {
     const salary = num(input.salary);
     if (salary === 0) return { averageSalary: 0, grade: null, capped: false, floored: false };
-    const grade = getInsuredSalary(salary, LABOR_INSURANCE_GRADES, EMPLOYMENT_INSURED_SALARY_CAP);
+    const grade = getInsuredSalary(salary, EMPLOYMENT_INSURANCE_GRADES, EMPLOYMENT_INSURED_SALARY_CAP);
     return {
       averageSalary: grade,
       grade,
       capped: salary > EMPLOYMENT_INSURED_SALARY_CAP,
-      floored: salary < LABOR_INSURANCE_GRADES[0],
+      floored: salary < EMPLOYMENT_INSURANCE_GRADES[0],
     };
   }
   const raw = num(input.averageSalary);
@@ -87,8 +88,8 @@ export interface ParentalLeaveResult {
   spouse: ParentalLeavePersonResult | null;
   combinedTotal: number;
   maxMonths: number;
-  // 2027 新制（6+3）預估：雙親各領滿 6 個月後各再領 3 個月。
-  // 僅在雙親都請領時提供；新制尚未生效，金額為預估。
+  // 2027 新制（6+3，2027-01-01 施行）：雙親各領滿 6 個月後各再領 3 個月。
+  // 僅在雙親都請領時提供最高總額。
   newSystemPreview: {
     selfTotal: number;
     spouseTotal: number;

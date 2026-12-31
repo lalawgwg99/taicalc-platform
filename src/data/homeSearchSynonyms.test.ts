@@ -40,11 +40,11 @@ describe('首頁展示工具數', () => {
   });
 });
 
-describe('首頁即時算出的數字（115 年）', () => {
-  it('月薪 45,000 無自提：實拿 43,145、勞健保合計 1,855', () => {
+describe('首頁即時算出的數字（116 年）', () => {
+  it('月薪 45,000 無自提：實拿 43,099、勞健保合計 1,901', () => {
     const r = calculateSalaryBreakdown({ salary: 45000, bonusMonths: 0, pensionRate: 0 });
-    expect(r.mNet).toBe(43145);
-    expect(r.labor + r.health).toBe(1855);
+    expect(r.mNet).toBe(43099);
+    expect(r.labor + r.health).toBe(1901);
   });
 
 });

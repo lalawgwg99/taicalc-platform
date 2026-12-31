@@ -33,19 +33,19 @@ import { calculateAirconSizing, acTaxRefund } from './airconSizing';
 import { projectPlan } from '../../nestegg/engine/project';
 import { defaultInput } from '../../nestegg/defaults';
 
-describe('golden: salary 薪資實拿（勞保11.5%健保5.17%級距表）', () => {
-  it('月薪5萬實拿48070', () => {
+describe('golden: salary 薪資實拿（勞保普通事故12%＋就保1%、健保5.17%級距表）', () => {
+  it('月薪5萬實拿48015', () => {
     const r = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0 });
-    expect(r.labor).toBe(1145); expect(r.health).toBe(785); expect(r.mNet).toBe(48070);
+    expect(r.labor).toBe(1200); expect(r.health).toBe(785); expect(r.mNet).toBe(48015);
   });
   it('3萬/4萬', () => {
-    expect(calculateSalaryBreakdown({ salary: 30000, bonusMonths: 0, pensionRate: 0 }).mNet).toBe(28772);
-    expect(calculateSalaryBreakdown({ salary: 40000, bonusMonths: 0, pensionRate: 0 }).mNet).toBe(38376);
+    expect(calculateSalaryBreakdown({ salary: 30000, bonusMonths: 0, pensionRate: 0 }).mNet).toBe(28717);
+    expect(calculateSalaryBreakdown({ salary: 40000, bonusMonths: 0, pensionRate: 0 }).mNet).toBe(38336);
   });
   it('自提6%與上限封頂', () => {
-    expect(calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 6 }).mNet).toBe(45034);
+    expect(calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 6 }).mNet).toBe(44979);
     const r = calculateSalaryBreakdown({ salary: 300000, bonusMonths: 0, pensionRate: 6 });
-    expect(r.laborGrade).toBe(45800); expect(r.pensionBasis).toBe(150000); expect(r.mNet).toBe(285155);
+    expect(r.laborGrade).toBe(45800); expect(r.pensionBasis).toBe(150000); expect(r.mNet).toBe(285100);
   });
   it('邊界0/負/NaN歸零', () => {
     expect(calculateSalaryBreakdown({ salary: 0, bonusMonths: 0, pensionRate: 0 }).mNet).toBe(0);
@@ -57,18 +57,18 @@ describe('golden: salary 薪資實拿（勞保11.5%健保5.17%級距表）', () 
 describe('golden: insurance 勞健保（級距36300手算）', () => {
   it('月薪35000員工', () => {
     const r = calculateInsurancePremiums({ salary: 35000, role: 'employee', dependents: 0 });
-    expect(r.workerTotal).toBe(1471); expect(r.employerTotal).toBe(7111);
+    expect(r.workerTotal).toBe(1507); expect(r.employerTotal).toBe(7238);
   });
-  it('最低工資29500', () => {
-    const r = calculateInsurancePremiums({ salary: 29500, role: 'employee', dependents: 0 });
-    expect(r.workerTotal).toBe(1196); expect(r.employerTotal).toBe(5780);
+  it('最低工資30900', () => {
+    const r = calculateInsurancePremiums({ salary: 30900, role: 'employee', dependents: 0 });
+    expect(r.workerTotal).toBe(1283); expect(r.employerTotal).toBe(6161);
   });
   it('工會自付60%（手算）', () => {
-    expect(calculateInsurancePremiums({ salary: 35000, role: 'union', dependents: 0 }).workerTotal).toBe(3631);
+    expect(calculateInsurancePremiums({ salary: 35000, role: 'union', dependents: 0 }).workerTotal).toBe(3740);
   });
   it('邊界0與上限', () => {
     expect(calculateInsurancePremiums({ salary: 0, role: 'employee', dependents: 0 }).workerTotal).toBe(0);
-    expect(calculateInsurancePremiums({ salary: 300000, role: 'employee', dependents: 0 }).workerTotal).toBe(5845);
+    expect(calculateInsurancePremiums({ salary: 300000, role: 'employee', dependents: 0 }).workerTotal).toBe(5900);
   });
 });
 
@@ -184,7 +184,7 @@ describe('golden: severance 資遣費（新制0.5月/年上限6月）', () => {
   });
 });
 
-describe('golden: unemployment 失業給付（60%上限45800）', () => {
+describe('golden: unemployment 失業給付（60%上限50600）', () => {
   it('45800月27480領6月', () => {
     const r = calculateUnemploymentBenefit({ averageSalary: 45800, age: 30, disabled: false });
     expect(r.monthly).toBe(27480); expect(r.maxMonths).toBe(6); expect(r.maxTotal).toBe(164880);
@@ -194,7 +194,7 @@ describe('golden: unemployment 失業給付（60%上限45800）', () => {
     expect(calculateUnemploymentBenefit({ averageSalary: 45800, age: 30, disabled: false, dependents: 2 }).monthly).toBe(36640);
   });
   it('邊界超上限封頂/0歸零', () => {
-    expect(calculateUnemploymentBenefit({ averageSalary: 200000, age: 30, disabled: false }).monthly).toBe(27480);
+    expect(calculateUnemploymentBenefit({ averageSalary: 200000, age: 30, disabled: false }).monthly).toBe(30360);
     expect(calculateUnemploymentBenefit({ averageSalary: 0, age: 30, disabled: false }).monthly).toBe(0);
   });
 });
@@ -371,7 +371,7 @@ describe('golden: birth-benefits 生育三筆錢（每胎10萬）', () => {
   });
   it('雙胞胎/投保封頂', () => {
     expect(calculateBirthBenefits({ monthlySalary: 45800, averageInsuredSalary: 45800, babies: 2, tenureOver6Months: true, maternitySystem: '2027', selfLeaveMonths: 6 }).birthTotal).toBe(200000);
-    expect(calculateBirthBenefits({ monthlySalary: 60000, averageInsuredSalary: 60000, babies: 1, tenureOver6Months: true, maternitySystem: '2027', selfLeaveMonths: 6 }).appliedInsuredSalary).toBe(45800);
+    expect(calculateBirthBenefits({ monthlySalary: 60000, averageInsuredSalary: 60000, babies: 1, tenureOver6Months: true, maternitySystem: '2027', selfLeaveMonths: 6 }).appliedInsuredSalary).toBe(50600);
   });
 });
 

@@ -14,15 +14,17 @@ import {
   LABOR_INSURANCE_GRADES,
   LABOR_INSURANCE_GRADES_2027,
   LABOR_INSURANCE_MAX,
+  EMPLOYMENT_INSURANCE_GRADES,
+  EMPLOYMENT_INSURED_SALARY_CAP,
   LABOR_ORDINARY_INSURANCE_RATE,
   LABOR_ORDINARY_INSURANCE_RATE_2027,
-  LABOR_PENSION_MAX,
   SUPPLEMENTARY_HEALTH_RATE,
   calcSplitLaborPremium,
   calcSplitLaborPremiumParts,
   capHealthDependents,
   getInsuredSalary
 } from '../../data/calculators/taiwanInsurance';
+import { getPensionGrade } from './pensionGrade';
 
 export interface SalaryCalculationInput {
   salary: number;
@@ -62,12 +64,14 @@ export const estimateAnnualSalaryIncome = (salary: number, bonusMonths: number):
 
 interface SalaryParamSet {
   laborGrades: readonly number[];
+  employmentGrades: readonly number[];
   healthGrades: readonly number[];
   ordinaryRate: number;
 }
 
 const PARAMS_2026: SalaryParamSet = {
   laborGrades: LABOR_INSURANCE_GRADES,
+  employmentGrades: EMPLOYMENT_INSURANCE_GRADES,
   healthGrades: HEALTH_INSURANCE_GRADES,
   ordinaryRate: LABOR_ORDINARY_INSURANCE_RATE
 };
@@ -76,6 +80,7 @@ const PARAMS_2026: SalaryParamSet = {
 // （正式公告未發布，見 taiwanInsurance 註解），勞退提繳工資級距比照健保級距。
 const PARAMS_2027: SalaryParamSet = {
   laborGrades: LABOR_INSURANCE_GRADES_2027,
+  employmentGrades: EMPLOYMENT_INSURANCE_GRADES,
   healthGrades: HEALTH_INSURANCE_GRADES_2027_DRAFT,
   ordinaryRate: LABOR_ORDINARY_INSURANCE_RATE_2027
 };
@@ -121,11 +126,13 @@ const calculateSalaryBreakdownWithParams = (
   const healthGrade = new Decimal(
     getInsuredSalary(salary.toNumber(), params.healthGrades, HEALTH_INSURANCE_MAX)
   );
-  const pensionBasis = new Decimal(
-    Math.min(
-      getInsuredSalary(salary.toNumber(), params.healthGrades, LABOR_PENSION_MAX),
-      LABOR_PENSION_MAX
-    )
+  const pensionBasis = new Decimal(getPensionGrade(salary.toNumber()));
+  // 就保級距與勞保分流（116 年上限 50,600）：月薪逾 45,800 時就保費以
+  // 48,200／50,600 級計，勞保普通事故仍以 45,800 級計。
+  const employmentGrade = getInsuredSalary(
+    salary.toNumber(),
+    params.employmentGrades,
+    EMPLOYMENT_INSURED_SALARY_CAP
   );
 
   // 勞保費＝勞保普通事故費＋就業保險費，各自四捨五入再相加（勞保局分擔表算法；
@@ -133,7 +140,8 @@ const calculateSalaryBreakdownWithParams = (
   const laborParts = calcSplitLaborPremiumParts(
     laborGrade.toNumber(),
     EMPLOYEE_LABOR_SHARE,
-    params.ordinaryRate
+    params.ordinaryRate,
+    employmentGrade
   );
   const labor = laborParts.total;
   // 健保費依健保署分擔金額表：本人與每位眷屬同額（投保金額×5.17%×30% 四捨五入），
@@ -153,7 +161,8 @@ const calculateSalaryBreakdownWithParams = (
   const employerLabor = calcSplitLaborPremium(
     laborGrade.toNumber(),
     EMPLOYER_LABOR_SHARE,
-    params.ordinaryRate
+    params.ordinaryRate,
+    employmentGrade
   );
   const employerHealth = healthGrade
     .mul(HEALTH_INSURANCE_RATE)
@@ -197,7 +206,7 @@ const calculateSalaryBreakdownWithParams = (
   };
 };
 
-/** 現行（2026）參數試算，行為與參數化前完全一致。 */
+/** 現行（2027）參數試算。 */
 export const calculateSalaryBreakdown = (
   input: SalaryCalculationInput
 ): SalaryCalculationResult => calculateSalaryBreakdownWithParams(input, PARAMS_2026);

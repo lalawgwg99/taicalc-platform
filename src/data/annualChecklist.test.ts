@@ -51,7 +51,7 @@ describe('annualChecklist', () => {
     expect(wage?.impactLine).toContain('暫估');
     const labor = ANNUAL_CHECKLIST.find((i) => i.id === 'labor-insurance-2027');
     expect(labor?.impactLine).toContain('少約 40 元');
-    expect(labor?.impactLine).toContain('少約 46 元');
+    expect(labor?.impactLine).toContain('少約 55 元');
     expect(labor?.impactLine).toContain('暫估');
   });
 
@@ -69,10 +69,11 @@ describe('annualChecklist', () => {
     expect(all).toContain('116 年度扣繳稅額表已發布');
   });
 
-  it('待公告彙總三項全列（健保、就保、國保）', () => {
+  it('待公告彙總：健保與國保待公告、就保已正式發布', () => {
     expect(ANNUAL_PENDING_SUMMARY).toContain('健保');
-    expect(ANNUAL_PENDING_SUMMARY).toContain('就業保險');
     expect(ANNUAL_PENDING_SUMMARY).toContain('國民年金');
+    expect(ANNUAL_PENDING_SUMMARY).toContain('就業保險投保上限分級表已');
+    expect(ANNUAL_PENDING_SUMMARY).toContain('50,600');
   });
 
   it('報稅 ics 與 deadlines 共用 id，不重複建事件', () => {
@@ -97,9 +98,8 @@ describe('annualChecklist', () => {
     const text = buildAnnualChecklistCopyText();
     expect(text).toContain('2027 年度必算清單');
     for (let n = 1; n <= 6; n += 1) expect(text).toContain(`${n}. `);
-    expect(text).toContain('待公告：健保級距、就保上限分級表、國保費率');
+    expect(text).toContain('待正式公告：健保分級表');
     // 草案數字不得進複製文字
-    expect(text).not.toContain('50,600');
     expect(text).not.toContain('29,617');
     expect(text).toContain('taicalc.com/annual-checklist');
   });

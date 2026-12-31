@@ -181,7 +181,7 @@ export const glossary: GlossaryEntry[] = [
 
   // ── 工作與生活 ────────────────────────────────────────
   { slug: 'basic-wage', term: '基本工資', category: '工作與生活',
-    def: `法定最低薪資。115 年每月基本工資 ${MINIMUM_WAGE.toLocaleString('en-US')} 元、時薪 ${MINIMUM_HOURLY_WAGE} 元，雇主給付不得低於此標準。`,
+    def: `法定最低薪資。116 年每月基本工資 ${MINIMUM_WAGE.toLocaleString('en-US')} 元、時薪 ${MINIMUM_HOURLY_WAGE} 元，雇主給付不得低於此標準。`,
     tools: ['/tools/salary-calculator'], seeAlso: ['overtime-pay'] },
   { slug: 'severance-pay', term: '資遣費', category: '工作與生活',
     def: '雇主依勞基法資遣勞工時應給付的補償。新制按工作年資每滿 1 年給 0.5 個月平均工資，最高 6 個月。',

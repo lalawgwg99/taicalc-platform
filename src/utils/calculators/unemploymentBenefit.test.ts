@@ -35,12 +35,12 @@ describe('失業給付', () => {
     expect(calculateUnemploymentBenefit({ averageSalary: 0, age: 30, disabled: false }).monthly).toBe(0);
     expect(calculateUnemploymentBenefit({ averageSalary: -10_000, age: 30, disabled: false }).monthly).toBe(0);
     expect(calculateUnemploymentBenefit({ averageSalary: NaN, age: NaN, disabled: false }).monthly).toBe(0);
-    // 極大值：就保投保薪資上限 45,800，45,800 × 60%＝27,480；6 個月＝164,880
+    // 極大值：就保投保薪資上限 50,600，50,600 × 60%＝30,360；6 個月＝182,160
     const huge = calculateUnemploymentBenefit({ averageSalary: 200_000, age: 30, disabled: false });
-    expect(huge.appliedSalary).toBe(45_800);
+    expect(huge.appliedSalary).toBe(50_600);
     expect(huge.salaryCapped).toBe(true);
-    expect(huge.monthly).toBe(27_480);
-    expect(huge.maxTotal).toBe(164_880);
+    expect(huge.monthly).toBe(30_360);
+    expect(huge.maxTotal).toBe(182_160);
   });
 
   it('扶養加給：45,800、1 名：每月 32,060、6 個月 192,360、9 個月 288,540', () => {

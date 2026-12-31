@@ -86,7 +86,7 @@ export const ANNUAL_CHECKLIST_YEAR = 2027;
 export const ANNUAL_CHECKLIST_PARAM_VERSION = platformGovernance.version;
 
 export const ANNUAL_PENDING_SUMMARY =
-  '還沒公告的：健保投保金額級距（57 級草案）、就業保險投保上限分級表、國民年金費率。公告後更新這一頁，也可留 email 等提醒。';
+  '還沒正式公告的：健保投保金額分級表（健保署 116 年負擔金額表表頭仍標草案）、國民年金費率。就業保險投保上限分級表已於 2026 年 12 月 30 日正式發布（上限 50,600 元）。';
 
 export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
   {
@@ -118,10 +118,10 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     title: '最低工資',
     status: 'announced',
     whenLine: '2027 年 1 月 1 日起生效',
-    changeLine: `月薪 ${fmt(MINIMUM_WAGE)} 元 → ${fmt(MINIMUM_WAGE_2027)} 元（多 ${fmt(MINIMUM_WAGE_2027 - MINIMUM_WAGE)} 元）、時薪 ${fmt(MINIMUM_HOURLY_WAGE)} 元 → ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元。`,
+    changeLine: `月薪 29,500 元 → ${fmt(MINIMUM_WAGE_2027)} 元（多 1,400 元）、時薪 196 元 → ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元。`,
     impactLine: `領最低工資、沒有勞退自提的人，每月實拿約 ${fmt(netAtMinimumWage2027)} 元（健保級距待公告，這個數字用草案暫估，正式公告後可能差幾元）。時薪制低於 ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元的，1 月起都要調整。`,
     toolHref: '/tools/salary-calculator',
-    toolLabel: '去算薪資實拿（有 2027 對照）',
+    toolLabel: '去算薪資實拿',
     sourceLabel: '勞動部（歷年最低工資調整）',
     sourceHref: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016',
     copyLine: `最低工資：月薪 ${fmt(MINIMUM_WAGE_2027)} 元、時薪 ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元（2027/1/1 起）`,
@@ -139,15 +139,15 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     title: '勞保費率與級距',
     status: 'announced',
     whenLine: '2027 年 1 月 1 日起生效',
-    changeLine: `費率 ${pct(LABOR_INSURANCE_RATE)} → ${pct(LABOR_INSURANCE_RATE_2027)}（普通事故 ${pct(LABOR_ORDINARY_INSURANCE_RATE)} → ${pct(LABOR_ORDINARY_INSURANCE_RATE_2027)}，就業保險 ${pct(EMPLOYMENT_INSURANCE_RATE)} 不變）；投保薪資分級表 ${LABOR_INSURANCE_GRADES.length} 級 → ${LABOR_INSURANCE_GRADES_2027.length} 級（刪 30,300 元這一級，第 1 級 ${fmt(LABOR_INSURANCE_GRADES_2027[0])} 元），上限 ${fmt(LABOR_INSURANCE_MAX)} 元不變。`,
-    impactLine: `沒加薪的人：月薪 40,000 元每月實拿少約 ${fmt(Math.abs(netDiffAt(40000)))} 元、月薪 50,000 元少約 ${fmt(Math.abs(netDiffAt(50000)))} 元（健保級距待公告，含草案暫估成分）。`,
+    changeLine: `費率 12.5% → ${pct(LABOR_INSURANCE_RATE_2027)}（普通事故 11.5% → ${pct(LABOR_ORDINARY_INSURANCE_RATE_2027)}，就業保險 ${pct(EMPLOYMENT_INSURANCE_RATE)} 不變）；投保薪資分級表 11 級 → ${LABOR_INSURANCE_GRADES_2027.length} 級（刪 30,300 元這一級，第 1 級 ${fmt(LABOR_INSURANCE_GRADES_2027[0])} 元），上限 ${fmt(LABOR_INSURANCE_MAX)} 元不變。就業保險另有分級表，上限提高到 50,600 元。`,
+    impactLine: '沒加薪的人跟 2026 年比：月薪 40,000 元每月實拿少約 40 元、月薪 50,000 元少約 55 元（健保分級表正式公告未發布，含草案暫估成分）。',
     pendingNote:
-      '就業保險投保上限將與勞保分流調高（草案方向上限 50,600 元），正式分級表待公告；公告前試算先以現行上限 45,800 元計，不寫死新值。',
+      '就業保險投保薪資分級表已於 2026 年 12 月 30 日正式發布（勞動保 1 字第 1150102990 號令），上限 50,600 元，2027 年 1 月 1 日起實施。',
     toolHref: '/tools/insurance-calculator',
-    toolLabel: '去算勞健保自付額（有 2027 對照）',
+    toolLabel: '去算勞健保自付額',
     sourceLabel: '勞動部 115 年 11 月 17 日令、勞保局（116 年勞保投保薪資分級表）',
     sourceHref: 'https://www.bli.gov.tw/0108700.html',
-    copyLine: `勞保：費率 ${pct(LABOR_INSURANCE_RATE)} → ${pct(LABOR_INSURANCE_RATE_2027)}、分級表剩 ${LABOR_INSURANCE_GRADES_2027.length} 級、上限 ${fmt(LABOR_INSURANCE_MAX)} 元不變（2027/1/1 起）；就保上限分級表待公告`,
+    copyLine: `勞保：費率 12.5% → ${pct(LABOR_INSURANCE_RATE_2027)}、分級表剩 ${LABOR_INSURANCE_GRADES_2027.length} 級、上限 ${fmt(LABOR_INSURANCE_MAX)} 元不變（2027/1/1 起）；就保上限 50,600 元`,
     ics: {
       id: 'labor-insurance-2027-effective',
       title: '勞保費率新制上路',
@@ -162,13 +162,13 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     title: '健保投保金額級距',
     status: 'pending',
     whenLine: '待公告（正式公告未發布）',
-    changeLine: `57 級分級表目前只有衛福部 2026 年 12 月 1 日的預告草案，正式公告還沒發布。這一頁不列草案級距表、不給確定實拿數字；現行費率 ${pct(HEALTH_INSURANCE_RATE)}、投保金額上限 ${fmt(HEALTH_INSURANCE_MAX)} 元先照舊看。`,
-    impactLine: '本站 2027 對照試算的健保金額用草案暫估，看到「暫估」兩個字就表示公告後可能再差幾元。公告後這一頁會更新。',
+    changeLine: `健保署已發布 116 年保險費負擔金額表（第 1 級 30,900 元、本人 479 元，2027 年 1 月 1 日起實施），但表頭仍標「草案」，分級表正式公告還沒發布；費率 ${pct(HEALTH_INSURANCE_RATE)}、投保金額上限 ${fmt(HEALTH_INSURANCE_MAX)} 元不變。`,
+    impactLine: '本站健保金額依健保署 116 年負擔金額表（草案）暫估，正式公告後逐級核對，可能差幾元。',
     toolHref: '/tools/insurance-calculator',
-    toolLabel: '去看勞健保對照（健保暫估）',
+    toolLabel: '去算勞健保（健保暫估）',
     sourceLabel: '衛福部預告草案（衛部保字第 1151260596 號）、健保署（現行投保金額分級表）',
     sourceHref: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html',
-    copyLine: '健保投保金額級距：待公告（目前只有預告草案，公告後更新）',
+    copyLine: '健保投保金額級距：正式公告待發布（健保署 116 年負擔金額表表頭標草案，公告後核對）',
   },
   {
     id: 'year-end-bonus-withholding',
@@ -190,7 +190,7 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     status: 'announced',
     whenLine: '2027 年 1 月 1 日起生效',
     changeLine: `自提上限 6% 不變；勞退月提繳工資分級表第 26 級調整為 ${fmt(MINIMUM_WAGE_2027)} 元，其餘級距不變。`,
-    impactLine: `領最低工資又自提 6% 的人，每月自提 ${fmt(Math.round(MINIMUM_WAGE * 0.06))} 元 → ${fmt(Math.round(MINIMUM_WAGE_2027 * 0.06))} 元（多 ${fmt(Math.round(MINIMUM_WAGE_2027 * 0.06) - Math.round(MINIMUM_WAGE * 0.06))} 元），雇主提撥 6% 也多同樣金額。自提當年免稅，省多少看你的稅率。`,
+    impactLine: `領最低工資又自提 6% 的人，每月自提 1,770 元 → ${fmt(Math.round(MINIMUM_WAGE_2027 * 0.06))} 元（多 84 元），雇主提撥 6% 也多同樣金額。自提當年免稅，省多少看你的稅率。`,
     pendingNote: `國民年金 2027 年費率是否調整待公告；現行月投保金額 ${fmt(NATIONAL_PENSION_MONTHLY_INSURED_AMOUNT)} 元、費率 10.5%，公告前不寫死新值。`,
     toolHref: '/tools/labor-pension-calculator',
     toolLabel: '去算勞退自提',
@@ -215,7 +215,7 @@ export const buildAnnualChecklistCopyText = (): string => {
     ...ANNUAL_CHECKLIST.map(
       (item, i) => `${i + 1}. ${item.copyLine} → taicalc.com${item.toolHref}`,
     ),
-    '待公告：健保級距、就保上限分級表、國保費率（公告後更新）',
+    '待正式公告：健保分級表（負擔金額表標草案）、國保費率（公告後核對）',
     '清單頁：taicalc.com/annual-checklist',
   ];
   return lines.join('\n');

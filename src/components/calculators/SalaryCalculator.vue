@@ -203,23 +203,7 @@
         </div>
 
         <div v-if="mode === 'single'" class="space-y-4">
-            <!-- 116 年對照：同月薪即時重算，逐項差額 -->
-            <Compare2027Table
-                v-model:salary="salary"
-                :title="compare2027Title"
-                :lead="compare2027Lead"
-                :rows="compare2027Rows"
-                :footnote="compare2027Footnote"
-                :diff-monthly="res2027.mNet - res.mNet"
-                :bar2026="res.mNet"
-                :bar2027="res2027.mNet"
-                bar-caption="每月實拿對照。"
-                :break-even="compare2027BreakEven"
-                :median-line="compare2027MedianLine"
-                :share-text="compare2027ShareText"
-                :share-url="shareUrl"
-                :next-links="compare2027NextLinks"
-            />
+
 
             <!-- 六個薪資級距實拿對照 -->
             <div class="card-surface p-5">
@@ -584,7 +568,6 @@ Chart.register(LineController, DoughnutController, LineElement, PointElement, Ar
 import Decimal from 'decimal.js';
 import { calculateIncomeTax } from '../../utils/calculators/incomeTax';
 import { calculateSalaryBreakdown, calculateSalaryBreakdown2027, estimateAnnualSalaryIncome } from '../../utils/calculators/salary';
-import Compare2027Table from './Compare2027Table.vue';
 import {
     SALARY_MEDIAN_AGE_GROUPS,
     SALARY_MEDIAN_YEAR,
@@ -722,7 +705,7 @@ const compare2027Rows = computed(() => {
     )
     return rows
 })
-const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 2026 年 12 月 16 日發布的 116 年保險費負擔金額表（12 月 21 日更新、表頭仍標「草案」），分級表正式公告未發布、不寫成定案；就業保險投保上限 50,600 元草案若照案實施，月薪 50,600 元以上每月再多扣約 9 元。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。'
+const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 2026 年 12 月 16 日發布的 116 年保險費負擔金額表（12 月 21 日更新、表頭仍標「草案」），分級表正式公告未發布、不寫成定案；就業保險投保上限 50,600 元已正式發布，月薪逾 48,200 元按 50,600 元級計。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。'
 
 // 打平反推：116 年月薪要到多少，實拿才跟現在一樣（級距制，二分搜尋整數元）
 const compare2027BreakEven = computed(() => {

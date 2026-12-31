@@ -38,7 +38,7 @@
           勞保投保薪資 <span class="font-bold text-ink-500">{{ fmt(result.laborBracket) }}</span> 元・健保投保金額 <span class="font-bold text-ink-500">{{ fmt(result.healthBracket) }}</span> 元<span v-if="currentRole === 'employee'">・勞退提繳工資 <span class="font-bold text-ink-500">{{ fmt(result.pensionBasis) }}</span> 元</span>
         </p>
         <p v-if="!(salary > 0)" class="text-xs text-red-700 mt-1">請輸入月薪，輸入後自動試算保費。</p>
-        <p v-else-if="salary < MINIMUM_WAGE" class="text-xs text-red-700 mt-1">低於基本工資 29,500 元：部分工時勞工投保級距不同，本工具以全時最低級距估算，實際以投保單位申報為準。</p>
+        <p v-else-if="salary < MINIMUM_WAGE" class="text-xs text-red-700 mt-1">低於最低工資 30,900 元：部分工時勞工投保級距不同，本工具以全時最低級距估算，實際以投保單位申報為準。</p>
       </div>
 
       <!-- Dependents -->
@@ -147,22 +147,7 @@
 
       <!-- 116 年對照：同月薪、同身分即時重算，逐項差額 -->
       <div class="mt-8">
-        <Compare2027Table
-          v-model:salary="salary"
-          :title="compare2027Title"
-          :lead="compare2027Lead"
-          :rows="compare2027Rows"
-          :footnote="compare2027Footnote"
-          :diff-monthly="compare2027NetDiff"
-          hero-label="116 年起每月實拿差額（月薪扣保費）"
-          :bar2026="compare2027Net2026"
-          :bar2027="compare2027Net2027"
-          bar-caption="月薪扣保費後對照。"
-          :break-even="compare2027BreakEven"
-          :share-text="compare2027ShareText"
-          :share-url="compare2027ShareUrl"
-          :next-links="compare2027NextLinks"
-        />
+
       </div>
     </div>
   </div>
@@ -174,7 +159,6 @@ import { buildShareUrl, readShareParams } from '../../utils/shareLink';
 
 import { MINIMUM_WAGE } from '../../data/calculators/taiwanInsurance';
 import { calculateInsurancePremiums, calculateInsurancePremiums2027 } from '../../utils/calculators/insurance';
-import Compare2027Table from './Compare2027Table.vue';
 
 const roles = [
   { id: 'employee', label: '勞工' },
@@ -237,7 +221,7 @@ const compare2027Rows = computed(() => {
   }
   return rows;
 });
-const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 2026 年 12 月 16 日發布的 116 年保險費負擔金額表（12 月 21 日更新、表頭仍標「草案」），分級表正式公告未發布、不寫成定案；就業保險投保上限 50,600 元草案若照案實施，月薪 50,600 元以上每月再多扣約 9 元。工會與雇主身分勞保費率同步由 11.5% 升到 12%。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。';
+const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 2026 年 12 月 16 日發布的 116 年保險費負擔金額表（12 月 21 日更新、表頭仍標「草案」），分級表正式公告未發布、不寫成定案；就業保險投保上限 50,600 元已正式發布，月薪逾 48,200 元按 50,600 元級計。工會與雇主身分勞保費率同步由 11.5% 升到 12%。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。';
 
 // 實拿差額（月薪扣本人保費；工會／雇主身分同口徑）
 const compare2027Net2026 = computed(() => Math.max(0, (salary.value || 0) - result.value.workerTotal));

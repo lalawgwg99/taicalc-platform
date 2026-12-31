@@ -12,6 +12,8 @@ inlineCalc:
   defaultValue2: 45800
 ---
 
+> **2027 年新制上路**：最低工資調為 30,900 元、勞保費率升至 13%。本文數字以 2026 年參數試算；2027 年實拿差多少，看[薪資頁 2027 年實拿對照表](/tools/salary-calculator#salary-2027)與[2027 年薪資新制對照](/blog/2027-salary-take-home-labor-insurance-13-percent-guide)。
+
 年終快發了，先把心放下：**年終獎金不是單獨課 5% 的稅**。它叫「非每月給付之薪資」（不是每月固定領的那種薪水），單次給付達到起扣標準，公司先預扣 5%；隔年 5 月再併入全年薪資所得，按你的邊際稅率（最後一塊收入落在哪個稅率級距）多退少補。115 年度起扣標準是 90,501 元——年終 8 萬元一毛不扣、10 萬元先扣 5,000 元，就是這條線在分。
 
 <figure><img src="/images/articles/2026-year-end-bonus-tax-withholding-guide.webp" alt="一位上班族坐在辦公桌前雙手拿著紅包，桌上有空白薪資單與計算機、牆上掛空白月曆的插畫" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:auto;display:block" /></figure>

@@ -52,7 +52,7 @@
                 <span class="text-sm text-ink-600">補助後淨價（機型 {{ fmtMoney(result.modelPrice) }}）</span>
                 <span class="whitespace-nowrap text-lg font-bold text-amber-700 tabular-nums">{{ fmtMoney(result.netPrice) }}</span>
               </div>
-              <p class="text-xs leading-relaxed text-ink-400">補助限 1 級冷氣並回收同品項舊機：2026/12/31 前購買並完成回收、2027/1/31 前申請，額度有限、經費用罄提前截止，不保證領到；退稅 1/2 級皆可，依選購機型額定能力（未達 3.6 kW 退 1,600 元、3.6 kW 以上退 2,000 元），購買後 6 個月內申請。淨價未含安裝與舊機回收費用。</p>
+              <p class="text-xs leading-relaxed text-ink-400">節能補助購買與回收期限已截止（2026/12/31 前完成者 2027/1/31 前申請，額度有限、不保證領到）；2027 年新買只剩退稅。退稅 1/2 級皆可，依選購機型額定能力（未達 3.6 kW 退 1,600 元、3.6 kW 以上退 2,000 元），購買後 6 個月內申請。淨價未含安裝與舊機回收費用。</p>
             </div>
           </template>
 
@@ -153,7 +153,7 @@
             <div class="flex items-end">
               <label class="flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl border border-paper-300 bg-white px-3 py-2">
                 <input v-model="tradeIn" type="checkbox" class="h-5 w-5 shrink-0 accent-brand-600" />
-                <span class="text-sm leading-snug text-ink-700">有舊機回收（汰舊換新）<span class="mt-0.5 block text-xs text-ink-400">補助 3,000 元須回收同品項舊機並保留回收聯單第三聯</span></span>
+                <span class="text-sm leading-snug text-ink-700">2026 年已購買並回收舊機（申請補助對照）<span class="mt-0.5 block text-xs text-ink-400">購買與回收期限已於 2026/12/31 截止；2027 年新買不適用 3,000 元補助，只剩貨物稅退稅</span></span>
               </label>
             </div>
           </div>
@@ -182,7 +182,7 @@ const topFloor = ref(false);
 const hoursPerDay = ref(8);
 const monthsPerYear = ref(5);
 const modelPrice = ref<number | null>(null);
-const tradeIn = ref(true);
+const tradeIn = ref(false);
 
 const roomOptions: Array<{ value: AirconRoomType; label: string }> = [
   { value: 'bedroom', label: '臥室' },

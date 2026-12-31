@@ -42,11 +42,11 @@ describe('生小孩三筆錢', () => {
     expect(half.maternityPay).toBe(Math.round(full.maternityPay / 2));
   });
 
-  it('投保薪資超過上限按 45,800 算；月薪 6 萬留停每月少領 23,360', () => {
+  it('投保薪資超過上限按 50,600 算；月薪 6 萬留停每月少領 19,520', () => {
     const r = calculateBirthBenefits({ ...base, monthlySalary: 60000, averageInsuredSalary: 60000 });
-    expect(r.appliedInsuredSalary).toBe(45800);
-    expect(r.leaveMonthly).toBe(36640);
-    expect(r.monthlyShortfall).toBe(23360);
+    expect(r.appliedInsuredSalary).toBe(50600);
+    expect(r.leaveMonthly).toBe(40480);
+    expect(r.monthlyShortfall).toBe(19520);
   });
 
   it('配偶一起請領加進合計；不請留停第三筆為 0', () => {

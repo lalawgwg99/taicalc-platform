@@ -10,8 +10,8 @@ describe('calculateSalaryBreakdown2027 錨點', () => {
     // 月薪, 勞保自付, 健保自付（無眷屬）, 實拿（無自提）
     [30900, 804, 479, 29617],
     [40000, 1042, 622, 38336],
-    [50000, 1191, 785, 48024],
-    [60000, 1191, 943, 57866]
+    [50000, 1200, 785, 48015],
+    [60000, 1200, 943, 57857]
   ];
 
   it.each(anchors)('月薪 %i：勞保 %i、健保 %i、實拿 %i', (salary, labor, health, net) => {
@@ -42,13 +42,13 @@ describe('calculateSalaryBreakdown2027 錨點', () => {
     expect(r.tCost).toBe(37061);
   });
 
-  it('沒加薪差額：月薪 40,000 少 40 元、50,000 少 46 元', () => {
+  it('切換後現行與 2027 對照一致（差額 0）', () => {
     const diff = (salary: number) =>
       calculateSalaryBreakdown2027({ salary, bonusMonths: 0, pensionRate: 0 }).mNet -
       calculateSalaryBreakdown({ salary, bonusMonths: 0, pensionRate: 0 }).mNet;
-    expect(diff(40000)).toBe(-40);
-    expect(diff(50000)).toBe(-46);
-    expect(diff(60000)).toBe(-46);
+    expect(diff(40000)).toBe(0);
+    expect(diff(50000)).toBe(0);
+    expect(diff(60000)).toBe(0);
   });
 
   it('邊界：月薪 0 與負數回全 0，不套最低級距、不出現負實拿', () => {
@@ -66,10 +66,10 @@ describe('calculateSalaryBreakdown2027 錨點', () => {
     expect(r.healthGrade).toBe(30900);
   });
 
-  it('邊界：勞保上限 45,800，月薪 100,000 勞保自付固定 1,191', () => {
+  it('邊界：勞保普通事故上限 45,800、就保上限 50,600，月薪 100,000 勞保自付固定 1,200', () => {
     const r = calculateSalaryBreakdown2027({ salary: 100000, bonusMonths: 0, pensionRate: 0 });
     expect(r.laborGrade).toBe(45800);
-    expect(r.labor).toBe(1191);
+    expect(r.labor).toBe(1200);
     expect(r.healthGrade).toBe(101100);
   });
 
@@ -123,17 +123,17 @@ describe('calculateInsurancePremiums2027', () => {
   });
 });
 
-describe('2026 現行試算未被對照參數污染', () => {
-  it('月薪 50,000 實拿仍為 48,070（勞保 1,145、健保 785）', () => {
+describe('2027 現行試算與對照參數一致', () => {
+  it('月薪 50,000 實拿 48,015（勞保 1,200、健保 785）', () => {
     const r = calculateSalaryBreakdown({ salary: 50000, bonusMonths: 0, pensionRate: 0 });
-    expect(r.labor).toBe(1145);
+    expect(r.labor).toBe(1200);
     expect(r.health).toBe(785);
-    expect(r.mNet).toBe(48070);
+    expect(r.mNet).toBe(48015);
   });
 
-  it('勞健保頁月薪 35,000 現行值不變', () => {
+  it('勞健保頁月薪 35,000 現行值', () => {
     const r = calculateInsurancePremiums({ salary: 35000, role: 'employee', dependents: 0 });
     expect(r.laborBracket).toBe(36300);
-    expect(r.workerLabor).toBe(908);
+    expect(r.workerLabor).toBe(944);
   });
 });
