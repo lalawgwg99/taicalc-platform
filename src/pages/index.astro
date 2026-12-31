@@ -77,29 +77,6 @@ const seasonal = [
     },
 ];
 
-const homeFaqs = [
-    {
-        q: '我填的數字會傳出去嗎？',
-        a: '不會傳到本站。計算在你自己的瀏覽器裡完成，不用註冊；有些工具會把上次輸入存在這台裝置上，方便下次不用重填，你隨時可以清掉。',
-    },
-    {
-        q: '這些數字是哪一年的規定？',
-        a: `目前用的是 ${platformGovernance.dataYear} 的規定（版本 ${platformGovernance.version}）。每個工具頁下面都列了更新日期和官方出處，點開就能自己核對。`,
-    },
-    {
-        q: '算出來的金額，可以直接拿去報稅或辦貸款嗎？',
-        a: '先拿來比方案、抓大概的錢夠不夠，很好用；真的要報稅或簽約，金額還是以政府機關、銀行、公司給你的文件為準。',
-    },
-];
-const homeFaqSchema = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: homeFaqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: { '@type': 'Answer', text: faq.a },
-    })),
-});
 const toolListSchema = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -409,7 +386,6 @@ const toolListSchema = JSON.stringify({
 </style>
 
 <Layout title={title} description={description} keywords={keywords} fullWidth hideAssistant>
-    <script type="application/ld+json" set:html={homeFaqSchema} slot="head" />
     <script type="application/ld+json" set:html={toolListSchema} slot="head" />
     <div class="book-home">
     <section class="book-hero">
@@ -421,7 +397,7 @@ const toolListSchema = JSON.stringify({
                 這筆錢到底多少？<br />先算給你看。
             </h1>
             <p class="book-sub">
-                薪水實拿、每月電費、年終扣多少、退休夠不夠——填幾個數字，馬上知道答案。不用註冊，你填的數字只留在自己的手機或電腦裡。
+                填數字，馬上算。不用註冊，數字只留在自己的手機或電腦裡。
             </p>
             </div>
             <div>
@@ -440,11 +416,10 @@ const toolListSchema = JSON.stringify({
                     <p id="search-status" class="sr-only" aria-live="polite"></p>
                 </div>
                 <p class="book-quick">
-                    <span class="book-quick-label">試試看</span><span class="book-quick-item"><a href="/tools/salary-calculator?salary=45000" data-sfx="tap">月薪 45,000 上班族</a></span><span class="book-quick-item"><a href="/tools/aircon-sizing-calculator" data-sfx="tap">4 坪西曬雅房</a></span><span class="book-quick-item"><a href="/tools/rent-subsidy-calculator" data-sfx="tap">台北單身套房 13K</a></span>
+                    <span class="book-quick-item"><a href="/tools/salary-calculator?salary=45000" data-sfx="tap">月薪 45,000 上班族</a></span><span class="book-quick-item"><a href="/tools/aircon-sizing-calculator" data-sfx="tap">4 坪西曬雅房</a></span><span class="book-quick-item"><a href="/tools/rent-subsidy-calculator" data-sfx="tap">台北單身套房 13K</a></span>
                 </p>
             </div>
             <div class="book-answer">
-                <p class="book-answer-lab">年終季先看這筆</p>
                 <p class="book-answer-big">差 1 元，扣 4,525 元</p>
                 <p>年終領 90,501 元，公司先預扣所得稅 4,525 元；領 90,500 元免預扣所得稅。</p>
                 <a href="/tools/year-end-bonus-calculator" class="book-answer-cta" data-sfx="tap">算我的年終 →</a>
@@ -500,7 +475,6 @@ const toolListSchema = JSON.stringify({
                         <div class="book-group-meta">
                             <span class="book-num">{String(groupIndex + 1).padStart(2, '0')}</span>
                             <h3 class="book-group-title">{group.title}</h3>
-                            <p class="book-group-desc">{group.desc}</p>
                         </div>
                     </div>
                     <ul class="book-list">
@@ -586,39 +560,18 @@ const toolListSchema = JSON.stringify({
                             <span>{post.data.category}</span><span> · </span><time datetime={post.data.date}>{post.data.date}</time>
                         </div>
                         <h3 class="book-post-title">{post.data.title}</h3>
-                        <p class="book-post-excerpt">{post.data.excerpt}</p>
                     </a>
                 ))}
             </div>
         </div>
     </section>
 
-    <section class="book-section reveal" data-reveal>
-        <div class="book-col book-col-narrow">
-            <h2 class="book-h2">常見問題</h2>
-            <div style="margin-top: 1.6rem;">
-                {homeFaqs.map((faq) => (
-                    <details class="book-faq group">
-                        <summary>
-                            {faq.q}<span class="transition-transform group-open:rotate-45">＋</span>
-                        </summary>
-                        <p>{faq.a}</p>
-                    </details>
-                ))}
-            </div>
-        </div>
-    </section>
 
     <section id="footer-note" class="book-footer-note">
         <div class="book-col">
             <p class="book-proofread">
-                算法最後核對 {platformGovernance.updatedAt}，依據財政部、勞動部等官方公告。發現算錯了，<a href="mailto:mumu9988@muse.ai">寫信告訴我們 →</a>
+                算法最後核對 {platformGovernance.updatedAt}，依據財政部、勞動部等官方公告。報稅、簽約金額以政府、銀行、公司文件為準。發現算錯了，<a href="mailto:mumu9988@muse.ai">寫信告訴我們 →</a>
             </p>
-            <nav class="book-cat-links" aria-label="分類靜態頁">
-                {homeToolGroups.map((group, i) => (
-                    <span><a href={`/category/${group.slug}`}>{group.title}</a>{i < homeToolGroups.length - 1 && <span class="book-dot">·</span>}</span>
-                ))}
-            </nav>
         </div>
     </section>
     </div>

@@ -1,8 +1,6 @@
 <template>
     <div class="calculator-shell">
 
-        <p class="text-sm text-ink-600 mb-3">月薪 5 萬、無勞退自提，每月實拿 <strong class="text-ink-800">48,070 元</strong>（勞保 1,145 元、健保 785 元）。輸入你的月薪，立刻算自己的實拿。</p>
-
         <!-- 上次輸入（共用元件 LastInputNote，第一層第 14 項）：只有還原到上次輸入時顯示 -->
         <LastInputNote v-if="remembered" :summary="remembered.summary" :rate-changed="remembered.rateChanged" :rate-year="PARAM_YEAR" @clear="clearRememberedInputs" />
 

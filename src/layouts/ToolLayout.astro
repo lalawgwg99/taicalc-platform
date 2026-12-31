@@ -142,7 +142,7 @@ const relatedToolsSchema = JSON.stringify({
                 </div>
                 {!slimHero && <p class="book-kicker">{category}</p>}
                 <h1 class="book-h1">{cleanTitle}</h1>
-                <p class="book-sub">{kicker}</p>
+                {kicker && <p class="book-sub">{kicker}</p>}
                 {!slimHero && geoAnswer && <p class="geo-answer"><strong>先講結論：</strong>{geoAnswer}</p>}
                 {!compactHero && (
                     <div class="mt-5">
