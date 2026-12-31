@@ -365,17 +365,17 @@ const REGISTRY: Record<string, {
     note: '2026 年費率：勞保普通事故 11.5%、健保 5.17%，工會會員自付 60%；職災以郵政及遞送服務業 0.13% 加上下班災害 0.07% 合計 0.20% 試算，實際依工會申報行業別。投保薪資按實際收入申報級距，高薪低報違法；2027 年最低級距與勞保費率調升後每月約多 235 元，見本文表 3。實際金額以勞保局、健保署費額表為準。',
   },
   'elderly-nhi-free': {
-    title: '先算你家的：長輩健保費一年省多少',
-    hint: '填長輩現在每月繳的健保費和符合資格的人數，馬上看補助上路後一年省多少。不知道金額先用平均 826 元估。',
-    inputLabel: '每位每月健保費',
+    title: '先算你家的：補助後長輩每月還繳多少',
+    hint: '長輩依附子女投保的，填子女的健保投保金額和符合資格的人數，馬上看每月保費、縣市補助（最高 826 元）和還要繳多少。',
+    inputLabel: '子女健保投保金額',
     unit: '元',
-    defaultValue: 826,
-    step: '1',
+    defaultValue: 45800,
+    step: '100',
     second: { inputLabel: '符合資格長輩', unit: '位', defaultValue: 2, step: '1' },
-    toolHref: '/tools/income-tax-calculator',
-    toolLabel: '先確認長輩稅率未達 20% →',
+    toolHref: '/tools/insurance-calculator',
+    toolLabel: '用勞健保試算對照完整保費 →',
     saveName: '老人健保費補助試算（文章內嵌）',
-    note: '資格：65 歲以上，且最近 1 年綜合所得稅率未達 20% 或所得總額未達申報標準，由稅捐稽徵機關核定。施行辦法與上路時程待主管機關公告，公告前照常繳、不要停繳；已有縣市補助者，實際多省的是中央補助與原補助的差額。',
+    note: '算法：依附子女的眷屬保費＝投保金額×5.17%×30%（四捨五入，與健保署分擔金額表同口徑）；縣市補助以每月 826 元為上限（第六類地區人口自付額），保費低於 826 元核實補助、超過的部分自己繳。長輩自己在公所投保（第六類）每月就是 826 元，符合資格可全額補助；職業工會自付 60%，金額不同，不要套這個試算。資格與排富依戶籍縣市規定，中央全額補助修法尚未生效。',
   },
   'parental-leave-80': {
     title: '先算你自己的：育嬰留停每月領多少',
@@ -644,10 +644,13 @@ else if (type === 'foreign-caregiver') {
   resultMain = `每月自付約 ${(labor + occ + nhi).toLocaleString('zh-TW')} 元`;
   resultSub = `投保薪資 ${insured.toLocaleString('zh-TW')} 元：勞保 ${labor.toLocaleString('zh-TW')} 元＋職災 ${occ.toLocaleString('zh-TW')} 元＋健保 ${nhi.toLocaleString('zh-TW')} 元，一年約 ${((labor + occ + nhi) * 12).toLocaleString('zh-TW')} 元（工會自付 60%）`;
 } else if (type === 'elderly-nhi-free') {
-  const premium = Math.max(0, start);
+  const insured = Math.min(313000, Math.max(0, start));
   const persons = Math.min(10, Math.max(0, Math.round(start2)));
-  resultMain = `一年約省 ${(premium * persons * 12).toLocaleString('zh-TW')} 元`;
-  resultSub = `${persons} 位長輩 × 每月 ${premium.toLocaleString('zh-TW')} 元 × 12 個月；施行辦法未公告前照常繳，不要停繳`;
+  const premium = Math.round(insured * 0.0517 * 0.3);
+  const subsidy = Math.min(premium, 826);
+  const remain = premium - subsidy;
+  resultMain = remain > 0 ? `補助後每位每月還繳 ${remain.toLocaleString('zh-TW')} 元` : '補助後每位每月不用繳';
+  resultSub = `投保金額 ${insured.toLocaleString('zh-TW')} 元：每位每月保費 ${premium.toLocaleString('zh-TW')} 元，補助 ${subsidy.toLocaleString('zh-TW')} 元（上限 826 元）；${persons} 位一年約省 ${(subsidy * persons * 12).toLocaleString('zh-TW')} 元`;
 } else if (type === 'parental-leave-80') {
   const insured = Math.min(45800, Math.max(0, start));
   const monthly = Math.round(insured * 0.8);
@@ -1312,9 +1315,13 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
             main.textContent = '每月自付約 ' + fmt(labor + occ + nhi) + ' 元';
             sub.textContent = '投保薪資 ' + fmt(insured) + ' 元：勞保 ' + fmt(labor) + ' 元＋職災 ' + fmt(occ) + ' 元＋健保 ' + fmt(nhi) + ' 元，一年約 ' + fmt((labor + occ + nhi) * 12) + ' 元（工會自付 60%）';
           } else if (type === 'elderly-nhi-free') {
+            var insuredAmt = Math.min(313000, v);
             var persons = Math.min(10, Math.max(0, Math.round(Number(hotSecond && hotSecond.value) || 0)));
-            main.textContent = '一年約省 ' + fmt(v * persons * 12) + ' 元';
-            sub.textContent = persons + ' 位長輩 × 每月 ' + fmt(v) + ' 元 × 12 個月；施行辦法未公告前照常繳，不要停繳';
+            var premium = Math.round(insuredAmt * 0.0517 * 0.3);
+            var subsidy = Math.min(premium, 826);
+            var remain = premium - subsidy;
+            main.textContent = remain > 0 ? '補助後每位每月還繳 ' + fmt(remain) + ' 元' : '補助後每位每月不用繳';
+            sub.textContent = '投保金額 ' + fmt(insuredAmt) + ' 元：每位每月保費 ' + fmt(premium) + ' 元，補助 ' + fmt(subsidy) + ' 元（上限 826 元）；' + persons + ' 位一年約省 ' + fmt(subsidy * persons * 12) + ' 元';
           } else {
             var insured2 = Math.min(45800, v);
             var monthly = Math.round(insured2 * 0.8);
