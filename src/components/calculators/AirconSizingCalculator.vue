@@ -103,7 +103,7 @@
             <div>
               <label for="ac-ping" class="calculator-label">房間坪數（坪）</label>
               <input id="ac-ping" v-model.number="ping" type="number" min="0" max="100" step="0.5" class="input-clean min-h-[44px]" />
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">客餐廳連通、開放式廚房、走道口等冷風會到的範圍一起算。</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">客餐廳連通、開放式廚房、走道口等冷風會到的範圍一起算。坪數上限 100 坪，超過按 100 坪計算。</p>
             </div>
             <div>
               <span class="calculator-label">房間類型</span>
@@ -132,12 +132,12 @@
             <div>
               <label for="ac-hours" class="calculator-label">每天開幾小時</label>
               <input id="ac-hours" v-model.number="hoursPerDay" type="number" min="0" max="24" step="1" class="input-clean min-h-[44px]" />
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">能源標示的年耗電以一年 1,200 小時為基準（約每天 8 小時×5 個月）。</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">能源標示的年耗電以一年 1,200 小時為基準（約每天 8 小時×5 個月）。每天最多 24 小時，超過按 24 小時計算。</p>
             </div>
             <div>
               <label for="ac-months" class="calculator-label">一年開幾個月</label>
               <input id="ac-months" v-model.number="monthsPerYear" type="number" min="0" max="12" step="1" class="input-clean min-h-[44px]" />
-              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">電費以夏月（6～9 月）為主計價：使用月份中最多 4 個月用夏月費率。</p>
+              <p class="mt-1.5 text-xs leading-relaxed text-ink-400">電費以夏月（6～9 月）為主計價：使用月份中最多 4 個月用夏月費率。一年最多 12 個月，超過按 12 個月計算。</p>
             </div>
           </div>
         </section>

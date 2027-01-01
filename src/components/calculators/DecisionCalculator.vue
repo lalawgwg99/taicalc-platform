@@ -306,7 +306,7 @@ import ThousandsInput from '../ThousandsInput.vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { vSyncChange } from '../../utils/vueSyncChange';
 import { copyTextWithFallback } from '../../utils/clipboard';
-import { normalizeMoneyField } from '../../utils/moneyInput';
+import { normalizeMoneyField, parseMoneyInput } from '../../utils/moneyInput';
 import { shareOrOpenFile } from '../../utils/shareFile';
 import { carPresets, getCarPreset } from '../../data/carPresets';
 import {
@@ -646,11 +646,12 @@ const loadCarScenario = () => {
   }
 };
 
-const carResult = computed(() => calculateCarCost({ ...car, resaleRate: estimateResaleRate(car.years) }));
+// 中間輸入狀態（如打到小數點 900000.）欄位暫為字串，計算前先解析，避免歸零閃爍
+const carResult = computed(() => calculateCarCost({ ...car, price: parseMoneyInput(car.price), downPayment: parseMoneyInput(car.downPayment), cc: parseMoneyInput(car.cc), annualKm: parseMoneyInput(car.annualKm), insuranceAnnual: parseMoneyInput(car.insuranceAnnual), maintenanceAnnual: parseMoneyInput(car.maintenanceAnnual), parkingMonthly: parseMoneyInput(car.parkingMonthly), resaleRate: estimateResaleRate(car.years) }));
 const carResaleRate = computed(() => estimateResaleRate(car.years));
 const carCostBreakdown = computed(() => {
   const years = Math.min(50, Math.max(1, Number.isFinite(car.years) ? car.years : 1));
-  const nonNeg = (v) => (Number.isFinite(v) ? Math.max(0, v) : 0);
+  const nonNeg = (v) => parseMoneyInput(v);
   const values = [
     { label: '折舊', value: carResult.value.depreciation },
     { label: '停車', value: nonNeg(car.parkingMonthly) * 12 * years },

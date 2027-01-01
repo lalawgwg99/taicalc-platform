@@ -26,3 +26,19 @@ describe('parseMoneyInput', () => {
     expect(parseMoneyInput(-1)).toBe(0);
   });
 });
+
+import { isMoneyInputIntermediate } from './moneyInput';
+describe('巡檢 2027-01-01 第4組：逐字輸入小數點／負號不被吃掉', () => {
+  it('打到小數點當下（900000.）是中間狀態，不可轉成整數吃掉小數點', () => {
+    expect(isMoneyInputIntermediate('900000.')).toBe(true);
+    expect(isMoneyInputIntermediate('1800.')).toBe(true);
+    expect(isMoneyInputIntermediate('-')).toBe(true);
+    expect(isMoneyInputIntermediate('-.')).toBe(true);
+  });
+  it('完整數字不是中間狀態，照常轉換', () => {
+    expect(isMoneyInputIntermediate('900000.5')).toBe(false);
+    expect(isMoneyInputIntermediate('-1')).toBe(false);
+    expect(parseMoneyInput('900000.5')).toBe(900000.5);
+    expect(parseMoneyInput('-1')).toBe(0);
+  });
+});

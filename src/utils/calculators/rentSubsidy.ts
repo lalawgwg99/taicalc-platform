@@ -211,9 +211,13 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
 
   const familySize = clampInt(input.familySize, 1, 20);
   const applicantAge = clampInt(input.applicantAge, 0, 120);
-  // 非有限/負數收入與租金不得歸零判符合資格（2026-12-28 稽核）：以超限值處理
-  const familyMonthlyIncome = Number.isFinite(input.familyMonthlyIncome) && input.familyMonthlyIncome >= 0 ? input.familyMonthlyIncome : Number.MAX_SAFE_INTEGER;
-  const monthlyRent = Number.isFinite(input.monthlyRent) && input.monthlyRent >= 0 ? input.monthlyRent : Number.MAX_SAFE_INTEGER;
+  // 非有限/負數收入與租金不得歸零判符合資格（2026-12-28 稽核），
+  // 但也不可把哨兵值 MAX_SAFE_INTEGER 顯示給客人（2027-01-01 巡檢第 4 組）：
+  // 標記無效、判定不符合、理由明示負數，顯示數值夾回合理範圍。
+  const incomeInvalid = !(Number.isFinite(input.familyMonthlyIncome) && input.familyMonthlyIncome >= 0);
+  const rentInvalid = !(Number.isFinite(input.monthlyRent) && input.monthlyRent >= 0);
+  const familyMonthlyIncome = incomeInvalid ? 0 : input.familyMonthlyIncome;
+  const monthlyRent = rentInvalid ? 0 : input.monthlyRent;
   const minorChildren = clampInt(input.minorChildren, 0, 10);
   const newbornAfter2026 = Boolean(input.newbornAfter2026);
 
@@ -226,11 +230,11 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
   const incomeLimit = marriageChildFamily ? county.incomeLimit35 : county.incomeLimit3;
   const perCapitaIncome = familyMonthlyIncome / familySize;
   // 作業規定用語為「應低於」：等於門檻即不符合
-  const incomeOk = perCapitaIncome < incomeLimit;
+  const incomeOk = !incomeInvalid && perCapitaIncome < incomeLimit;
   // 符合所得門檻的家庭月總收入上限（需嚴格低於）
   const maxFamilyMonthlyIncome = incomeLimit * familySize;
 
-  const rentCapOk = monthlyRent <= county.rentCap;
+  const rentCapOk = !rentInvalid && monthlyRent <= county.rentCap;
   const ageOk = applicantAge >= 18;
   const legalOk = Boolean(input.legalHousing);
   const ownHouseOk = input.noOwnHouse !== false;
@@ -240,13 +244,17 @@ export function calculateRentSubsidy(input: RentSubsidyInput) {
   if (!ageOk) {
     reasons.push({ code: 'age', text: '申請人須年滿 18 歲（已成年）；未成年僅限安置結束無法返家等特殊情形。' });
   }
-  if (!incomeOk) {
+  if (incomeInvalid) {
+    reasons.push({ code: 'income', text: '家庭月總收入不可為負數，請填 0 以上的金額再試算。' });
+  } else if (!incomeOk) {
     reasons.push({
       code: 'income',
       text: `每人每月平均所得 ${money(perCapitaIncome).toLocaleString('zh-TW')} 元，未低於${county.label}門檻 ${incomeLimit.toLocaleString('zh-TW')} 元（${marriageChildFamily ? '婚育家庭 3.5 倍' : '一般 3 倍'}），超出 ${money(perCapitaIncome - incomeLimit).toLocaleString('zh-TW')} 元；家庭月總收入需低於 ${maxFamilyMonthlyIncome.toLocaleString('zh-TW')} 元。`,
     });
   }
-  if (!rentCapOk) {
+  if (rentInvalid) {
+    reasons.push({ code: 'rentCap', text: '每月租金不可為負數，請填 0 以上的金額再試算。' });
+  } else if (!rentCapOk) {
     reasons.push({
       code: 'rentCap',
       text: `每月租金 ${monthlyRent.toLocaleString('zh-TW')} 元超過${county.label}租金上限 ${county.rentCap.toLocaleString('zh-TW')} 元，依規定不符合申請資格。`,

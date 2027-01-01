@@ -15,10 +15,19 @@ export function parseMoneyInput(v: unknown): number {
   return Number.isFinite(n) ? Math.max(0, n) : 0;
 }
 
+/** 逐字輸入的中間狀態（打到小數點、只打了負號）：不可立刻轉數字，
+ * 否則小數點被吃掉、下一位數字接上整數放大 10 倍（900000.5→9000005），
+ * 負號被吃掉變正數（-1→1）。2027-01-01 巡檢第 4 組。 */
+export function isMoneyInputIntermediate(v: unknown): boolean {
+  if (typeof v !== 'string') return false;
+  const s = v.replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xff10)).replace(/[,，\s]/g, '');
+  return s === '-' || s === '-.' || /^-?\d+\.$/.test(s);
+}
+
 /** 監看金額 ref：字串輸入即時正規化為數字（逗號不截斷）。 */
 export function normalizeMoneyRef(r: Ref<number>): void {
   watch(r, (v) => {
-    if (typeof v !== 'string') return;
+    if (typeof v !== 'string' || isMoneyInputIntermediate(v)) return;
     r.value = parseMoneyInput(v);
   });
 }
@@ -28,7 +37,7 @@ export function normalizeMoneyField<T extends Record<string, unknown>>(obj: T, k
   watch(
     () => obj[key],
     (v) => {
-      if (typeof v !== 'string') return;
+      if (typeof v !== 'string' || isMoneyInputIntermediate(v)) return;
       (obj as Record<string, unknown>)[key as string] = parseMoneyInput(v);
     }
   );

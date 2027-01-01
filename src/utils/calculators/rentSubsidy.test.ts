@@ -245,3 +245,24 @@ describe('巡檢 2026-12-31：快篩資格接判定', () => {
     expect(r.reasons.some((x) => x.code === 'duplicateSubsidy')).toBe(true);
   });
 });
+
+describe('巡檢 2027-01-01 第4組：負租金／負所得不顯示天文數字', () => {
+  it('負租金 → 不符合、理由明示負數、不出現 MAX_SAFE_INTEGER', () => {
+    const r = calculateRentSubsidy({ ...base, monthlyRent: -1 });
+    expect(r.eligible).toBe(false);
+    expect(r.monthlySubsidy).toBe(0);
+    const text = r.reasons.map((x) => x.text).join(' ');
+    expect(text).toContain('負數');
+    expect(text).not.toContain('9,007,199,254,740,991');
+    expect(r.potentialMonthly).toBeLessThan(1_000_000);
+    expect(r.rentAfterSubsidy).toBeLessThan(1_000_000);
+  });
+  it('負所得 → 不符合、理由明示負數、每人所得不顯示天文數字', () => {
+    const r = calculateRentSubsidy({ ...base, familyMonthlyIncome: -50000 });
+    expect(r.eligible).toBe(false);
+    const text = r.reasons.map((x) => x.text).join(' ');
+    expect(text).toContain('負數');
+    expect(text).not.toContain('9,007,199,254,740,991');
+    expect(Math.abs(r.perCapitaIncome)).toBeLessThan(1_000_000);
+  });
+});

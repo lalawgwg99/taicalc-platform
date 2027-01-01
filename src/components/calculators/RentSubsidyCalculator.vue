@@ -104,7 +104,7 @@
           <div class="mt-3">
             <SnapshotButton tool-name="租屋補助試算" :metrics="snapshotMetrics" />
           </div>
-          <p class="mt-4 text-xs leading-relaxed text-ink-400">本試算依 115 年度作業規定估計：家庭成員（申請人、配偶、未成年子女、受監護人）須均無自有住宅且未重複接受其他住宅補貼；所得以財稅機關最近一年度資料審查。實際資格與金額以主管機關核定為準。</p>
+          <p class="mt-4 text-xs leading-relaxed text-ink-400">{{ year === 2027 ? '本試算依 116 年度公告（國署住字第 1151195952 號）與作業規定附表估計' : '本試算依 115 年度作業規定估計' }}：家庭成員（申請人、配偶、未成年子女、受監護人）須均無自有住宅且未重複接受其他住宅補貼；所得以財稅機關最近一年度資料審查。實際資格與金額以主管機關核定為準。</p>
         </div>
       </aside>
 

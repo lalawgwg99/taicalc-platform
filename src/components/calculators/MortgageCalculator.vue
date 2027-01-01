@@ -386,7 +386,7 @@ const rateError = computed(() => {
     if (v < 0) return '年利率不可為負數'
     return ''
 })
-const rateHighNote = computed(() => (typeof rate1.value === 'number' && Number.isFinite(rate1.value) && rate1.value > 10) ? '年利率超過 10% 不常見，請確認是否填錯（一般房貸約 2～3%）；結果照填寫利率計算' : '')
+const rateHighNote = computed(() => (typeof rate1.value === 'number' && Number.isFinite(rate1.value) && rate1.value > 10) ? rate1.value > 20 ? '年利率超過 20%，本試算以 20% 上限計算，請確認是否填錯（一般房貸約 2～3%）' : '年利率超過 10% 不常見，請確認是否填錯（一般房貸約 2～3%）；結果照填寫利率計算' : '')
 const hasBlockingError = computed(() => !!amountError.value || !!yearsError.value || !!rateError.value)
 
 const showSchedule = ref(false)
