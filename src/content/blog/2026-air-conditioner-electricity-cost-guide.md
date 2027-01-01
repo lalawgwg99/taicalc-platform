@@ -5,7 +5,7 @@ date: "2026-10-17"
 category: "生活計算"
 tags: ["冷氣電費", "變頻冷氣", "電費試算", "台電電價", "省電"]
 author: "TaiCalc 編輯部"
-updated: "2026-12-25"
+updated: "2027-01-02"
 inlineCalc:
   type: "electricity"
   defaultValue: 454
@@ -111,4 +111,4 @@ visibleFaqs:
 
 *免責聲明：本文試算以台電 2025 年 10 月 1 日起實施、2026 年審議維持不調整之住宅累進費率（表燈非時間電價）為基礎，按逐級距計算流動電費；冷氣平均耗電為本站試算假設情境（5kW 變頻 0.64 度／時、舊窗型定頻 1.5 度／時），實際耗電因機型、坪數、隔熱、西曬與使用習慣而異。實際電費以台電帳單為準。本文不構成購買建議。*
 
-延伸閱讀：[冷氣冰箱補助只到 12/31？1 級新機每台 3,000 元，剩 1 天先對這 3 個日期](/blog/2026-energy-saving-appliance-subsidy-final-call-guide)；[冷氣選購試算](/tools/aircon-sizing-calculator)；買冷氣前先看安裝加價與補助怎麼算 → [Home365](https://home365.taicalc.com/?utm_source=taicalc&utm_medium=referral&utm_campaign=cross-site)。
+延伸閱讀：[冷氣冰箱補助申請至 1/31：已買好每台 3,000 元](/blog/2026-energy-saving-appliance-subsidy-final-call-guide)；[冷氣選購試算](/tools/aircon-sizing-calculator)；買冷氣前先看安裝加價與補助怎麼算 → [Home365](https://home365.taicalc.com/?utm_source=taicalc&utm_medium=referral&utm_campaign=cross-site)。
