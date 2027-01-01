@@ -142,7 +142,7 @@ const REGISTRY: Record<string, {
   },
   'gift-cross-year': {
     title: '先算你家的：12 月 31 日前還能免稅送多少',
-    hint: '輸入今年已經送出的金額（夫妻合計就填合計），馬上看今年額度還剩多少、跨年合計能免稅送多少。2026 年每位贈與人免稅額 244 萬元，12 月 31 日前沒用完就歸零；2027 年 1 月 1 日起每人 273 萬元（財政部 2026 年 12 月 1 日公告）。',
+    hint: '輸入今年已經送出的金額（夫妻合計就填合計），馬上看今年額度還剩多少、跨年合計能免稅送多少。2027 年每位贈與人免稅額 273 萬元（財政部 2026 年 12 月 1 日公告），12 月 31 日前沒用完就歸零；明年額度尚未公告，跨年合計暫以每人 273 萬元估計。',
     inputLabel: '今年已贈與合計',
     unit: '元',
     defaultValue: 0,
@@ -535,16 +535,16 @@ if (type === 'nhi-2027') {
     : `配息 ${total.toLocaleString('zh-TW')} 元，未達單次 20,000 元門檻，補充保費 0 元`;
 }
 else if (type === 'gift-cross-year') {
-  // 與工具頁 calculateEstateTax gift 同公式：2026 免稅額 244 萬、2027 273 萬，
+  // 與工具頁 calculateEstateTax gift（116 年）同公式：今年免稅額 273 萬、明年未公告暫以 273 萬估，
   // 超額淨額套 10/15/20% 累進（級距 2,811 萬／5,621 萬），夫妻假設平均分攤
   const donors = Math.min(2, Math.max(1, Math.round(start2) || 1));
   const given = Math.max(0, start);
-  const remain = Math.max(0, 2440000 * donors - given);
-  const netPer = Math.max(0, given / donors - 2440000);
+  const remain = Math.max(0, 2730000 * donors - given);
+  const netPer = Math.max(0, given / donors - 2730000);
   const taxPer = netPer <= 28110000 ? netPer * 0.1 : netPer <= 56210000 ? 2811000 + (netPer - 28110000) * 0.15 : 7026000 + (netPer - 56210000) * 0.2;
   const tax = Math.round(taxPer * donors);
   resultMain = remain > 0 ? `還能免稅送 ${remain.toLocaleString('zh-TW')} 元` : `今年已超額，稅約 ${tax.toLocaleString('zh-TW')} 元`;
-  resultSub = `今年額度 ${donors} 人合計 ${(2440000 * donors).toLocaleString('zh-TW')} 元、已送 ${given.toLocaleString('zh-TW')} 元；加上明年 1 月 1 日起每人 273 萬元，跨年合計還能免稅送 ${(remain + 2730000 * donors).toLocaleString('zh-TW')} 元`;
+  resultSub = `今年額度 ${donors} 人合計 ${(2730000 * donors).toLocaleString('zh-TW')} 元、已送 ${given.toLocaleString('zh-TW')} 元；明年（117 年）免稅額尚未公告、暫以每人 273 萬元估計，跨年合計還能免稅送約 ${(remain + 2730000 * donors).toLocaleString('zh-TW')} 元`;
 }
 else if (type === 'foreign-caregiver') {
   const wage = Math.max(0, start);
@@ -948,8 +948,8 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
         var updateGift = function () {
           var donors = Math.min(2, Math.max(1, Math.round(Number(donorsInput.value) || 1)));
           var given = Math.min(100000000, Math.max(0, Number(givenInput.value) || 0));
-          var remain = Math.max(0, 2440000 * donors - given);
-          var netPer = Math.max(0, given / donors - 2440000);
+          var remain = Math.max(0, 2730000 * donors - given);
+          var netPer = Math.max(0, given / donors - 2730000);
           var taxPer = netPer <= 28110000 ? netPer * 0.1 : netPer <= 56210000 ? 2811000 + (netPer - 28110000) * 0.15 : 7026000 + (netPer - 56210000) * 0.2;
           var tax = Math.round(taxPer * donors);
           var now = new Date();
@@ -957,7 +957,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           var days = Math.round((new Date(now.getFullYear(),11,31) - new Date(now.getFullYear(),now.getMonth(),now.getDate())) / 86400000);
           var countdown = days > 0 ? '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）' : '';
           main.textContent = remain > 0 ? '還能免稅送 ' + fmt(remain) + ' 元' : '今年已超額，稅約 ' + fmt(tax) + ' 元';
-          sub.textContent = '今年額度 ' + donors + ' 人合計 ' + fmt(2440000 * donors) + ' 元、已送 ' + fmt(given) + ' 元' + countdown + '；加上明年 1 月 1 日起每人 273 萬元，跨年合計還能免稅送 ' + fmt(remain + 2730000 * donors) + ' 元';
+          sub.textContent = '今年額度 ' + donors + ' 人合計 ' + fmt(2730000 * donors) + ' 元、已送 ' + fmt(given) + ' 元' + countdown + '；明年（117 年）免稅額尚未公告、暫以每人 273 萬元估計，跨年合計還能免稅送約 ' + fmt(remain + 2730000 * donors) + ' 元';
           interact();
         };
         givenInput.addEventListener('input', updateGift);
@@ -967,7 +967,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           var now = new Date();
           var days = Math.round((new Date(now.getFullYear(),11,31) - new Date(now.getFullYear(),now.getMonth(),now.getDate())) / 86400000);
           if (days > 0 && sub.textContent.indexOf('倒數') === -1) {
-            sub.textContent = sub.textContent.replace('；加上明年', '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）；加上明年');
+            sub.textContent = sub.textContent.replace('；明年', '（今年額度倒數 ' + days + ' 天，12 月 31 日歸零）；明年');
           }
         })();
       } else if (type === 'foreign-caregiver') {
