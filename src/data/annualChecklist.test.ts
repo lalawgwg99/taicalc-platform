@@ -45,21 +45,23 @@ describe('annualChecklist', () => {
     expect(LABOR_INSURANCE_GRADES_2027[0]).toBe(MINIMUM_WAGE_2027);
   });
 
-  it('實拿錨點含草案成分處必標暫估', () => {
+  it('實拿錨點：健保已生效，不得再標暫估或草案', () => {
     const wage = ANNUAL_CHECKLIST.find((i) => i.id === 'minimum-wage-2027');
     expect(wage?.impactLine).toContain('29,617');
-    expect(wage?.impactLine).toContain('暫估');
     const labor = ANNUAL_CHECKLIST.find((i) => i.id === 'labor-insurance-2027');
-    expect(labor?.impactLine).toContain('少約 40 元');
-    expect(labor?.impactLine).toContain('少約 55 元');
-    expect(labor?.impactLine).toContain('暫估');
+    expect(labor?.impactLine).toContain('少 40 元');
+    expect(labor?.impactLine).toContain('少 55 元');
+    const all = JSON.stringify(ANNUAL_CHECKLIST) + ANNUAL_PENDING_SUMMARY + buildAnnualChecklistCopyText();
+    expect(all).not.toContain('草案');
+    expect(all).not.toContain('暫估');
   });
 
-  it('健保筆待公告：無 ics、不給確定實拿', () => {
+  it('健保筆已公告生效：有 ics、生效日 2027-01-01', () => {
     const health = ANNUAL_CHECKLIST.find((i) => i.id === 'health-insurance-grades-2027');
-    expect(health?.status).toBe('pending');
-    expect(health?.ics).toBeUndefined();
-    expect(health?.whenLine).toContain('待公告');
+    expect(health?.status).toBe('announced');
+    expect(health?.ics?.date).toBe('2027-01-01');
+    expect(health?.whenLine).toContain('生效');
+    expect(health?.changeLine).toContain('479');
   });
 
   it('116 扣繳表已發布口徑，不得再寫待公告（2026-12-28 稽核）', () => {
@@ -69,8 +71,8 @@ describe('annualChecklist', () => {
     expect(all).toContain('116 年度扣繳稅額表已發布');
   });
 
-  it('待公告彙總：健保與國保待公告、就保已正式發布', () => {
-    expect(ANNUAL_PENDING_SUMMARY).toContain('健保');
+  it('待公告彙總：只剩國保待公告、健保已生效、就保已正式發布', () => {
+    expect(ANNUAL_PENDING_SUMMARY).toContain('健保投保金額分級表已於 116 年 1 月 1 日生效');
     expect(ANNUAL_PENDING_SUMMARY).toContain('國民年金');
     expect(ANNUAL_PENDING_SUMMARY).toContain('就業保險投保上限分級表已');
     expect(ANNUAL_PENDING_SUMMARY).toContain('50,600');
@@ -86,6 +88,7 @@ describe('annualChecklist', () => {
   it('effective 筆日期 2027-01-01、年終筆無 ics（不編造期限）', () => {
     const effective = ANNUAL_CHECKLIST.filter((i) => i.ics?.kind === 'effective');
     expect(effective.map((i) => i.id).sort()).toEqual([
+      'health-insurance-grades-2027',
       'labor-insurance-2027',
       'labor-pension-2027',
       'minimum-wage-2027',
@@ -94,13 +97,13 @@ describe('annualChecklist', () => {
     expect(ANNUAL_CHECKLIST.find((i) => i.id === 'year-end-bonus-withholding')?.ics).toBeUndefined();
   });
 
-  it('複製文字：六筆＋待公告行，不帶草案數字', () => {
+  it('複製文字：六筆＋待公告行，健保寫生效不寫草案', () => {
     const text = buildAnnualChecklistCopyText();
     expect(text).toContain('2027 年度必算清單');
     for (let n = 1; n <= 6; n += 1) expect(text).toContain(`${n}. `);
-    expect(text).toContain('待正式公告：健保分級表');
-    // 草案數字不得進複製文字
-    expect(text).not.toContain('29,617');
+    expect(text).toContain('待正式公告：國保費率');
+    expect(text).toContain('健保投保金額級距：57 級已生效');
+    expect(text).not.toContain('草案');
     expect(text).toContain('taicalc.com/annual-checklist');
   });
 

@@ -5,7 +5,7 @@ import YearEndBonusCalculator from '../../components/calculators/YearEndBonusCal
 import DataFigure from '../../components/DataFigure.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 import { calculateNetBonus, calculateSuppFee, calculateWithholdingTax } from '../../utils/calculators/yearEndBonus';
-import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_GRADES_2026, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
+import { HEALTH_INSURANCE_GRADES, HEALTH_INSURANCE_GRADES_2026, HEALTH_INSURANCE_GRADES_2027, HEALTH_INSURANCE_MAX, getInsuredSalary } from '../../data/calculators/taiwanInsurance';
 
 // 實拿對照表：以站上年終公式逐格實算（投保金額依健保分級表、今年已領其他獎金 0 元、在職 12 個月）
 const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
@@ -25,11 +25,11 @@ const takeHomeMatrix = [30000, 50000, 80000, 100000].map((salary) => {
 const fmt = (n: number) => n.toLocaleString('zh-TW');
 
 // 116 年對照：同月薪、同年終（5 個月），只換健保投保級距看補充保費門檻。
-// 116 年健保 57 級仍是草案，數字暫估；116 年扣繳稅額表已發布（國稅局 PDF），起扣點維持 90,501 元。
+// 116 年健保 57 級已正式生效；116 年扣繳稅額表已發布（國稅局 PDF），起扣點維持 90,501 元。
 const compare116Rows = [30300, 40000, 50000].map((salary) => {
     const bonus = salary * 5;
     const insured2026 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES_2026, HEALTH_INSURANCE_MAX);
-    const insured2027 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES_2027_DRAFT, HEALTH_INSURANCE_MAX);
+    const insured2027 = getInsuredSalary(salary, HEALTH_INSURANCE_GRADES_2027, HEALTH_INSURANCE_MAX);
     return {
         salary,
         bonus,
@@ -55,7 +55,7 @@ const keywords = "年終獎金計算,年終扣稅,年終獎金稅,年終實拿,�
 const sources = [
   { label: '財政部｜各類所得扣繳率標準（非每月給付薪資預扣）', href: 'https://law-out.mof.gov.tw/LawContent.aspx?id=FL005962' },
   { label: '健保署｜補充保險費計算公式（費率 2.11%）', href: 'https://www.nhi.gov.tw/ch/cp-4516-74b0f-2613-1.html' },
-  { label: '健保署（116 年保險費負擔金額表，表頭標草案）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+  { label: '健保署（116 年保險費負擔金額表，116 年 1 月 1 日生效）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
 ];
 
 const faqs = [
@@ -136,13 +136,13 @@ const faqs = [
     </div>
     <div slot="article">
         <h2>116 年對照：年終實拿會變多少？</h2>
-        <p>先講結論：<strong>多數人的年終扣法不變。</strong>116 年度免稅額、扣除額與稅率級距已公告維持不變；116 年度扣繳稅額表已發布，單次年終的 5% 預扣門檻維持 90,501 元，和 115 年度一模一樣，年終扣法確定不變。真正可能變的是健保投保金額：116 年健保依健保署負擔金額表（表頭標草案、正式公告未發布），下表依該表。月薪 40,000 元、50,000 元的投保級距不變，補充保費也不變；以同月薪 30,300 元隔離級距影響來看，投保金額由 30,300 元級改到 30,900 元級，4 倍門檻提高，補充保費少扣一點；不過 116 年最低工資已調到 30,900 元，實際月薪與年終總額若同步調高，補充保費要按新總額重算。</p>
+        <p>先講結論：<strong>多數人的年終扣法不變。</strong>116 年度免稅額、扣除額與稅率級距已公告維持不變；116 年度扣繳稅額表已發布，單次年終的 5% 預扣門檻維持 90,501 元，和 115 年度一模一樣，年終扣法確定不變。健保投保金額已換新表：116 年健保依健保署負擔金額表（116 年 1 月 1 日生效），下表依該表。月薪 40,000 元、50,000 元的投保級距不變，補充保費也不變；以同月薪 30,300 元隔離級距影響來看，投保金額由 30,300 元級改到 30,900 元級，4 倍門檻提高，補充保費少扣一點；不過 116 年最低工資已調到 30,900 元，實際月薪與年終總額若同步調高，補充保費要按新總額重算。</p>
         <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
             <thead>
                 <tr class="border-b border-paper-300 text-left text-ink-400">
                     <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪／年終 5 個月</th>
                     <th class="py-2 pr-3 font-medium whitespace-nowrap">2026 投保金額／4 倍門檻</th>
-                    <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年草案投保金額／門檻</th>
+                    <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年投保金額／門檻</th>
                     <th class="py-2 font-medium whitespace-nowrap">補充保費 2026 → 116 年</th>
                 </tr>
             </thead>
@@ -228,7 +228,7 @@ const faqs = [
         <p>用整體平均 1.61 個月換算：月薪 40,000 元年終約 64,400 元、月薪 50,000 元約 80,500 元、月薪 60,000 元約 96,600 元。這是扣稅前的總額，實拿還要過預扣 5% 與補充保費兩關。</p>
 
         <h3>月薪 × 年終月數實拿對照表</h3>
-        <p>不知道年終總額、只知道「幾個月」的，看這張表：以站上年終公式逐格實算，健保投保金額依健保分級表對應月薪級距（月薪 3 萬→30,300 元、5 萬→50,600 元、8 萬→80,200 元、10 萬→101,100 元；2027 年 1 月起最低工資調為 30,900 元，健保分級表草案第 1 級同步改為 30,900 元、正式公告後更新），今年已領其他獎金 0 元、在職滿 12 個月。想算自己的數字，上方計算機切「月薪 × 月數」直接填。</p>
+        <p>不知道年終總額、只知道「幾個月」的，看這張表：以站上年終公式逐格實算，健保投保金額依健保分級表對應月薪級距（月薪 3 萬→30,300 元、5 萬→50,600 元、8 萬→80,200 元、10 萬→101,100 元；2027 年 1 月起最低工資調為 30,900 元，健保分級表第 1 級同步改為 30,900 元），今年已領其他獎金 0 元、在職滿 12 個月。想算自己的數字，上方計算機切「月薪 × 月數」直接填。</p>
         <div class="overflow-x-auto"><table class="w-full text-sm border-collapse">
             <thead>
                 <tr class="border-b border-paper-300 text-left text-ink-400">

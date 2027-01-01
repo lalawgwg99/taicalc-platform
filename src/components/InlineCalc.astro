@@ -10,7 +10,7 @@
 // Layout 的 taicalcTrackEvent 自動帶入，可分出每篇文章的試算完成數。
 import {
   HEALTH_INSURANCE_GRADES_2026,
-  HEALTH_INSURANCE_GRADES_2027_DRAFT,
+  HEALTH_INSURANCE_GRADES_2027,
   EMPLOYMENT_INSURANCE_GRADES,
   SUPPLEMENTARY_HEALTH_RATE,
   LABOR_INSURANCE_GRADES_2026,
@@ -68,18 +68,18 @@ const REGISTRY: Record<string, {
     toolHref: '/tools/insurance-calculator?salary=30000',
     toolLabel: '連勞保一起算完整版 →',
     saveName: '2027 勞健保實拿試算（文章內嵌）',
-    note: '同月薪比較：勞保 2027 年費率 13%（普通事故 12%＋就保 1%）、勞工自付 20%，勞保分級表已公告；就保投保上限 50,600 元已正式發布、本試算已含入；健保依健保署 116 年負擔金額表（表頭標草案，第 1 級 30,900 元本人 479 元），正式公告後核對，費率 5.17%、本人負擔 30%，不含眷屬與勞退自提。領最低工資者 2027 年月薪本身先漲到 30,900 元，不在此差額內。',
+    note: '同月薪比較：勞保 2027 年費率 13%（普通事故 12%＋就保 1%）、勞工自付 20%，勞保分級表已公告；就保投保上限 50,600 元已正式發布、本試算已含入；健保依健保署 116 年負擔金額表（116 年 1 月 1 日生效，第 1 級 30,900 元本人 479 元），費率 5.17%、本人負擔 30%，不含眷屬與勞退自提。領最低工資者 2027 年月薪本身先漲到 30,900 元，不在此差額內。',
   },
   'nhi-premium': {
     title: '先算你自己的：本人健保費每月多少',
-    hint: '輸入月薪，馬上看本人健保費每月多少（2027 年草案級距），跟 2026 年現行差多少，不用跳頁。',
+    hint: '輸入月薪，馬上看本人健保費每月多少（2027 年新級距），跟 2026 年現行差多少，不用跳頁。',
     inputLabel: '你的月薪',
     unit: '元',
     defaultValue: 50000,
     toolHref: '/tools/insurance-calculator?salary=50000',
     toolLabel: '連眷屬與雇主負擔一起算 →',
     saveName: '本人健保費試算（文章內嵌）',
-    note: '費率 5.17%、本人負擔 30%，眷屬每口同額、最多算 3 口。2027 年依健保署 116 年保險費負擔金額表（表頭標「草案」，第 1 級 30,900 元本人 479 元）與分級表修正草案試算，正式公告後核對；2026 年為現行 58 級表。',
+    note: '費率 5.17%、本人負擔 30%，眷屬每口同額、最多算 3 口。2027 年依健保署 116 年保險費負擔金額表試算（116 年 1 月 1 日生效，第 1 級 30,900 元本人 479 元）；2026 年為 58 級表。',
   },
   'child-allowance': {
     title: '先算你家的：每月兩筆一起領多少',
@@ -437,7 +437,7 @@ let resultMain = '';
 let resultSub = '';
 if (type === 'nhi-2027') {
   const h26 = gradeOf(start, HEALTH_INSURANCE_GRADES_2026);
-  const h27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
+  const h27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027);
   const l26 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES_2026), 0.2, 0.115);
   const l27 = calcSplitLaborPremium(gradeOf(start, LABOR_INSURANCE_GRADES_2027), 0.2, 0.12, gradeOf(start, EMPLOYMENT_INSURANCE_GRADES));
   const total26 = l26 + premium(h26);
@@ -447,14 +447,14 @@ if (type === 'nhi-2027') {
   resultSub = `勞保自付 ${l26.toLocaleString('zh-TW')} → ${l27.toLocaleString('zh-TW')} 元、本人健保費 ${premium(h26).toLocaleString('zh-TW')} → ${premium(h27).toLocaleString('zh-TW')} 元，合計每月扣 ${total26.toLocaleString('zh-TW')} → ${total27.toLocaleString('zh-TW')} 元`;
 } else if (type === 'nhi-premium') {
   const g26 = gradeOf(start, HEALTH_INSURANCE_GRADES_2026);
-  const g27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027_DRAFT);
+  const g27 = gradeOf(start, HEALTH_INSURANCE_GRADES_2027);
   const ha = premium(g26);
   const hb = premium(g27);
   const diff = hb - ha;
   resultMain = `2027 年本人健保費每月 ${hb.toLocaleString('zh-TW')} 元`;
   resultSub = diff === 0
     ? `投保金額 ${g27.toLocaleString('zh-TW')} 元，跟 2026 年一樣每月 ${ha.toLocaleString('zh-TW')} 元，沒有變；眷屬每口再加 ${hb.toLocaleString('zh-TW')} 元，最多算 3 口`
-    : `2026 年每月 ${ha.toLocaleString('zh-TW')} 元，2027 年${diff > 0 ? '多' : '少'} ${Math.abs(diff).toLocaleString('zh-TW')} 元；投保金額 ${g26.toLocaleString('zh-TW')} → ${g27.toLocaleString('zh-TW')} 元（草案），眷屬每口同額、最多算 3 口`;
+    : `2026 年每月 ${ha.toLocaleString('zh-TW')} 元，2027 年${diff > 0 ? '多' : '少'} ${Math.abs(diff).toLocaleString('zh-TW')} 元；投保金額 ${g26.toLocaleString('zh-TW')} → ${g27.toLocaleString('zh-TW')} 元，眷屬每口同額、最多算 3 口`;
 } else if (type === 'rent-subsidy') {
   const rent = Math.max(0, start);
   const amt = (base: number) => Math.min(rent, Math.round(base * 1.2)).toLocaleString('zh-TW');
@@ -669,7 +669,7 @@ else if (type === 'foreign-caregiver') {
     : `年薪 ${salary.toLocaleString('zh-TW')} 元先扣 ${deduction.toLocaleString('zh-TW')} 元後課稅所得 0 元，不用繳所得稅`;
 }
 const grades26 = JSON.stringify(HEALTH_INSURANCE_GRADES_2026);
-const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027_DRAFT);
+const grades27 = JSON.stringify(HEALTH_INSURANCE_GRADES_2027);
 const laborGrades26 = JSON.stringify(LABOR_INSURANCE_GRADES_2026);
 const employmentGrades27 = JSON.stringify(EMPLOYMENT_INSURANCE_GRADES);
 const laborGrades27 = JSON.stringify(LABOR_INSURANCE_GRADES_2027);
@@ -879,7 +879,7 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           main.textContent = '2027 年本人健保費每月 ' + fmt(hb) + ' 元';
           sub.textContent = diff === 0
             ? '投保金額 ' + fmt(gb) + ' 元，跟 2026 年一樣每月 ' + fmt(ha) + ' 元，沒有變；眷屬每口再加 ' + fmt(hb) + ' 元，最多算 3 口'
-            : '2026 年每月 ' + fmt(ha) + ' 元，2027 年' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元；投保金額 ' + fmt(ga) + ' → ' + fmt(gb) + ' 元（草案），眷屬每口同額、最多算 3 口';
+            : '2026 年每月 ' + fmt(ha) + ' 元，2027 年' + (diff > 0 ? '多' : '少') + ' ' + fmt(Math.abs(diff)) + ' 元；投保金額 ' + fmt(ga) + ' → ' + fmt(gb) + ' 元，眷屬每口同額、最多算 3 口';
           if (toolLink) toolLink.href = '/tools/insurance-calculator?salary=' + salary;
           if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
           interact();

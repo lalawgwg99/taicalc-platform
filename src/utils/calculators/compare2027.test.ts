@@ -4,7 +4,7 @@ import { calculateInsurancePremiums, calculateInsurancePremiums2027 } from './in
 import { calculateSalaryBreakdown, calculateSalaryBreakdown2027 } from './salary';
 
 // 116 年（2027）對照驗算錨點：勞保 10 級＋普通事故 12%＋就保 1% 已公告；
-// 健保 57 級草案暫估（第 1 級 30,900）。勞保普通事故與就保分開四捨五入。
+// 健保 57 級正式表（第 1 級 30,900，116/1/1 生效）。勞保普通事故與就保分開四捨五入。
 describe('calculateSalaryBreakdown2027 錨點', () => {
   const anchors: Array<[number, number, number, number]> = [
     // 月薪, 勞保自付, 健保自付（無眷屬）, 實拿（無自提）
@@ -106,7 +106,7 @@ describe('calculateInsurancePremiums2027', () => {
     // 30,900 × 12% × 60% = 2,224.8 → 2,225
     expect(r.workerLabor).toBe(2225);
     expect(r.workerLaborEmployment).toBe(0);
-    // 健保草案暫估：30,900 × 5.17% × 60% = 958.518 → 959
+    // 健保正式表：30,900 × 5.17% × 60% = 958.518 → 959
     expect(r.workerHealth).toBe(959);
   });
 

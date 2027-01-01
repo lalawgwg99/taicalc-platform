@@ -1,7 +1,6 @@
 // 年度必算清單（2027 年版）：一年看一次的對帳頁資料。
 // 數值一律引用引擎常數或引擎重算，不另打一份數字；測試綁死防漂移。
-// 待公告項目（健保 57 級、就保上限分級表、國保費率、116 年度扣繳起扣點）
-// 只標待公告／草案暫估，複製文字不帶草案數字。
+// 待公告項目（國保費率）只標待公告，不寫死未公告數字。
 import {
   MINIMUM_WAGE,
   MINIMUM_HOURLY_WAGE,
@@ -54,13 +53,13 @@ export interface AnnualChecklistItem {
   changeLine: string;
   /** 對你影響一句 */
   impactLine: string;
-  /** 待公告註記（可選）：草案只能出現在這裡並明標 */
+  /** 待公告註記（可選） */
   pendingNote?: string;
   toolHref: string;
   toolLabel: string;
   sourceLabel: string;
   sourceHref?: string;
-  /** 複製純文字用的一行（不含草案數字） */
+  /** 複製純文字用的一行 */
   copyLine: string;
   ics?: AnnualChecklistIcs;
 }
@@ -68,7 +67,7 @@ export interface AnnualChecklistItem {
 const fmt = (n: number) => n.toLocaleString('zh-TW');
 const pct = (r: number) => `${Number((r * 100).toFixed(2))}%`;
 
-// 引擎重算錨點（與 compare2027.test.ts 同源）：健保級距待公告，含草案成分，引用必標暫估。
+// 引擎重算錨點（與 compare2027.test.ts 同源）。
 const netAtMinimumWage2027 = calculateSalaryBreakdown2027({
   salary: MINIMUM_WAGE_2027,
   bonusMonths: 0,
@@ -86,7 +85,7 @@ export const ANNUAL_CHECKLIST_YEAR = 2027;
 export const ANNUAL_CHECKLIST_PARAM_VERSION = platformGovernance.version;
 
 export const ANNUAL_PENDING_SUMMARY =
-  '還沒正式公告的：健保投保金額分級表（健保署 116 年負擔金額表表頭仍標草案）、國民年金費率。就業保險投保上限分級表已於 2026 年 12 月 30 日正式發布（上限 50,600 元）。';
+  '還沒正式公告的：國民年金費率。健保投保金額分級表已於 116 年 1 月 1 日生效（57 級，第 1 級 30,900 元）；就業保險投保上限分級表已於 2026 年 12 月 30 日正式發布（上限 50,600 元）。';
 
 export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
   {
@@ -119,7 +118,7 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     status: 'announced',
     whenLine: '2027 年 1 月 1 日起生效',
     changeLine: `月薪 29,500 元 → ${fmt(MINIMUM_WAGE_2027)} 元（多 1,400 元）、時薪 196 元 → ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元。`,
-    impactLine: `領最低工資、沒有勞退自提的人，每月實拿約 ${fmt(netAtMinimumWage2027)} 元（健保級距待公告，這個數字用草案暫估，正式公告後可能差幾元）。時薪制低於 ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元的，1 月起都要調整。`,
+    impactLine: `領最低工資、沒有勞退自提的人，每月實拿 ${fmt(netAtMinimumWage2027)} 元。時薪制低於 ${fmt(MINIMUM_HOURLY_WAGE_2027)} 元的，1 月起都要調整。`,
     toolHref: '/tools/salary-calculator',
     toolLabel: '去算薪資實拿',
     sourceLabel: '勞動部（歷年最低工資調整）',
@@ -140,7 +139,7 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
     status: 'announced',
     whenLine: '2027 年 1 月 1 日起生效',
     changeLine: `費率 12.5% → ${pct(LABOR_INSURANCE_RATE_2027)}（普通事故 11.5% → ${pct(LABOR_ORDINARY_INSURANCE_RATE_2027)}，就業保險 ${pct(EMPLOYMENT_INSURANCE_RATE)} 不變）；投保薪資分級表 11 級 → ${LABOR_INSURANCE_GRADES_2027.length} 級（刪 30,300 元這一級，第 1 級 ${fmt(LABOR_INSURANCE_GRADES_2027[0])} 元），上限 ${fmt(LABOR_INSURANCE_MAX)} 元不變。就業保險另有分級表，上限提高到 50,600 元。`,
-    impactLine: '沒加薪的人跟 2026 年比：月薪 40,000 元每月實拿少約 40 元、月薪 50,000 元少約 55 元（健保分級表正式公告未發布，含草案暫估成分）。',
+    impactLine: '沒加薪的人跟 2026 年比：月薪 40,000 元每月實拿少 40 元、月薪 50,000 元少 55 元。',
     pendingNote:
       '就業保險投保薪資分級表已於 2026 年 12 月 30 日正式發布（勞動保 1 字第 1150102990 號令），上限 50,600 元，2027 年 1 月 1 日起實施。',
     toolHref: '/tools/insurance-calculator',
@@ -160,15 +159,23 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
   {
     id: 'health-insurance-grades-2027',
     title: '健保投保金額級距',
-    status: 'pending',
-    whenLine: '待公告（正式公告未發布）',
-    changeLine: `健保署已發布 116 年保險費負擔金額表（第 1 級 30,900 元、本人 479 元，2027 年 1 月 1 日起實施），但表頭仍標「草案」，分級表正式公告還沒發布；費率 ${pct(HEALTH_INSURANCE_RATE)}、投保金額上限 ${fmt(HEALTH_INSURANCE_MAX)} 元不變。`,
-    impactLine: '本站健保金額依健保署 116 年負擔金額表（草案）暫估，正式公告後逐級核對，可能差幾元。',
+    status: 'announced',
+    whenLine: '2027 年 1 月 1 日起生效',
+    changeLine: `健保署 116 年保險費負擔金額表已生效：全表 57 級，第 1 級 30,900 元、本人 479 元，刪除 30,300 元級；費率 ${pct(HEALTH_INSURANCE_RATE)}、投保金額上限 ${fmt(HEALTH_INSURANCE_MAX)} 元不變。`,
+    impactLine: '月薪 30,901 元以上健保費不變；原投保 29,500 元的人本人每月多 21 元、30,300 元的人多 9 元。',
     toolHref: '/tools/insurance-calculator',
-    toolLabel: '去算勞健保（健保暫估）',
-    sourceLabel: '衛福部預告草案（衛部保字第 1151260596 號）、健保署（現行投保金額分級表）',
-    sourceHref: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html',
-    copyLine: '健保投保金額級距：正式公告待發布（健保署 116 年負擔金額表表頭標草案，公告後核對）',
+    toolLabel: '去算勞健保自付額',
+    sourceLabel: '健保署（116 年保險費負擔金額表，116 年 1 月 1 日生效）',
+    sourceHref: 'https://www.nhi.gov.tw/ch/cp-20789-fd959-2576-1.html',
+    copyLine: '健保投保金額級距：57 級已生效，第 1 級 30,900 元、本人 479 元（2027/1/1 起）',
+    ics: {
+      id: 'health-insurance-grades-2027-effective',
+      title: '健保分級表新制上路',
+      date: '2027-01-01',
+      kind: 'effective',
+      note: '健保投保金額分級表 57 級，第 1 級 30,900 元，2027 年 1 月 1 日起生效。',
+      href: '/annual-checklist',
+    },
   },
   {
     id: 'year-end-bonus-withholding',
@@ -208,14 +215,14 @@ export const ANNUAL_CHECKLIST: AnnualChecklistItem[] = [
   },
 ];
 
-/** 一鍵複製的純文字：待公告筆只寫待公告，不帶草案數字。 */
+/** 一鍵複製的純文字。 */
 export const buildAnnualChecklistCopyText = (): string => {
   const lines = [
     `TaiCalc ${ANNUAL_CHECKLIST_YEAR} 年度必算清單（今年有變的 ${ANNUAL_CHECKLIST.length} 件事）`,
     ...ANNUAL_CHECKLIST.map(
       (item, i) => `${i + 1}. ${item.copyLine} → taicalc.com${item.toolHref}`,
     ),
-    '待正式公告：健保分級表（負擔金額表標草案）、國保費率（公告後核對）',
+    '待正式公告：國保費率（公告後核對）',
     '清單頁：taicalc.com/annual-checklist',
   ];
   return lines.join('\n');

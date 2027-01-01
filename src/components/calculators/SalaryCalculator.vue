@@ -664,7 +664,7 @@ const tierRows = computed(() => [30000, 40000, 50000, 60000, 80000, 100000].map(
     return { salary: s, labor: base.labor, health: base.health, net0: base.mNet, net6: withPension.mNet }
 }))
 
-// 116 年對照：同月薪、同自提、同眷屬，用 2027 已公告參數重算（健保 57 級草案暫估）
+// 116 年對照：同月薪、同自提、同眷屬，用 2027 已公告參數重算（健保 57 級正式表）
 const res2027 = computed(() => calculateSalaryBreakdown2027({
     salary: salary.value,
     bonusMonths: bonus.value,
@@ -683,7 +683,7 @@ const compare2027Lead = computed(() => {
     const diff = res2027.value.mNet - res.value.mNet
     const diffText = diff < 0 ? `比現在少 ${Math.abs(diff).toLocaleString()} 元`
         : diff > 0 ? `比現在多 ${diff.toLocaleString()} 元` : '跟現在一樣'
-    return `月薪 ${(salary.value || 0).toLocaleString()} 元不變，116 年 1 月起每月實拿 ${res2027.value.mNet.toLocaleString()} 元，${diffText}。主因是勞保費率 12.5% 升到 13%（已公告）；健保依健保署 116 年負擔金額表（表頭標草案），分級表正式公告後再核對。`
+    return `月薪 ${(salary.value || 0).toLocaleString()} 元不變，116 年 1 月起每月實拿 ${res2027.value.mNet.toLocaleString()} 元，${diffText}。主因是勞保費率 12.5% 升到 13%（已公告）；健保依健保署 116 年負擔金額表（116 年 1 月 1 日生效）。`
 })
 const compare2027Rows = computed(() => {
     const a = res.value
@@ -691,7 +691,7 @@ const compare2027Rows = computed(() => {
     const rows = [
         { label: '勞保普通事故（自付）', note: '費率 11.5% → 12%', v2026: a.laborOrdinary, v2027: b.laborOrdinary },
         { label: '就業保險（自付）', note: '費率 1% 不變', v2026: a.laborEmployment, v2027: b.laborEmployment },
-        { label: '健保（自付）', note: a.healthDependents > 0 ? `含眷屬 ${a.healthDependents} 人・116 年草案表` : '116 年草案表', v2026: a.health, v2027: b.health },
+        { label: '健保（自付）', note: a.healthDependents > 0 ? `含眷屬 ${a.healthDependents} 人・116 年新表` : '116 年新表', v2026: a.health, v2027: b.health },
     ]
     if (pension.value > 0) {
         rows.push({ label: `勞退自提 ${pension.value}%`, note: '進你的退休金專戶', v2026: a.penS, v2027: b.penS })
@@ -705,7 +705,7 @@ const compare2027Rows = computed(() => {
     )
     return rows
 })
-const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 2026 年 12 月 16 日發布的 116 年保險費負擔金額表（12 月 21 日更新、表頭仍標「草案」），分級表正式公告未發布、不寫成定案；就業保險投保上限 50,600 元已正式發布，月薪逾 48,200 元按 50,600 元級計。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。'
+const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 116 年保險費負擔金額表（116 年 1 月 1 日生效）；就業保險投保上限 50,600 元已正式發布，月薪逾 48,200 元按 50,600 元級計。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。'
 
 // 打平反推：116 年月薪要到多少，實拿才跟現在一樣（級距制，二分搜尋整數元）
 const compare2027BreakEven = computed(() => {
@@ -733,7 +733,7 @@ const compare2027ShareText = computed(() => {
     const diff = res2027.value.mNet - res.value.mNet
     const diffText = diff < 0 ? `比現在少 ${Math.abs(diff).toLocaleString()} 元`
         : diff > 0 ? `比現在多 ${diff.toLocaleString()} 元` : '跟現在一樣'
-    return `月薪 ${(salary.value || 0).toLocaleString()} 元，116 年起每月實拿 ${res2027.value.mNet.toLocaleString()} 元，${diffText}。勞保 13% 已公告，健保依 116 年負擔金額草案表。`
+    return `月薪 ${(salary.value || 0).toLocaleString()} 元，116 年起每月實拿 ${res2027.value.mNet.toLocaleString()} 元，${diffText}。勞保 13% 已公告，健保依 116 年負擔金額表。`
 })
 const compare2027NextLinks = computed(() => {
     const s = Math.round(salary.value || 0)

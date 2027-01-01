@@ -8,7 +8,7 @@ import {
   EMPLOYER_LABOR_SHARE,
   EMPLOYER_PENSION_RATE,
   HEALTH_INSURANCE_GRADES,
-  HEALTH_INSURANCE_GRADES_2027_DRAFT,
+  HEALTH_INSURANCE_GRADES_2027,
   HEALTH_INSURANCE_MAX,
   HEALTH_INSURANCE_RATE,
   LABOR_INSURANCE_GRADES,
@@ -76,12 +76,11 @@ const PARAMS_2026: SalaryParamSet = {
   ordinaryRate: LABOR_ORDINARY_INSURANCE_RATE
 };
 
-// 116 年對照參數：勞保 10 級＋普通事故 12% 已公告；健保 57 級草案暫估
-// （正式公告未發布，見 taiwanInsurance 註解），勞退提繳工資級距比照健保級距。
+// 116 年對照參數：勞保 10 級＋普通事故 12% 已公告；健保 57 級正式表（116/1/1 生效，見 taiwanInsurance 註解），勞退提繳工資級距比照健保級距。
 const PARAMS_2027: SalaryParamSet = {
   laborGrades: LABOR_INSURANCE_GRADES_2027,
   employmentGrades: EMPLOYMENT_INSURANCE_GRADES,
-  healthGrades: HEALTH_INSURANCE_GRADES_2027_DRAFT,
+  healthGrades: HEALTH_INSURANCE_GRADES_2027,
   ordinaryRate: LABOR_ORDINARY_INSURANCE_RATE_2027
 };
 
@@ -213,7 +212,7 @@ export const calculateSalaryBreakdown = (
 
 /**
  * 116 年（2027）對照試算：勞保 10 級＋普通事故 12% 已公告；
- * 健保以 57 級草案暫估（正式公告未發布），呈現時必須明示暫估。
+ * 健保以 57 級正式表計算（116/1/1 生效）。
  */
 export const calculateSalaryBreakdown2027 = (
   input: SalaryCalculationInput

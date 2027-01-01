@@ -20,11 +20,12 @@ describe('buildLlmsTxt', () => {
     }
   });
 
-  it('含文章內嵌試算、2027 新制與待公告明標', () => {
+  it('含文章內嵌試算、2027 新制與健保生效口徑', () => {
     expect(txt).toContain('文章內嵌試算');
     expect(txt).toContain('https://taicalc.com/blog/a-post');
     expect(txt).toContain('30,900');
-    expect(txt).toContain('正式公告未發布');
+    expect(txt).toContain('116 年 1 月 1 日起生效（57 級）');
+    expect(txt).not.toContain('草案');
     expect(txt).toContain('/annual-checklist');
   });
 });

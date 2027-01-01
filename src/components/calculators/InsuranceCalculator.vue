@@ -179,7 +179,7 @@ const result = computed(() => {
   });
 });
 
-// 116 年對照：同月薪、同身分、同眷屬，用 2027 已公告參數重算（健保 57 級草案暫估）
+// 116 年對照：同月薪、同身分、同眷屬，用 2027 已公告參數重算（健保 57 級正式表）
 const result2027 = computed(() => calculateInsurancePremiums2027({
   salary: salary.value || 0,
   role: currentRole.value,
@@ -196,7 +196,7 @@ const compare2027Lead = computed(() => {
   if (!(salary.value > 0)) return '輸入月薪，這裡立刻用 116 年新參數重算你的保費，逐項跟現在對照。';
   const diff = result2027.value.workerTotal - result.value.workerTotal;
   const diffText = diff > 0 ? `比現在多 ${fmt(diff)} 元` : diff < 0 ? `比現在少 ${fmt(Math.abs(diff))} 元` : '跟現在一樣';
-  return `月薪 ${fmt(salary.value)} 元不變，116 年 1 月起你每月繳 ${fmt(result2027.value.workerTotal)} 元，${diffText}。主因是勞保費率 12.5% 升到 13%（已公告）；健保依健保署 116 年負擔金額表（表頭標草案），分級表正式公告後再核對。`;
+  return `月薪 ${fmt(salary.value)} 元不變，116 年 1 月起你每月繳 ${fmt(result2027.value.workerTotal)} 元，${diffText}。主因是勞保費率 12.5% 升到 13%（已公告）；健保依健保署 116 年負擔金額表（116 年 1 月 1 日生效）。`;
 });
 const compare2027Rows = computed(() => {
   const a = result.value;
@@ -208,7 +208,7 @@ const compare2027Rows = computed(() => {
     rows.push({ label: '就業保險（你繳）', note: '費率 1% 不變', v2026: a.workerLaborEmployment, v2027: b.workerLaborEmployment });
   }
   rows.push(
-    { label: '健保（你繳）', note: a.effectiveDependents > 0 ? `含眷屬 ${a.effectiveDependents} 人・116 年草案表` : '116 年草案表', v2026: a.workerHealth, v2027: b.workerHealth },
+    { label: '健保（你繳）', note: a.effectiveDependents > 0 ? `含眷屬 ${a.effectiveDependents} 人・116 年新表` : '116 年新表', v2026: a.workerHealth, v2027: b.workerHealth },
     { label: '你每月合計', strong: true, v2026: a.workerTotal, v2027: b.workerTotal },
   );
   if (currentRole.value === 'employee') {
@@ -221,7 +221,7 @@ const compare2027Rows = computed(() => {
   }
   return rows;
 });
-const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 2026 年 12 月 16 日發布的 116 年保險費負擔金額表（12 月 21 日更新、表頭仍標「草案」），分級表正式公告未發布、不寫成定案；就業保險投保上限 50,600 元已正式發布，月薪逾 48,200 元按 50,600 元級計。工會與雇主身分勞保費率同步由 11.5% 升到 12%。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。';
+const compare2027Footnote = '116 年參數：最低工資 30,900 元、勞保費率 13%（普通事故 12%＋就保 1%）、勞保分級表剩 10 級（上限 45,800 元），皆已正式公告，2027 年 1 月 1 日生效。健保依健保署 116 年保險費負擔金額表（116 年 1 月 1 日生效）；就業保險投保上限 50,600 元已正式發布，月薪逾 48,200 元按 50,600 元級計。工會與雇主身分勞保費率同步由 11.5% 升到 12%。勞保普通事故與就保分開四捨五入（勞保局分擔表算法）。';
 
 // 實拿差額（月薪扣本人保費；工會／雇主身分同口徑）
 const compare2027Net2026 = computed(() => Math.max(0, (salary.value || 0) - result.value.workerTotal));
@@ -248,7 +248,7 @@ const compare2027ShareText = computed(() => {
   const diff = compare2027NetDiff.value;
   const diffText = diff < 0 ? `每月少拿 ${fmt(Math.abs(diff))} 元`
     : diff > 0 ? `每月多拿 ${fmt(diff)} 元` : '每月實拿不變';
-  return `月薪 ${fmt(salary.value)} 元，116 年起保費每月繳 ${fmt(result2027.value.workerTotal)} 元，${diffText}。勞保 13% 已公告，健保依 116 年負擔金額草案表。`;
+  return `月薪 ${fmt(salary.value)} 元，116 年起保費每月繳 ${fmt(result2027.value.workerTotal)} 元，${diffText}。勞保 13% 已公告，健保依 116 年負擔金額表。`;
 });
 const compare2027ShareUrl = computed(() => buildShareUrl('/tools/insurance-calculator', [
   { key: 'salary', value: Math.round(salary.value || 0) },

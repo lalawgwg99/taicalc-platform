@@ -81,7 +81,7 @@ const faqs = [
     },
     {
         q: "2027 年月薪 30,900 元實拿多少？沒加薪的人少拿多少？",
-        a: "2027 年 1 月 1 日起最低工資月薪 30,900 元：勞保自付 804 元、健保 479 元（健保署 116 年負擔金額表第 1 級，表頭標草案），實拿 29,617 元，比 2026 年領最低工資實拿 28,304 元多 1,313 元。沒加薪的人跟 2026 年比，月薪 4 萬實拿少 40 元、5 萬少 55 元（勞保費率升到 13%，就保上限提高到 50,600 元）。八個級距實拿表見本頁計算區下方。"
+        a: "2027 年 1 月 1 日起最低工資月薪 30,900 元：勞保自付 804 元、健保 479 元（健保署 116 年負擔金額表第 1 級），實拿 29,617 元，比 2026 年領最低工資實拿 28,304 元多 1,313 元。沒加薪的人跟 2026 年比，月薪 4 萬實拿少 40 元、5 萬少 55 元（勞保費率升到 13%，就保上限提高到 50,600 元）。八個級距實拿表見本頁計算區下方。"
     },
     {
         q: "月薪 5 萬勞健保扣多少？",
@@ -110,17 +110,17 @@ const faqs = [
 
     <div slot="after-tool" id="salary-2027" class="card-surface mt-6 p-5">
         <h3 class="text-lg font-bold text-ink-800 mb-2">116 年實拿表</h3>
-        <p class="text-sm text-ink-600 leading-relaxed mb-3">2027 年 1 月 1 日起勞保費率 13%、就保上限 50,600 元。跟 2026 年同月薪比，月薪 4 萬實拿少 40 元、5 萬少 55 元。下表八個級距逐筆實算，勞保普通事故與就保分開四捨五入；健保署已於 2026 年 12 月 16 日發布 116 年保險費負擔金額表（12 月 21 日更新，表頭仍標「草案」、116 年 1 月 1 日起實施）：第 1 級 30,900 元本人 479 元、第 2 級 31,800 元本人 493 元、最高第 57 級 313,000 元本人 4,855 元，與本站草案推算逐級一致；分級表正式公告發布前，本站仍明示為草案口徑、公告後再核對，逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表草案解讀</a>。實拿未計年度綜合所得稅結算。</p>
+        <p class="text-sm text-ink-600 leading-relaxed mb-3">2027 年 1 月 1 日起勞保費率 13%、就保上限 50,600 元。跟 2026 年同月薪比，月薪 4 萬實拿少 40 元、5 萬少 55 元。下表八個級距逐筆實算，勞保普通事故與就保分開四捨五入；健保署 116 年保險費負擔金額表已於 116 年 1 月 1 日生效：第 1 級 30,900 元本人 479 元、第 2 級 31,800 元本人 493 元、最高第 57 級 313,000 元本人 4,855 元，逐級對照見<a href="/blog/2027-nhi-insured-amount-grading-table-draft-guide" class="underline underline-offset-2">2027 健保分級表解讀</a>。實拿未計年度綜合所得稅結算。</p>
         <details class="advanced-fold">
             <summary>116 年八級距對照表與雇主總成本（點開看）</summary>
-        <DataFigure compact title="2027 年月薪不同，每月實拿多少" caption="無勞退自提、未計年度所得稅；健保依健保署 116 年負擔金額表（表頭標草案）。" source="數字與下方對照表同一套試算。" items={[{label:'月薪 30,900 元',value:29617,display:'29,617 元'},{label:'月薪 40,000 元',value:38336,display:'38,336 元'},{label:'月薪 50,000 元',value:48015,display:'48,015 元'},{label:'月薪 60,000 元',value:57857,display:'57,857 元'}]} />
+        <DataFigure compact title="2027 年月薪不同，每月實拿多少" caption="無勞退自提、未計年度所得稅；健保依健保署 116 年負擔金額表。" source="數字與下方對照表同一套試算。" items={[{label:'月薪 30,900 元',value:29617,display:'29,617 元'},{label:'月薪 40,000 元',value:38336,display:'38,336 元'},{label:'月薪 50,000 元',value:48015,display:'48,015 元'},{label:'月薪 60,000 元',value:57857,display:'57,857 元'}]} />
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
                 <thead>
                     <tr class="border-b border-paper-300 text-left text-ink-400">
                         <th class="py-2 pr-3 font-medium whitespace-nowrap">月薪</th>
                         <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年勞保</th>
-                        <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年健保（草案表）</th>
+                        <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年健保</th>
                         <th class="py-2 pr-3 font-medium whitespace-nowrap">116 年實拿</th>
                         <th class="py-2 pr-3 font-medium whitespace-nowrap">自提 6% 實拿</th>
                                             </tr>
@@ -139,7 +139,7 @@ const faqs = [
             </table>
         </div>
         <h4 class="text-base font-bold text-ink-800 mt-6 mb-2">雇主每月總成本</h4>
-        <p class="text-sm text-ink-600 leading-relaxed mb-3">雇一個最低工資員工，2026 年每月總成本 35,280 元（月薪 29,500 元），116 年 37,061 元（月薪 30,900 元），每月多 1,781 元，其中月薪本身多 1,400 元、雇主保費與勞退多 381 元。雇主健保以平均眷口 0.56 人計（本人加平均眷屬合計 1.56 人）、健保依 116 年負擔金額草案表。</p>
+        <p class="text-sm text-ink-600 leading-relaxed mb-3">雇一個最低工資員工，2026 年每月總成本 35,280 元（月薪 29,500 元），116 年 37,061 元（月薪 30,900 元），每月多 1,781 元，其中月薪本身多 1,400 元、雇主保費與勞退多 381 元。雇主健保以平均眷口 0.56 人計（本人加平均眷屬合計 1.56 人）、健保依 116 年負擔金額表。</p>
         <div class="overflow-x-auto">
             <table class="w-full text-sm border-collapse">
                 <thead>
@@ -182,12 +182,12 @@ const faqs = [
         <h3>薪資單裡的關鍵數字</h3>
         <ul>
             <li><strong>勞保費：</strong> 依「勞工保險投保薪資分級表」計算，2027 年費率 13%（普通事故 12%＋就保 1%），勞工負擔 20%。</li>
-            <li><strong>健保費：</strong> 依「全民健康保險投保金額分級表」計算，勞工負擔 30%（本人與雇主各付多少、2027 健保級距草案怎麼變，用<a href="/tools/insurance-calculator">勞健保計算機</a>一次看）；有眷屬依附投保時，眷屬每人同額、3 人以上以 3 人計（上方計算機可填「健保眷屬人數」試算）。</li>
+            <li><strong>健保費：</strong> 依「全民健康保險投保金額分級表」計算，勞工負擔 30%（本人與雇主各付多少、2027 健保級距怎麼變，用<a href="/tools/insurance-calculator">勞健保計算機</a>一次看）；有眷屬依附投保時，眷屬每人同額、3 人以上以 3 人計（上方計算機可填「健保眷屬人數」試算）。</li>
             <li><strong>勞退自提：</strong> 這不是扣稅，而是將薪資的 0~6% 存入您的個人退休金帳戶，且這筆金額當年<strong>免繳所得稅</strong>。</li>
         </ul>
 
         <blockquote>
-            <strong>注意：</strong> 本計算機已更新至 2027 年勞健保級距與最低工資（30,900 元）；健保依健保署 116 年負擔金額表（表頭標草案），正式公告後核對。若您的薪資單數字與試算結果差異過大，建議向公司人資或會計詢問明細。
+            <strong>注意：</strong> 本計算機已更新至 2027 年勞健保級距與最低工資（30,900 元）；健保依健保署 116 年負擔金額表（116 年 1 月 1 日生效）。若您的薪資單數字與試算結果差異過大，建議向公司人資或會計詢問明細。
         </blockquote>
 
         <p>延伸閱讀：<a href="/blog/2026-monthly-salary-take-home-guide">2026 月薪 3 萬、5 萬、8 萬實際拿多少</a>、<a href="/blog/2027-minimum-wage-take-home-guide">2027 最低工資 30,900 元實拿試算</a>、<a href="/blog/2027-minimum-wage-30900-take-home-table">最低工資調到 30,900 後，不同月薪實拿對照表</a>；算完實拿，接著用<a href="/tools/income-tax-calculator">綜合所得稅試算</a>看年度稅額，或用<a href="/tools/year-end-bonus-calculator">年終獎金試算</a>看年終實拿，或用<a href="/tools/overtime-calculator">加班費試算</a>算加班費實拿；想看退休每月三筆加起來夠不夠，用<a href="/tools/retirement-combined-calculator">退休金合併試算</a>一次算給你看；準備請育嬰留停，先用<a href="/tools/parental-leave-benefit-calculator">育嬰留停津貼試算</a>看留停期間每月領多少。</p>

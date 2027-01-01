@@ -19,7 +19,7 @@ export const platformGovernance: GovernanceMeta = {
   sources: [
     { label: '勞動部（歷年最低工資調整）', href: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016' },
     { label: '勞保局（116 年勞保投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
-    { label: '健保署（116 年投保金額分級表，表頭標草案）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+    { label: '健保署（116 年投保金額分級表，116 年 1 月 1 日生效）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
     { label: '財政部（115 年綜所稅免稅額與扣除額）', href: 'https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=34b463dc8f1b49f29d440d92a6fd5139' },
     { label: '中央銀行（五大銀行新承做房貸利率）', href: 'https://www.cbc.gov.tw/tw/cp-302-192614-192cb-1.html' },
   ],
@@ -33,7 +33,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     sources: [
       { label: '勞動部（歷年最低工資調整）', href: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016' },
       { label: '勞保局（116 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
-      { label: '健保署（116 年投保金額分級表，表頭標草案）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+      { label: '健保署（116 年投保金額分級表，116 年 1 月 1 日生效）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
     ],
   },
   incomeTax: {
@@ -65,7 +65,7 @@ export const coreToolGovernance: Record<'salary' | 'incomeTax' | 'mortgage' | 'i
     updatedAt: toolLastUpdated['/tools/insurance-calculator'],
     sources: [
       { label: '勞保局（116 年勞保費率與投保薪資）', href: 'https://www.bli.gov.tw/0108700.html' },
-      { label: '健保署（116 年投保金額分級表，表頭標草案）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
+      { label: '健保署（116 年投保金額分級表，116 年 1 月 1 日生效）', href: 'https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html' },
       { label: '健保署（一般保險費計算）', href: 'https://www.nhi.gov.tw/ch/cp-3277-6c895-2588-1.html' },
     ],
   },

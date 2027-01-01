@@ -55,7 +55,7 @@
         </div>
         <span class="bar-value">{{ fmt(bar2027) }}</span>
       </div>
-      <figcaption class="bars-caption">{{ barCaption }}紅色段就是差額。資料：勞動部 116 年勞保費率與分級表公告；健保依 116 年負擔金額草案表。</figcaption>
+      <figcaption class="bars-caption">{{ barCaption }}紅色段就是差額。資料：勞動部 116 年勞保費率與分級表公告；健保依 116 年負擔金額表。</figcaption>
     </figure>
 
     <!-- 逐項對照表 -->
@@ -107,13 +107,6 @@
       <a class="share-btn" :href="sharePreviewUrl" download="taicalc-116-compare.png">下載圖卡</a>
     </div>
     <p v-else-if="shareState === 'failed'" class="share-note share-note-error">圖卡產生失敗，請再試一次，或截圖上方對照表分享。</p>
-
-    <!-- 到時通知 -->
-    <div class="notify-block">
-      <p class="notify-title">健保級距正式公告、116 年切換時通知我</p>
-      <p class="notify-text">健保 57 級還在草案階段，正式公告出來本站會更新數字。寄一封信登記，公告與切換當天寄給你，不寄其他信。</p>
-      <a class="notify-btn" :href="notifyHref" @click="trackNotify">寄信登記通知</a>
-    </div>
 
     <!-- 下一步工具 -->
     <nav v-if="nextLinks && nextLinks.length" class="next-links" aria-label="下一步試算">
@@ -176,17 +169,6 @@ const lineShareHref = computed(
 const threadsShareHref = computed(
   () => `https://www.threads.net/intent/post?text=${encodeURIComponent(`${props.shareText}\n${props.shareUrl}`)}`
 );
-const notifyHref =
-  'mailto:mumu9988@muse.ai?subject=' +
-  encodeURIComponent('116 年健保公告與切換通知登記') +
-  '&body=' +
-  encodeURIComponent('請在健保分級表正式公告、以及 2027 年 1 月 1 日參數切換時寄信通知我。');
-const trackNotify = () => {
-  if (typeof window !== 'undefined' && typeof window.taicalcTrackEvent === 'function') {
-    window.taicalcTrackEvent('compare2027_notify_click', {});
-  }
-};
-
 // 分享圖卡：Canvas 程式疊字（繁中不靠 AI 生圖），1080×1350
 const shareState = ref('idle');
 const sharePreviewUrl = ref('');
@@ -315,7 +297,7 @@ const drawShareCard = () =>
     y = H - 190;
     ctx.fillStyle = MUTED;
     ctx.font = `400 27px ${sans}`;
-    ctx.fillText('健保依健保署 116 年負擔金額表（表頭標草案），正式公告後核對。勞保 13% 已公告。', X, y);
+    ctx.fillText('健保依健保署 116 年負擔金額表（116 年 1 月 1 日生效）。勞保 13% 已生效。', X, y);
     y += 84;
     ctx.fillStyle = GREEN;
     ctx.font = `700 44px ${serif}`;
