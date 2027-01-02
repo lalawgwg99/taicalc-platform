@@ -34,10 +34,12 @@ interface Props {
   defaultValue?: number;
   // 雙輸入類型（如 etf-dividend 的每股配息）才用，見 REGISTRY 的 second
   defaultValue2?: number;
+  // 三輸入類型（如 leave-deduction 的全勤獎金）才用，見 REGISTRY 的 third
+  defaultValue3?: number;
   // etf-dividend 配息頻率（年配 1／半年配 2／季配 4／月配 12），未填維持半年配 2
   freq?: number;
 }
-const { type, defaultValue, defaultValue2, freq } = Astro.props;
+const { type, defaultValue, defaultValue2, defaultValue3, freq } = Astro.props;
 
 const premium = (grade: number) => Math.round(grade * 0.0517 * 0.3);
 const gradeOf = (salary: number, table: readonly number[]) =>
@@ -56,6 +58,9 @@ const REGISTRY: Record<string, {
   step?: string;
   // 第二個輸入（選填）：目前只有 etf-dividend 用（每股配息）
   second?: { inputLabel: string; unit: string; defaultValue: number; step: string };
+  // 第三個輸入（選填）：leave-deduction 用（全勤獎金）
+  third?: { inputLabel: string; unit: string; defaultValue: number; step: string };
+  choicesLabel?: string;
   // 管道選擇（選填）：cash-handout 用，選了換次行的管道日期句
   choices?: { label: string; sub: string }[];
 }> = {
@@ -390,6 +395,26 @@ const REGISTRY: Record<string, {
     saveName: '育嬰留停津貼 80% 試算（文章內嵌）',
     note: '就業保險育嬰留停津貼 60% 加政府薪資補助 20%，合計平均月投保薪資 80%，每位家長就同一名子女最長 6 個月、雙親合計最長 12 個月。未滿 1 個月按日比例（以 30 日換算 1 個月）。實際核定以勞保局投保紀錄與資格審查為準。',
   },
+  'leave-deduction': {
+    title: '先算你自己的：請這幾天假，少領多少',
+    hint: '第一格填月薪總額（全勤獎金也算在裡面的那個數字），第二格填請幾天（請 2 小時填 0.25），第三格填其中全勤獎金多少，再選假別，馬上看這個月少領多少，不用跳頁。',
+    inputLabel: '月薪總額（含全勤）',
+    unit: '元',
+    defaultValue: 40000,
+    step: '1000',
+    second: { inputLabel: '請假天數', unit: '天', defaultValue: 1, step: '0.25' },
+    third: { inputLabel: '其中全勤獎金', unit: '元', defaultValue: 2000, step: '100' },
+    choicesLabel: '假別',
+    choices: [
+      { label: '病假', sub: '病假' },
+      { label: '事假', sub: '事假' },
+      { label: '家庭照顧假', sub: '家庭照顧假' },
+    ],
+    toolHref: '/tools/salary-calculator',
+    toolLabel: '對照扣完勞健保的實拿完整版 →',
+    saveName: '請假扣薪試算（文章內嵌）',
+    note: '月薪制、1 日工資以月薪總額÷30 計（勞動部函釋範例同算法：月薪 33,000 元含全勤 3,000 元，請 1 天病假全勤扣 100 元、半薪扣 548 元，當月領 32,352 元）。病假一年 30 天內半薪、全勤只能按天數比例扣；家庭照顧假不給薪但全勤不得扣；一般事假不給薪，全勤扣多少看公司約定，試算給的是「按比例扣到整筆不發」的範圍。公司有更優約定從其約定；勞健保、所得稅未含在內，實際以薪資單為準。',
+  },
   'income-tax': {
     title: '先算你自己的：年薪這樣，所得稅多少',
     hint: '輸入年薪（全年薪資總額），馬上看單身、無扶養親屬時一年所得稅約多少，不用跳頁。',
@@ -408,6 +433,7 @@ const cfg = REGISTRY[type];
 if (!cfg) throw new Error(`InlineCalc: unknown type "${type}"，請先在 InlineCalc.astro REGISTRY 註冊`);
 const start = defaultValue ?? cfg.defaultValue;
 const start2 = defaultValue2 ?? cfg.second?.defaultValue ?? 0;
+const start3 = defaultValue3 ?? cfg.third?.defaultValue ?? 0;
 // etf-dividend 配息頻率：frontmatter 有填才換（月配 12 等），未填維持半年配 2，舊文不受影響
 const etfFreq = freq === 1 || freq === 2 || freq === 4 || freq === 12 ? freq : 2;
 // 有填 freq 的 etf 文（非 0050 半年配預設情境）hint/note 依預設值組字，不出現 0050 字樣
@@ -657,6 +683,17 @@ else if (type === 'foreign-caregiver') {
   const monthly = Math.round(insured * 0.8);
   resultMain = `每月約領 ${monthly.toLocaleString('zh-TW')} 元`;
   resultSub = `平均月投保薪資 ${insured.toLocaleString('zh-TW')} 元 × 80%，一人領滿 6 個月共 ${(monthly * 6).toLocaleString('zh-TW')} 元；按日申請約每天 ${Math.round(monthly / 30).toLocaleString('zh-TW')} 元`;
+} else if (type === 'leave-deduction') {
+  // 預設病假：全勤先按天數比例扣（勞工請假規則第 9 條第 2 項），
+  // 半薪扣減以扣完全勤後的月工資總額÷30×天數÷2（勞動部函釋範例同算法）
+  const monthly = Math.min(100000000, Math.max(0, start));
+  const days = Math.min(30, Math.max(0, start2));
+  const attendance = Math.min(monthly, Math.max(0, start3));
+  const attDeduct = Math.min(attendance, Math.round((attendance / 30) * days));
+  const halfDeduct = Math.round(((monthly - attDeduct) / 30) * days * 0.5);
+  const total = attDeduct + halfDeduct;
+  resultMain = `請 ${days} 天病假，少領 ${total.toLocaleString('zh-TW')} 元`;
+  resultSub = `月薪 ${monthly.toLocaleString('zh-TW')} 元（含全勤 ${attendance.toLocaleString('zh-TW')} 元）：全勤按比例扣 ${attDeduct.toLocaleString('zh-TW')} 元、半薪扣 ${halfDeduct.toLocaleString('zh-TW')} 元，當月約領 ${(monthly - total).toLocaleString('zh-TW')} 元（未扣勞健保與稅）`;
 } else if (type === 'income-tax') {
   // 單身無扶養 115 年度：免稅額＋標扣＋薪扣先扣，稅額捨入照 incomeTax util（calculateProgressiveIncomeTax 四捨五入至元）
   const salary = Math.max(0, start);
@@ -707,12 +744,21 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           </span>
         </label>
       )}
+      {cfg.third && (
+        <label class="inline-calc-field">
+          <span>{cfg.third.inputLabel}</span>
+          <span class="inline-calc-inputwrap">
+            <input class="inline-calc-input" data-third-input type="number" inputmode="decimal" min="0" step={cfg.third.step} value={start3} />
+            <span class="inline-calc-unit">{cfg.third.unit}</span>
+          </span>
+        </label>
+      )}
     </div>
   )}
   {cfg.choices && (
-    <div class="inline-calc-choices inline-calc-choices-spaced" role="group" aria-label="領取方式">
+    <div class="inline-calc-choices inline-calc-choices-spaced" role="group" aria-label={cfg.choicesLabel ?? '領取方式'}>
       {cfg.choices.map((c, i) => (
-        <button type="button" class="inline-calc-choice" data-choice-sub={c.sub} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>
+        <button type="button" class="inline-calc-choice" data-choice-sub={c.sub} data-choice-index={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>
       ))}
     </div>
   )}
@@ -1430,6 +1476,53 @@ const incomeTaxParts = JSON.stringify([EXEMPTION_PER_PERSON, STANDARD_DEDUCTION_
           }).catch(function (e) {
             shareStatus.textContent = e && e.name === 'AbortError' ? '已取消分享。' : '分享卡做不出來，請再試一次。';
           }).finally(function () { shareBtn.disabled = false; });
+        });
+      } else if (type === 'leave-deduction') {
+        var leaveSalary = root.querySelector('.inline-calc-input');
+        var leaveDays = root.querySelector('[data-second-input]');
+        var leaveAtt = root.querySelector('[data-third-input]');
+        var leaveKind = 0;
+        var updateLeave = function () {
+          var monthly = Math.min(100000000, Math.max(0, Number(leaveSalary.value) || 0));
+          var days = Math.min(30, Math.max(0, Number(leaveDays.value) || 0));
+          var attendance = Math.min(monthly, Math.max(0, Number(leaveAtt.value) || 0));
+          if (monthly <= 0 || days <= 0) {
+            main.textContent = '填月薪和天數看少領多少';
+            sub.textContent = '還沒填完，先填月薪總額（含全勤）和請假天數。';
+          } else if (leaveKind === 0) {
+            // 病假：全勤按比例扣、半薪以扣完全勤後總額÷30×天數÷2（勞動部函釋範例）
+            var attDeduct = Math.min(attendance, Math.round(attendance / 30 * days));
+            var halfDeduct = Math.round((monthly - attDeduct) / 30 * days * 0.5);
+            var total = attDeduct + halfDeduct;
+            main.textContent = '請 ' + days + ' 天病假，少領 ' + fmt(total) + ' 元';
+            sub.textContent = '月薪 ' + fmt(monthly) + ' 元（含全勤 ' + fmt(attendance) + ' 元）：全勤按比例扣 ' + fmt(attDeduct) + ' 元、半薪扣 ' + fmt(halfDeduct) + ' 元，當月約領 ' + fmt(monthly - total) + ' 元（未扣勞健保與稅）';
+          } else if (leaveKind === 1) {
+            // 事假：工資不給；全勤扣多少看公司約定，給按比例～整筆不發的範圍
+            var wageDeduct = Math.round(monthly / 30 * days);
+            var attProp = Math.min(attendance, Math.round(attendance / 30 * days));
+            var maxTotal = wageDeduct - attProp + attendance;
+            main.textContent = maxTotal > wageDeduct
+              ? '請 ' + days + ' 天事假，少領 ' + fmt(wageDeduct) + '～' + fmt(maxTotal) + ' 元'
+              : '請 ' + days + ' 天事假，少領 ' + fmt(wageDeduct) + ' 元';
+            sub.textContent = '事假不給工資，先扣 ' + fmt(wageDeduct) + ' 元（月薪÷30×天數）；全勤獎金扣多少看公司約定，按比例扣就是這個數字，約定整筆不發的話再多扣 ' + fmt(attendance - attProp) + ' 元，當月約領 ' + fmt(monthly - maxTotal) + '～' + fmt(monthly - wageDeduct) + ' 元（未扣勞健保與稅）';
+          } else {
+            // 家庭照顧假：不給工資，但全勤獎金不得扣（性平法第 21 條）
+            var careDeduct = Math.round(monthly / 30 * days);
+            main.textContent = '請 ' + days + ' 天家庭照顧假，少領 ' + fmt(careDeduct) + ' 元';
+            sub.textContent = '家庭照顧假比照事假不給工資，扣 ' + fmt(careDeduct) + ' 元（月薪÷30×天數）；全勤獎金 ' + fmt(attendance) + ' 元不得因請家庭照顧假被扣，當月約領 ' + fmt(monthly - careDeduct) + ' 元（未扣勞健保與稅）';
+          }
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '存下這次試算'; }
+          interact();
+        };
+        [leaveSalary, leaveDays, leaveAtt].forEach(function (el) { el.addEventListener('input', updateLeave); });
+        root.querySelectorAll('.inline-calc-choice').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            leaveKind = Number(btn.getAttribute('data-choice-index')) || 0;
+            root.querySelectorAll('.inline-calc-choice').forEach(function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            updateLeave();
+          });
         });
       } else if (type === 'child-allowance') {
         var childcare = [5000, 11000, 18000];

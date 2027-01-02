@@ -182,6 +182,7 @@ const INLINE_CALC_TOOL: Record<string, string> = {
     'elderly-nhi-free': '/tools/insurance-calculator',
     'delivery-union-insurance': '/tools/delivery-income-calculator',
     'parental-leave-80': '/tools/parental-benefit-calculator',
+    'leave-deduction': '/tools/salary-calculator',
 };
 const bodyToolHref = (() => {
     const counts = new Map<string, number>();
@@ -236,7 +237,7 @@ const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : 
             <p class="article-lead">{post.data.excerpt}</p>
             {post.data.inlineCalc && (
                 <div class="article-inline-front text-left">
-                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} defaultValue2={post.data.inlineCalc.defaultValue2} />
+                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} defaultValue2={post.data.inlineCalc.defaultValue2} defaultValue3={post.data.inlineCalc.defaultValue3} />
                 </div>
             )}
             

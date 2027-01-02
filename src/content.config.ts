@@ -31,6 +31,8 @@ const blogCollection = defineCollection({
             defaultValue: z.number().optional(),
             // 雙輸入類型（如 etf-dividend 的每股配息）的第二個預設值
             defaultValue2: z.number().optional(),
+            // 三輸入類型（如 leave-deduction 的全勤獎金）的第三個預設值
+            defaultValue3: z.number().optional(),
             // etf-dividend 配息頻率（年配 1／半年配 2／季配 4／月配 12），未填維持半年配
             freq: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(12)]).optional(),
         }).optional(),
