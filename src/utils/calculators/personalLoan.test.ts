@@ -211,3 +211,30 @@ describe('巡檢回歸 2026-12-20 第6組', () => {
     expect(over.newApr).toBe(at16.newApr);
   });
 });
+
+describe('巡檢 2027-01-02 第6組：前幾個月只繳息（寬限期選項）', () => {
+  it('勞工紓困範例：10 萬／2.335%／36 期／前 6 月只繳息 → 195 元、第 7 月起 3,435 元、總利息 4,212 元', () => {
+    const r = calculatePersonalLoan({ amount: 100000, annualRate: 2.335, months: 36, graceMonths: 6 });
+    expect(r.graceMonths).toBe(6);
+    expect(r.gracePayment).toBe(195);
+    expect(r.payment).toBe(3435);
+    expect(r.totalInterest).toBe(4212);
+    expect(r.apr).toBe(2.34);
+  });
+
+  it('預設不填只繳息＝原行為：一開始就本息攤還', () => {
+    const r = calculatePersonalLoan({ amount: 100000, annualRate: 2.335, months: 36 });
+    expect(r.graceMonths).toBe(0);
+    expect(r.gracePayment).toBe(0);
+    expect(r.payment).toBe(2879);
+    expect(r.totalInterest).toBe(3641);
+  });
+
+  it('只繳息月數封頂期數-1、負數歸零，不出現永遠還不完', () => {
+    const over = calculatePersonalLoan({ amount: 100000, annualRate: 6, months: 12, graceMonths: 99 });
+    expect(over.graceMonths).toBe(11);
+    expect(Number.isFinite(over.payment)).toBe(true);
+    const neg = calculatePersonalLoan({ amount: 100000, annualRate: 6, months: 12, graceMonths: -3 });
+    expect(neg.graceMonths).toBe(0);
+  });
+});

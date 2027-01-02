@@ -10,6 +10,9 @@ export interface PersonalLoanInput {
   months: number;
   originationFee?: number;
   monthlyFee?: number;
+  /** 前幾個月只繳息不還本（寬限期）；預設 0＝一開始就本息攤還。
+   *  例：勞工紓困貸款前 6 個月只繳息。一般信貸多半沒有，不要當預設。 */
+  graceMonths?: number;
 }
 
 // 二分法求月 IRR：PV(r)＝outflow×(1−(1+r)^−n)/r 隨 r 遞減，解 PV＝淨撥付。
@@ -18,6 +21,21 @@ export function solveMonthlyIrr(netProceeds: number, monthlyOutflow: number, mon
   if (!(netProceeds > 0) || !(monthlyOutflow > 0) || !(months >= 1)) return 0;
   if (monthlyOutflow * months <= netProceeds) return 0;
   const pv = (r: number) => (r === 0 ? monthlyOutflow * months : monthlyOutflow * (1 - Math.pow(1 + r, -months)) / r);
+  let lo = 0, hi = 0.01;
+  while (pv(hi) > netProceeds && hi < 10) hi *= 2;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (pv(mid) > netProceeds) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// 兩段現金流的月 IRR：前 grace 期每月 graceOutflow、之後 amort 期每月 outflow。
+function solveGraceMonthlyIrr(netProceeds: number, graceOutflow: number, grace: number, outflow: number, amort: number): number {
+  if (!(netProceeds > 0)) return 0;
+  if (graceOutflow * grace + outflow * amort <= netProceeds) return 0;
+  const annuity = (r: number, n: number) => (n <= 0 ? 0 : r === 0 ? n : (1 - Math.pow(1 + r, -n)) / r);
+  const pv = (r: number) => graceOutflow * annuity(r, grace) + outflow * annuity(r, amort) * Math.pow(1 + r, -grace);
   let lo = 0, hi = 0.01;
   while (pv(hi) > netProceeds && hi < 10) hi *= 2;
   for (let i = 0; i < 100; i++) {
@@ -37,19 +55,27 @@ export function calculatePersonalLoan(input: PersonalLoanInput) {
   const monthlyFee = fin(input.monthlyFee ?? 0);
   const hasLoan = amount > 0 && months > 0;
 
-  const payment = hasLoan ? monthlyPayment(amount, annualRate, months) : 0;
-  const totalInterest = hasLoan ? Math.max(0, payment * months - amount) : 0;
+  // 只繳息月數封頂 months-1：至少留 1 期攤還本金，否則永遠還不完
+  const graceMonths = hasLoan ? Math.min(months - 1, Math.max(0, Math.round(fin(input.graceMonths ?? 0)))) : 0;
+  const amortMonths = months - graceMonths;
+  const gracePayment = hasLoan && graceMonths > 0 ? (amount * annualRate) / 100 / 12 : 0;
+  const payment = hasLoan ? monthlyPayment(amount, annualRate, amortMonths) : 0;
+  const totalInterest = hasLoan ? Math.max(0, gracePayment * graceMonths + payment * amortMonths - amount) : 0;
   const totalFees = hasLoan ? originationFee + monthlyFee * months : 0;
   const totalCost = totalInterest + totalFees;
   // 總支出＝全部還款（月付×期數）＋全部費用；開辦費不論內扣或另付都計入成本
-  const totalPaid = hasLoan ? payment * months + totalFees : 0;
+  const totalPaid = hasLoan ? gracePayment * graceMonths + payment * amortMonths + totalFees : 0;
   // 無有效貸款（金額或期數為 0）時實際撥付歸零，不顯示扣費後的假數字
   const netProceeds = hasLoan ? amount - originationFee : 0;
   // 無有效貸款時每月支出歸零，不顯示只剩帳管費的假支出
   const monthlyOutflow = hasLoan ? payment + monthlyFee : 0;
   // 開辦費等於或超過貸款金額時淨撥付為 0，IRR 無解：不得誤報 APR 0.00%
   const aprInvalid = hasLoan && netProceeds <= 0;
-  const apr = hasLoan && !aprInvalid ? solveMonthlyIrr(netProceeds, monthlyOutflow, months) * 12 * 100 : 0;
+  const apr = hasLoan && !aprInvalid
+    ? (graceMonths > 0
+        ? solveGraceMonthlyIrr(netProceeds, gracePayment + monthlyFee, graceMonths, monthlyOutflow, amortMonths)
+        : solveMonthlyIrr(netProceeds, monthlyOutflow, months)) * 12 * 100
+    : 0;
 
   return {
     hasLoan,
@@ -57,6 +83,8 @@ export function calculatePersonalLoan(input: PersonalLoanInput) {
     months,
     annualRate,
     payment: money(payment),
+    graceMonths,
+    gracePayment: money(gracePayment),
     monthlyFee: money(monthlyFee),
     monthlyOutflow: money(monthlyOutflow),
     totalInterest: money(totalInterest),

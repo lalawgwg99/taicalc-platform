@@ -5,12 +5,15 @@
       <aside class="order-1 lg:order-2">
         <div class="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           <template v-if="mode === 'new'">
-            <p class="text-sm font-medium text-ink-500">每月還款</p>
+            <p class="text-sm font-medium text-ink-500">{{ result.graceMonths > 0 ? `第 ${result.graceMonths + 1} 個月起每月還款` : '每月還款' }}</p>
             <p class="mt-1 text-xs text-ink-400">本息攤還，每月固定金額{{ result.monthlyFee > 0 ? '（另加帳管費）' : '' }}</p>
             <div aria-live="polite" class="mt-3">
               <span class="result-value whitespace-nowrap text-[2.75rem] font-bold leading-none tracking-tight text-ink-800 tabular-nums">{{ fmtMoney(result.payment) }}</span>
               <span class="ml-1 text-sm text-ink-500">/ 月</span>
             </div>
+            <p v-if="result.graceMonths > 0" class="mt-2 text-sm text-ink-500">
+              前 {{ result.graceMonths }} 個月只繳息，每月 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.gracePayment) }}</span>；第 {{ result.graceMonths + 1 }} 個月起本息攤還，每月如上。
+            </p>
             <p v-if="result.monthlyFee > 0" class="mt-2 text-sm text-ink-500">
               含帳管費每月實際支出 <span class="whitespace-nowrap font-semibold text-ink-700 tabular-nums">{{ fmtMoney(result.monthlyOutflow) }}</span>
             </p>
@@ -150,7 +153,7 @@
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <label for="pl-amount" class="calculator-label">貸款金額（元）</label>
-                <input id="pl-amount" v-model.number="amount" type="number" min="0" step="10000" class="input-clean min-h-[44px]" />
+                <input id="pl-amount" v-model="amount" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
               </div>
               <div>
                 <label for="pl-rate" class="calculator-label">年利率（%）</label>
@@ -176,13 +179,18 @@
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <label for="pl-fee" class="calculator-label">開辦費（元，一次性）</label>
-                <input id="pl-fee" v-model.number="originationFee" type="number" min="0" step="100" class="input-clean min-h-[44px]" />
-                <p class="mt-1.5 text-xs leading-relaxed text-ink-400">市場常見 0～3,000 元；以內扣（實際撥付扣除）方式計入 APR。</p>
+                <input id="pl-fee" v-model="originationFee" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
+                <p class="mt-1.5 text-xs leading-relaxed text-ink-400">市場常見 0～9,000 元，部分專案零開辦費，實際以契約為準；以內扣（實際撥付扣除）方式計入 APR。</p>
               </div>
               <div>
                 <label for="pl-monthly-fee" class="calculator-label">帳管費（元／月）</label>
-                <input id="pl-monthly-fee" v-model.number="monthlyFee" type="number" min="0" step="10" class="input-clean min-h-[44px]" />
+                <input id="pl-monthly-fee" v-model="monthlyFee" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
                 <p class="mt-1.5 text-xs leading-relaxed text-ink-400">多數信貸無帳管費，沒有就填 0。</p>
+              </div>
+              <div>
+                <label for="pl-grace" class="calculator-label">前幾個月只繳息（月）</label>
+                <input id="pl-grace" v-model.number="graceMonths" type="number" min="0" max="84" step="1" class="input-clean min-h-[44px]" />
+                <p class="mt-1.5 text-xs leading-relaxed text-ink-400">有些方案前幾個月只繳利息、不還本金（例如勞工紓困貸款前 6 個月只繳息）；一般信貸多半沒有，沒有就填 0。只繳息期間本金一毛沒少，之後月付會跳升，總利息也比一開始就攤還多。</p>
               </div>
             </div>
           </section>
@@ -197,11 +205,11 @@
               <div class="mt-3 grid gap-4 sm:grid-cols-3">
                 <div>
                   <label :for="`pl-debt-balance-${index}`" class="calculator-label">餘額（元）</label>
-                  <input :id="`pl-debt-balance-${index}`" v-model.number="debt.balance" type="number" min="0" step="1000" class="input-clean min-h-[44px]" />
+                  <input :id="`pl-debt-balance-${index}`" v-model="debt.balance" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
                 </div>
                 <div>
                   <label :for="`pl-debt-payment-${index}`" class="calculator-label">目前月付（元）</label>
-                  <input :id="`pl-debt-payment-${index}`" v-model.number="debt.payment" type="number" min="0" step="100" class="input-clean min-h-[44px]" />
+                  <input :id="`pl-debt-payment-${index}`" v-model="debt.payment" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
                 </div>
                 <div>
                   <label :for="`pl-debt-months-${index}`" class="calculator-label">剩餘期數（月）</label>
@@ -222,7 +230,7 @@
               </div>
               <div>
                 <label for="pl-new-fee" class="calculator-label">開辦費（元）</label>
-                <input id="pl-new-fee" v-model.number="originationFee" type="number" min="0" step="100" class="input-clean min-h-[44px]" />
+                <input id="pl-new-fee" v-model="originationFee" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
               </div>
               <div class="sm:col-span-2">
                 <span class="calculator-label">新信貸期數（月）</span>
@@ -248,6 +256,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { calculateConsolidationComparison, calculatePersonalLoan } from '../../utils/calculators/personalLoan';
+import { normalizeMoneyField, normalizeMoneyRef } from '../../utils/moneyInput';
 
 // 分潤連結集中管理：空字串 = 合作洽談中（不放假連結）。
 // loanConsult：聯盟網 Affiliates.One 潮霖資產信用貸款（CPL NT$800／確認名單，2026-12-09 核准開通）。
@@ -261,11 +270,18 @@ const annualRate = ref(6);
 const months = ref(36);
 const originationFee = ref(0);
 const monthlyFee = ref(0);
+const graceMonths = ref(0);
+// 金額欄千分位逗號不截斷（2027-01-02 巡檢第 6 組）
+normalizeMoneyRef(amount);
+normalizeMoneyRef(originationFee);
+normalizeMoneyRef(monthlyFee);
 const debts = ref([
   { balance: 100000, payment: 3000, months: 40 },
   { balance: 0, payment: 0, months: 0 },
   { balance: 0, payment: 0, months: 0 },
 ]);
+
+for (const debt of debts.value) for (const k of ['balance', 'payment'] as const) normalizeMoneyField(debt, k);
 
 const num = (value: unknown) => {
   const parsed = Number(value);
@@ -278,6 +294,7 @@ const result = computed(() => calculatePersonalLoan({
   months: num(months.value),
   originationFee: num(originationFee.value),
   monthlyFee: num(monthlyFee.value),
+  graceMonths: num(graceMonths.value),
 }));
 
 const consolidation = computed(() => calculateConsolidationComparison(

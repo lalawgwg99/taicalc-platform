@@ -113,10 +113,11 @@
         <div class="field-grid">
           <label>新年利率（%）<input v-model.number="debtPlan.rate" type="text" inputmode="decimal" step="0.1" class="input-clean"></label>
           <label>新期限（年）<input v-model="debtPlan.years" type="text" inputmode="decimal" class="input-clean"></label>
-          <label>開辦費<input v-model="debtPlan.fee" type="text" inputmode="decimal" class="input-clean"></label>
+          <label>開辦費（元）<input v-model="debtPlan.fee" type="text" inputmode="decimal" class="input-clean"></label>
           <label>原貸款提前清償違約金<input v-model="debtPlan.penalty" type="text" inputmode="decimal" class="input-clean"></label>
           <label>整合後每月多還<input v-model="debtPlan.extra" type="text" inputmode="decimal" class="input-clean"></label>
         </div>
+        <p class="scope-note">開辦費預設 5,000 元是試算假設；市場常見 0～9,000 元、部分專案零開辦費，實際以契約為準，請改成銀行報給你的數字。</p>
       </div>
       <ResultPanel eyebrow="整合前跟整合後" label="整合後每個月付" :value="debtResult.newTermValid ? currency(debtResult.newPayment) : '—'" :insight="debtInsight" :share-url="scenarioShareUrl" :report-title="scenarioReportTitle" :share-image-data="{ breakdown: debtChartItems }" :comparison-items="scenarioComparisonItems">
         <Metric label="目前月付合計" :value="currency(debtResult.currentPayment)" />

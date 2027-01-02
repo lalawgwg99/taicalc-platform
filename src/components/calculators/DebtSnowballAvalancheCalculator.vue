@@ -105,7 +105,7 @@
             <div class="mt-3 grid gap-4 sm:grid-cols-3">
               <div>
                 <label :for="`ds-balance-${index}`" class="calculator-label">餘額（元）</label>
-                <input :id="`ds-balance-${index}`" v-model.number="debt.balance" type="number" min="0" step="1000" class="input-clean min-h-[44px]" />
+                <input :id="`ds-balance-${index}`" v-model="debt.balance" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
               </div>
               <div>
                 <label :for="`ds-rate-${index}`" class="calculator-label">年利率（%）</label>
@@ -113,7 +113,7 @@
               </div>
               <div>
                 <label :for="`ds-min-${index}`" class="calculator-label">每月最低應繳（元）</label>
-                <input :id="`ds-min-${index}`" v-model.number="debt.minPayment" type="number" min="0" step="100" class="input-clean min-h-[44px]" />
+                <input :id="`ds-min-${index}`" v-model="debt.minPayment" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
               </div>
             </div>
             <p v-if="index === 0" class="mt-1.5 text-xs leading-relaxed text-ink-400">15% 是信用卡循環利率法定上限，不是你的實際利率；實際利率看帳單。</p>
@@ -125,7 +125,7 @@
           <h3 class="calculator-section-title">02 每月可多還金額</h3>
           <div class="mt-4">
             <label for="ds-extra" class="calculator-label">每月可多還金額（元）</label>
-            <input id="ds-extra" v-model.number="extraPayment" type="number" min="0" step="500" class="input-clean min-h-[44px]" />
+            <input id="ds-extra" v-model="extraPayment" type="text" inputmode="numeric" class="input-clean min-h-[44px]" />
             <p class="mt-1.5 text-xs leading-relaxed text-ink-400">多還的錢與還清後釋出的月付，會自動滾進下一筆目標債務。每月可多還 0 元時，兩種方法可能只差在還清後釋出的月付流向。</p>
           </div>
         </section>
@@ -138,6 +138,7 @@
 import { computed, ref } from 'vue';
 import SnapshotButton from '../SnapshotButton.vue';
 import { compareSnowballAvalanche, type SnowballDebtInput } from '../../utils/calculators/debtSnowball';
+import { normalizeMoneyField, normalizeMoneyRef } from '../../utils/moneyInput';
 
 const defaultDebts = (): SnowballDebtInput[] => ([
   { name: '信用卡循環', balance: 150000, annualRate: 15, minPayment: 3000 },
@@ -155,6 +156,9 @@ const sameResultDebts = (): SnowballDebtInput[] => ([
 
 const debts = ref<SnowballDebtInput[]>(defaultDebts());
 const extraPayment = ref(5000);
+// 金額欄千分位逗號不截斷（2027-01-02 巡檢第 6 組）
+normalizeMoneyRef(extraPayment);
+for (const debt of debts.value) for (const k of ['balance', 'minPayment'] as const) normalizeMoneyField(debt, k);
 
 const num = (value: unknown) => {
   const parsed = Number(value);
@@ -236,8 +240,8 @@ const isSameResultPreset = computed(() =>
   JSON.stringify(debts.value) === JSON.stringify(sameResultDebts()) && num(extraPayment.value) === 5000,
 );
 
-const applySameResultPreset = () => { debts.value = sameResultDebts(); extraPayment.value = 5000; };
-const applyDefaultPreset = () => { debts.value = defaultDebts(); extraPayment.value = 5000; };
+const applySameResultPreset = () => { debts.value = sameResultDebts(); extraPayment.value = 5000; for (const debt of debts.value) for (const k of ['balance', 'minPayment'] as const) normalizeMoneyField(debt, k); };
+const applyDefaultPreset = () => { debts.value = defaultDebts(); extraPayment.value = 5000; for (const debt of debts.value) for (const k of ['balance', 'minPayment'] as const) normalizeMoneyField(debt, k); };
 
 const snapshotMetrics = computed(() => [
   { label: '雪崩省下利息', value: fmtMoney(result.value.interestSaved) },

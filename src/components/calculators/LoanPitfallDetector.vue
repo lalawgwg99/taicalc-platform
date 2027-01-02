@@ -85,7 +85,7 @@
                     <li v-for="(t, i) in talkPoints" :key="i" class="text-sm leading-relaxed text-ink-600">{{ t }}</li>
                 </ul>
             </details>
-            <p class="text-xs text-ink-400">基準：廣告利率 2.1%～3%、開辦費 0～3,000 元、綁約 12 個月、違約金 1%～3%、聯徵 3 個月內 ≤2 次；實際以契約為準。</p>
+            <p class="text-xs text-ink-400">基準：廣告利率 2.1%～3%、開辦費市場常見 0～9,000 元、綁約 12 個月、違約金 1%～3%、聯徵 3 個月內 ≤2 次；實際以契約為準。</p>
         </div>
         <div v-else class="border-t border-[#E3DCCB] py-6 text-center">
             <p class="text-sm text-ink-400">輸入銀行開的條件，就會開始逐項檢測。</p>
@@ -143,9 +143,9 @@ const checks = computed(() => {
     // 2. 開辦費
     const f = fee.value || 0;
     if (f <= 0) push('green', '開辦費 0 元', '零開辦費方案，直接省一筆。');
-    else if (f <= 3000) push('green', `開辦費 ${fmt(f)} 元`, '在市場常見範圍（0~3,000 元）內，合理。');
-    else if (f <= 6000) push('yellow', `開辦費 ${fmt(f)} 元偏高`, '高於市場常見 0~3,000 元，可問銀行能否減免或改零開辦。');
-    else push('red', `開辦費 ${fmt(f)} 元過高`, '明顯高於市場常見 0~3,000 元，建議換一家比價。');
+    else if (f <= 3000) push('green', `開辦費 ${fmt(f)} 元`, '在市場常見範圍（0～9,000 元）的低段。');
+    else if (f <= 9000) push('yellow', `開辦費 ${fmt(f)} 元`, '在市場常見 0～9,000 元範圍內，但不算低；可問能否減免，並連利率一起看 APR。');
+    else push('red', `開辦費 ${fmt(f)} 元偏高`, '高於市場常見 0～9,000 元，先問清費用明細，並連利率一起看 APR 再決定。');
 
     // 3. 利率話術
     const ar = adRate.value || 0;

@@ -11,7 +11,7 @@
           <input
             id="slAmountInput"
             type="text" inputmode="numeric"
-            v-model.number="totalAmount"
+            v-model="totalAmount"
             @blur="totalAmount = Math.max(0, Math.floor(Number(totalAmount) || 0))"
             class="w-full bg-white border border-ink-100 rounded-xl py-3 px-4 text-gray-900 text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all placeholder-ink-300"
           />
@@ -205,6 +205,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
+import { normalizeMoneyRef } from '../../utils/moneyInput';
 import {
   CURRENT_STUDENT_LOAN_RATE_PCT,
   calcStudentLoan
@@ -217,6 +218,8 @@ const amountPresets = [
 ];
 
 const totalAmount = ref(290000);
+// 金額欄千分位逗號不截斷（2027-01-02 巡檢第 6 組）：290,000 不可變 290
+normalizeMoneyRef(totalAmount);
 const semesters = ref(8);
 const annualRatePct = ref(CURRENT_STUDENT_LOAN_RATE_PCT);
 const graduationDate = ref('2026-06-30');
