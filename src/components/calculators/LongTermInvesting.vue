@@ -18,7 +18,7 @@
         <summary class="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-ink-700">進階設定：報酬、費用、通膨與既有持股</summary>
         <p class="mt-2 text-xs leading-5 text-ink-500">若你不確定，保持目前情境即可；所有數字都可日後再調整。</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-3">
-          <label>年化報酬假設（%）<input v-model.number="returnRate" type="text" inputmode="decimal" step="0.1" class="input-clean" /></label>
+          <label>年化報酬假設（%，可填負數）<input v-model.number="returnRate" type="text" inputmode="decimal" step="0.1" class="input-clean" /><small>想看虧損情境可填 -5 這類負數（最低 -99%）</small></label>
           <label>每年總費用率（%）<input v-model.number="feeRate" type="text" inputmode="decimal" min="0" step="0.01" class="input-clean" /></label>
           <label>年通膨率（%）<input v-model.number="inflation" type="text" inputmode="decimal" min="0" step="0.1" class="input-clean" /></label>
         </div>
@@ -62,7 +62,7 @@
         <p class="mt-2 text-center text-xs leading-5 text-ink-400">同樣本金、同樣報酬假設，只差費用率 {{ feeLabel(feeA) }} 與 {{ feeLabel(feeB) }}</p>
         <div class="mt-5 grid grid-cols-1 gap-3 border-t border-[#E3DCCB] pt-4 text-center sm:grid-cols-3 sm:gap-4">
           <div>
-            <p class="text-xs text-ink-400">零費用（假設 {{ feeLabel(returnRate) }}）</p>
+            <p class="text-xs text-ink-400">零費用（假設 {{ returnLabel(returnRate) }}）</p>
             <p class="mt-1 whitespace-nowrap text-lg font-bold text-ink-600">{{ money(feeGross) }}</p>
           </div>
           <div>
@@ -155,6 +155,8 @@ const result = computed(() => lt.value.result);
 const shockResult = computed(() => lt.value.shockResult);
 const compareYears = computed(() => lt.value.compareYears);
 const feeLabel = (v: number | string | null) => (v === null || v === '' || !Number.isFinite(Number(v)) ? '未填' : `${Math.max(0, Number(v))}%`);
+// 報酬率可為負（最低 -99%，與 longTermInvesting.clampReturnRate 同口徑），標籤不可夾成 0%
+const returnLabel = (v: number | string | null) => (v === null || v === '' || !Number.isFinite(Number(v)) ? '未填' : `${Math.min(100, Math.max(-99, Number(v)))}%`);
 const feeGross = computed(() => lt.value.feeGross);
 const feeAValue = computed(() => lt.value.feeAValue);
 const feeBValue = computed(() => lt.value.feeBValue);

@@ -3,11 +3,14 @@
 // - 手續費 0.1425% × 折扣，無條件捨去到元，低於最低手續費以最低計；
 //   沒成交（金額 ≤ 0）不收最低手續費。
 // - 交易稅：一般 0.3%、當沖 0.15%、ETF 0.1%，賣出金額 × 稅率無條件捨去。
+//   債券 ETF（被動式＋主動式，槓桿／反向型除外）停徵證交稅至 2036-12-31
+//   （證券交易稅條例第 2 條之 1，2026-12-30 總統公布修正、2027-01-01 生效，
+//   財政部 2026-12-30 新聞稿），稅率 0。
 // - 股票股利：配股率（元/股）÷ 10 ＝ 每股新增股數，併入賣出股數；
 //   現金股利直接加回損益。
 // - 負數／非數字輸入一律視為 0（2026-12-16 巡檢守衛，原元件 num()）。
 
-export type StockTypeId = 'common' | 'daytrade' | 'etf';
+export type StockTypeId = 'common' | 'daytrade' | 'etf' | 'bond-etf';
 
 export interface StockType {
   id: StockTypeId;
@@ -19,6 +22,7 @@ export const STOCK_TYPES: StockType[] = [
   { id: 'common', label: '一般', tax: 0.003 },
   { id: 'daytrade', label: '當沖', tax: 0.0015 },
   { id: 'etf', label: 'ETF', tax: 0.001 },
+  { id: 'bond-etf', label: '債券ETF', tax: 0 },
 ];
 
 export function stockTaxRate(stockType: StockTypeId): number {

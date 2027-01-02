@@ -6,13 +6,14 @@ import IpoLotteryCalculator from '../../components/calculators/IpoLotteryCalcula
 import IntentPanel from '../../components/IntentPanel.astro';
 import AffiliateSlotSection from '../../components/AffiliateSlotSection.astro';
 
-const title = "股票損益計算機 (2026 版)｜新股抽籤期望值｜TaiCalc";
+const title = "股票損益計算機 (2027 版)｜新股抽籤期望值｜TaiCalc";
 const description = "試算股票手續費、證交稅與損益平衡點；新股抽籤模式輸入承銷價、中籤率、預期賣出價，算預扣金額、中籤損益、期望值與損益平衡賣出價。";
-const keywords = "股票手續費,證交稅計算,當沖損益,ETF交易成本,台股手續費,股票計算機,當沖稅率,2026股票交易,證券手續費";
+const keywords = "股票手續費,證交稅計算,當沖損益,ETF交易成本,台股手續費,股票計算機,當沖稅率,2027股票交易,債券ETF證交稅,證券手續費";
 
 const sources = [
   { label: '臺灣證券交易所（手續費率與交易資訊）', href: 'https://www.twse.com.tw/' },
   { label: '財政部稅務入口網｜股利所得合併／分開計稅問答（8.5% 抵減、上限 8 萬元、28%）', href: 'https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/taxation-scope/which-income/1xEGWo2' },
+  { label: '中央社｜債券與債券ETF證交稅停徵延長10年至2036年底（財政部2026-12-30新聞稿，證券交易稅條例第2條之1）', href: 'https://www.cna.com.tw/news/afe/202612300153.aspx' },
 ];
 
 const faqs = [
@@ -22,7 +23,7 @@ const faqs = [
     },
     {
         q: "ETF 和股票的交易稅率有何不同？",
-        a: "證交稅（賣出時才收）：一般股票0.3%、ETF 0.1%、當沖0.15%（優惠中）。賣出10萬元：股票稅300元，ETF只需100元。"
+        a: "證交稅（賣出時才收）：一般股票0.3%、ETF 0.1%、當沖0.15%（優惠中）；債券ETF停徵、賣出不收證交稅（被動式與主動式都適用，槓桿型、反向型除外，停徵到2036年12月31日）。賣出10萬元：股票稅300元，ETF 100元，債券ETF 0元。"
     },
     {
         q: "當沖要漲多少才能獲利？損益平衡點怎麼算？",
@@ -144,7 +145,7 @@ const faqs = [
 
     <div slot="article">
         <h2>交易成本：買賣各收一次手續費，賣出再收證交稅</h2>
-        <p>台股交易成本就兩筆：手續費（買賣都收）與證交稅（賣出才收）。本工具算三件事：<strong>台股 2026 手續費試算</strong>、<strong>當沖損益平衡點</strong>、<strong>ETF 交易稅率比較</strong>。</p>
+        <p>台股交易成本就兩筆：手續費（買賣都收）與證交稅（賣出才收）。本工具算三件事：<strong>台股 2027 手續費試算</strong>、<strong>當沖損益平衡點</strong>、<strong>ETF 交易稅率比較</strong>。</p>
 
         <h3>股市交易費用明細</h3>
         <ul>
@@ -154,6 +155,7 @@ const faqs = [
                     <li>一般股票：<strong>0.3%</strong></li>
                     <li>ETF：<strong>0.1%</strong></li>
                     <li>當沖交易：<strong>0.15%</strong>（目前優惠減半）</li>
+                    <li>債券 ETF：<strong>停徵（0%）</strong>——被動式與主動式債券 ETF 賣出不收證交稅，停徵到 2036 年 12 月 31 日（證券交易稅條例第 2 條之 1，2026 年 12 月 30 日公布修正、2027 年 1 月 1 日生效）；槓桿型、反向型債券 ETF 不適用，照 ETF 的 0.1% 收。試算時上方類型選「債券ETF」。</li>
                 </ul>
             </li>
         </ul>

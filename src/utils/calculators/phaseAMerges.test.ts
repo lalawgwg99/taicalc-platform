@@ -83,8 +83,8 @@ describe('Phase A catalog 與 301 整併結果', () => {
     expect(toolCatalog.find((t) => t.href === '/tools/stock-calculator')!.isCore).toBe(true);
   });
 
-  it('catalog 共 40 支（2026-12-15 人生模擬器下架）', () => {
-    expect(toolCatalog.length).toBe(41);
+  it('catalog 共 42 支（2026-12-31 新增 MyData 外洩查詢＋換證清單）', () => {
+    expect(toolCatalog.length).toBe(42);
     expect(toolCatalog.find((t) => t.href === '/tools/subscription-tracker')).toBeUndefined();
     expect(toolCatalog.find((t) => t.href === '/tools/national-pension-calculator')).toBeDefined();
     expect(toolCatalog.find((t) => t.href === '/tools/dividend-tax-calculator')).toBeDefined();
@@ -103,7 +103,7 @@ describe('Phase A catalog 與 301 整併結果', () => {
 
   it('public/_redirects 有訂閱管家 301 到獨立站', () => {
     const redirects = readFileSync(join(process.cwd(), 'public/_redirects'), 'utf8');
-    expect(redirects).toContain('/tools/subscription-tracker https://sub-tracker-83g.pages.dev 301');
-    expect(redirects).toContain('/tools/subscription-tracker/ https://sub-tracker-83g.pages.dev 301');
+    expect(redirects).toContain('/tools/subscription-tracker https://due.taicalc.com/ 301');
+    expect(redirects).toContain('/tools/subscription-tracker/ https://due.taicalc.com/ 301');
   });
 });

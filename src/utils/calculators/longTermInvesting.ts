@@ -15,6 +15,13 @@ export const capped = (n: number, max: number): number => Math.min(max, safe(n))
 const capPrincipal = (principal: number) => capped(principal, 1e10);
 const capMonthly = (monthly: number) => capped(monthly, 1e7);
 const capRate = (n: number) => capped(n, 100);
+// 年化報酬可填負數（2027-01-02 巡檢第 5 組分派：模擬長期虧損情境）：
+// 下限 -99%（-100% 以下不合理、資產歸零後無法再複利），上限 100%。
+// 輸入中間狀態（只打了負號 "-"）Number() 為 NaN，視為 0 不爆版。
+export const clampReturnRate = (n: number): number => {
+  const v = Number(n);
+  return Number.isFinite(v) ? Math.min(100, Math.max(-99, v)) : 0;
+};
 
 export interface LongTermInvestingInput {
   principal: number;
@@ -117,7 +124,7 @@ export function calculateLongTermInvesting(input: LongTermInvestingInput): LongT
   const calcYears = Math.min(60, Math.max(0, Math.round(Number(input.years) || 0)));
   const compareYears = Math.min(50, Math.max(0, Math.round(Number(input.years) || 0)));
 
-  const gross = capRate(input.returnRate) / 100;
+  const gross = clampReturnRate(input.returnRate) / 100;
   const net = gross - capRate(input.feeRate) / 100;
   const nominalValue = futureValue({ principal, monthly, years: calcYears, rate: net });
   const noFeeValue = futureValue({ principal, monthly, years: calcYears, rate: gross });
@@ -154,15 +161,15 @@ export function calculateLongTermInvesting(input: LongTermInvestingInput): LongT
 
   const feeCompare = (ratePct: number, yrs: number) =>
     feeCompareFutureValue({ principal, monthly, ratePct, years: yrs });
-  const feeGross = feeCompare(capRate(input.returnRate), compareYears);
-  const feeAValue = feeCompare(capRate(input.returnRate) - capRate(input.feeA ?? 0), compareYears);
-  const feeBValue = feeCompare(capRate(input.returnRate) - capRate(input.feeB ?? 0), compareYears);
+  const feeGross = feeCompare(clampReturnRate(input.returnRate), compareYears);
+  const feeAValue = feeCompare(clampReturnRate(input.returnRate) - capRate(input.feeA ?? 0), compareYears);
+  const feeBValue = feeCompare(clampReturnRate(input.returnRate) - capRate(input.feeB ?? 0), compareYears);
   const feeDiffAB = feeBValue - feeAValue;
   const feeHorizonRows = [10, 20, 30].map((y) => ({
     y,
     diff:
-      feeCompare(capRate(input.returnRate) - capRate(input.feeB ?? 0), y) -
-      feeCompare(capRate(input.returnRate) - capRate(input.feeA ?? 0), y),
+      feeCompare(clampReturnRate(input.returnRate) - capRate(input.feeB ?? 0), y) -
+      feeCompare(clampReturnRate(input.returnRate) - capRate(input.feeA ?? 0), y),
   }));
 
   return {

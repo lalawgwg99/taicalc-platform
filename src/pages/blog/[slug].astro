@@ -237,7 +237,7 @@ const endTool = endToolHref ? toolCatalog.find((t) => t.href === endToolHref) : 
             <p class="article-lead">{post.data.excerpt}</p>
             {post.data.inlineCalc && (
                 <div class="article-inline-front text-left">
-                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} defaultValue2={post.data.inlineCalc.defaultValue2} defaultValue3={post.data.inlineCalc.defaultValue3} />
+                    <InlineCalc type={post.data.inlineCalc.type} defaultValue={post.data.inlineCalc.defaultValue} defaultValue2={post.data.inlineCalc.defaultValue2} defaultValue3={post.data.inlineCalc.defaultValue3} freq={post.data.inlineCalc.freq} />
                 </div>
             )}
             
